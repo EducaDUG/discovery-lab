@@ -2109,3 +2109,18 @@ Diego: the browser's built-in voices sound "AI basic", and Spanish text must nev
 - **Spanish text is always read by a Spanish voice**, even on an English-language page (`looksSpanish()` detects it), and English by an English voice.
 - **For every new simulation:** route all read-aloud through `speak()` / `speakerButton()` from `accessibility.js`; never call `speechSynthesis` directly and never hardcode a voice or language. Any game that can make sound keeps its always-visible mute button (`setTTS`). Bump `accessibility.js?v=` on all pages when the engine changes (currently v21).
 - Not verified by ear in a real browser at build time (preview was blocked); first thing to check if a student reports silence.
+
+---
+
+## 23. Modern game direction: Roblox / PlayStation feel (agreed 2026-11-29, standing rule)
+
+Diego: videogames across all sites must feel like modern games (Roblox, PlayStation), not only arcade rounds. Full catalogue, build method and a portable prompt for other websites live in `docs/videogame-design-handoff.md`; read it before designing any bonus round or hero 3D scene. This adds to, never relaxes, §4, §6 and §18 (no fail state, ~2 minutes, mute button, keyboard route, reduced motion, non-WebGL fallback, Spanish, real photos on every item).
+
+- **Prefer a character in a world over a screen with lanes.** Third-person avatar (cosmetic choice), believable physics (local capsule/gravity or vendored `cannon-es`, never a compiled physics binary), damped chase camera behind the avatar, intro fly-through, camera punch on big moments.
+- **Real models for characters and props**: vendored `GLTFLoader` plus CC0/CC-BY glTF assets (Kenney, Quaternius, Poly Pizza), licence checked on each file's own page, vendored locally, credited like photos; animate with `AnimationMixer` (idle/walk/run/jump/celebrate). Vendor post-processing addons (bloom, depth of field) only when a scene needs them.
+- **Quiz inside the action** (doors, platforms, NPC dialogue, boss attacks, levers), with the in-place wrong-answer hook, never a modal stop.
+- **New format menu** (added to the §4 library; same "check what the course and the last 3-4 sims used" rule): obby/parkour course with question checkpoints, open hub world with NPC quests, boss battle with quiz attacks (cost time, never health), third-person adventure/escape room, creature/specimen collector, base-builder/survival-craft, tower defence, cooking/time-management, physics puzzle, turn-based concept-card duel, flight/exploration sim. Existing menu items (race, build-and-balance, auto-battler, .io arena, classic reskins, shooting gallery) still apply.
+- **Progression**: XP, levels, cosmetic unlocks, badges, streaks, chapter map, clear finish screen. Cosmetic only, never a hidden difficulty.
+- **Honest limit**: browser games on school Chromebooks do not match console fidelity; use the realism levers above and say so, never promise more.
+- **Sound effects/music are an open decision for Diego.** Until he approves, read-aloud stays the only sound. If approved: short synthesised or CC0 effects, always-visible mute that also silences read-aloud, reduced-motion respected.
+- **Pre-flight addition (§11):** name the game format, the avatar/camera approach, and the three hands-on moments at design time, and record them in the commit message.
