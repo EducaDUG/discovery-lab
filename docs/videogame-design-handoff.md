@@ -89,27 +89,9 @@ attacks or levers the student walks to. Wrong answer = the world reacts and show
 - Clear goal, visible progress, a satisfying ending screen (never "you failed").
 - Plays on a phone, tablet and Chromebook; works from keyboard only; works in Spanish.
 
-### Sound: an open decision
+### Sound: approved with mute (2026-11-29)
 
-At the moment read-aloud is the only sound on the site. Roblox and PlayStation games rely heavily on music and sound
-effects. If you want them, the rule is: short synthesised or CC0 effects, off by default or one-tap mute, always-visible
-mute button, respects reduced motion, and the mute switch must silence both read-aloud and effects. This needs your
-approval before it is built into any game.
-
-## 5. How to explain the build to another web designer
-
-1. **Start from the content**, not the game. Decide the action the student must practise (classify, order, estimate, apply), then choose the mechanic that does that action physically. Check what has been used recently and pick something different.
-2. **Stack:** plain ES modules, no build step, vendored libraries (Three.js; optionally GLTFLoader, cannon-es). No CDN.
-3. **Three layers, kept separate:**
-   - Game state: plain object (score, streak, round, clock) on `setInterval` wall-clock time, never `requestAnimationFrame` alone.
-   - Scene: reads state and draws it; `requestAnimationFrame` for cosmetic motion only.
-   - Controls: real `<button>` elements, keys, virtual joystick. Never answer by clicking 3D objects.
-4. **Content as data:** items, questions, hooks in a config list; shuffle option order.
-5. **Juice on every action**, in-place feedback naming the right answer plus a hook.
-6. **Camera:** chase camera sits behind the avatar; derive the forward axis from the model.
-7. **Fallbacks:** non-WebGL DOM version, reduced motion, mute button, keyboard route.
-8. **QA:** mount and screenshot mid-play, test real single clicks, round 2 onward, phone width, Spanish, reload mid-game.
-9. **Record the mechanic** in the commit message so variety can be audited.
+Diego approved sound effects and music with mute. Short synthesised (Web Audio) or CC0 effects and optional light music, one shared audio helper with a master switch that also silences read-aloud, an always-visible mute button in every game, start muted until the first tap, remember the choice per device, no sudden loud sounds, no flashing.
 
 ---
 
@@ -155,7 +137,7 @@ TECHNICAL RULES
 - Content (items, questions, hooks) lives in a data/config file, not hard-coded in the scene. Shuffle option order.
 - Persist progress so a reload resumes.
 - A calm non-WebGL fallback version of the same game, and a reduced-motion mode.
-- Sound: anything that makes sound has an always-visible mute button.
+- Sound effects and music are welcome (short, synthesised or CC0), but every game must have an always-visible mute button, start muted until the first tap, and remember the choice.
 
 QA BEFORE YOU CALL IT DONE
 - Mount the game, screenshot it mid-play, and confirm every item shows a real picture and the scene is alive.
