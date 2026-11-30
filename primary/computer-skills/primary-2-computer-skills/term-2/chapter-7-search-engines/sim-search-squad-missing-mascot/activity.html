@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="computing" data-age-band="primary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Squad: The Missing Mascot — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../engine/style.css?v=38">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='28' cy='28' r='15' fill='none' stroke='%23a97bff' stroke-width='6'/><path d='M39 39l14 14' stroke='%23ff9a3c' stroke-width='7' stroke-linecap='round'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+/* ---- Tech Core Arena: dark glass HUD over a real-time 3D motherboard ---- */
+.simonly{--cpu:#35d0ff;--ram:#ff9a3c;--sto:#a97bff;--ok:#2bf0a0;--bad:#ff5468;
+  padding:0 !important;overflow:hidden;border-radius:22px;border:1px solid #22304d;background:#070b14;color:#e8f0ff;
+  box-shadow:0 20px 60px -20px rgba(20,60,160,.55);}
+.simonly *{box-sizing:border-box;}
+.ar-top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;
+  background:linear-gradient(180deg,#0f1830,#0a1122);border-bottom:1px solid #1d2a47;}
+.ar-rank{display:flex;align-items:center;gap:12px;min-width:15rem;}
+.ar-rank__badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#06101f;
+  background:linear-gradient(135deg,#35d0ff,#a97bff);box-shadow:0 0 18px rgba(80,160,255,.55);}
+.ar-rank__name{font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:#9fb6e6;}
+.ar-xpbar{height:9px;width:11rem;border-radius:9px;background:#18233d;overflow:hidden;margin-top:5px;}
+.ar-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35d0ff,#2bf0a0);transition:width .5s;}
+.ar-xp{font-family:var(--font-data);font-size:.8rem;color:#c7d8ff;font-weight:700;}
+.ar-miss{display:flex;gap:7px;flex-wrap:wrap;}
+.ar-m{display:inline-flex;align-items:center;gap:.45em;padding:.38em .85em;border-radius:999px;font-size:.76rem;font-weight:800;
+  background:#121d36;color:#7f95c4;border:1px solid #243457;}
+.ar-m::before{content:"";width:.8em;height:.8em;border-radius:50%;border:2px solid #4a5f8f;}
+.ar-m.done{background:rgba(43,240,160,.12);color:var(--ok);border-color:rgba(43,240,160,.5);}
+.ar-m.done::before{background:var(--ok);border-color:var(--ok);}
+.ar-view{position:relative;height:clamp(300px,52vh,520px);background:radial-gradient(ellipse at 50% 30%,#13203d,#070b14 70%);}
+.ar-view canvas{display:block;touch-action:pan-y;cursor:grab;}
+.ar-nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#9fb6e6;font-weight:700;}
+.ar-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:.7em 1em;border-radius:14px;font-weight:800;font-size:.92rem;
+  background:rgba(8,14,30,.78);border:1px solid #2a3b60;backdrop-filter:blur(8px);color:#dce8ff;pointer-events:none;}
+.ar-msg.good{border-color:rgba(43,240,160,.6);color:var(--ok);} .ar-msg.bad{border-color:rgba(255,84,104,.7);color:#ff8d9c;}
+.ar-hint{position:absolute;right:12px;top:10px;font-size:.7rem;font-weight:700;color:#6f86b8;pointer-events:none;}
+.ar-pop{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:1.5rem;color:var(--ok);text-shadow:0 0 14px rgba(43,240,160,.8);
+  pointer-events:none;animation:arpop 1.1s ease-out forwards;}
+@keyframes arpop{0%{opacity:0;transform:translate(-50%,10px);}15%{opacity:1;}100%{opacity:0;transform:translate(-50%,-50px);}}
+.ar-banner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,9,20,.72);backdrop-filter:blur(3px);z-index:3;}
+.ar-banner div{text-align:center;padding:1.4rem 2rem;border-radius:22px;border:1px solid var(--ok);background:#0a1426;box-shadow:0 0 40px rgba(43,240,160,.35);}
+.ar-banner h3{margin:0 0 .3em;font-size:1.6rem;color:var(--ok);} .ar-banner p{margin:0 0 .9em;color:#c7d8ff;font-weight:700;}
+.ar-stations{display:flex;gap:8px;padding:10px 12px;background:#0a1122;flex-wrap:wrap;}
+.ar-st{flex:1 1 9rem;display:flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:.5em .8em;border-radius:14px;border:1px solid #243457;
+  background:#101a31;color:#a9bde6;font:inherit;font-weight:900;font-size:.9rem;cursor:pointer;touch-action:manipulation;transition:all .15s;}
+.ar-st svg{width:1.4em;height:1.4em;}
+.ar-st[aria-selected=true]{color:#fff;border-color:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 28%,#101a31),#101a31);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);}
+.ar-dock{padding:6px 14px 16px;background:#0a1122;}
+.ar-dock[hidden],.ar-panel[hidden]{display:none;}
+.ar-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;}
+@media(max-width:760px){.ar-panel{grid-template-columns:1fr;}}
+.ar-card{border-radius:16px;border:1px solid #243457;background:linear-gradient(180deg,#111c35,#0d1630);padding:12px 14px;}
+.ar-card h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#8fa7d8;}
+.ar-big{font-family:var(--font-data);font-weight:900;font-size:2.2rem;line-height:1;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent);}
+.ar-seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;}
+.ar-seg button{flex:1 1 3.4rem;min-height:44px;border-radius:12px;border:1px solid #2c3f68;background:#14213f;color:#bcd0ff;font:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;}
+.ar-seg button[aria-pressed=true]{background:var(--c);color:#06101f;border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);}
+.ar-go{width:100%;min-height:50px;border:none;border-radius:14px;font:inherit;font-weight:900;font-size:1rem;color:#06101f;cursor:pointer;
+  background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 22px color-mix(in srgb,var(--c) 40%,transparent);touch-action:manipulation;}
+.ar-go:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000);} .ar-go:disabled{opacity:.5;}
+.ar-go--ghost{background:#14213f;color:#dce8ff;box-shadow:0 4px 0 #0a1226;border:1px solid #2c3f68;margin-top:8px;}
+.ar-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr));gap:8px;}
+.ar-chip{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px 6px 6px;border-radius:14px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;text-align:left;touch-action:manipulation;}
+.ar-chip svg{width:2.2rem;height:2.2rem;flex:none;} .ar-chip small{display:block;color:#8fa7d8;font-weight:700;}
+.ar-chip[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,#14213f);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 50%,transparent);}
+.ar-bars{display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.ar-bar{display:grid;grid-template-columns:3.6rem 1fr 3.2rem;gap:8px;align-items:center;font-size:.8rem;font-weight:800;color:#c7d8ff;}
+.ar-bar i{display:block;height:.9rem;border-radius:6px;background:linear-gradient(90deg,var(--cpu),#2bf0a0);transition:width .4s;}
+.ar-bar.e{color:#5d7199;} .ar-bar.e i{background:#1b2846;width:6%;}
+.ar-meter{height:14px;border-radius:8px;background:#18233d;overflow:hidden;margin:8px 0;border:1px solid #2c3f68;}
+.ar-meter i{display:block;height:100%;transition:width .3s,background .3s;}
+.ar-add{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed #3a5086;background:#0c1630;}
+.ar-add h3{margin:0 0 8px;}
+.ar-add__row{display:flex;gap:8px;} .ar-add__row input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:700;padding:0 .9em;}
+.ar-add__row .ar-go{width:auto;padding:0 1.3em;}
+.ar-fact{margin:12px 14px 14px;padding:10px 14px;border-radius:14px;background:#17130a;border:1px dashed #d9a21b;display:flex;gap:12px;align-items:center;}
+.ar-fact button{font:inherit;font-weight:900;background:#d9a21b;color:#1c1400;border:none;border-radius:10px;padding:.6em 1em;cursor:pointer;min-height:44px;}
+.ar-fact p{margin:0;font-weight:700;color:#ffdf8a;font-size:.9rem;}
+[data-reduced-motion=on] .ar-pop{animation:none;}
+</style>
+<style>.c6-order{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:2.3rem;line-height:1;margin-bottom:8px;}
+.c6-order small{font-size:.9rem;font-weight:800;color:#c7d8ff;font-family:var(--font-data);}
+.c6-dots{display:flex;gap:6px;margin:6px 0 10px;} .c6-dots i{width:.9rem;height:.9rem;border-radius:50%;background:#1b2846;border:1px solid #2c3f68;}
+.c6-dots i.on{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px var(--ok);} .c6-dots i.now{border-color:#fff;}
+.c6-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:8px;}
+.c6-btn{min-height:54px;border-radius:14px;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 16%,#14213f);color:#fff;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;touch-action:manipulation;padding:.4em .5em;transition:transform .12s;}
+.c6-btn:active{transform:scale(.94);} .c6-btn[disabled]{opacity:.4;cursor:default;} .c6-btn.used{visibility:hidden;}
+.c6-btn.big{font-size:1.5rem;min-height:64px;font-family:var(--font-data);}
+.c6-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;} .c6-legend span{font-size:.8rem;font-weight:900;padding:.25em .7em;border-radius:999px;border:2px solid var(--ac);color:#fff;}
+.shk{animation:c6shk .35s;} @keyframes c6shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+[data-reduced-motion=on] .shk{animation:none;outline:3px solid var(--bad);}
+.c6-spot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;} .c6-spot .c6-btn{font-family:var(--font-data);font-size:.92rem;}
+.c6-done{text-align:center;padding:14px;font-weight:900;color:var(--ok);font-size:1.2rem;}
+.c6-res{font-family:var(--font-data);font-weight:900;font-size:1.5rem;color:var(--c);word-break:break-all;min-height:2.2rem;}
+.simonly *{box-sizing:border-box;}
+.ar-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr));gap:8px;}
+.ar-chip{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px 6px 6px;border-radius:14px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;text-align:left;touch-action:manipulation;}
+.ar-chip svg{width:2.2rem;height:2.2rem;flex:none;} .ar-chip small{display:block;color:#8fa7d8;font-weight:700;}
+.ar-chip[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,#14213f);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 50%,transparent);}
+.ar-chip.shk{border-color:var(--bad)}
+.simonly{margin:0 0 1.2rem}
+.ar-ch{font-weight:900;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#ffd98a;background:rgba(217,162,27,.14);border:1px solid rgba(217,162,27,.5);border-radius:99px;padding:.35em .9em}
+.coach{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#14264d,#0c1630);border-top:1px solid #243457;border-bottom:1px solid #243457}
+.coach__dots{display:flex;gap:6px}.coach__dots i{width:12px;height:12px;border-radius:50%;background:#243457;border:2px solid #3a5086}
+.coach__dots i.d{background:var(--ok);border-color:var(--ok)}.coach__dots i.n{background:#ffd98a;border-color:#ffd98a}
+.coach__t{flex:1 1 14rem;font-weight:900;font-size:1.02rem;color:#fff}
+.coach__b{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #3a5086;background:#14213f;color:#ffd98a;font:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;padding:0 .8em}
+.coach__next{background:var(--ok);color:#06101f;border-color:var(--ok)}
+.coach__h{flex-basis:100%;margin:0;padding:8px 12px;border-radius:12px;background:#0a1226;border:1px dashed #3a5086;color:#c7d8ff;font-weight:700;font-size:.9rem}
+[data-chl]{outline:3px solid #ffd98a;outline-offset:3px;border-radius:14px;animation:chl 1.4s ease-in-out infinite}
+@keyframes chl{50%{outline-color:rgba(255,217,138,.25);outline-offset:6px}}
+[data-reduced-motion=on] [data-chl]{animation:none}
+.bonus{margin-top:14px;padding:0 4px}
+.hop{border-radius:18px;border:1px solid #243457;background:linear-gradient(180deg,#14264d,#0a1226);color:#e8f0ff;padding:14px}
+.hop--launch{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hop h3{margin:0 0 4px;color:#ffd98a}.hop p{margin:0;font-weight:700;color:#c7d8ff}
+.hop__acts{display:flex;gap:8px}.hop__acts .ar-go{width:auto;padding:0 1.6em}
+.hop__top{display:flex;justify-content:space-between;font-family:var(--font-data);font-weight:900;color:#ffd98a;margin-bottom:8px}
+.hop__ladder{position:relative;height:16px;border-radius:9px;background:#18233d;margin:6px 0 30px;display:flex;justify-content:space-between;align-items:center;padding:0 8px}
+.hop__ladder i{width:10px;height:10px;border-radius:50%;background:#3a5086}
+.hop__ladder em{position:absolute;right:0;top:20px;font-style:normal;font-size:.72rem;font-weight:900;color:#8fa7d8}
+.hop__pk{position:absolute;left:0;bottom:0;top:-6px;width:28px;height:28px;border-radius:8px;background:#35d0ff;box-shadow:0 0 14px #35d0ff;transition:left .4s}
+.hop__q{font-weight:900;font-size:1.1rem;margin:4px 0 10px}
+.hop__opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hop__o{position:relative;padding:0;border:3px solid #3a5086;border-radius:14px;overflow:hidden;background:#0a1226;cursor:pointer;aspect-ratio:4/3;touch-action:manipulation}
+.hop__o img{width:100%;height:100%;object-fit:cover;display:block}.hop__o kbd{position:absolute;left:6px;top:6px;background:#0a1226cc;color:#fff;border-radius:6px;padding:0 .5em;font-weight:900}
+.hop__o.good,.gear__card.good{border-color:var(--ok);box-shadow:0 0 16px rgba(43,240,160,.6)}.hop__o.bad,.gear__card.bad{border-color:var(--bad)}
+.hop__fb{min-height:1.6em;margin-top:10px;font-weight:800;color:#c7d8ff}.hop__fb.good{color:var(--ok)}.hop__fb.bad{color:#ff8d9c}
+.hop__pk.pop{transform:scale(1.6)}
+.gear{border-radius:18px;border:1px solid var(--line,#ccd);padding:14px;background:var(--paper,#fff)}
+.gear__lesson{display:inline-block;font-weight:900;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:.35em .9em;border-radius:99px;background:#fff3cf;border:1px solid #d9a21b;color:#6b4a00;margin-bottom:8px}
+.gear__h{margin:6px 0 12px;font-size:1.15rem}.gear__c{font-family:var(--font-data);color:var(--accent)}
+.gear__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:10px}
+.gear__card{position:relative;display:flex;flex-direction:column;padding:0;border:3px solid var(--line,#ccd);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;font:inherit;text-align:left;touch-action:manipulation;min-height:44px}
+.gear__card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gear__n{padding:6px 8px;font-weight:800;font-size:.8rem;min-height:2.6em}.gear__card.on{border-color:var(--accent)}
+.gear__cr{margin:10px 0 0;font-size:.74rem;color:var(--ink-3,#667)}
+.url__bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.url__p{min-height:48px;padding:.4em .9em;border-radius:12px;border:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 18%,#fff);font:inherit;font-weight:900;font-size:1.1rem;font-family:var(--font-data);cursor:pointer;touch-action:manipulation}
+.url__p.on{background:var(--ac);color:#06101f}
+.url__note{min-height:2.6em;margin:6px 0 0;font-weight:700}
+.ph{position:relative;border-radius:14px;overflow:hidden;line-height:0}.ph img{width:100%;height:auto;display:block}
+.ph__h{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:rgba(20,36,80,.85);color:#fff;font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 3px rgba(20,36,80,.5)}
+.ph__h.good{background:var(--ok,#2bf0a0);color:#06101f}.ph__h.bad{background:var(--bad,#ff5468)}
+.belt{height:14px;border-radius:8px;background:repeating-linear-gradient(90deg,#26324f 0 18px,#35446b 18px 36px);margin:10px 0 0}
+.belt__lane{position:relative;height:92px;margin-bottom:6px}
+.belt__c{position:absolute;top:0;left:0;display:flex;align-items:center;gap:8px;max-width:15rem;padding:8px 12px;border-radius:14px;background:#fff;color:#102040;font-size:.9rem;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .5s,opacity .5s}
+.belt__c span{font-size:1.8rem}.belt__ok{transform:translateY(60px) scale(.5);opacity:0}.belt__no{background:#ffd5db}
+.bins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bin{min-height:56px;border-radius:14px;border:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 22%,#0a1226);color:#fff;font:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;padding:.3em}
+.bin kbd{display:block;font-size:.7rem;opacity:.7}
+@media(max-width:620px){.bins{grid-template-columns:repeat(3,1fr)}}
+.hop__fb{min-height:2.6em;font-weight:800;color:#c7d8ff}.hop__fb.good{color:#2bf0a0}.hop__fb.bad{color:#ffb3bd}
+
+</style>
+<style>
+.serp{display:grid;gap:10px;margin:8px 0}
+.serp__p{font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;min-height:48px;padding:.5em .9em;border-radius:12px;border:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 14%,#fff);color:#102040;font-weight:800}
+.serp__bar{font-family:var(--font-data);border-radius:999px}
+.serp__r{display:grid;gap:6px;padding:10px;border-radius:14px;background:#f4f7ff;border:1px solid #cdd8f0}
+.serp__t{font-size:1.1rem;color:#1a4fc9}.serp__u{color:#0f7a4f;font-size:.9rem}.serp__d{font-weight:600;color:#4a5876}
+.serp__p.on{background:var(--ac);color:#06101f}
+.simonly .url__p{color:#102040}.simonly .url__p.on{color:#06101f}
+.rk__row{display:grid;grid-template-columns:7rem 1fr 2rem;gap:8px;align-items:center;font-weight:800;color:#c7d8ff;font-size:.85rem;margin:4px 0}
+.rk__row input{width:100%;min-height:32px;accent-color:#ff5d8f}
+.rk__ai{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid #243457;font-weight:700;color:#dce8ff}
+.rk__ai div{display:flex;gap:6px}.rk__ai .c6-btn{min-height:44px;font-size:.85rem}
+.srp{padding:10px 12px;border-radius:12px;background:#f4f7ff;color:#102040;margin:6px 0 10px;display:grid;gap:2px}
+.srp small{color:#0f7a4f;font-weight:800}
+.sn__cv{width:100%;max-width:760px;margin:0 auto;height:auto;display:block;border-radius:14px;border:2px solid #243457;touch-action:none;background:#070b14}
+.sn__q{font-weight:900;font-size:1.05rem;margin:6px 0 8px;color:#fff}
+.sn__pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.sn__pad button{min-height:48px;border-radius:12px;border:1px solid #2c3f68;background:#14213f;color:#fff;font-size:1.2rem;cursor:pointer;touch-action:manipulation}
+</style>
+<!-- seo:start -->
+<meta name="description" content="Students investigate how search engines find and rank information: spiders crawl pages by following links, store them in an index, match a search to the index and sort the results with a ranking formula. They practise turning a long question into effective keywords, narrow or widen a search with...">
+<link rel="canonical" href="https://educadug.github.io/discovery-lab/primary/computer-skills/primary-2-computer-skills/term-2/chapter-7-search-engines/sim-search-squad-missing-mascot/activity.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Discovery Lab">
+<meta property="og:title" content="Search Squad: The Missing Mascot | Discovery Lab">
+<meta property="og:description" content="Students investigate how search engines find and rank information: spiders crawl pages by following links, store them in an index, match a search to the index and sort the results with a ranking formula. They practise turning a long question into effective keywords, narrow or widen a search with...">
+<meta property="og:url" content="https://educadug.github.io/discovery-lab/primary/computer-skills/primary-2-computer-skills/term-2/chapter-7-search-engines/sim-search-squad-missing-mascot/activity.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Search Squad: The Missing Mascot", "description": "Students investigate how search engines find and rank information: spiders crawl pages by following links, store them in an index, match a search to the index and sort the results with a ranking formula. They practise turning a long question into effective keywords, narrow or widen a search with AND and OR, see why different search engines can show different results, compare traditional search with AI search, and judge whether a source is reliable before citing it correctly. This follows Chapter 7 (Search Engines) of the Primary 2 Computer Skills course, Term 2.", "url": "https://educadug.github.io/discovery-lab/primary/computer-skills/primary-2-computer-skills/term-2/chapter-7-search-engines/sim-search-squad-missing-mascot/activity.html", "learningResourceType": "interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": ["en", "es"], "educationalLevel": "Primary (ages 7-11)", "teaches": ["digital literacy", "critical thinking", "research skills", "information evaluation"], "educationalUse": "practice", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "accessibilityFeature": ["largePrint", "highContrastDisplay", "readingOrder", "textToSpeech", "displayTransformability"], "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"], "accessMode": ["textual", "visual"], "provider": {"@type": "EducationalOrganization", "name": "Discovery Lab", "url": "https://educadug.github.io/discovery-lab/"}, "author": {"@type": "Person", "name": "Diego Urrutia Guevara"}, "isPartOf": {"@type": "Course", "name": "Primary 2 Computer Skills"}}</script>
+<!-- seo:end -->
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre el Sr.&nbsp;Guevara</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountActivity } from "../../../../../../engine/engine.js?v=29";
+import { getLang } from "../../../../../../engine/i18n.js?v=10";
+const L = (en, es) => getLang() === "es" ? es : en;
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
+  (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const now = () => performance.now() / 1000;
+const RANKS = [[0, L("Rookie","Novato")], [60, L("Searcher","Buscador")], [140, L("Detective","Detective")], [240, L("Search Master","Maestro de búsqueda")]];
+const STX = { crawl: 0, kw: 36, ao: 72, rank: 108, src: 144 };
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffle = (arr, seed) => { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------------- DATA ---------------- */
+const PAGES = [
+  { n: () => L("Zoo Home","Inicio del zoo"), p: [-8, 0, 2], l: [1, 5] },
+  { n: () => L("Lions","Leones"), p: [-3, 0, -3], l: [0, 2] },
+  { n: () => "Pandas", p: [3, 0, -3.5], l: [1, 3, 4] },
+  { n: () => L("Shop","Tienda"), p: [8, 0, 0], l: [2, 4] },
+  { n: () => L("Map","Mapa"), p: [3, 0, 3.5], l: [3, 5, 2] },
+  { n: () => L("Tickets","Entradas"), p: [-3, 0, 3.5], l: [4, 0] },
+  { n: () => L("Secret Page","Página secreta"), p: [9, 0, -8], l: [], orphan: true },
+];
+const STEPS = [
+  { t: () => L("Scan webpages","Explorar páginas web"), h: () => L("Spiders scan webpages by following links.","Las arañas exploran páginas siguiendo enlaces.") },
+  { t: () => L("Store in an index","Guardar en un índice"), h: () => L("What the spider finds is stored in a giant index, like a library catalogue.","Lo que encuentra la araña se guarda en un índice gigante, como el catálogo de una biblioteca.") },
+  { t: () => L("Match your search","Emparejar tu búsqueda"), h: () => L("Your keywords are matched against the index.","Tus palabras clave se emparejan con el índice.") },
+  { t: () => L("Sort the results","Ordenar los resultados"), h: () => L("The ranking formula sorts the matches, best first.","La fórmula de clasificación ordena las coincidencias, la mejor primero.") },
+];
+const KWQ = [
+  { q: () => L("Which animals live in the rainforest in South America?","¿Qué animales viven en la selva de Sudamérica?"),
+    w: [["Which","Qué"],["animals","animales"],["live","viven"],["in","en"],["the","la"],["rainforest","selva"],["in","de"],["South","Sud"],["America","américa"]], e: [1,5,7,8] },
+  { q: () => L("How do volcanoes erupt?","¿Cómo erupcionan los volcanes?"),
+    w: [["How","Cómo"],["do","los"],["volcanoes","volcanes"],["erupt","erupcionan"]], e: [2,3] },
+  { q: () => L("Who invented the first computer?","¿Quién inventó el primer ordenador?"),
+    w: [["Who","Quién"],["invented","inventó"],["the","el"],["first","primer"],["computer","ordenador"]], e: [1,3,4] },
+  { q: () => L("Which animals live in the Arctic?","¿Qué animales viven en el Ártico?"),
+    w: [["Which","Qué"],["animals","animales"],["live","viven"],["in","en"],["the","el"],["Arctic","Ártico"]], e: [1,5] },
+  { q: () => L("What is the tallest mountain in the world?","¿Cuál es la montaña más alta del mundo?"),
+    w: [["What","Cuál"],["is","es"],["the","la"],["tallest","más alta"],["mountain","montaña"],["in","del"],["the","el"],["world","mundo"]], e: [3,4,7] },
+  { q: () => L("How can I make a paper airplane fly far?","¿Cómo hago volar lejos un avión de papel?"),
+    w: [["How","Cómo"],["can","puedo"],["I","yo"],["make","hacer"],["a","un"],["paper","papel"],["airplane","avión"],["fly","volar"],["far","lejos"]], e: [5,6,7,8] },
+];
+const AOQ = [
+  { a: () => L("planets","planetas"), b: () => L("rings","anillos"), g: "n", s: () => L("You want pages that talk about planets AND have rings: fewer, more exact results.","Quieres páginas que hablen de planetas Y tengan anillos: menos resultados, más exactos.") },
+  { a: () => L("bicycle","bicicleta"), b: () => L("bike","bici"), g: "w", s: () => L("Some pages say bicycle, others say bike. You want to find either: a wider search.","Unas páginas dicen bicicleta y otras bici. Quieres encontrar cualquiera: una búsqueda más amplia.") },
+  { a: () => L("volcano","volcán"), b: () => L("ash","ceniza"), g: "n", s: () => L("You want pages about volcano ash only: narrower.","Solo quieres páginas sobre la ceniza de los volcanes: más estrecha.") },
+  { a: () => L("kitten","gatito"), b: () => L("kitty","minino"), g: "w", s: () => L("Pet pages use kitten or kitty. You want both kinds: wider.","Las páginas usan gatito o minino. Quieres las dos clases: más amplia.") },
+  { a: () => L("pizza","pizza"), b: () => L("pasta","pasta"), g: "w", s: () => L("Dinner idea: you are happy with pizza recipes or pasta recipes. Wider!","Idea de cena: te valen recetas de pizza o de pasta. ¡Más amplia!") },
+  { a: () => L("lions","leones"), b: () => L("Africa","África"), g: "n", s: () => L("You want pages about lions that also mention Africa: narrower.","Quieres páginas sobre leones que también mencionen África: más estrecha.") },
+];
+const AO_OPS = [["AND", "n"], ["OR", "w"], ["+", "n"], ["|", "w"]];
+const SITES = [
+  { n: () => L("Fresh News Blog","Blog de noticias frescas"), v: [3,2,3,4,10], c: 0x35d0ff },
+  { n: () => L("Famous Encyclopedia","Enciclopedia famosa"), v: [5,5,5,10,6], c: 0xffd34d },
+  { n: () => L("Keyword Specialist","Página especialista"), v: [10,8,8,2,1], c: 0xff5d8f },
+];
+const FACT = [() => L("Keywords","Palabras clave"), () => L("Title","Título"), () => L("Heading","Encabezado"), () => L("Popular","Popular"), () => L("Recent","Reciente")];
+const PRESETS = [
+  { n: () => L("Engine A: loves fresh pages","Buscador A: ama lo reciente"), w: [3,3,3,3,10] },
+  { n: () => L("Engine B: loves popular sites","Buscador B: ama lo popular"), w: [3,3,3,10,3] },
+  { n: () => L("Engine C: loves exact keywords","Buscador C: ama las palabras exactas"), w: [10,8,8,2,1] },
+];
+const RTASK = [
+  { s: () => L("Make the NEWEST page win: set Recent higher than every other slider.","Haz ganar a la página MÁS NUEVA: pon Reciente más alto que los demás controles."), t: 0, k: 4 },
+  { s: () => L("Make the MOST POPULAR page win: set Popular higher than every other slider.","Haz ganar a la página MÁS POPULAR: pon Popular más alto que los demás controles."), t: 1, k: 3 },
+  { s: () => L("Make the page that uses the keywords best win: set Keywords higher than every other slider.","Haz ganar a la página que mejor usa las palabras clave: pon Palabras clave más alto que los demás."), t: 2, k: 0 },
+];
+const AIS = [
+  { t: () => L("Gives you a list of webpages to open","Te da una lista de páginas web para abrir"), a: "t" },
+  { t: () => L("May read several sources and write a short summary","Puede leer varias fuentes y escribir un resumen corto"), a: "a" },
+  { t: () => L("You open the links and read the information yourself","Tú abres los enlaces y lees la información"), a: "t" },
+  { t: () => L("May give a direct answer and show links or citations","Puede dar una respuesta directa y mostrar enlaces o citas"), a: "a" },
+];
+const CLUES = [() => L("Who wrote it?","¿Quién lo escribió?"), () => L("When?","¿Cuándo?"), () => L("Web ending","Terminación web"), () => L("Evidence","Pruebas"), () => L("Ads & spelling","Anuncios y ortografía")];
+const SRC = [
+  { t: () => L("MIRACLE DIET!!! Lose 10kg in 1 day!!!","¡¡¡DIETA MILAGRO!!! ¡¡¡Pierde 10 kg en 1 día!!!"), u: "super-diet-now.com/miracle", v: "n",
+    c: [["r", () => L("No author is named.","No se nombra ningún autor.")], ["r", () => L("No date at all.","No hay ninguna fecha.")], ["r", () => L(".com: anyone can own it, and this one is selling something.",".com: cualquiera puede ser dueño, y este vende algo.")], ["r", () => L("No sources, only big claims.","Sin fuentes, solo grandes promesas.")], ["r", () => L("Flashing ads and spelling mistakes.","Anuncios parpadeantes y faltas de ortografía.")]] },
+  { t: () => L("Weather Service: why does it rain?","Servicio del tiempo: ¿por qué llueve?"), u: "weather-service.gov/rain-facts", v: "t",
+    c: [["g", () => L("Written by named weather scientists.","Escrito por científicos del tiempo con nombre.")], ["g", () => L("Updated yesterday.","Actualizado ayer.")], ["g", () => L(".gov: an official government website.",".gov: un sitio web oficial del gobierno.")], ["g", () => L("Shows data and links to its sources.","Muestra datos y enlaces a sus fuentes.")], ["g", () => L("No ads, careful spelling.","Sin anuncios, ortografía cuidada.")]] },
+  { t: () => L("My trip to the Arctic (a student's blog)","Mi viaje al Ártico (blog de un estudiante)"), u: "arctic-adventures-blog.com/trip", v: "c",
+    c: [["y", () => L("A student wrote it: a real person, but not an expert.","Lo escribió un estudiante: una persona real, pero no experta.")], ["g", () => L("Posted last month.","Publicado el mes pasado.")], ["y", () => L(".com: a personal blog, so it could be anyone.",".com: un blog personal, podría ser cualquiera.")], ["y", () => L("Real photos, but no sources for the facts.","Fotos reales, pero sin fuentes para los datos.")], ["g", () => L("Clean page, few mistakes.","Página limpia, pocos errores.")]] },
+  { t: () => L("Penguin diets: a university study","Dieta de los pingüinos: un estudio universitario"), u: "penguin-lab.edu/study", v: "t",
+    c: [["g", () => L("Dr. Lee, a penguin scientist.","La Dra. Lee, científica de pingüinos.")], ["g", () => L("Published 12 May 2025.","Publicado el 12 de mayo de 2025.")], ["g", () => L(".edu: a school or university.",".edu: un colegio o universidad.")], ["g", () => L("Lists its references and data.","Incluye sus referencias y datos.")], ["g", () => L("No ads, clear writing.","Sin anuncios, redacción clara.")]] },
+];
+const SRC_ORDER = [0, 1, 2, 3];
+const CITE = [
+  { k: () => L("Author","Autor"), v: () => "Dr. Lee", h: () => L("Who wrote it? The author comes first.","¿Quién lo escribió? El autor va primero.") },
+  { k: () => L("Title","Título"), v: () => L("Penguin Diets","Dieta de pingüinos"), h: () => L("What is the page called? Next comes the title.","¿Cómo se llama la página? Sigue el título.") },
+  { k: () => L("Website","Sitio web"), v: () => "Penguin Lab", h: () => L("Where does it live? Add the website name.","¿Dónde está? Añade el nombre del sitio web.") },
+  { k: () => L("Date","Fecha"), v: () => L("12 May 2025","12 mayo 2025"), h: () => L("When was it published? Add the date.","¿Cuándo se publicó? Añade la fecha.") },
+  { k: () => L("Link","Enlace"), v: () => "penguin-lab.edu/study", h: () => L("Last, the web address so anyone can find it again.","Por último, la dirección web para que cualquiera la encuentre otra vez.") },
+];
+const CITE_C = ["#35d0ff", "#a97bff", "#ffd34d", "#ff9a3c", "#2bf0a0"];
+
+function loadThree() {
+  if (window.THREE) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script");
+    s.src = "../../../../../../engine/vendor/three.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
+}
+
+/* =====================================================================
+   3D SEARCH HQ: only READS state each frame. Game logic never depends on it.
+   ===================================================================== */
+async function initScene(view, st, rt) {
+  try { await loadThree(); } catch (e) { return null; }
+  const THREE = window.THREE; let gl = null;
+  try { const c = document.createElement("canvas"); gl = c.getContext("webgl2") || c.getContext("webgl"); } catch (e) {}
+  if (!gl) return null;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: /[?&]keep/.test(location.search) });
+  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.5), 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  view.prepend(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1430); scene.fog = new THREE.FogExp2(0x0b1430, 0.014);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+  const C = h => new THREE.Color(h).convertSRGBToLinear();
+  const M = (hex, o) => new THREE.MeshStandardMaterial(Object.assign({ color: C(hex), roughness: .5, metalness: .15 }, o || {}));
+  const E = (hex, k = 1) => M(hex, { emissive: C(hex), emissiveIntensity: k, roughness: .4 });
+  const bx = (w, h, d, hex, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || M(hex)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+  const cy = (r, h, hex, x, y, z, mat, seg = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat || M(hex)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  try { /* studio reflections */
+    const es = new THREE.Scene(); es.background = new THREE.Color(0x14203f);
+    [[0,9,0,16,.5,16,0xffffff,1.5],[-14,4,2,.5,7,12,0x58b8ff,2],[14,4,2,.5,7,12,0xffa6e0,1.6]].forEach(p => { const m = new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]), new THREE.MeshBasicMaterial({ color: new THREE.Color(p[6]).multiplyScalar(p[7]) })); m.position.set(p[0],p[1],p[2]); es.add(m); });
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .04).texture; pm.dispose(); } catch (e) {}
+  scene.add(new THREE.HemisphereLight(0xaac8ff, 0x1a2244, .75));
+  const sun = new THREE.DirectionalLight(0xfff0dd, 1.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 }); sun.shadow.bias = -.0006; scene.add(sun, sun.target);
+
+  /* ---- label sprites (canvas text, redrawn on demand) ---- */
+  const FONT = "system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif";
+  function drawLabel(sp, txt, o = {}) { const { cv, o: base } = sp.userData, p = Object.assign({}, base, o), g = cv.getContext("2d");
+    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = p.bg || "rgba(8,14,30,.88)"; g.beginPath();
+    g.roundRect ? g.roundRect(4, 4, cv.width - 8, cv.height - 8, 24) : g.rect(4, 4, cv.width - 8, cv.height - 8); g.fill();
+    g.lineWidth = 5; g.strokeStyle = p.stroke || "#35d0ff"; g.stroke(); g.fillStyle = p.fg || "#fff"; g.font = `900 ${p.fs || 46}px ${FONT}`;
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, cv.width / 2, cv.height / 2 + 3); sp.material.map.needsUpdate = true; sp.userData.txt = txt; sp.userData.stroke = p.stroke; }
+  function label(txt, o = {}) { const cv = document.createElement("canvas"); cv.width = o.w || 320; cv.height = o.h || 112;
+    const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.userData = { cv, o }; sp.scale.set(o.sx || 3.2, (o.sx || 3.2) * cv.height / cv.width, 1); sp.renderOrder = 20; drawLabel(sp, txt); return sp; }
+  const setL = (sp, txt, o) => { if (sp.userData.txt !== txt || (o && o.stroke !== sp.userData.stroke)) drawLabel(sp, txt, o); };
+  const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+  const beam = (a, b, hex, r = .06, op = .8) => { const v = new THREE.Vector3(b[0]-a[0], b[1]-a[1], b[2]-a[2]), len = v.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), new THREE.MeshBasicMaterial({ color: C(hex), transparent: true, opacity: op }));
+    m.position.set((a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); return m; };
+
+  /* ---- ground, platforms, skyline, motes ---- */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 140), M(0x0e1a38, { roughness: .95, metalness: 0 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const winTex = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d"); g.fillStyle = "#101a36"; g.fillRect(0, 0, 64, 128);
+    const r = mulberry(7); for (let y = 6; y < 124; y += 12) for (let x = 6; x < 60; x += 12) { g.fillStyle = r() > .55 ? (r() > .5 ? "#ffd98a" : "#7fd6ff") : "#17223f"; g.fillRect(x, y, 6, 7); }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+  const rings = [], COLS = [0x35d0ff, 0xff9a3c, 0xa97bff, 0xff5d8f, 0x2bf0a0];
+  Object.entries(STX).forEach(([k, x0], i) => {
+    const pad = cy(15, .5, 0x142350, x0, -.2, 0, M(0x142350, { roughness: .8 })); scene.add(pad);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(15, .12, 8, 96), E(COLS[i], 1.6)); ring.rotation.x = Math.PI / 2; ring.position.set(x0, .08, 0); scene.add(ring); rings.push(ring);
+    const r = mulberry(11 + i);
+    for (let j = 0; j < 14; j++) { const w = 2.4 + r() * 2.4, h = 7 + r() * 12;
+      const mat = new THREE.MeshStandardMaterial({ color: C(0x2a3a6a), emissive: C(0xffffff), emissiveMap: winTex, emissiveIntensity: .5, roughness: .8 });
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat); b.position.set(x0 + (j - 6.5) * 6.2 + r() * 2, h / 2 - .2, -26 - r() * 8); scene.add(b); }
+  });
+  const MOTES = 260, mp = new Float32Array(MOTES * 3), mseed = mulberry(3);
+  for (let i = 0; i < MOTES; i++) { mp[i*3] = mseed() * 190 - 20; mp[i*3+1] = 1 + mseed() * 14; mp[i*3+2] = mseed() * 40 - 20; }
+  const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute("position", new THREE.BufferAttribute(mp, 3));
+  const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ color: 0x8fd0ff, size: .14, transparent: true, opacity: .7 })); motes.frustumCulled = false; scene.add(motes);
+  const N = 360, pPos = new Float32Array(N * 3).fill(-50), pCol = new Float32Array(N * 3), pVel = new Float32Array(N * 3), pLife = new Float32Array(N); let pi = 0;
+  const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
+  const pPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: .3, vertexColors: true, transparent: true, opacity: .95, depthWrite: false })); pPts.frustumCulled = false; scene.add(pPts);
+  const emit = (x, y, z, hex, n, spread = 5) => { const c = C(hex); for (let k = 0; k < n; k++) { const i = pi++ % N; pPos.set([x, y, z], i*3); pCol.set([c.r, c.g, c.b], i*3);
+    pVel.set([(Math.random()-.5)*spread, Math.random()*spread*.9+1, (Math.random()-.5)*spread], i*3); pLife[i] = 1; } };
+  const FOCUS = { crawl:[STX.crawl,3,0], kw:[STX.kw,4,0], ao:[STX.ao,3.4,0], rank:[STX.rank,3,0], src:[STX.src,4,-5] };
+
+  /* ================= station 1: CRAWL (spider, page web, index shelf) ================= */
+  const stA = new THREE.Group(); stA.position.x = STX.crawl; scene.add(stA);
+  const nodes = PAGES.map((pg, i) => { const g = new THREE.Group(); g.position.set(pg.p[0], 0, pg.p[2]);
+    const body = bx(2.8, 1.9, .3, 0x1d3566, 0, 1.5, 0, E(0x1d3566, .4)); g.add(body);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.5), new THREE.MeshBasicMaterial({ color: C(0x35d0ff), transparent: true, opacity: .35 })); face.position.set(0, 1.5, .17); g.add(face);
+    g.add(bx(.3, 1.1, .3, 0x26324f, 0, .55, 0));
+    const lb = label(pg.n(), { sx: 4.2, stroke: pg.orphan ? "#ff5468" : "#35d0ff", fs: 44 }); lb.position.set(0, 3.4, 0); g.add(lb);
+    stA.add(g); return { g, body, face, lb, base: 0, y: 0 }; });
+  PAGES.forEach((pg, i) => pg.l.forEach(j => { if (j > i) { const a = PAGES[i].p, b = PAGES[j].p; stA.add(beam([a[0], 1.4, a[2]], [b[0], 1.4, b[2]], 0x7fd6ff, .05, .55)); } }));
+  const spider = new THREE.Group(); spider.scale.setScalar(1.8); stA.add(spider); const legs = [];
+  const sb = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 14), E(0x7a3cff, .5)); sb.scale.set(1, .75, 1.2); sb.castShadow = true; spider.add(sb);
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(.34, 16, 12), E(0xa97bff, .5)); sh.position.z = .75; spider.add(sh);
+  [-1, 1].forEach(s => { const eye = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 8), E(0xffffff, 1.5)); eye.position.set(s * .15, .1, 1.04); spider.add(eye); });
+  for (let k = 0; k < 8; k++) { const lg = new THREE.Group(), side = k < 4 ? -1 : 1, idx = k % 4; lg.rotation.y = side * (.5 + idx * .45) + (side < 0 ? Math.PI : 0) * 0 + Math.PI / 2 * side * -0;
+    const seg = cy(.05, 1.3, 0x1b1236, side * .65, 0, 0, M(0x1b1236)); seg.rotation.z = side * 1.1; lg.add(seg); lg.position.z = (idx - 1.5) * .3; lg.rotation.y = (idx - 1.5) * .35 * side; spider.add(lg); legs.push(lg); }
+  const sring = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 8, 48), new THREE.MeshBasicMaterial({ color: C(0x2bf0a0), transparent: true, opacity: 0 })); sring.rotation.x = Math.PI / 2; stA.add(sring);
+  const shelf = new THREE.Group(); shelf.position.set(15, 0, -1); stA.add(shelf);
+  const shelfMat = M(0x3a2a6a, { emissive: C(0xa97bff), emissiveIntensity: .1 });
+  shelf.add(bx(3.4, 4.2, 1.2, 0, 0, 2.1, 0, shelfMat)); [0, 1].forEach(r => shelf.add(bx(3.1, .12, 1.3, 0x7a5cff, 0, 1.4 + r * 1.4, 0, E(0x7a5cff, .5))));
+  const books = PAGES.slice(0, 6).map((pg, i) => { const b = bx(.7, 1.1, .9, 0, -.95 + (i % 3) * 1.0, 1.35 + Math.floor(i / 3) * 1.4 + .15, .25, E([0x35d0ff,0xff9a3c,0x2bf0a0,0xff5d8f,0xffd34d,0xa97bff][i], .8)); b.visible = false; shelf.add(b); return b; });
+  const lblIdx = label("INDEX 📚", { sx: 3, stroke: "#a97bff" }); lblIdx.position.set(0, 5.1, 0); shelf.add(lblIdx);
+  const orbQ = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 14), E(0xffd34d, 1.6)); orbQ.visible = false; stA.add(orbQ);
+  const lblQ = label("🔍 pandas", { sx: 3.2, stroke: "#ffd34d", fs: 40 }); lblQ.position.y = 1.2; orbQ.add(lblQ);
+  const SP = i => PAGES[i].p;
+
+  /* ================= station 2: KEYWORDS (search bar + 24 result cards) ================= */
+  const stB = new THREE.Group(); stB.position.x = STX.kw; scene.add(stB);
+  const bar = bx(11, 1.1, .6, 0x14305e, 0, 1, 6, E(0x14305e, .5)); stB.add(bar);
+  const lblBar = label("🔍", { sx: 10, w: 960, h: 120, stroke: "#ff9a3c", fs: 52 }); lblBar.position.set(0, 1.1, 6.4); stB.add(lblBar);
+  const cards = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const m = bx(1.7, 1.1, .2, 0x1b2846, (c - 2.5) * 2.1, 1.3 + r * 1.45, -2, E(0x1b2846, .15)); m.userData = { s: 0, sc: 1, k: r * 6 + c }; stB.add(m); cards.push(m); }
+  const lblCnt = label("…", { sx: 6, w: 640, h: 112, stroke: "#ffd34d", fs: 46 }); lblCnt.position.set(0, 8.4, -2); stB.add(lblCnt);
+  const KCOL = [0x1b2846, 0x2bf0a0, 0xff9a3c, 0xff5468];
+
+  /* ================= station 3: AND / OR venn ================= */
+  const stC = new THREE.Group(); stC.position.x = STX.ao; scene.add(stC);
+  const sphA = new THREE.Mesh(new THREE.SphereGeometry(3.4, 32, 20), new THREE.MeshStandardMaterial({ color: C(0x35d0ff), emissive: C(0x35d0ff), emissiveIntensity: .35, transparent: true, opacity: .2, roughness: .1, depthWrite: false })); sphA.position.set(-2, 3.6, 0); stC.add(sphA);
+  const sphB = new THREE.Mesh(new THREE.SphereGeometry(3.4, 32, 20), new THREE.MeshStandardMaterial({ color: C(0xff9a3c), emissive: C(0xff9a3c), emissiveIntensity: .35, transparent: true, opacity: .2, roughness: .1, depthWrite: false })); sphB.position.set(2, 3.6, 0); stC.add(sphB);
+  const lblA = label("A", { sx: 3.4, stroke: "#35d0ff", fs: 48 }); lblA.position.set(-4.4, 7.7, 0); stC.add(lblA);
+  const lblB = label("B", { sx: 3.4, stroke: "#ff9a3c", fs: 48 }); lblB.position.set(4.4, 7.7, 0); stC.add(lblB);
+  const lblOp = label("A AND B", { sx: 7.5, w: 760, h: 112, stroke: "#2bf0a0", fs: 50 }); lblOp.position.set(0, 9.9, 0); stC.add(lblOp);
+  const lblCt = label("", { sx: 4.6, w: 460, h: 96, stroke: "#ffd34d", fs: 46 }); lblCt.position.set(0, 7.6, 0.5); stC.add(lblCt);
+  const dots = []; const dr = mulberry(21);
+  for (let k = 0; k < 12; k++) { const grp = k < 4 ? "A" : k < 8 ? "B" : "X", i = k % 4;
+    const x = grp === "A" ? -3.6 + (dr() - .5) * .9 : grp === "B" ? 3.6 + (dr() - .5) * .9 : (dr() - .5) * .8;
+    const d = bx(.62, .8, .1, 0, x, 2.1 + i * .95, (dr() - .5) * 1.6, E(0xdfe8ff, .2)); d.userData = { grp, s: 0 }; stC.add(d); dots.push(d); }
+
+  /* ================= station 4: RANK towers ================= */
+  const stD = new THREE.Group(); stD.position.x = STX.rank; scene.add(stD);
+  const towers = SITES.map((s, i) => { const x = (i - 1) * 6.4, g = new THREE.Group(); g.position.set(x, 0, 0); stD.add(g);
+    g.add(cy(2.4, .5, 0x142350, 0, .05, 0, M(0x142350)));
+    const t = cy(1.5, 1, 0, 0, .5, 0, E(s.c, .55), 40); g.add(t);
+    const name = label(clip(s.n(), 20), { sx: 5, w: 540, h: 100, stroke: "#" + s.c.toString(16).padStart(6, "0"), fs: 40 }); g.add(name);
+    const rk = label("#1", { sx: 2, w: 200, h: 100, stroke: "#ffd34d", fs: 56 }); g.add(rk);
+    return { g, t, name, rk, h: 1 }; });
+  const crown = new THREE.Mesh(new THREE.TorusGeometry(.9, .12, 8, 32), E(0xffd34d, 1.6)); crown.rotation.x = Math.PI / 2; stD.add(crown);
+
+  /* ================= station 5: SOURCE DETECTIVE (evidence wall) ================= */
+  const stE = new THREE.Group(); stE.position.x = STX.src; scene.add(stE);
+  stE.add(bx(15, 7.4, .4, 0x14264f, 0, 4.2, -6.2, E(0x14264f, .35)));
+  const lblPg = label("…", { sx: 13, w: 1280, h: 150, stroke: "#35d0ff", fs: 50 }); lblPg.position.set(0, 6.4, -5.9); stE.add(lblPg);
+  const lblUrl = label("", { sx: 9, w: 900, h: 90, stroke: "#2bf0a0", fs: 40 }); lblUrl.position.set(0, 4.6, -5.9); stE.add(lblUrl);
+  const lamps = [], lampLb = []; for (let i = 0; i < 5; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 14), E(0x3a5086, .4)); l.position.set((i - 2) * 2.7, 2.6, -5.5); stE.add(l); lamps.push(l);
+    const lb = label("?", { sx: 1.6, w: 160, h: 100, stroke: "#8fa7d8", fs: 54 }); lb.position.set((i - 2) * 2.7, 1.2, -5.5); stE.add(lb); lampLb.push(lb); }
+  const stamp = label("", { sx: 7, w: 640, h: 190, stroke: "#2bf0a0", fs: 78 }); stamp.visible = false; stE.add(stamp);
+  const mag = new THREE.Group(); mag.add(new THREE.Mesh(new THREE.TorusGeometry(.9, .13, 10, 32), E(0xffd34d, 1))); const mh = cy(.11, 1.4, 0, .64, -.64, 0, E(0xffd34d, .8)); mh.rotation.z = Math.PI / 4; mag.add(mh); stE.add(mag);
+  const scroll = bx(7.6, 3.4, .12, 0xf2e8c8, 11, 2.4, 1, M(0xf2e8c8, { roughness: .9, metalness: 0 })); stE.add(scroll);
+  const lblScr = label("", { sx: 7.2, w: 720, h: 320, stroke: "rgba(0,0,0,0)", bg: "rgba(0,0,0,0)", fg: "#2a2214", fs: 34 }); lblScr.position.set(11, 2.4, 1.2); stE.add(lblScr);
+
+  /* ---- camera ---- */
+  const cam = { t: new THREE.Vector3(0, 2, 0), az: .3, pol: .5, d: 20 }, drag = { az: 0, pol: 0 }; let aspectBoost = 1, station = "crawl";
+  const PRE = { crawl:[6,2.2,0,.2,.5,22], kw:[0,3.6,2,.2,.38,21], ao:[0,5,0,.1,.3,19], rank:[0,3.2,0,.2,.38,24], src:[4,3.6,-1,.15,.34,23] };
+  const cv = renderer.domElement; let dr0 = null;
+  cv.addEventListener("pointerdown", e => { dr0 = { x: e.clientX, y: e.clientY, az: drag.az, pol: drag.pol }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", e => { if (!dr0) return; drag.az = Math.max(-1.2, Math.min(1.2, dr0.az - (e.clientX - dr0.x) * .006)); drag.pol = Math.max(-.35, Math.min(.5, dr0.pol + (e.clientY - dr0.y) * .004)); });
+  const endDrag = () => { dr0 = null; cv.style.cursor = "grab"; }; cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("dblclick", () => { drag.az = 0; drag.pol = 0; });
+  const resize = () => { const w = view.clientWidth, h = view.clientHeight; if (w < 2 || h < 2) return; renderer.setSize(w, h, false); cv.style.width = "100%"; cv.style.height = "100%"; camera.aspect = w / h; aspectBoost = Math.max(1, 1.3 / camera.aspect); camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(view); resize();
+
+  let last = now(); const api = { goto(id) { station = id; drag.az = 0; drag.pol = 0; } };
+  const shakeOf = t0 => { const u = now() - t0; return u < .5 && !reduced() ? Math.sin(u * 50) * .35 * (1 - u / .5) : 0; };
+  let lw = 0, lh = 0;
+  const frame = () => { requestAnimationFrame(frame); if (view.clientWidth !== lw || view.clientHeight !== lh) { lw = view.clientWidth; lh = view.clientHeight; resize(); }
+    const tN = now(), dt = Math.min(.05, tN - last); last = tN; const calm = reduced();
+    rings.forEach(r => r.rotation.z += dt * .15); motes.rotation.y = Math.sin(tN * .05) * .02;
+
+    /* A: crawl */
+    const cr = st.cr, R = rt.cr; let sp = SP(cr.at), u = 1;
+    if (R && R.t0) { u = Math.min(1, (tN - R.t0) / 1.1); const a = SP(R.from), b = SP(R.to), e = sm(u); sp = [lerp(a[0], b[0], e), 0, lerp(a[2], b[2], e)]; if (u >= 1 && !R.fx) { R.fx = 1; emit(STX.crawl + b[0], 2, b[2], 0x2bf0a0, 30, 6); } if (u < 1 && Math.random() < .5) emit(STX.crawl + sp[0], 1, sp[2], 0xa97bff, 1, 1); }
+    spider.position.set(sp[0], .75 + (u < 1 ? Math.sin(u * Math.PI) * .8 : Math.sin(tN * 2) * .06), sp[2]);
+    if (R && R.t0 && u < 1) { const a = SP(R.from), b = SP(R.to); spider.rotation.y = Math.atan2(b[0] - a[0], b[2] - a[2]); }
+    legs.forEach((l, i) => l.rotation.x = Math.sin(tN * (u < 1 ? 14 : 2) + i) * (u < 1 ? .35 : .08));
+    const fx3 = rt.cfx && rt.cfx.n === 3 ? tN - rt.cfx.t0 : 99, matched = cr.step > 3 || (cr.step === 3 && fx3 > 1.8), sorted = cr.step >= 4, fxn = rt.cfx;
+    nodes.forEach((nd, i) => { const pg = PAGES[i], seen = cr.seen.includes(i), isM = matched && (i === 2 || i === 0), tgt = sorted ? (i === 2 ? 2.6 : i === 0 ? 1.2 : 0) : 0;
+      nd.y += (tgt - nd.y) * Math.min(1, dt * 4); nd.g.position.y = nd.y; nd.g.rotation.y = Math.sin(tN * .6 + i) * .04;
+      const col = isM ? 0xffd34d : seen ? 0x2bf0a0 : pg.orphan ? 0x6a2a3a : 0x1d3566; nd.body.material.emissive.set(C(col)); nd.body.material.emissiveIntensity = isM ? 1 : seen ? .7 : .3;
+      nd.face.material.color.set(C(isM ? 0xffd34d : seen ? 0x2bf0a0 : 0x35d0ff)); nd.face.material.opacity = seen ? .55 : .3;
+      setL(nd.lb, (sorted && i === 2 ? "#1 " : sorted && i === 0 ? "#2 " : "") + pg.n(), { stroke: isM ? "#ffd34d" : seen ? "#2bf0a0" : pg.orphan ? "#ff5468" : "#35d0ff" }); });
+    nodes[6].g.position.x = PAGES[6].p[0] + shakeOf(rt.poke || -9);
+    books.forEach((b, i) => { const on = cr.seen.includes(i); if (on && !b.visible) { b.visible = true; b.userData.t0 = tN; } if (b.visible) { const k = sm((tN - b.userData.t0) / .6); b.scale.setScalar(.2 + .8 * k); b.position.y = b.position.y; } });
+    shelfMat.emissiveIntensity = .1 + (fxn && fxn.n === 2 ? Math.max(0, 1 - (tN - fxn.t0) / 1.5) * 1.2 : 0);
+    if (fxn && fxn.n === 1) { const k = (tN - fxn.t0) / 1.2; sring.position.set(sp[0], .15, sp[2]); sring.scale.setScalar(1 + k * 8); sring.material.opacity = Math.max(0, .9 - k); } else sring.material.opacity = 0;
+    orbQ.visible = false; if (fxn && fxn.n === 3) { const k = (tN - fxn.t0) / 1.8; if (k < 1) { orbQ.visible = true; const e = sm(k); orbQ.position.set(lerp(-11, 15, e), 3 + Math.sin(e * Math.PI) * 2, lerp(7, -1, e)); if (Math.random() < .6) emit(STX.crawl + orbQ.position.x, orbQ.position.y, orbQ.position.z, 0xffd34d, 1, 1); } else if (!fxn.fx) { fxn.fx = 1; emit(STX.crawl + 3, 3, -3.5, 0xffd34d, 40, 7); } }
+    if (fxn && fxn.n === 4 && !fxn.fx) { fxn.fx = 1; emit(STX.crawl + 3, 3, -3.5, 0x2bf0a0, 50, 8); }
+
+    /* B: keywords */
+    const K = rt.kw; setL(lblBar, K.sel.length ? "🔍 " + clip(K.sel.join(" "), 40) : "🔍 …", { stroke: K.state === 1 ? "#2bf0a0" : K.state ? "#ff9a3c" : "#ff9a3c" }); setL(lblCnt, K.count || "…", { stroke: K.state === 1 ? "#2bf0a0" : "#ffd34d" });
+    cards.forEach((c, i) => { const tgt = K.cards[i] | 0; if (c.userData.s !== tgt) { c.userData.s = tgt; c.userData.t0 = tN; }
+      const k = sm((tN - (c.userData.t0 || -9)) / .5); c.scale.y = c.scale.x = 1 + (tgt ? .1 * k : 0); c.position.z = -2 + (tgt === 1 ? .8 * k : 0);
+      c.material.emissive.set(C(KCOL[tgt])); c.material.emissiveIntensity = tgt ? .5 + .4 * Math.sin(tN * 3 + i) * (tgt === 1 ? 1 : .3) : .15; c.material.color.set(C(KCOL[tgt])); });
+    if (K.burst) { emit(STX.kw, 4, 0, K.burst, 40, 8); K.burst = 0; }
+    bar.position.x = K.bad ? shakeOf(K.bad) : 0;
+
+    /* C: AND / OR */
+    const A = rt.ao; setL(lblA, A.a || "A"); setL(lblB, A.b || "B"); setL(lblOp, A.a ? `${A.a} ${A.op || "?"} ${A.b}` : "A AND B", { stroke: A.ok ? "#2bf0a0" : A.op ? "#ff9a3c" : "#2bf0a0" }); setL(lblCt, A.count || "");
+    const wide = A.op === "OR" || A.op === "|", narrow = A.op === "AND" || A.op === "+", pulse = A.t0 ? Math.max(0, 1 - (tN - A.t0) / .8) : 0;
+    sphA.scale.setScalar(1 + (wide || narrow ? .04 * pulse : 0) + .01 * Math.sin(tN * 1.3)); sphB.scale.setScalar(1 + (wide || narrow ? .04 * pulse : 0) + .01 * Math.cos(tN * 1.3));
+    sphA.material.opacity = narrow ? .08 : .2; sphB.material.opacity = narrow ? .08 : .2;
+    dots.forEach((d, i) => { const lit = wide ? true : narrow ? d.userData.grp === "X" : false, tgt = lit ? 1 : 0; d.userData.s += (tgt - d.userData.s) * Math.min(1, dt * 6);
+      d.material.emissiveIntensity = .15 + d.userData.s * 1.3; d.material.emissive.set(C(lit ? (d.userData.grp === "X" ? 0x2bf0a0 : 0xffd34d) : 0xdfe8ff)); d.scale.setScalar(1 + d.userData.s * .25 + (lit ? .08 * Math.sin(tN * 3 + i) : 0)); d.rotation.y = Math.sin(tN + i) * .3; });
+    if (A.burst) { emit(STX.ao, 3.5, 0, A.burst, 40, 8); A.burst = 0; }
+
+    /* D: rank */
+    const W = rt.rk.w, sc = SITES.map(s => s.v.reduce((a, v, i) => a + v * W[i], 0)), sw = W.reduce((a, b) => a + b, 0), order = sc.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]);
+    towers.forEach((tw, i) => { const th = sw ? 1 + 6 * sc[i] / (10 * sw) : 1, rankN = order.findIndex(o => o[1] === i) + 1; tw.h += (th - tw.h) * Math.min(1, dt * 5);
+      tw.t.scale.y = tw.h; tw.t.position.y = .25 + tw.h / 2; tw.name.position.y = tw.h + 1.3; tw.rk.position.y = tw.h + 2.7; setL(tw.rk, "#" + rankN, { stroke: rankN === 1 ? "#ffd34d" : "#8fa7d8" });
+      tw.t.material.emissiveIntensity = rankN === 1 ? 1.1 : .45; });
+    const top = order[0][1]; crown.position.set(towers[top].g.position.x, towers[top].h + .6 + Math.sin(tN * 3) * .15, 0); crown.rotation.z += dt * 2;
+    if (rt.rk.burst) { emit(STX.rank + towers[top].g.position.x, towers[top].h + 1, 0, 0xffd34d, 45, 8); rt.rk.burst = 0; }
+
+    /* E: source detective */
+    const S = rt.sr, pg = S.page != null ? SRC[S.page] : null;
+    setL(lblPg, pg ? clip(pg.t(), 42) : "…"); setL(lblUrl, pg ? "🌐 " + pg.u : "");
+    lamps.forEach((l, i) => { const c = S.clues[i], hex = c === "g" ? 0x2bf0a0 : c === "y" ? 0xffc233 : c === "r" ? 0xff5468 : 0x3a5086; l.material.color.set(C(hex)); l.material.emissive.set(C(hex)); l.material.emissiveIntensity = c ? 1.3 : .3;
+      setL(lampLb[i], c === "g" ? "✔" : c === "y" ? "!" : c === "r" ? "✖" : "?", { stroke: c === "g" ? "#2bf0a0" : c === "y" ? "#ffc233" : c === "r" ? "#ff5468" : "#8fa7d8" }); });
+    mag.position.set(Math.sin(tN * .8) * 6, 3.4 + Math.sin(tN * 1.4) * .5, -5.2); mag.rotation.z = Math.sin(tN * 1.1) * .4;
+    if (S.v) { const k = (tN - S.v.t0) / .6; stamp.visible = true; setL(stamp, S.v.txt, { stroke: S.v.ok ? "#2bf0a0" : "#ff5468" }); stamp.position.set(0, 4 + Math.max(0, (1 - sm(k)) * 6), -5.2); stamp.material.rotation = -.18;
+      if (k > .5 && !S.v.fx) { S.v.fx = 1; emit(STX.src, 4, -5, S.v.ok ? 0x2bf0a0 : 0xff5468, 40, 8); } } else stamp.visible = false;
+    scroll.visible = lblScr.visible = st.sr.i >= SRC_ORDER.length; setL(lblScr, S.cite ? S.cite : "…");
+    if (rt.burst) { rt.burst.forEach(b => { const f = FOCUS[b[0]]; emit(f[0], f[1], f[2], b[1], b[2], 8); }); rt.burst = null; }
+    for (let i = 0; i < N; i++) { if (pLife[i] <= 0) continue; pLife[i] -= dt * 1.1; pVel[i*3+1] -= 7 * dt; pPos[i*3] += pVel[i*3] * dt; pPos[i*3+1] += pVel[i*3+1] * dt; pPos[i*3+2] += pVel[i*3+2] * dt; if (pLife[i] <= 0) pPos[i*3+1] = -50; }
+    pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+    /* camera */
+    const pr = PRE[station], x0 = STX[station], ek = Math.min(1, dt * 3);
+    cam.t.lerp(new THREE.Vector3(x0 + pr[0], pr[1], pr[2]), ek); cam.az += (pr[3] + drag.az + (calm ? 0 : Math.sin(tN * .25) * .05) - cam.az) * ek; cam.pol += (pr[4] + drag.pol - cam.pol) * ek; if (!(aspectBoost >= 1)) aspectBoost = 1; if (!(cam.d > 0)) cam.d = pr[5]; cam.d += (pr[5] * aspectBoost - cam.d) * ek;
+    camera.position.set(cam.t.x + cam.d * Math.sin(cam.az) * Math.cos(cam.pol), cam.t.y + cam.d * Math.sin(cam.pol), cam.t.z + cam.d * Math.cos(cam.az) * Math.cos(cam.pol)); camera.lookAt(cam.t);
+    sun.position.set(cam.t.x + 9, 18, 10); sun.target.position.set(cam.t.x, 0, 0);
+    renderer.render(scene, camera); };
+  requestAnimationFrame(frame);
+  return api;
+}
+
+/* =====================================================================
+   GAME LOGIC + HUD
+   ===================================================================== */
+function mkSim(host, api) {
+  const st = api.state;
+  st.tab ??= "crawl"; st.coach ??= {}; st.explored ??= {}; st.xp ??= 0;
+  st.cr ??= { at: 0, seen: [0], poked: false, step: 0, rec: 0 }; st.kw ??= { i: 0 }; st.ao ??= { i: 0 }; st.rk ??= { i: 0, ai: [], pre: [] }; st.sr ??= { i: 0, cite: 0 };
+  const rec = (station, task, result, tries = 0) => { if (api.sim) api.sim.recordTrial({ station, task, result, tries }); };
+  const rt = { burst: null, cr: null, cfx: null, poke: 0, busy: false, tries: { steps: 0, kw: 0, ao: 0, rk: 0, sr: 0, ai: 0, cite: 0, links: 0 },
+    kw: { sel: [], cards: new Array(24).fill(0), count: "", state: 0, burst: 0, bad: 0 }, ao: { a: "", b: "", op: null, count: "", ok: false, t0: 0, burst: 0 },
+    rk: { w: [5,5,5,5,5], burst: 0 }, sr: { page: null, clues: {}, v: null, cite: "" } };
+  const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim(); return n.firstElementChild; };
+  const root = $(`<div class="simonly"></div>`);
+  const TAB = [
+    { id:"crawl", c:"#a97bff", n:L("Crawl","Rastreo"), ico:"🕷️", key:"crawl" }, { id:"kw", c:"#ff9a3c", n:L("Keywords","Palabras clave"), ico:"✂️", key:"kw" },
+    { id:"ao", c:"#35d0ff", n:"AND / OR", ico:"🔗", key:"andor" }, { id:"rank", c:"#ff5d8f", n:L("Rank","Clasificar"), ico:"🏆", key:"rank" },
+    { id:"src", c:"#2bf0a0", n:L("Sources","Fuentes"), ico:"🕵️", key:"source" } ];
+  const top = $(`<div class="ar-top"><div class="ar-rank"><div class="ar-rank__badge">1</div><div><div class="ar-rank__name"></div><div class="ar-xpbar"><i></i></div><div class="ar-xp"></div></div></div><div class="ar-miss" aria-live="polite"></div></div>`);
+  const view = $(`<div class="ar-view"><div class="ar-hint">${L("Drag to look around","Arrastra para mirar")}</div><div class="ar-msg" role="status"></div></div>`);
+  const msgEl = view.querySelector(".ar-msg"), stationsEl = $(`<div class="ar-stations" role="tablist"></div>`), dock = $(`<div class="ar-dock"></div>`);
+  const coachEl = $(`<div class="coach"></div>`), bonusEl = $(`<div class="bonus"></div>`); root.append(top, view, coachEl, stationsEl, dock, bonusEl);
+  const say = (t, k = "") => { msgEl.className = "ar-msg " + k; msgEl.textContent = t; };
+  const pop = text => { const p = $(`<div class="ar-pop">${text}</div>`); view.append(p); setTimeout(() => p.remove(), 1150); };
+  const rankOf = xp => { let r = 0; RANKS.forEach((x, i) => { if (xp >= x[0]) r = i; }); return r; };
+  const CLUE_LINES = [() => L("Clue 1 of 5: Pixel was last seen on a web page nobody could find.","Pista 1 de 5: Pixel se vio por última vez en una página web que nadie encontraba."), () => L("Clue 2 of 5: a note says Pixel is looking for 'Arctic animals'.","Pista 2 de 5: una nota dice que Pixel busca 'animales Ártico'."), () => L("Clue 3 of 5: the trail needs pages with BOTH lions AND Africa.","Pista 3 de 5: el rastro necesita páginas con leones Y África."), () => L("Clue 4 of 5: the best-ranked page points to the old library.","Pista 4 de 5: la página mejor clasificada apunta a la vieja biblioteca."), () => L("Clue 5 of 5: a trusted source says Pixel is safe at school!","Pista 5 de 5: ¡una fuente fiable dice que Pixel está a salvo en el colegio!")];
+  function renderTop() { const r = rankOf(st.xp), lo = RANKS[r][0], hi = RANKS[r+1] ? RANKS[r+1][0] : lo + 60;
+    top.querySelector(".ar-rank__badge").textContent = r + 1; top.querySelector(".ar-rank__name").textContent = RANKS[r][1];
+    top.querySelector(".ar-xpbar i").style.width = Math.min(100, (st.xp - lo) / (hi - lo) * 100) + "%";
+    top.querySelector(".ar-xp").textContent = `${st.xp} XP` + (RANKS[r+1] ? ` · ${L("next rank at","siguiente rango en")} ${hi}` : ` · ${L("MAX RANK","RANGO MÁXIMO")}`);
+    top.querySelector(".ar-miss").innerHTML = TAB.map(t => `<span class="ar-m ${st.explored[t.key] ? "done" : ""}">${t.ico} ${t.n}</span>`).join(""); }
+  function gain(n) { const before = rankOf(st.xp); st.xp += n; pop(`+${n} XP`); renderTop(); api.save();
+    if (rankOf(st.xp) > before) setTimeout(() => { pop(`${L("RANK UP","SUBES DE RANGO")}: ${RANKS[rankOf(st.xp)][1]}!`); rt.burst = TAB.map(t => [t.id, 0xffd34d, 25]); }, 500); }
+  function mark(k) { if (st.explored[k]) return; st.explored[k] = true; gain(30); renderTop();
+    const n = TAB.filter(t => st.explored[t.key]).length; setTimeout(() => say(CLUE_LINES[n - 1](), "good"), 600);
+    if (TAB.every(t => st.explored[t.key]) && !view.querySelector(".ar-banner")) {
+      const b = $(`<div class="ar-banner"><div><h3>${L("PIXEL FOUND!","¡PIXEL ENCONTRADO!")}</h3><p>${L("You searched like a real detective and Pixel is home. Try the bonus round, then explain and apply what you found!","¡Buscaste como un detective de verdad y Pixel está en casa! Prueba la ronda bonus y luego explica y aplica lo que descubriste.")}</p><button class="ar-go" style="--c:#2bf0a0">${L("Go to the bonus round","Ir a la ronda bonus")}</button></div></div>`);
+      b.querySelector("button").addEventListener("click", () => { b.remove(); bonusEl.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); });
+      view.append(b); rt.burst = TAB.map(t => [t.id, 0x2bf0a0, 50]); } }
+  const dots = (n, i, done) => `<div class="c6-dots">${Array.from({ length: n }, (_, k) => `<i class="${k < i || done ? "on" : ""} ${k === i && !done ? "now" : ""}"></i>`).join("")}</div>`;
+  const shake = el => { el.classList.remove("shk"); void el.offsetWidth; el.classList.add("shk"); };
+  const panels = {}; let scene3d = null;
+  TAB.forEach(t => { const b = $(`<button class="ar-st" role="tab" style="--c:${t.c}"><span aria-hidden="true">${t.ico}</span><span>${t.n}</span></button>`); b.dataset.id = t.id; b.addEventListener("click", () => select(t.id)); stationsEl.append(b);
+    const p = $(`<div class="ar-panel" role="tabpanel" style="--c:${t.c}"></div>`); panels[t.id] = p; dock.append(p); });
+  function select(id) { st.tab = id; api.save(); stationsEl.querySelectorAll(".ar-st").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+    Object.entries(panels).forEach(([k, p]) => p.hidden = k !== id); scene3d?.goto(id); coachShow(); }
+  const btn = (txt, cls = "c6-btn") => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; return b; };
+
+  /* ---------- 1. CRAWL: be the spider, then order the four jobs ---------- */
+  (function () { const p = panels.crawl, c1 = $(`<div class="ar-card"><h3>🕷️ ${L("You are the spider","Eres la araña")}</h3><div class="c6-res" data-c="at"></div><div class="c6-grid" data-c="links" style="--ac:#a97bff"></div><div class="c6-dots" data-c="seen"></div></div>`),
+      c2 = $(`<div class="ar-card"><h3>📚 ${L("How a search engine works","Cómo funciona un buscador")}</h3><div class="c6-grid" data-c="steps" style="--ac:#ff9a3c;grid-template-columns:1fr 1fr"></div><p class="url__note" role="status" data-c="stnote">&nbsp;</p></div>`); p.append(c1, c2);
+    const at = c1.querySelector("[data-c=at]"), links = c1.querySelector("[data-c=links]"), seen = c1.querySelector("[data-c=seen]"), steps = c2.querySelector("[data-c=steps]"), note = c2.querySelector("[data-c=stnote]");
+    const sord = shuffle([0, 1, 2, 3], 5), crawlDone = () => st.cr.seen.length >= 6 && st.cr.poked;
+    function draw() { const cr = st.cr; at.textContent = "📄 " + PAGES[cr.at].n(); links.innerHTML = "";
+      PAGES[cr.at].l.forEach(j => { const b = btn((cr.seen.includes(j) ? "✓ " : "🔗 ") + PAGES[j].n()); b.addEventListener("click", () => go(j, b)); links.append(b); });
+      const sk = btn("🚫 " + PAGES[6].n()); sk.dataset.c = "secret"; sk.style.setProperty("--ac", "#ff5468"); sk.addEventListener("click", () => poke(sk)); links.append(sk);
+      seen.innerHTML = Array.from({ length: 6 }, (_, k) => `<i class="${cr.seen.includes(k) ? "on" : ""}"></i>`).join("") + `<span style="margin-left:8px;font-weight:800;color:#c7d8ff">${Math.min(6, cr.seen.length)}/6 ${L("pages crawled","páginas rastreadas")}</span>`;
+      steps.innerHTML = ""; sord.forEach(k => { const done = cr.step > k, b = btn(done ? `${k + 1}. ${STEPS[k].t()}` : STEPS[k].t()); if (done) b.disabled = true; b.addEventListener("click", () => step(k, b)); steps.append(b); }); }
+    function go(j, b) { if (rt.busy) return; rt.busy = true; const cr = st.cr; rt.cr = { from: cr.at, to: j, t0: now() }; cr.at = j; rt.tries.links++;
+      if (!cr.seen.includes(j)) { cr.seen.push(j); gain(5); say(L(`Crawled ${PAGES[j].n()}! It goes into the index.`, `¡Rastreada ${PAGES[j].n()}! Entra en el índice.`), "good"); } else say(L("Already crawled. Follow a link to a NEW page.","Ya rastreada. Sigue un enlace a una página NUEVA."));
+      cdone("crawl1"); setTimeout(() => { rt.busy = false; if (st.cr.seen.length >= 6) cdone("crawlall"); draw(); api.save(); }, 1150); }
+    function poke(b) { rt.poke = now(); shake(b); say(L("No link leads to the Secret Page, so the spider can never find it. Pages need links!","Ningún enlace lleva a la Página secreta, así que la araña nunca la encuentra. ¡Las páginas necesitan enlaces!"), "bad");
+      if (!st.cr.poked) { st.cr.poked = true; gain(5); api.save(); } cdone("poke"); if (crawlDone() && !st.cr.rec) { st.cr.rec = 1; rec("Crawl", L("Crawled all 6 pages by following links","Rastreé las 6 páginas siguiendo enlaces"), L("6/6 pages; Secret Page unreachable","6/6 páginas; Página secreta inalcanzable"), rt.tries.links); api.save(); } }
+    function step(k, b) { if (!crawlDone()) { shake(b); note.textContent = L("Crawl all 6 pages and try the Secret Page first.","Rastrea las 6 páginas y prueba la Página secreta primero."); return; }
+      if (k === st.cr.step) { st.cr.step++; rt.cfx = { n: st.cr.step, t0: now() }; gain(5); note.textContent = "✓ " + STEPS[k].h(); say("✓ " + STEPS[k].t(), "good");
+        if (st.cr.step >= 4) { rec("Crawl", L("Put the 4 jobs of a search engine in order","Ordené los 4 trabajos de un buscador"), L("Correct order","Orden correcto"), rt.tries.steps); cdone("steps"); mark("crawl"); } api.save(); draw(); }
+      else { rt.tries.steps++; shake(b); note.textContent = L(`Not yet. What does a search engine do ${st.cr.step === 0 ? "FIRST" : "NEXT"}? ${["It follows links to scan pages.","It keeps what it found in an index.","It matches your keywords to the index.","It sorts the matches, best first."][st.cr.step]}`, `Aún no. ¿Qué hace un buscador ${st.cr.step === 0 ? "PRIMERO" : "DESPUÉS"}? ${["Sigue enlaces para explorar páginas.","Guarda lo que encontró en un índice.","Empareja tus palabras clave con el índice.","Ordena las coincidencias, la mejor primero."][st.cr.step]}`); } }
+    draw(); p.draw = draw; })();
+
+  /* ---------- 2. KEYWORDS: cut the question down ---------- */
+  (function () { const p = panels.kw, c1 = $(`<div class="ar-card"><h3>✂️ ${L("Pick the keywords","Elige las palabras clave")}</h3><div class="c6-dots" data-c="dd"></div><p class="c6-res" style="font-size:1.05rem" data-c="q"></p><div class="ar-chips" data-c="words" style="--ac:#ff9a3c"></div><button class="ar-go" data-c="go" style="--c:#ff9a3c;margin-top:10px">🔍 ${L("Search","Buscar")}</button></div>`),
+      c2 = $(`<div class="ar-card"><h3>📈 ${L("Results","Resultados")}</h3><div class="c6-res" data-c="cnt" style="font-size:1.25rem">…</div><p class="url__note" role="status" data-c="why">${L("Tap the important words, then press Search.","Toca las palabras importantes y pulsa Buscar.")}</p></div>`); p.append(c1, c2);
+    const dd = c1.querySelector("[data-c=dd]"), qEl = c1.querySelector("[data-c=q]"), wordsEl = c1.querySelector("[data-c=words]"), go = c1.querySelector("[data-c=go]"), cnt = c2.querySelector("[data-c=cnt]"), why = c2.querySelector("[data-c=why]");
+    let sel = new Set(), lock = false; const li = () => getLang() === "es" ? 1 : 0;
+    function draw() { const done = st.kw.i >= KWQ.length; dd.innerHTML = dots(KWQ.length, st.kw.i, done); wordsEl.innerHTML = ""; sel = new Set(); rt.kw.sel = []; rt.kw.cards.fill(0); rt.kw.count = ""; rt.kw.state = 0; cnt.textContent = "…";
+      if (done) { qEl.textContent = L("All six questions solved!","¡Las seis preguntas resueltas!"); go.hidden = true; return; } go.hidden = false;
+      const q = KWQ[st.kw.i]; qEl.textContent = "❓ " + q.q(); q.w.forEach((w, k) => { const b = $(`<button type="button" class="ar-chip" aria-pressed="false" style="min-height:44px"><b>${w[li()]}</b></button>`); b.addEventListener("click", () => { if (lock) return; if (sel.has(k)) sel.delete(k); else sel.add(k); b.setAttribute("aria-pressed", String(sel.has(k)));
+        rt.kw.sel = q.w.filter((_, j) => sel.has(j)).map(x => x[li()]); rt.kw.cards.fill(0); rt.kw.count = ""; cdone("kwpick"); }); wordsEl.append(b); }); }
+    go.addEventListener("click", () => { if (lock || st.kw.i >= KWQ.length) return; if (!sel.size) { shake(go); why.textContent = L("Pick at least one word first.","Elige al menos una palabra primero."); say(L("Pick the important words first.","Elige primero las palabras importantes."), "bad"); return; }
+      const q = KWQ[st.kw.i], s = [...sel], missing = q.e.filter(x => !s.includes(x)), filler = s.filter(x => !q.e.includes(x)), K = rt.kw; rt.tries.kw++; cdone("kwsearch");
+      if (!missing.length && !filler.length) { lock = true; K.cards.fill(0); [7, 8, 14].forEach(i => K.cards[i] = 1); K.count = L("≈ 1,200 results","≈ 1.200 resultados"); K.state = 1; K.burst = 0x2bf0a0; cnt.textContent = K.count;
+        why.textContent = L("Exactly the important words: a small set of useful pages!","¡Justo las palabras importantes: un conjunto pequeño de páginas útiles!"); say("✓ " + K.sel.join(" "), "good"); gain(10);
+        rec("Keywords", clip2(q.q(), 60), L(`Exact keywords: ${K.sel.join(" ")}`, `Palabras exactas: ${K.sel.join(" ")}`), rt.tries.kw); rt.tries.kw = 0; st.kw.i++; api.save();
+        if (st.kw.i === 1) cdone("kwsearch"); setTimeout(() => { lock = false; draw(); if (st.kw.i >= KWQ.length) { cdone("kwall"); mark("kw"); } }, 1900); }
+      else if (filler.length) { K.cards.fill(0); K.cards.forEach((_, i) => K.cards[i] = i % 3 === 2 ? 3 : i % 5 === 4 ? 0 : 2); K.count = L("≈ 9,500,000 results (many off-topic)","≈ 9.500.000 resultados (muchos sin relación)"); K.state = 2; K.bad = now(); cnt.textContent = K.count; shake(go);
+        const fw = filler.map(i => q.w[i][li()]).join(", "); why.textContent = L(`Filler words such as "${fw}" add noise. Keep only the important words.`, `Palabras de relleno como "${fw}" meten ruido. Conserva solo las importantes.`); say(why.textContent, "bad"); }
+      else { K.cards.fill(2); [3, 12, 20].forEach(i => K.cards[i] = 1); K.count = L("≈ 48,000,000 results (too wide)","≈ 48.000.000 resultados (demasiado amplio)"); K.state = 2; K.bad = now(); cnt.textContent = K.count; shake(go);
+        why.textContent = L(`Too wide! Add another important word, such as "${q.w[missing[0]][li()]}".`, `¡Demasiado amplio! Añade otra palabra importante, como "${q.w[missing[0]][li()]}".`); say(why.textContent, "bad"); } });
+    draw(); p.draw = draw; })();
+  const clip2 = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+  /* ---------- 3. AND / OR ---------- */
+  (function () { const p = panels.ao, c1 = $(`<div class="ar-card"><h3>🔗 ${L("Combine the words","Combina las palabras")}</h3><div class="c6-dots" data-c="dd"></div><p class="url__note" data-c="story"></p><div class="c6-legend" data-c="terms"></div><div class="c6-grid" data-c="ops" style="--ac:#35d0ff"></div></div>`),
+      c2 = $(`<div class="ar-card"><h3>📊 ${L("What the search finds","Lo que encuentra la búsqueda")}</h3><div class="c6-res" data-c="res" style="font-size:1.2rem">…</div><p class="url__note" role="status" data-c="why">${L("Spaces usually work like AND. Some search engines also use + for AND and | for OR.","Los espacios suelen funcionar como AND. Algunos buscadores también usan + para AND y | para OR.")}</p></div>`); p.append(c1, c2);
+    const dd = c1.querySelector("[data-c=dd]"), story = c1.querySelector("[data-c=story]"), terms = c1.querySelector("[data-c=terms]"), ops = c1.querySelector("[data-c=ops]"), res = c2.querySelector("[data-c=res]"), why = c2.querySelector("[data-c=why]"); let lock = false;
+    function draw() { const done = st.ao.i >= AOQ.length; dd.innerHTML = dots(AOQ.length, st.ao.i, done); ops.innerHTML = ""; terms.innerHTML = ""; Object.assign(rt.ao, { op: null, count: "", ok: false });
+      if (done) { story.textContent = L("All six goals reached!","¡Los seis objetivos cumplidos!"); res.textContent = "✔"; rt.ao.a = rt.ao.b = ""; return; }
+      const q = AOQ[st.ao.i]; rt.ao.a = q.a(); rt.ao.b = q.b(); story.textContent = q.s(); res.textContent = "…";
+      terms.innerHTML = `<span style="--ac:#35d0ff">${q.a()}</span><span style="--ac:#ff9a3c">${q.b()}</span>`;
+      AO_OPS.forEach(([op, g]) => { const b = btn(op); b.classList.add("big"); b.addEventListener("click", () => pick(op, g, b)); ops.append(b); }); }
+    function pick(op, g, b) { if (lock || st.ao.i >= AOQ.length) return; const q = AOQ[st.ao.i], A = rt.ao, narrow = g === "n", n = narrow ? 4 : 12; rt.tries.ao++; cdone("aoop");
+      A.op = op; A.t0 = now(); A.count = L(`${n} pages`, `${n} páginas`); A.ok = g === q.g; res.textContent = `${q.a()} ${op} ${q.b()} → ${A.count}`;
+      if (A.ok) { lock = true; A.burst = 0x2bf0a0; why.textContent = narrow ? L("AND needs BOTH words on the page, so the search is narrower.","AND necesita LAS DOS palabras en la página, así que la búsqueda es más estrecha.") : L("OR accepts EITHER word, so the search is wider.","OR acepta CUALQUIERA de las palabras, así que la búsqueda es más amplia.");
+        say("✓ " + why.textContent, "good"); gain(8); rec("AND/OR", `${q.a()} ${op} ${q.b()}`, L(`${A.count}; goal: ${q.g === "n" ? "narrower" : "wider"}`, `${A.count}; objetivo: ${q.g === "n" ? "más estrecha" : "más amplia"}`), rt.tries.ao); rt.tries.ao = 0; st.ao.i++; api.save();
+        setTimeout(() => { lock = false; draw(); if (st.ao.i >= AOQ.length) { cdone("aoall"); mark("andor"); } }, 2100); }
+      else { shake(b); why.textContent = narrow ? L(`${op} makes the search narrower, but this goal wants a WIDER search.`, `${op} estrecha la búsqueda, pero este objetivo quiere una búsqueda MÁS AMPLIA.`) : L(`${op} makes the search wider, but this goal wants a NARROWER search.`, `${op} amplía la búsqueda, pero este objetivo quiere una búsqueda MÁS ESTRECHA.`); say(why.textContent, "bad"); } }
+    draw(); p.draw = draw; })();
+
+  /* ---------- 4. RANK: ranking formula sliders + traditional vs AI ---------- */
+  (function () { const p = panels.rank, c1 = $(`<div class="ar-card"><h3>🎚️ ${L("Ranking formula","Fórmula de clasificación")}</h3><div class="c6-grid" data-c="presets" style="--ac:#ff5d8f;grid-template-columns:1fr"></div><div data-c="sl" style="margin-top:10px"></div></div>`),
+      c2 = $(`<div class="ar-card"><h3>🏁 ${L("Ranking task","Tarea de clasificación")}</h3><div class="c6-dots" data-c="dd"></div><p class="url__note" data-c="task"></p><div class="c6-res" data-c="win" style="font-size:1.05rem"></div><button class="ar-go" data-c="lock" style="--c:#ff5d8f;margin-top:8px">🔒 ${L("Lock in my ranking","Fijar mi clasificación")}</button></div>`),
+      c3 = $(`<div class="ar-card" data-c="ai" style="grid-column:1/-1"><h3>🤖 ${L("Traditional search or AI search?","¿Búsqueda tradicional o con IA?")}</h3><div data-c="aiList"></div></div>`); p.append(c1, c2, c3);
+    const pre = c1.querySelector("[data-c=presets]"), sl = c1.querySelector("[data-c=sl]"), dd = c2.querySelector("[data-c=dd]"), task = c2.querySelector("[data-c=task]"), win = c2.querySelector("[data-c=win]"), lockB = c2.querySelector("[data-c=lock]"), aiList = c3.querySelector("[data-c=aiList]");
+    const inputs = []; let lockd = false;
+    FACT.forEach((f, i) => { const row = $(`<label class="rk__row"><span>${f()}</span><input type="range" min="0" max="10" step="1" value="5" aria-label="${f()}"><b>5</b></label>`), inp = row.querySelector("input"), out = row.querySelector("b");
+      inp.addEventListener("input", () => { rt.rk.w[i] = +inp.value; out.textContent = inp.value; upd(); }); inputs.push([inp, out]); sl.append(row); });
+    function setW(w) { w.forEach((v, i) => { rt.rk.w[i] = v; inputs[i][0].value = v; inputs[i][1].textContent = v; }); upd(); }
+    const scores = () => SITES.map(s => s.v.reduce((a, v, i) => a + v * rt.rk.w[i], 0));
+    const winner = () => { const sc = scores(); return sc.indexOf(Math.max(...sc)); };
+    function upd() { win.textContent = "🥇 #1: " + SITES[winner()].n(); }
+    PRESETS.forEach((pr, k) => { const b = btn(pr.n()); b.addEventListener("click", () => { setW(pr.w); rt.rk.burst = 1; if (!st.rk.pre.includes(k)) { st.rk.pre.push(k); gain(4); api.save(); } say(`${pr.n()} → 🥇 ${SITES[winner()].n()}`, "good"); cdone("rpre"); if (st.rk.pre.length >= 2) cdone("rpre2"); checkDone(); }); pre.append(b); });
+    function drawTask() { const done = st.rk.i >= RTASK.length; dd.innerHTML = dots(RTASK.length, st.rk.i, done); if (done) { task.textContent = L("All three ranking tasks done!","¡Las tres tareas de clasificación hechas!"); lockB.hidden = true; return; } lockB.hidden = false; task.textContent = RTASK[st.rk.i].s(); }
+    lockB.addEventListener("click", () => { if (lockd || st.rk.i >= RTASK.length) return; const t = RTASK[st.rk.i], w = winner(), W = rt.rk.w, hi = W.every((v, j) => j === t.k || W[t.k] > v); rt.tries.rk++;
+      if (w === t.t && hi) { lockd = true; rt.rk.burst = 1; gain(15); say(L(`✓ ${SITES[w].n()} is #1!`, `✓ ¡${SITES[w].n()} es la #1!`), "good"); rec("Rank", clip2(t.s().split(":")[0], 60), `#1 ${SITES[w].n()}`, rt.tries.rk); rt.tries.rk = 0; st.rk.i++; api.save(); cdone("rtask");
+        setTimeout(() => { lockd = false; setW([5, 5, 5, 5, 5]); drawTask(); if (st.rk.i >= RTASK.length) cdone("rtask"); checkDone(); }, 1800); }
+      else { shake(lockB); say(w !== t.t ? L(`${SITES[w].n()} is #1 right now. Change the sliders so ${SITES[t.t].n()} wins.`, `Ahora la #1 es ${SITES[w].n()}. Cambia los controles para que gane ${SITES[t.t].n()}.`) : L(`Right winner! But ${FACT[t.k]()} must be the highest slider.`, `¡Ganador correcto! Pero ${FACT[t.k]()} debe ser el control más alto.`), "bad"); } });
+    function drawAI() { aiList.innerHTML = ""; AIS.forEach((s, i) => { const done = st.rk.ai.includes(i), row = $(`<div class="rk__ai"><span>${done ? "✓ " : ""}${s.t()}</span><div></div></div>`), box = row.querySelector("div");
+      [["t", L("Traditional","Tradicional")], ["a", L("AI search","Búsqueda con IA")]].forEach(([k, t]) => { const b = btn(t, "c6-btn"); b.style.setProperty("--ac", k === "t" ? "#35d0ff" : "#a97bff"); b.disabled = done; b.addEventListener("click", () => { if (k === s.a) { st.rk.ai.push(i); gain(3); say(L("✓ Correct!","✓ ¡Correcto!"), "good"); api.save(); drawAI(); if (st.rk.ai.length >= 4) { rec("Rank", L("Sorted traditional vs AI search","Clasifiqué búsqueda tradicional y con IA"), L("4/4 correct","4/4 correctas"), rt.tries.ai); cdone("rai"); checkDone(); } } else { rt.tries.ai++; shake(b); say(s.a === "t" ? L("Traditional search gives a LIST of links. You read and decide.","La búsqueda tradicional da una LISTA de enlaces. Tú lees y decides.") : L("AI search may SUMMARISE or answer directly, and show citations.","La búsqueda con IA puede RESUMIR o responder directamente y mostrar citas."), "bad"); } }); box.append(b); }); aiList.append(row); }); }
+    const checkDone = () => { if (st.rk.i >= RTASK.length && st.rk.ai.length >= 4 && st.rk.pre.length >= 2) mark("rank"); };
+    upd(); drawTask(); drawAI(); p.draw = () => { drawTask(); drawAI(); }; })();
+
+  /* ---------- 5. SOURCE DETECTIVE ---------- */
+  (function () { const p = panels.src, c1 = $(`<div class="ar-card"><h3>🕵️ ${L("Check the page","Comprueba la página")}</h3><div class="c6-dots" data-c="dd"></div><div class="srp"><b data-c="pt"></b><small data-c="pu"></small></div><div class="c6-grid" data-c="clues" style="--ac:#2bf0a0"></div><p class="url__note" role="status" data-c="clue">${L("Tap each clue button to inspect the page.","Toca cada botón de pista para inspeccionar la página.")}</p></div>`),
+      c2 = $(`<div class="ar-card"><h3>⚖️ ${L("Your verdict","Tu veredicto")}</h3><div class="c6-grid" data-c="verdict" style="--ac:#ffd34d;grid-template-columns:1fr"></div><div data-c="cite" hidden><h3 style="margin-top:12px">📝 ${L("Build the citation","Construye la cita")}</h3><p class="url__note" data-c="cnote"></p><div class="url__bar" data-c="cbar"></div><div class="c6-res" data-c="cout" style="font-size:.95rem"></div></div></div>`); p.append(c1, c2);
+    const dd = c1.querySelector("[data-c=dd]"), pt = c1.querySelector("[data-c=pt]"), pu = c1.querySelector("[data-c=pu]"), clues = c1.querySelector("[data-c=clues]"), clueTxt = c1.querySelector("[data-c=clue]"), verdict = c2.querySelector("[data-c=verdict]");
+    const citeBox = c2.querySelector("[data-c=cite]"), cnote = c2.querySelector("[data-c=cnote]"), cbar = c2.querySelector("[data-c=cbar]"), cout = c2.querySelector("[data-c=cout]"); let seenN = 0, lock = false; const cord = shuffle([0, 1, 2, 3, 4], 9);
+    const pg = () => SRC[SRC_ORDER[st.sr.i]], GL = { g: "✔", y: "!", r: "✖" };
+    function drawPage() { const done = st.sr.i >= SRC_ORDER.length; dd.innerHTML = dots(SRC_ORDER.length, st.sr.i, done); clues.innerHTML = ""; verdict.innerHTML = ""; seenN = 0; rt.sr.clues = {}; rt.sr.v = null;
+      if (done) { pt.textContent = L("All four pages judged!","¡Las cuatro páginas juzgadas!"); pu.textContent = ""; rt.sr.page = null; clueTxt.textContent = L("Now build the citation on the right.","Ahora construye la cita a la derecha."); drawCite(); return; }
+      const P = pg(); rt.sr.page = SRC_ORDER[st.sr.i]; pt.textContent = P.t(); pu.textContent = "🌐 " + P.u;
+      CLUES.forEach((c, k) => { const b = btn(c()); b.addEventListener("click", () => { const [s, tx] = P.c[k]; if (!rt.sr.clues[k]) { seenN++; gain(1); } rt.sr.clues[k] = s; b.textContent = GL[s] + " " + c(); b.style.setProperty("--ac", s === "g" ? "#2bf0a0" : s === "y" ? "#ffc233" : "#ff5468"); clueTxt.textContent = GL[s] + " " + tx(); cdone("clue"); }); clues.append(b); });
+      [["t", "✔ " + L("Trust it","Fiarme"), "#2bf0a0"], ["c", "? " + L("Check it first","Comprobarlo antes"), "#ffc233"], ["n", "✖ " + L("Don't trust it","No fiarme"), "#ff5468"]].forEach(([v, t, col]) => { const b = btn(t); b.style.setProperty("--ac", col); b.addEventListener("click", () => decide(v, b)); verdict.append(b); }); }
+    function decide(v, b) { if (lock || st.sr.i >= SRC_ORDER.length) return; if (seenN < 3) { shake(b); rt.tries.sr++; say(L("Check at least 3 clues before you decide!","¡Comprueba al menos 3 pistas antes de decidir!"), "bad"); clueTxt.textContent = L("A good detective checks the evidence first. Tap at least 3 clue buttons.","Un buen detective revisa primero las pruebas. Toca al menos 3 botones de pista."); return; }
+      const P = pg(), ok = v === P.v; rt.tries.sr++; cdone("verdict"); const name = { t: L("TRUSTED","FIABLE"), c: L("CHECK IT","COMPROBAR"), n: L("NOT TRUSTED","NO FIABLE") }[v];
+      rt.sr.v = { txt: ok ? "✔ " + name : "✖ " + name, ok, t0: now() };
+      if (ok) { lock = true; gain(12); say(L("✓ Good detective work!","✓ ¡Buen trabajo de detective!"), "good"); rec("Source", clip2(P.t(), 55), L(`Verdict: ${name} (${seenN} clues checked)`, `Veredicto: ${name} (${seenN} pistas)`), rt.tries.sr); rt.tries.sr = 0; st.sr.i++; api.save();
+        setTimeout(() => { lock = false; drawPage(); if (st.sr.i >= SRC_ORDER.length) cdone("sall"); }, 2200); }
+      else { shake(b); say(L("Not quite. Look at the green ✔, amber ! and red ✖ clues again.","Aún no. Mira otra vez las pistas verdes ✔, ámbar ! y rojas ✖."), "bad"); } }
+    function drawCite() { citeBox.hidden = false; cbar.innerHTML = ""; const parts = Array.from({ length: st.sr.cite }, (_, k) => CITE[k].v()), done = st.sr.cite >= 5;
+      cnote.textContent = done ? L("Citation complete! Anyone can find the same page.","¡Cita completa! Cualquiera puede encontrar la misma página.") : L("Tap the pieces in order: who, what, where, when, link.","Toca las piezas en orden: quién, qué, dónde, cuándo, enlace.");
+      cout.textContent = parts.length ? parts.join(". ") + (done ? "." : " …") : "…"; rt.sr.cite = done ? "✔ " + L("Citation complete","Cita completa") : parts.length ? clip2(parts.slice(-2).join(" · "), 30) : "";
+      cord.forEach(k => { const placed = k < st.sr.cite, b = btn(placed ? `${k + 1}. ${CITE[k].k()}` : CITE[k].v(), "url__p"); b.style.setProperty("--ac", CITE_C[k]); if (placed) { b.classList.add("on"); b.disabled = true; } b.addEventListener("click", () => { if (k === st.sr.cite) { st.sr.cite++; rt.burst = [["src", 0x2bf0a0, 12]]; gain(3); api.save(); drawCite(); cdone("cite");
+          if (st.sr.cite >= 5) { rec("Source", L("Built a citation","Construí una cita"), L("Author, title, website, date, link","Autor, título, sitio web, fecha, enlace"), rt.tries.cite); say(L("✓ Citation built!","✓ ¡Cita construida!"), "good"); mark("source"); } }
+          else { rt.tries.cite++; shake(b); cnote.textContent = CITE[st.sr.cite].h(); } }); cbar.append(b); }); }
+    drawPage(); p.draw = drawPage; })();
+
+  /* ---------- coach ---------- */
+  const COACH = {
+    crawl: [
+      { k: "crawl1", hl: "[data-c=links]", t: L("Step 1: you are the spider! Tap a link to crawl to a new page.", "Paso 1: ¡eres la araña! Toca un enlace para rastrear una página nueva.") },
+      { k: "crawlall", hl: "[data-c=links]", need: () => st.cr.seen.length >= 6, t: L("Step 2: keep following links until you have crawled all 6 pages.", "Paso 2: sigue enlaces hasta rastrear las 6 páginas.") },
+      { k: "poke", hl: "[data-c=secret]", t: L("Step 3: tap the Secret Page. Can the spider reach it?", "Paso 3: toca la Página secreta. ¿Puede llegar la araña?") },
+      { k: "steps", hl: "[data-c=steps]", need: () => st.cr.step >= 4, t: L("Step 4: tap the four jobs of a search engine in the right order.", "Paso 4: toca los cuatro trabajos de un buscador en el orden correcto.") },
+    ],
+    kw: [
+      { k: "kwpick", hl: "[data-c=words]", t: L("Step 1: tap the important words of the question, not the filler.", "Paso 1: toca las palabras importantes de la pregunta, no el relleno.") },
+      { k: "kwsearch", hl: "[data-c=go]", t: L("Step 2: press Search and watch the result cards.", "Paso 2: pulsa Buscar y mira las tarjetas de resultados.") },
+      { k: "kwall", hl: "[data-c=words]", need: () => st.kw.i >= KWQ.length, t: L("Step 3: find exactly the right keywords for all 6 questions.", "Paso 3: encuentra justo las palabras clave correctas en las 6 preguntas.") },
+    ],
+    ao: [
+      { k: "aoop", hl: "[data-c=ops]", t: L("Step 1: tap AND, OR, + or | and watch which pages light up.", "Paso 1: toca AND, OR, + o | y mira qué páginas se iluminan.") },
+      { k: "aoall", hl: "[data-c=ops]", need: () => st.ao.i >= AOQ.length, t: L("Step 2: pick the right word for all 6 goals (narrower or wider).", "Paso 2: elige la palabra correcta en los 6 objetivos (más estrecha o más amplia).") },
+    ],
+    rank: [
+      { k: "rpre", hl: "[data-c=presets]", t: L("Step 1: tap an engine style. Watch the towers change.", "Paso 1: toca un estilo de buscador. Mira cómo cambian las torres.") },
+      { k: "rpre2", hl: "[data-c=presets]", need: () => st.rk.pre.length >= 2, t: L("Step 2: tap a different engine. Same pages, a different winner!", "Paso 2: toca otro buscador. ¡Mismas páginas, otro ganador!") },
+      { k: "rtask", hl: "[data-c=lock]", need: () => st.rk.i >= RTASK.length, t: L("Step 3: move the sliders to win all 3 ranking tasks, then lock in.", "Paso 3: mueve los controles para ganar las 3 tareas y fija la clasificación.") },
+      { k: "rai", hl: "[data-c=ai]", need: () => st.rk.ai.length >= 4, t: L("Step 4: sort the four statements: traditional or AI search?", "Paso 4: clasifica las cuatro frases: ¿búsqueda tradicional o con IA?") },
+    ],
+    src: [
+      { k: "clue", hl: "[data-c=clues]", t: L("Step 1: tap the clue buttons to inspect the page.", "Paso 1: toca los botones de pista para inspeccionar la página.") },
+      { k: "verdict", hl: "[data-c=verdict]", t: L("Step 2: choose Trust it, Check it first, or Don't trust it.", "Paso 2: elige Fiarme, Comprobarlo antes o No fiarme.") },
+      { k: "sall", hl: "[data-c=verdict]", need: () => st.sr.i >= SRC_ORDER.length, t: L("Step 3: judge all 4 pages.", "Paso 3: juzga las 4 páginas.") },
+      { k: "cite", hl: "[data-c=cbar]", need: () => st.sr.cite >= 5, t: L("Step 4: build the citation piece by piece.", "Paso 4: construye la cita pieza a pieza.") },
+    ],
+  };
+  const HELP = {
+    crawl: L("A spider (crawler, robot) hops from page to page by following links. It stores what it finds in an index. When you search, the engine matches your words to the index and sorts the matches. A page with no links pointing to it is hard to find.", "Una araña (rastreador, robot) salta de página en página siguiendo enlaces. Guarda lo que encuentra en un índice. Cuando buscas, el buscador empareja tus palabras con el índice y ordena las coincidencias. Una página sin enlaces que apunten a ella es difícil de encontrar."),
+    kw: L("Keywords are the most important words in your question: specific, relevant and clear. Filler words like which, the and in add noise.", "Las palabras clave son las más importantes de tu pregunta: concretas, relevantes y claras. Las palabras de relleno como qué, el y en meten ruido."),
+    ao: L("AND needs both words, so it makes a search narrower. OR accepts either word, so it makes a search wider. Spaces usually work like AND. Some engines use + for AND and | for OR.", "AND necesita las dos palabras, así que estrecha la búsqueda. OR acepta cualquiera, así que la amplía. Los espacios suelen funcionar como AND. Algunos buscadores usan + para AND y | para OR."),
+    rank: L("Search engines use ranking formulas that look at how often a keyword appears, if it is in the title or a heading, how popular the site is and how recent it is. Different engines weigh these clues differently, so results can differ.", "Los buscadores usan fórmulas de clasificación que miran cuántas veces aparece una palabra clave, si está en el título o en un encabezado, lo popular que es el sitio y lo reciente que es. Cada buscador da distinto peso a estas pistas, así que los resultados pueden variar."),
+    src: L("Check who wrote a page, when, what the web ending says, whether it shows evidence, and whether it is full of ads or mistakes. A citation names the author, title, website, date and link so others can find the same page.", "Comprueba quién escribió una página, cuándo, qué dice la terminación web, si muestra pruebas y si está llena de anuncios o errores. Una cita nombra el autor, el título, el sitio web, la fecha y el enlace para que otros encuentren la misma página."),
+  };
+  function coachIdx(id) { return st.coach[id] || 0; }
+  function coachShow() {
+    root.querySelectorAll("[data-chl]").forEach(e => e.removeAttribute("data-chl"));
+    const id = st.tab, steps = COACH[id], i = coachIdx(id), done = i >= steps.length; coachEl.innerHTML = "";
+    coachEl.append($(`<div class="coach__dots" aria-hidden="true">${steps.map((_, k) => `<i class="${k < i ? "d" : k === i ? "n" : ""}"></i>`).join("")}</div>`));
+    const t = $(`<div class="coach__t" role="status"></div>`); t.textContent = done ? L("Station complete! Try another one, or replay this one.", "¡Estación completa! Prueba otra, o repite esta.") : steps[i].t; coachEl.append(t);
+    const help = $(`<button class="coach__b" aria-expanded="false" aria-label="${L("What does this mean?", "¿Qué significa esto?")}">?</button>`), hp = $(`<p class="coach__h" hidden></p>`); hp.textContent = HELP[id];
+    help.addEventListener("click", () => { hp.hidden = !hp.hidden; help.setAttribute("aria-expanded", String(!hp.hidden)); }); coachEl.append(help);
+    if (done) { const nx = TAB[(TAB.findIndex(x => x.id === id) + 1) % TAB.length]; const b = $(`<button class="coach__b coach__next">${L("Next station", "Siguiente estación")} ▶</button>`); b.addEventListener("click", () => select(nx.id)); coachEl.append(b); }
+    coachEl.append(hp);
+    if (!done) root.querySelectorAll(steps[i].hl).forEach(e => e.setAttribute("data-chl", "1"));
+  }
+  function cdone(key) { const id = st.tab, steps = COACH[id], i = coachIdx(id); if (!steps || i >= steps.length || steps[i].k !== key || (steps[i].need && !steps[i].need())) return; st.coach[id] = i + 1; api.save(); pop("✓"); coachShow(); }
+
+  const fact = $(`<div class="ar-fact"><button>${L("Fun fact","Dato curioso")} 💡</button><p hidden>${L("The very first search engine, Archie (1990), only searched the file names on FTP servers. It was made before the World Wide Web as we know it!","El primer buscador, Archie (1990), solo buscaba nombres de archivos en servidores FTP. ¡Se hizo antes de la World Wide Web tal como la conocemos!")}</p></div>`);
+  fact.querySelector("button").addEventListener("click", () => { fact.querySelector("p").hidden = false; fact.querySelector("button").hidden = true; gain(5); });
+  root.append(fact);
+  host.append(root); renderTop(); mountBonus(bonusEl); select(st.tab); say(L("Pixel the mascot is missing! Pick a station below to follow the clues.","¡Pixel, la mascota, ha desaparecido! Elige una estación abajo para seguir las pistas."));
+  initScene(view, st, rt).then(s => { scene3d = s; if (s) s.goto(st.tab); else view.prepend($(`<div class="ar-nogl">${L("3D view is not available on this device, but every control below still works.","La vista 3D no está disponible en este dispositivo, pero todos los controles funcionan.")}</div>`)); })
+    .catch(e => console.error("3D scene failed", e));
+}
+
+/* =====================================================================
+   ORIENT: parts of a search result, then label a real photo of information sources
+   ===================================================================== */
+const PHOTO_CREDIT = () => L('Photo: Libraries Taskforce (CC BY 2.0), from Wikimedia Commons.', 'Foto: Libraries Taskforce (CC BY 2.0), de Wikimedia Commons.');
+const SERP = [
+  { k: 0, c: "#ff9a3c", n: () => L("Search box", "Cuadro de búsqueda"), j: () => L("You type your keywords here.", "Aquí escribes tus palabras clave.") },
+  { k: 1, c: "#35d0ff", n: () => L("Title link", "Enlace del título"), j: () => L("The clickable name of the page. Click it to open the page.", "El nombre de la página en el que se hace clic. Haz clic para abrirla.") },
+  { k: 2, c: "#2bf0a0", n: () => L("Web address", "Dirección web"), j: () => L("Where the page lives. Look at the ending (.gov, .edu, .org, .com) to learn about the owner.", "Dónde está la página. Mira la terminación (.gov, .edu, .org, .com) para saber del dueño.") },
+  { k: 3, c: "#a97bff", n: () => L("Description", "Descripción"), j: () => L("A short preview of what is on the page, so you can decide before you click.", "Una vista previa corta de lo que hay en la página, para decidir antes de hacer clic.") },
+];
+const HOTS = [
+  { id: "pc", x: .46, y: .40, n: () => L("The Internet (a computer)", "Internet (un ordenador)"), j: () => L("The Internet answers fast, but anyone can publish, so you must check the source.", "Internet responde rápido, pero cualquiera puede publicar, así que debes comprobar la fuente.") },
+  { id: "book", x: .76, y: .52, n: () => L("Books", "Libros"), j: () => L("Books are printed and usually checked by editors. A good source, but they can be out of date.", "Los libros se imprimen y suelen revisarlos editores. Una buena fuente, pero pueden estar desactualizados.") },
+  { id: "leaf", x: .10, y: .30, n: () => L("Leaflets and notices", "Folletos y avisos"), j: () => L("Short local information, good for what is happening nearby.", "Información local breve, buena para saber qué pasa cerca.") },
+];
+function orient(host) {
+  host.innerHTML = "";
+  const box = document.createElement("div"); box.className = "gear"; host.append(box);
+  const seen = new Set();
+  const serp = (sel) => `<div class="serp"><button type="button" class="serp__p serp__bar" data-i="0" style="--ac:${SERP[0].c}">🔍 ${L("penguins AND Antarctica", "pingüinos AND Antártida")}</button>
+      <div class="serp__r"><button type="button" class="serp__p serp__t" data-i="1" style="--ac:${SERP[1].c}">${L("Penguins of Antarctica | Polar Museum", "Pingüinos de la Antártida | Museo Polar")}</button>
+      <button type="button" class="serp__p serp__u" data-i="2" style="--ac:${SERP[2].c}">www.polar-museum.org/penguins</button>
+      <button type="button" class="serp__p serp__d" data-i="3" style="--ac:${SERP[3].c}">${L("Meet the emperor penguin: how it lives, hunts and raises chicks in the cold.", "Conoce al pingüino emperador: cómo vive, caza y cría a sus polluelos en el frío.")}</button></div></div>`;
+  function phaseA() {
+    box.innerHTML = `<div class="gear__lesson">${L("Chapter 7 · Search Engines", "Capítulo 7 · Buscadores")}</div>
+      <h3 class="gear__h">${L("A search result has 4 parts: tap each one", "Un resultado de búsqueda tiene 4 partes: toca cada una")} <span class="gear__c">${seen.size}/4</span></h3>${serp()}<p class="url__note" role="status">&nbsp;</p>`;
+    const note = box.querySelector(".url__note");
+    box.querySelectorAll(".serp__p").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i, p = SERP[i]; seen.add(i); b.classList.add("on");
+      note.innerHTML = `<b style="color:${p.c}">${p.n()}</b>: ${p.j()}`; box.querySelector(".gear__c").textContent = seen.size + "/4";
+      if (seen.size === 4) setTimeout(phaseB, 1700); }));
+  }
+  function phaseB() {
+    const order = shuffle([0, 1, 2, 3], Date.now() & 0xffff); let n = 0;
+    const draw = () => {
+      if (n >= order.length) { phaseC(); return; }
+      const t = SERP[order[n]];
+      box.innerHTML = `<h3 class="gear__h">${L("Find the", "Encuentra")}: <b style="color:${t.c}">${t.n()}</b> <span class="gear__c">${n + 1}/4</span></h3>${serp()}<p class="url__note" role="status">&nbsp;</p>`;
+      const note = box.querySelector(".url__note");
+      box.querySelectorAll(".serp__p").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i;
+        if (i === order[n]) { b.classList.add("on"); note.textContent = "✓ " + t.n() + ": " + t.j(); setTimeout(() => { n++; draw(); }, 1400); }
+        else { b.classList.remove("shk"); void b.offsetWidth; b.classList.add("shk"); note.textContent = L(`That is the ${SERP[i].n().toLowerCase()}. ${SERP[i].j()} Try again!`, `Eso es ${SERP[i].n().toLowerCase()}. ${SERP[i].j()} ¡Inténtalo otra vez!`); } }));
+    };
+    draw();
+  }
+  function phaseC() {
+    const order = shuffle(HOTS.map((_, i) => i), (Date.now() >> 3) & 0xffff); let n = 0;
+    const draw = () => {
+      if (n >= order.length) { box.innerHTML = `<h3 class="gear__h">${L("You can spot different information sources!", "¡Sabes reconocer distintas fuentes de información!")}</h3><p class="gear__cr">${L("Now open the Investigate stage and help find Pixel.", "Ahora abre la etapa Investigar y ayuda a encontrar a Pixel.")}</p><p class="gear__cr">${PHOTO_CREDIT()}</p>`; return; }
+      const t = HOTS[order[n]];
+      box.innerHTML = `<h3 class="gear__h">${L("In the real photo of a library, tap the", "En la foto real de una biblioteca, toca")}: <b>${t.n()}</b> <span class="gear__c">${n + 1}/${HOTS.length}</span></h3>
+        <div class="ph"><img src="photos/library.jpg" alt="${L("A children's library corner with computers, a rocket-shaped bookshelf and a wall of leaflets", "Un rincón de biblioteca infantil con ordenadores, una estantería con forma de cohete y una pared de folletos")}">${HOTS.map((h, i) => `<button type="button" class="ph__h" data-i="${i}" style="left:${h.x * 100}%;top:${h.y * 100}%" aria-label="${h.n()}">${i + 1}</button>`).join("")}</div>
+        <p class="gear__cr gear__fb" role="status">&nbsp;</p><p class="gear__cr">${PHOTO_CREDIT()}</p>`;
+      const fb = box.querySelector(".gear__fb");
+      box.querySelectorAll(".ph__h").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.i;
+        if (i === order[n]) { b.classList.add("good"); fb.textContent = "✓ " + t.n() + ": " + t.j(); setTimeout(() => { n++; draw(); }, 2400); }
+        else { b.classList.remove("shk"); void b.offsetWidth; b.classList.add("shk", "bad"); fb.textContent = L(`That is ${HOTS[i].n().toLowerCase()}. ${HOTS[i].j()} Try again!`, `Eso es ${HOTS[i].n().toLowerCase()}. ${HOTS[i].j()} ¡Inténtalo otra vez!`); } }));
+    };
+    draw();
+  }
+  phaseA();
+}
+
+/* =====================================================================
+   BONUS: Spider Snake (classic Snake reskin, quiz inside the action, 120 s wall clock, no fail state)
+   ===================================================================== */
+const SNAQ = [
+  { q: () => L("Best keywords for: Which animals live in the Arctic?", "Mejores palabras clave para: ¿Qué animales viven en el Ártico?"), o: [() => L("animals Arctic", "animales Ártico"), () => L("which live in", "qué viven en"), () => L("the in which", "el en qué")], h: () => L("Keep the specific words, drop the filler.", "Conserva las palabras concretas, quita el relleno.") },
+  { q: () => L("Which word makes a search WIDER?", "¿Qué palabra hace una búsqueda MÁS AMPLIA?"), o: [() => "OR", () => "AND", () => L("THE", "EL")], h: () => L("OR accepts either word.", "OR acepta cualquiera de las palabras.") },
+  { q: () => L("Which word makes a search NARROWER?", "¿Qué palabra hace una búsqueda MÁS ESTRECHA?"), o: [() => "AND", () => "OR", () => L("MAYBE", "QUIZÁ")], h: () => L("AND needs both words on the page.", "AND necesita las dos palabras en la página.") },
+  { q: () => L("What does a search spider follow?", "¿Qué sigue una araña de búsqueda?"), o: [() => L("links", "enlaces"), () => L("colours", "colores"), () => L("sounds", "sonidos")], h: () => L("Crawlers hop from page to page along links.", "Los rastreadores saltan de página en página por enlaces.") },
+  { q: () => L("Where does a search engine keep what it found?", "¿Dónde guarda un buscador lo que encontró?"), o: [() => L("an index", "un índice"), () => L("a keyboard", "un teclado"), () => L("a cable", "un cable")], h: () => L("The index is like a giant library catalogue.", "El índice es como un catálogo gigante de biblioteca.") },
+  { q: () => L("Which page is the most reliable?", "¿Qué página es la más fiable?"), o: [() => L("named, dated, .gov", "con autor, fecha, .gov"), () => L("no author, ads", "sin autor, anuncios"), () => L("typos, no date", "erratas, sin fecha")], h: () => L("Check author, date, owner and evidence.", "Comprueba autor, fecha, dueño y pruebas.") },
+  { q: () => L("Why can two engines show different results?", "¿Por qué dos buscadores pueden mostrar resultados distintos?"), o: [() => L("ranking formulas", "fórmulas de clasificación"), () => L("luck", "suerte"), () => L("page colour", "color de la página")], h: () => L("Each engine weighs the clues differently.", "Cada buscador da distinto peso a las pistas.") },
+  { q: () => L("A citation should include...", "Una cita debe incluir..."), o: [() => L("author, title, link", "autor, título, enlace"), () => L("'I saw it online'", "'Lo vi en internet'"), () => L("a smiley", "una carita")], h: () => L("So others can find the same page again.", "Para que otros encuentren de nuevo la misma página.") },
+  { q: () => L("An AI search gives you a summary. You should...", "Una búsqueda con IA te da un resumen. Debes..."), o: [() => L("check sources", "comprobar fuentes"), () => L("believe it", "creértelo"), () => L("hide the links", "ocultar enlaces")], h: () => L("AI can make mistakes, so check the sources.", "La IA puede equivocarse, así que comprueba las fuentes.") },
+  { q: () => L("Best keywords for: How do volcanoes erupt?", "Mejores palabras clave para: ¿Cómo erupcionan los volcanes?"), o: [() => L("volcanoes erupt", "volcanes erupción"), () => L("how do", "cómo"), () => L("do the", "los el")], h: () => L("Specific, relevant, clear.", "Concretas, relevantes y claras.") },
+  { q: () => L("A good source check looks for...", "Una buena comprobación de fuente busca..."), o: [() => L("author and date", "autor y fecha"), () => L("loud ads", "anuncios ruidosos"), () => L("pretty colours", "colores bonitos")], h: () => L("Who wrote it and when matter most.", "Quién lo escribió y cuándo es lo más importante.") },
+  { q: () => L("A page nobody links to is hard to...", "Una página a la que nadie enlaza es difícil de..."), o: [() => L("crawl", "rastrear"), () => L("print", "imprimir"), () => L("spell", "deletrear")], h: () => L("Spiders only find pages through links.", "Las arañas solo encuentran páginas por enlaces.") },
+];
+function mountBonus(box) {
+  const DUR = 120, COLS = 18, ROWS = 11, CELL = 36, TW = 4, TCOL = ["#35d0ff", "#ff9a3c", "#a97bff"];
+  const launch = () => {
+    box.innerHTML = `<div class="hop hop--launch"><div><h3>${L("Bonus round: Spider Snake", "Ronda bonus: Serpiente Araña")}</h3><p>${L("Steer the spider with the arrow keys (or the buttons) and eat the tile with the right answer. 2 minutes, no losing!", "Guía a la araña con las flechas (o los botones) y come la casilla con la respuesta correcta. 2 minutos, ¡sin perder!")}</p></div>
+      <div class="hop__acts"><button class="ar-go" data-p style="--c:#ffd98a">${L("Play", "Jugar")}</button><button class="ar-go ar-go--ghost" data-s>${L("Skip", "Saltar")}</button></div></div>`;
+    box.querySelector("[data-p]").addEventListener("click", play);
+    box.querySelector("[data-s]").addEventListener("click", () => { box.innerHTML = `<p class="gear__cr">${L("Bonus round skipped. You can still play it any time.", "Ronda bonus saltada. Puedes jugarla cuando quieras.")} <button class="btn btn--ghost" type="button" data-b>${L("Play now", "Jugar ahora")}</button></p>`; box.querySelector("[data-b]").addEventListener("click", play); });
+  };
+  function play() {
+    let snake = [[5, 5], [4, 5], [3, 5]], dir = [1, 0], nxt = [1, 0], grow = 0, score = 0, streak = 0, best = 0, hits = 0, tot = 0, deck = [], round = null, left = DUR, fx = [], flash = 0, ptr = null; const missed = new Set(), calm = reduced();
+    box.innerHTML = `<div class="hop"><div class="hop__top"><span data-t>2:00</span><span data-sc>0 ★</span><span data-st></span></div>
+      <div class="sn__q" data-q></div><canvas class="sn__cv" width="${COLS * CELL}" height="${ROWS * CELL}" role="img" aria-label="${L("Spider Snake game board", "Tablero del juego Serpiente Araña")}"></canvas>
+      <div class="sn__pad" aria-label="${L("Direction buttons", "Botones de dirección")}"><button type="button" data-d="0,-1" aria-label="${L("Up", "Arriba")}">▲</button><button type="button" data-d="-1,0" aria-label="${L("Left", "Izquierda")}">◀</button><button type="button" data-d="1,0" aria-label="${L("Right", "Derecha")}">▶</button><button type="button" data-d="0,1" aria-label="${L("Down", "Abajo")}">▼</button></div>
+      <div class="hop__fb" role="status">&nbsp;</div></div>`;
+    const $q = s => box.querySelector(s), cv = $q("canvas"), g = cv.getContext("2d"), fb = $q(".hop__fb");
+    const say = (t, k) => { fb.textContent = t; fb.className = "hop__fb " + (k || ""); };
+    const rects = [];
+    const newRound = () => { if (!deck.length) deck = shuffle(SNAQ.map((_, i) => i), Date.now() & 0xffffff); const c = SNAQ[deck.pop()], opts = shuffle([0, 1, 2], (Date.now() >> 2) & 0xffff).map(i => ({ ok: i === 0, txt: c.o[i]() }));
+      const tiles = []; let guard = 0; while (tiles.length < 3 && guard++ < 300) { const x = Math.floor(Math.random() * (COLS - TW + 1)), y = 1 + Math.floor(Math.random() * (ROWS - 2)), hx = snake[0][0], hy = snake[0][1];
+        if (Math.abs(x + 1.5 - hx) < 4 && Math.abs(y - hy) < 2) continue; if (tiles.some(t => Math.abs(t.y - y) < 2 && x < t.x + TW + 1 && t.x < x + TW + 1)) continue; tiles.push({ x, y, ok: opts[tiles.length].ok, txt: opts[tiles.length].txt, c: TCOL[tiles.length] }); }
+      round = { c, tiles }; $q("[data-q]").textContent = "❓ " + c.q(); };
+    const setDir = (dx, dy) => { if (dx === -dir[0] && dy === -dir[1]) return; nxt = [dx, dy]; };
+    box.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { const [dx, dy] = b.dataset.d.split(",").map(Number); setDir(dx, dy); }));
+    const key = e => { if (!document.body.contains(box)) return; const m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key]; if (m) { e.preventDefault(); setDir(m[0], m[1]); } };
+    document.addEventListener("keydown", key);
+    cv.addEventListener("pointerdown", e => { ptr = [e.clientX, e.clientY]; }); cv.addEventListener("pointerup", e => { if (!ptr) return; const dx = e.clientX - ptr[0], dy = e.clientY - ptr[1]; ptr = null; if (Math.abs(dx) + Math.abs(dy) < 24) return; Math.abs(dx) > Math.abs(dy) ? setDir(Math.sign(dx), 0) : setDir(0, Math.sign(dy)); });
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+    const draw = () => { const W = COLS * CELL, H = ROWS * CELL; const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0e1a38"); bg.addColorStop(1, "#070b14"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(143,167,216,.18)"; for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) g.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
+      if (flash > 0 && !calm) { g.fillStyle = `rgba(${flash === 1 ? "43,240,160" : "255,84,104"},.12)`; g.fillRect(0, 0, W, H); }
+      round && round.tiles.forEach(t => { g.save(); g.shadowColor = t.c; g.shadowBlur = 14; g.fillStyle = "#101a31"; g.strokeStyle = t.c; g.lineWidth = 3; rr(t.x * CELL + 3, t.y * CELL + 3, TW * CELL - 6, CELL - 6, 12); g.fill(); g.stroke(); g.restore();
+        g.fillStyle = "#fff"; g.font = "800 14px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; let s = t.txt; while (g.measureText(s).width > TW * CELL - 16 && s.length > 4) s = s.slice(0, -2); if (s !== t.txt) s += "…"; g.fillText(s, (t.x + TW / 2) * CELL, (t.y + .5) * CELL + 1); });
+      for (let i = snake.length - 1; i >= 0; i--) { const [x, y] = snake[i], k = i / snake.length; if (i > 0) { const prev = snake[i - 1]; if (Math.abs(prev[0] - x) <= 1 && Math.abs(prev[1] - y) <= 1) { g.strokeStyle = "rgba(180,200,255,.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x * CELL + CELL / 2, y * CELL + CELL / 2); g.lineTo(prev[0] * CELL + CELL / 2, prev[1] * CELL + CELL / 2); g.stroke(); } }
+        g.fillStyle = i === 0 ? "#a97bff" : `hsl(${265 - k * 80},80%,${62 - k * 18}%)`; g.shadowColor = "#a97bff"; g.shadowBlur = i === 0 ? 16 : 6; g.beginPath(); g.arc(x * CELL + CELL / 2, y * CELL + CELL / 2, CELL * (i === 0 ? .42 : .3 - k * .08), 0, 7); g.fill(); g.shadowBlur = 0; }
+      const [hx, hy] = snake[0]; g.fillStyle = "#fff"; [-1, 1].forEach(s => { g.beginPath(); g.arc(hx * CELL + CELL / 2 + (dir[1] ? s * 7 : dir[0] * 7), hy * CELL + CELL / 2 + (dir[0] ? s * 7 : dir[1] * 7), 3.2, 0, 7); g.fill(); });
+      fx.forEach(p => { g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.c; g.fillRect(p.x, p.y, 5, 5); }); g.globalAlpha = 1; };
+    const eat = t => { tot++; if (t.ok) { hits++; streak++; best = Math.max(best, streak); score += 10 + Math.min(streak, 5) * 2; grow += 3; flash = 1; say("✓ " + round.c.h(), "good"); }
+      else { streak = 0; missed.add(round.c.q()); flash = 2; const ok = round.tiles.find(x => x.ok); say(L("The answer was ", "La respuesta era ") + ok.txt + " · " + round.c.h(), "bad"); }
+      if (!calm) for (let k = 0; k < 18; k++) fx.push({ x: (t.x + TW / 2) * CELL, y: (t.y + .5) * CELL, vx: (Math.random() - .5) * 9, vy: (Math.random() - .8) * 7, l: 1, c: t.ok ? "#2bf0a0" : "#ff8d9c" });
+      $q("[data-sc]").textContent = score + " ★"; $q("[data-st]").textContent = streak > 1 ? "🔥 ×" + streak : ""; newRound(); };
+    const t0 = Date.now(); newRound(); draw();
+    const timers = [];
+    const stop = () => { timers.forEach(clearInterval); document.removeEventListener("keydown", key); };
+    timers.push(setInterval(() => { if (!document.body.contains(box)) { stop(); return; } dir = nxt; const h = snake[0], nh = [(h[0] + dir[0] + COLS) % COLS, (h[1] + dir[1] + ROWS) % ROWS]; snake.unshift(nh); if (grow > 0) grow--; else snake.pop();
+      if (round) { const hit = round.tiles.find(t => nh[1] === t.y && nh[0] >= t.x && nh[0] < t.x + TW); if (hit) eat(hit); }
+      if (flash > 0 && Math.random() < .35) flash = 0; fx.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .6; p.l -= .09; }); fx = fx.filter(p => p.l > 0); draw(); }, 150));
+    timers.push(setInterval(() => { const el = (Date.now() - t0) / 1000; left = Math.max(0, DUR - Math.round(el)); $q("[data-t]") && ($q("[data-t]").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"));
+      if (left <= 0) { stop(); box.innerHTML = `<div class="hop hop--launch"><div><h3>${L("Round complete!", "¡Ronda completa!")}</h3><p>${L(`Score ${score} · ${hits}/${tot} right · best streak ${best}`, `Puntos ${score} · ${hits}/${tot} correctas · mejor racha ${best}`)}</p>${missed.size ? `<p class="gear__cr">${L("To revisit: ", "Para repasar: ")}${[...missed].join(" · ")}</p>` : ""}</div><div class="hop__acts"><button class="ar-go" data-p style="--c:#ffd98a">${L("Play again", "Jugar otra vez")}</button></div></div>`;
+        box.querySelector("[data-p]").addEventListener("click", play); } }, 250));
+  }
+  launch();
+}
+
+/* =====================================================================
+   MOUNT
+   ===================================================================== */
+const simulation = {
+  orient,
+  investigate(host, sim) { host.innerHTML = ""; mkSim(host, { state: sim.state, save: () => sim.saveState(), sim }); },
+};
+mountActivity({ simulation }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
