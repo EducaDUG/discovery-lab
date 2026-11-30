@@ -79,3 +79,11 @@ space/city kits) for other subjects, more formats on the controller (hub world, 
 - **Question shapes** (`expandQuestions` in `mystery.js`, applied on every play before the shuffle): `{type:"tf", q, answer}`, `{type:"num", q, answer, unit, step}`, `{type:"order", q:"... {pos} ...", pos:"first|second|third|last", items:[correct order]}`, `{type:"match", q:"... {a} ...", pairs:[[a,b],...]}`. Plain `{q, options, answer}` still works. Write text with `L(en,es)`; tf uses built-in True/False/Verdadero/Falso.
 - **Rule for future sims:** the Mystery game is the OPTIONAL bonus game after the simulation, not the simulation. Every new sim keeps its own Investigate stage with the three hands-on moments, uses its OWN bonus questions (never the assessed Knowledge Check), and gets a `mysteryCard` by default.
 - Kit stamp is `?v=6`.
+
+
+## Real order and match games (added 2026-12-01)
+- `order-quiz.js` (`mountSortLine`): drag scrambled blocks into numbered slots (swap on occupied), CHECK/Enter, one second try then the correct order + hook. Keys: Left/Right pick a block, 1-9 place it, Enter checks. Non-WebGL fallback = numbered list with up/down buttons.
+- `match-quiz.js` (`mountMatchBoard`): tap a left crate then its right partner; ropes link correct pairs, wrong links bonk and unlink for free; graded when all linked (clean board = right). Keys: letter then number. Fallback = dropdowns.
+- Question items: `{type:"order", topic?, items:[correct order...], q:"... {pos} ...", pos, hook}` and `{type:"match", topic?, pairs:[[a,b],...], q:"... {a} ...", hook}`. The same items also feed the pick-one games (expanded each play), so ONE bank serves all 20 games. Mystery offers Sort Line / Match Board only when the bank has order items (>=3 items) / match items (>=3 pairs).
+- Shell `grade(qi, picked, goodMsg, qOverride)`: pass `{q, options:[correctText], answer:0, hook, wrongHtml}` as `qOverride` for custom rounds (picked 0 = right, -1 = wrong).
+- Kit stamp is `?v=7`.

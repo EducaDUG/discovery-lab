@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=6";
-import { sfx, muteButton } from "./audio.js?v=6";
-import { createJuice } from "./juice.js?v=6";
-import { createQuality } from "./quality.js?v=6";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=7";
+import { sfx, muteButton } from "./audio.js?v=7";
+import { createJuice } from "./juice.js?v=7";
+import { createQuality } from "./quality.js?v=7";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -60,8 +60,8 @@ export function createShell(host, opts, T = {}) {
     paintHud() { hud.textContent = `${L("Score", "Puntos")} ${stats.score}   ×${juice.combo.multiplier}   ${L("Streak", "Racha")} ${juice.combo.streak}`; },
     say(html, color = "#fff", ms = 2600) { toast.innerHTML = html; toast.style.color = color; toast.style.opacity = 1; clearTimeout(tT); tT = setTimeout(() => (toast.style.opacity = 0), ms); },
     /** Grade an answer. Returns {right, q}. Handles score, combo, missed list, juice, toast. */
-    grade(qi, picked, goodMsg) {
-      const q = sh.qs[qi], right = picked === q.answer; stats.answered++;
+    grade(qi, picked, goodMsg, qOverride) {
+      const q = qOverride || sh.qs[qi], right = picked === q.answer; stats.answered++;
       const hook = q.hook ? `<br><span style="font-weight:600;font-size:15px">${q.hook}</span>` : "";
       if (right) {
         const c = juice.combo.hit(); stats.correct++; let mult = c.multiplier;
@@ -75,7 +75,7 @@ export function createShell(host, opts, T = {}) {
         sh.say((goodMsg || L("Correct!", "¡Correcto!")) + (bonus > 0 ? ` <span style="color:#ffd23f">+${bonus} ${L("speed bonus", "bono de velocidad")}</span>` : "") + hook, "#9dffb0");
       } else {
         qFrozen = qFrac(); lastMult = 1; juice.combo.miss(); stats.missed.push({ q: q.q, right: q.options[q.answer], hook: q.hook }); juice.shake(0.16, 240);
-        sh.say(`${L("Not quite - the answer is", "Casi - la respuesta es")} <b>${LETTERS[q.answer]}: ${q.options[q.answer]}</b>${hook}`, "#ffd9a8", 4200);
+        sh.say((q.wrongHtml || `${L("Not quite - the answer is", "Casi - la respuesta es")} <b>${LETTERS[q.answer]}: ${q.options[q.answer]}</b>`) + hook, "#ffd9a8", 4800);
       }
       sh.paintHud(); return { right, q };
     },
