@@ -8,12 +8,12 @@
    When every quest is done a beacon rises and a recap shows. Bonus only, no marks.
    Usage: const g = await mountVillageQuest(hostEl, { lang, questions:[{q,options,answer,hook}], onFinish });
    Falls back to a calm button quiz without WebGL. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=7";
-import { sfx, muteButton } from "./audio.js?v=7";
-import { createJuice } from "./juice.js?v=7";
-import { createQuality } from "./quality.js?v=7";
-import { createController } from "./controller.js?v=7";
-import { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=7";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=8";
+import { sfx, muteButton } from "./audio.js?v=8";
+import { createJuice } from "./juice.js?v=8";
+import { createQuality } from "./quality.js?v=8";
+import { createController } from "./controller.js?v=8";
+import { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=8";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];

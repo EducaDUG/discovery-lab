@@ -5,9 +5,9 @@
    is safe and the boss loses a chunk of its bar. Cost time, never health: no lives, no fail state.
    Unanswered = counted as missed with the answer shown. Bonus only, no marks.
    Usage: await mountBossQuiz(hostEl, { lang, questions, theme, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=7";
-import { createController } from "./controller.js?v=7";
-import { tint } from "./interact.js?v=7";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=8";
+import { createController } from "./controller.js?v=8";
+import { tint } from "./interact.js?v=8";
 
 export async function mountBossQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Boss defeated!", es: "¡Jefe derrotado!" } });

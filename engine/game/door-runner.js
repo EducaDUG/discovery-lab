@@ -5,7 +5,7 @@
    lanes between gates. S / Down / the Slow button slows the run (pace is the student's, never a
    penalty). Wrong door: soft bonk + right door pulses + memory hook, the run never stops.
    Usage: await mountDoorRunner(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=7";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=8";
 
 export async function mountDoorRunner(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Finish line!", es: "¡Meta alcanzada!" } });

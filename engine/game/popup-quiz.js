@@ -5,7 +5,7 @@
    "Hold them up" toggle keeps every crate raised for students who prefer no timing at all.
    Wrong: soft bonk + hook, right crate pulses. No fail state. Bonus only, no marks.
    Usage: await mountPopUpGarden(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=7";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=8";
 
 export async function mountPopUpGarden(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Garden cleared!", es: "¡Jardín despejado!" } });

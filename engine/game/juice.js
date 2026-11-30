@@ -8,7 +8,7 @@
      events:     j.shake(0.3); j.fovPunch(6); j.pop("+10", x, y, "#7CFC9A");
                  const c = j.combo.hit();  // {streak, multiplier}   j.combo.miss();
    Combo never costs points or lives: a miss just resets the multiplier (no fail state). */
-import { sfx } from "./audio.js?v=7";
+import { sfx } from "./audio.js?v=8";
 
 const reduced = () => document.documentElement.dataset.reducedMotion === "on";
 const MULTS = [[0, 1], [3, 2], [6, 3], [10, 5]];

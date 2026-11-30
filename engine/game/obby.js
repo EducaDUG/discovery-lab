@@ -8,11 +8,11 @@
    Usage: const g = await mountObby(hostEl, { lang, title, questions:[{q, options:[...], answer:0, hook}], onFinish });
           g.destroy();
    Falls back to a calm button quiz when WebGL is unavailable. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=7";
-import { sfx, muteButton } from "./audio.js?v=7";
-import { createJuice } from "./juice.js?v=7";
-import { createQuality } from "./quality.js?v=7";
-import { createController } from "./controller.js?v=7";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=8";
+import { sfx, muteButton } from "./audio.js?v=8";
+import { createJuice } from "./juice.js?v=8";
+import { createQuality } from "./quality.js?v=8";
+import { createController } from "./controller.js?v=8";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
