@@ -24,3 +24,6 @@ export { mountHopperDrop } from "./hopper-quiz.js?v=1";
 export { mountFlashlightNight } from "./flash-quiz.js?v=1";
 export { mountPrizeWheel } from "./wheel-quiz.js?v=1";
 export { mountBasketCatch } from "./basket-quiz.js?v=1";
+export { mountSkyGlider } from "./glider-quiz.js?v=1";
+export { mountMazeWalk } from "./maze-quiz.js?v=1";
+export { mountElevatorExpress } from "./lift-quiz.js?v=1";

@@ -21,6 +21,9 @@ const FORMATS = {
   flash: { file: "./flash-quiz.js?v=1", fn: "mountFlashlightNight", en: ["Flashlight Night", "Sweep your torch in the dark and find the answer coin!"], es: ["Noche de Linterna", "¡Mueve tu linterna en la oscuridad y encuentra la moneda!"], icon: "🔦" },
   wheel: { file: "./wheel-quiz.js?v=1", fn: "mountPrizeWheel", en: ["Prize Wheel", "Brake the wheel on the right answer!"], es: ["Rueda de Premios", "¡Frena la rueda en la respuesta correcta!"], icon: "🎡" },
   basket: { file: "./basket-quiz.js?v=1", fn: "mountBasketCatch", en: ["Basket Catch", "Slide the basket and catch the right crate!"], es: ["Atrapa en la Cesta", "¡Desliza la cesta y atrapa la caja correcta!"], icon: "🧺" },
+  glider: { file: "./glider-quiz.js?v=1", fn: "mountSkyGlider", en: ["Sky Glider", "Fly your glider through the right ring!"], es: ["Planeador", "¡Vuela con tu planeador por el aro correcto!"], icon: "🪂" },
+  maze: { file: "./maze-quiz.js?v=1", fn: "mountMazeWalk", en: ["Maze Walk", "Walk the hedge maze to the answer coin!"], es: ["Laberinto", "¡Recorre el laberinto hasta la moneda con la respuesta!"], icon: "🌿" },
+  lift: { file: "./lift-quiz.js?v=1", fn: "mountElevatorExpress", en: ["Elevator Express", "Ride the lift to the right floor!"], es: ["Ascensor Exprés", "¡Sube en el ascensor al piso correcto!"], icon: "🛗" },
   hunt: { file: "./hunt-quiz.js?v=1", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
 };
 const THEMES = [
