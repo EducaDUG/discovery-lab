@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=4";
-import { sfx, muteButton } from "./audio.js?v=4";
-import { createJuice } from "./juice.js?v=4";
-import { createQuality } from "./quality.js?v=4";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=5";
+import { sfx, muteButton } from "./audio.js?v=5";
+import { createJuice } from "./juice.js?v=5";
+import { createQuality } from "./quality.js?v=5";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -41,6 +41,19 @@ export function createShell(host, opts, T = {}) {
   pb.onclick = () => { const i = PACES.findIndex((p) => p[0] === getPaceKey()); try { localStorage.setItem("dl-gk-pace", PACES[(i + 1) % PACES.length][0]); } catch {} paintPace(); sfx.play("click"); };
   paintPace(); tools.appendChild(pb);
   tools.appendChild(muteButton(es ? "es" : "en"));
+  // ---- excitement layer (additive): TWIST of the round, speed-bonus clock (costs bonus points, never health), combo banners ----
+  const TWISTS = { double: { en: "Double points!", es: "¡Puntos dobles!", mult: 2 }, speed: { en: "Speed round: bonus x2", es: "Ronda veloz: bono x2", speed: 2 }, fever: { en: "Combo fever!", es: "¡Fiebre de combos!", fever: true } };
+  const tw = TWISTS[opts.twist] || null;
+  if (tw) ui("position:absolute;left:10px;top:54px;z-index:20;font-size:12px;font-weight:800;color:#ffd23f;" + chip, (es ? "Giro: " : "Twist: ") + (es ? tw.es : tw.en));
+  const clockBar = ui("position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(40%,280px);height:8px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;z-index:20;");
+  const clockFill = ui("height:100%;width:100%;background:linear-gradient(90deg,#ff7a45,#ffd23f,#7bd88f);transform-origin:left;", "", clockBar);
+  let qStart = performance.now(), qFrozen = null;
+  const qFrac = () => (qFrozen !== null ? qFrozen : Math.max(0, 1 - (performance.now() - qStart) / (24000 / paceFactor())));
+  new MutationObserver(() => { qStart = performance.now(); qFrozen = null; }).observe(qbox, { childList: true, characterData: true, subtree: true });
+  const clockT = setInterval(() => { if (!document.body.contains(wrap)) { clearInterval(clockT); return; } clockFill.style.width = qFrac() * 100 + "%"; }, 100);
+  const banner = ui("position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:35;font:900 46px system-ui,sans-serif;color:#ffd23f;text-shadow:0 3px 0 #b3401a,0 0 18px #ff9a3c;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;");
+  let bT = 0, lastMult = 1;
+  const flashBanner = (txt) => { banner.textContent = txt; const red = document.documentElement.dataset.reducedMotion === "on"; banner.style.opacity = 1; banner.style.transform = "translate(-50%,-50%) scale(" + (red ? 1 : 1.15) + ")"; clearTimeout(bT); bT = setTimeout(() => { banner.style.opacity = 0; banner.style.transform = "translate(-50%,-50%) scale(.6)"; }, 1100); };
   let tT = 0;
   const sh = {
     es, L, wrap, ui, chip, juice, stats, qbox, tools, qs: opts.questions, opts, pace: paceFactor,
@@ -51,11 +64,17 @@ export function createShell(host, opts, T = {}) {
       const q = sh.qs[qi], right = picked === q.answer; stats.answered++;
       const hook = q.hook ? `<br><span style="font-weight:600;font-size:15px">${q.hook}</span>` : "";
       if (right) {
-        const c = juice.combo.hit(); stats.correct++; stats.score += 100 * c.multiplier; juice.fovPunch(5);
-        juice.burst(wrap.clientWidth / 2, wrap.clientHeight * 0.5, "#7bd88f", 16, 1); juice.pop("+" + 100 * c.multiplier, wrap.clientWidth / 2, wrap.clientHeight * 0.45, "#7CFC9A");
-        sh.say((goodMsg || L("Correct!", "¡Correcto!")) + hook, "#9dffb0");
+        const c = juice.combo.hit(); stats.correct++; let mult = c.multiplier;
+        if (tw && tw.fever) { mult = Math.min(5, 1 + Math.ceil(c.streak / 2)); juice.combo.multiplier = mult; }
+        const frac = qFrac(); qFrozen = frac; const bonus = Math.round(60 * frac * ((tw && tw.speed) || 1));
+        const pts = (100 * mult + bonus) * ((tw && tw.mult) || 1); stats.score += pts; juice.fovPunch(5);
+        juice.burst(wrap.clientWidth / 2, wrap.clientHeight * 0.5, "#7bd88f", 16, 1); juice.pop("+" + pts, wrap.clientWidth / 2, wrap.clientHeight * 0.45, "#7CFC9A");
+        if (mult > lastMult) flashBanner((mult >= 5 ? (es ? "¡EN LLAMAS! ×" : "ON FIRE! ×") : (es ? "¡COMBO ×" : "COMBO ×")) + mult + "!");
+        else if (bonus >= 40) flashBanner(es ? "¡RÁPIDO!" : "LIGHTNING!");
+        lastMult = mult;
+        sh.say((goodMsg || L("Correct!", "¡Correcto!")) + (bonus > 0 ? ` <span style="color:#ffd23f">+${bonus} ${L("speed bonus", "bono de velocidad")}</span>` : "") + hook, "#9dffb0");
       } else {
-        juice.combo.miss(); stats.missed.push({ q: q.q, right: q.options[q.answer], hook: q.hook }); juice.shake(0.16, 240);
+        qFrozen = qFrac(); lastMult = 1; juice.combo.miss(); stats.missed.push({ q: q.q, right: q.options[q.answer], hook: q.hook }); juice.shake(0.16, 240);
         sh.say(`${L("Not quite - the answer is", "Casi - la respuesta es")} <b>${LETTERS[q.answer]}: ${q.options[q.answer]}</b>${hook}`, "#ffd9a8", 4200);
       }
       sh.paintHud(); return { right, q };

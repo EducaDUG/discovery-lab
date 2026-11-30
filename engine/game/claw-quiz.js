@@ -4,7 +4,7 @@
    the prize beneath it. Sweep speed is generous (Slow toggle for a calmer pace). If the claw closes
    on nothing it is simply "missed - try again" (unlimited, no penalty). Bonus only, no marks.
    Usage: await mountClawQuiz(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
 
 export async function mountClawQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Prizes won!", es: "¡Premios ganados!" } });

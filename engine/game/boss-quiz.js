@@ -5,9 +5,9 @@
    is safe and the boss loses a chunk of its bar. Cost time, never health: no lives, no fail state.
    Unanswered = counted as missed with the answer shown. Bonus only, no marks.
    Usage: await mountBossQuiz(hostEl, { lang, questions, theme, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
-import { createController } from "./controller.js?v=4";
-import { tint } from "./interact.js?v=4";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
+import { createController } from "./controller.js?v=5";
+import { tint } from "./interact.js?v=5";
 
 export async function mountBossQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Boss defeated!", es: "¡Jefe derrotado!" } });
@@ -22,9 +22,9 @@ export async function mountBossQuiz(host, opts) {
   const hero = cloneModel(mChar); hero.root.scale.setScalar(1.2); scene.add(hero.root); hero.play("idle");
   const ctl = createController({ THREE, camera, canvas: st.renderer.domElement, host: sh.wrap, character: hero, colliders: [ground], opts: { killY: -12, camDist: 10, camHeight: 6.5, lookHeight: 3.6 } });
   ctl.respawn(0, 0.01, 6); ctl.snapCamera();
-  const bar = sh.ui("position:absolute;left:50%;top:74px;transform:translateX(-50%);width:min(60%,420px);height:14px;border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden;z-index:20;");
+  const bar = sh.ui("position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(60%,420px);height:14px;border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden;z-index:20;");
   const fill = sh.ui("height:100%;width:100%;background:linear-gradient(90deg,#ff5a5f,#ffb84a);transition:width .5s;", "", bar);
-  const timerEl = sh.ui("position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:20;font-weight:800;font-size:14px;" + sh.chip);
+  const timerEl = sh.ui("position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:20;font-weight:800;font-size:14px;" + sh.chip);
   const hint = sh.ui("position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:20;font-size:12px;text-align:center;max-width:94%;" + sh.chip, L("Run onto the pad you think is right and stay there · WASD/arrows, Space jumps, Q/E or drag turns the camera", "Corre a la plataforma que creas correcta y quédate · WASD/flechas, Espacio salta, Q/E o arrastra gira la cámara"));
   setTimeout(() => (hint.style.opacity = 0), 10000);
 

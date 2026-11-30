@@ -6,7 +6,7 @@
    - Every game that uses this MUST show muteButton() inside its own UI (CLAUDE.md 6 + 23).
    API: sfx.play(name, opts), sfx.streak(n), sfx.hum(on), sfx.music(on),
         sfx.isOn(), sfx.setOn(bool), muteButton(). */
-import { setTTS } from "../accessibility.js?v=41";
+import { setTTS } from "../accessibility.js?v=51";
 
 const KEY = "dl-sfx";
 let on = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } })();

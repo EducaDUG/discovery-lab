@@ -5,7 +5,7 @@
    the current floor - that is your answer. Wrong: soft bonk + right floor lights + hook. No timer, no
    fail state. Bonus only, no marks.
    Usage: await mountElevatorExpress(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
 
 export async function mountElevatorExpress(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Top floor reached!", es: "¡Piso más alto alcanzado!" } });

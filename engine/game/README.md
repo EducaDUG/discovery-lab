@@ -63,3 +63,11 @@ space/city kits) for other subjects, more formats on the controller (hub world, 
 - `WORLDS` in `common.js`: 11 art directions (meadow, desert, snow, volcano, space, candy, night, sunset, forest, autumn, ocean). A world sets sky, fog, hemisphere/sun light, exposure, a colour tint multiplied onto every Kenney/untextured model, ambient particles (snow, embers, fireflies, dust, stars, sparkles, leaves) and the answer-sign style (plain/sign/parchment/stone/neon). `stage3d(sh,{world:"desert"})`; each game has a default; `mountMystery` passes a random world that is not one of the last 3 played. Add a world = add one entry.
 - Pace: `sh.pace()` scales game time (Chill / Normal / Turbo button in every shell game, saved per device). Games must call `tick(d * sh.pace())`.
 - Kit version stamp is now `?v=4` everywhere (bump ALL kit imports together whenever a kit file changes, including the sims' `engine/game/mystery.js?v=` import, or returning students get stale code).
+
+
+## Excitement and variety layer (added 2026-12-01, `common.js` shell + `mystery.js`)
+- **Speed-bonus clock** under the question: 24 s divided by pace; `grade()` adds up to +60 points for a fast right answer (x2 on the "speed" twist). It costs bonus points only, never health.
+- **Combo banners** (COMBO x2/x3, ON FIRE x5, LIGHTNING) and bigger bursts on milestones.
+- **Twists** (`opts.twist`): `double` (all points x2), `speed` (bonus x2), `fever` (combo climbs every 2 answers). Mystery picks one per play (never the same twice in a row) and shows it on the reveal card and as a chip in the game.
+- **Shuffle**: `shuffleQuestions(qs)` (exported from `mystery.js`) randomises question order and each question's options, remapping `answer`; Mystery applies it on every play, so no play looks like the last.
+- Kit stamp is `?v=5` (bump ALL kit imports together, incl. the sims' `engine/game/mystery.js?v=` import).
