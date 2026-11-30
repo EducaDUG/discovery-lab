@@ -8,11 +8,11 @@
    Keys: Left/Right aim - Up/Down angle - Q/E power - Space or Enter fire.
    Usage: const g = await mountCrateCannon(hostEl, { lang, questions:[{q,options,answer,hook}], gravity, onFinish });
    Falls back to a calm button quiz without WebGL. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=5";
-import { sfx, muteButton } from "./audio.js?v=5";
-import { createJuice } from "./juice.js?v=5";
-import { createQuality } from "./quality.js?v=5";
-import { createPhysics } from "./physics.js?v=5";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=6";
+import { sfx, muteButton } from "./audio.js?v=6";
+import { createJuice } from "./juice.js?v=6";
+import { createQuality } from "./quality.js?v=6";
+import { createPhysics } from "./physics.js?v=6";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];

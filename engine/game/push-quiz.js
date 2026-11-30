@@ -4,14 +4,14 @@
    the glowing goal ring and let it settle there. Crates that fall off the edge simply respawn. A wrong
    crate shows the right answer + memory hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountCratePush(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
-import { createController } from "./controller.js?v=5";
-import { createPhysics } from "./physics.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
+import { createController } from "./controller.js?v=6";
+import { createPhysics } from "./physics.js?v=6";
 
 export async function mountCratePush(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "All crates delivered!", es: "¡Todas las cajas entregadas!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountCratePush(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "autumn", skyTop: "#7a4bd8", skyMid: "#c8a6ff", skyLow: "#ffe0f0", fogColor: 0xdcc8f5, fog: [34, 96], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "autumn", dress: { center: [0, -4] }, skyTop: "#7a4bd8", skyMid: "#c8a6ff", skyLow: "#ffe0f0", fogColor: 0xdcc8f5, fog: [34, 96], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mBrick, mCoin, mCloud, mIsland, mFlag] = await Promise.all(["character", "brick", "coin", "cloud", "platform-grass-large-round", "flag"].map((n) => loadModel(MODELS + n + ".glb")));

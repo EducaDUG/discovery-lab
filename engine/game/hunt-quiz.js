@@ -6,12 +6,12 @@
    Enter chooses. Picking uses the native click event with a travel threshold (CLAUDE.md 4).
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountTreasureHunt(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
 
 export async function mountTreasureHunt(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Treasure found!", es: "¡Tesoro encontrado!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountTreasureHunt(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "desert", skyTop: "#ff8a5b", skyMid: "#ffc78a", skyLow: "#fff1c9", fogColor: 0xffd9ae, fog: [26, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "desert", dress: { center: [0, 0] }, skyTop: "#ff8a5b", skyMid: "#ffc78a", skyLow: "#fff1c9", fogColor: 0xffd9ae, fog: [26, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const names = ["coin", "brick", "grass", "grass-small", "cloud", "flag", "platform", "platform-medium", "block-coin", "platform-grass-large-round"];

@@ -71,3 +71,11 @@ space/city kits) for other subjects, more formats on the controller (hub world, 
 - **Twists** (`opts.twist`): `double` (all points x2), `speed` (bonus x2), `fever` (combo climbs every 2 answers). Mystery picks one per play (never the same twice in a row) and shows it on the reveal card and as a chip in the game.
 - **Shuffle**: `shuffleQuestions(qs)` (exported from `mystery.js`) randomises question order and each question's options, remapping `answer`; Mystery applies it on every play, so no play looks like the last.
 - Kit stamp is `?v=5` (bump ALL kit imports together, incl. the sims' `engine/game/mystery.js?v=` import).
+
+
+## Set-dressing and question shapes (added 2026-12-01)
+- **Packs** (all CC0 Kenney, credits.json beside each): `models/kenney-platformer`, `kenney-city`, `kenney-racing`, `kenney-fps`. Always vendor a pack's `Textures/colormap.png` with it.
+- **Set-dressing:** `stage3d(sh,{world, dress:{center:[x,z], y, count, inner}})` scatters bobbing floating islets carrying props from the world's pack around the play area (fire-and-forget, tinted by the world). Enabled in boss, hunt, popup, push, flash, basket, claw, maze. Add it to a game by adding the `dress` option; pick `center` = the middle of the play island.
+- **Question shapes** (`expandQuestions` in `mystery.js`, applied on every play before the shuffle): `{type:"tf", q, answer}`, `{type:"num", q, answer, unit, step}`, `{type:"order", q:"... {pos} ...", pos:"first|second|third|last", items:[correct order]}`, `{type:"match", q:"... {a} ...", pairs:[[a,b],...]}`. Plain `{q, options, answer}` still works. Write text with `L(en,es)`; tf uses built-in True/False/Verdadero/Falso.
+- **Rule for future sims:** the Mystery game is the OPTIONAL bonus game after the simulation, not the simulation. Every new sim keeps its own Investigate stage with the three hands-on moments, uses its OWN bonus questions (never the assessed Knowledge Check), and gets a `mysteryCard` by default.
+- Kit stamp is `?v=6`.

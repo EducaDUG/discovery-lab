@@ -4,12 +4,12 @@
    the prize beneath it. Sweep speed is generous (Slow toggle for a calmer pace). If the claw closes
    on nothing it is simply "missed - try again" (unlimited, no penalty). Bonus only, no marks.
    Usage: await mountClawQuiz(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
 
 export async function mountClawQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Prizes won!", es: "¡Premios ganados!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountClawQuiz(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "candy", skyTop: "#ff5fa2", skyMid: "#ffb3d1", skyLow: "#fff0c9", fogColor: 0xffd0e3, fog: [30, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "candy", dress: { center: [0, -4] }, skyTop: "#ff5fa2", skyMid: "#ffb3d1", skyLow: "#fff0c9", fogColor: 0xffd0e3, fog: [30, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mPed, mCoin, mCloud, mIsland] = await Promise.all(["brick", "platform-medium", "coin", "cloud", "platform-grass-large-round"].map((n) => loadModel(MODELS + n + ".glb")));

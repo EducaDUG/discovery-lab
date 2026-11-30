@@ -5,14 +5,14 @@
    is safe and the boss loses a chunk of its bar. Cost time, never health: no lives, no fail state.
    Unanswered = counted as missed with the answer shown. Bonus only, no marks.
    Usage: await mountBossQuiz(hostEl, { lang, questions, theme, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
-import { createController } from "./controller.js?v=5";
-import { tint } from "./interact.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
+import { createController } from "./controller.js?v=6";
+import { tint } from "./interact.js?v=6";
 
 export async function mountBossQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Boss defeated!", es: "¡Jefe derrotado!" } });
   const { L, qs, stats } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountBossQuiz(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "volcano", skyTop: "#5b2d8a", skyMid: "#c77dca", skyLow: "#ffc08a", fogColor: 0xd9a6c8, fog: [30, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "volcano", dress: { center: [0, -3] }, skyTop: "#5b2d8a", skyMid: "#c77dca", skyLow: "#ffc08a", fogColor: 0xd9a6c8, fog: [30, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mIsland, mPad, mCoin, mCloud] = await Promise.all(["character", "platform-grass-large-round", "platform", "coin", "cloud"].map((n) => loadModel(MODELS + n + ".glb")));

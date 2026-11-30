@@ -5,12 +5,12 @@
    answer coin chooses it; you can always walk back and take another corridor before that. Wrong: soft
    bonk + right coin lights + hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountMazeWalk(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
 
 export async function mountMazeWalk(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Maze solved!", es: "¡Laberinto resuelto!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountMazeWalk(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "forest", skyTop: "#2d7a3a", skyMid: "#a8e08a", skyLow: "#fff7c9", fogColor: 0xcfeebb, fog: [28, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "forest", dress: { center: [0, -14] }, skyTop: "#2d7a3a", skyMid: "#a8e08a", skyLow: "#fff7c9", fogColor: 0xcfeebb, fog: [28, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mGrass, mCloud] = await Promise.all(["character", "coin", "grass", "cloud"].map((n) => loadModel(MODELS + n + ".glb"))); st.clouds(mCloud, 12, [70, 8, 30], [0, 14, -10]);

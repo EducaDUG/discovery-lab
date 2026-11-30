@@ -4,12 +4,12 @@
    the mouse / finger / arrow keys / A-D and catch the one you pick. "Gentle fall" toggle slows them more.
    Wrong: soft bonk + right crate pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBasketCatch(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=6";
 
 export async function mountBasketCatch(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Great catching!", es: "¡Buenas atrapadas!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountBasketCatch(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "ocean", skyTop: "#0e9f9a", skyMid: "#86e3d6", skyLow: "#f6ffd9", fogColor: 0xc0f0e0, fog: [34, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "ocean", dress: { center: [0, 0] }, skyTop: "#0e9f9a", skyMid: "#86e3d6", skyLow: "#f6ffd9", fogColor: 0xc0f0e0, fog: [34, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mCoin, mCloud, mIsland, mChar] = await Promise.all(["brick", "coin", "cloud", "platform-grass-large-round", "character"].map((n) => loadModel(MODELS + n + ".glb")));

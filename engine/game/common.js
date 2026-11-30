@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=5";
-import { sfx, muteButton } from "./audio.js?v=5";
-import { createJuice } from "./juice.js?v=5";
-import { createQuality } from "./quality.js?v=5";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=6";
+import { sfx, muteButton } from "./audio.js?v=6";
+import { createJuice } from "./juice.js?v=6";
+import { createQuality } from "./quality.js?v=6";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -136,6 +136,31 @@ const STYLES = {
 };
 function softDot(THREE) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 
+
+/* ---- SET DRESSING: floating islets around the play area carrying props from a CC0 Kenney pack that depends on the world
+   (city buildings and trees, camp tents and trucks, ruins and flying critters). Fire-and-forget, never blocks the game. ---- */
+const PACKS = {
+  city: { dir: "kenney-city/", files: ["building-small-a", "building-small-b", "building-small-c", "building-small-d", "building-garage", "grass-trees", "grass-trees-tall", "road-straight-lightposts", "pavement-fountain"], size: [7, 9] },
+  camp: { dir: "kenney-racing/", files: ["decoration-forest", "decoration-tents", "vehicle-truck-red", "vehicle-truck-green", "vehicle-truck-yellow", "vehicle-truck-purple", "vehicle-motorcycle"], size: [6, 9] },
+  ruins: { dir: "kenney-fps/", files: ["wall-high", "wall-low", "enemy-flying", "wall-low"], size: [5, 7] },
+};
+const WORLD_PACK = { night: "city", meadow: "city", snow: "city", candy: "city", sunset: "camp", desert: "camp", forest: "camp", autumn: "camp", ocean: "camp", volcano: "ruins", space: "ruins" };
+const KIT = new URL("./models/", import.meta.url).href;
+async function dressWorld(st, world, o) {
+  const pk = PACKS[WORLD_PACK[world]]; if (!pk) return;
+  const THREE = st.THREE, [cx, cz] = o.center || [0, -3], baseY = o.y || 0, n = o.count || 8;
+  const isl = await loadModel(MODELS + "platform-grass-large-round.glb");
+  const models = await Promise.all(pk.files.map((f) => loadModel(KIT + pk.dir + f + ".glb")));
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, r = (o.inner || 30) + Math.random() * 14, y = baseY + (Math.random() - 0.5) * 6 - 2;
+    const g = new THREE.Group(); g.position.set(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r);
+    const base = fitModel(THREE, isl, 12 + Math.random() * 4); g.add(base);
+    const m = models[Math.floor(Math.random() * models.length)], prop = fitModel(THREE, m, pk.size[0] + Math.random() * (pk.size[1] - pk.size[0]));
+    const hh = new THREE.Box3().setFromObject(prop).getSize(new THREE.Vector3()).y; prop.position.y = hh; prop.rotation.y = Math.random() * 6.28; g.add(prop);
+    st.scene.add(g); st.decor.push({ o: g, bob: 0.5 + Math.random() * 0.5, ph: Math.random() * 6.28, y0: y });
+  }
+}
+
 /** Renderer + scene + sky + lights + quality + a WORLD. Returns null when WebGL is unavailable.
     o.world (id from WORLDS) wins over the older o.skyTop/skyMid/skyLow/fog options (kept for older callers). */
 export async function stage3d(sh, o = {}) {
@@ -183,7 +208,7 @@ export async function stage3d(sh, o = {}) {
     },
     coinBurst(model, pos, n = 6) { for (let i = 0; i < n; i++) { const cn = cloneModel(model).root; cn.scale.setScalar(0.75); cn.position.copy(pos); scene.add(cn); st.decor.push({ o: cn, fly: { vx: (Math.random() - .5) * 6, vy: 5 + Math.random() * 4, vz: (Math.random() - .5) * 6, life: 1.1 } }); } },
     tickDecor(dt, clock) {
-      for (let i = st.decor.length - 1; i >= 0; i--) { const d = st.decor[i]; if (d.drift) d.o.position.x = d.x0 + Math.sin(clock * d.drift) * 4; if (d.fly) { d.fly.life -= dt; d.fly.vy -= 18 * dt; d.o.position.x += d.fly.vx * dt; d.o.position.y += d.fly.vy * dt; d.o.position.z += d.fly.vz * dt; d.o.rotation.y += dt * 8; if (d.fly.life <= 0) { scene.remove(d.o); st.decor.splice(i, 1); } } }
+      for (let i = st.decor.length - 1; i >= 0; i--) { const d = st.decor[i]; if (d.drift) d.o.position.x = d.x0 + Math.sin(clock * d.drift) * 4; if (d.bob) d.o.position.y = d.y0 + Math.sin(clock * d.bob + d.ph) * 0.7; if (d.fly) { d.fly.life -= dt; d.fly.vy -= 18 * dt; d.o.position.x += d.fly.vx * dt; d.o.position.y += d.fly.vy * dt; d.o.position.z += d.fly.vz * dt; d.o.rotation.y += dt * 8; if (d.fly.life <= 0) { scene.remove(d.o); st.decor.splice(i, 1); } } }
       if (fx && document.documentElement.dataset.reducedMotion !== "on") {
         const { pos, vel, n, type } = fx, cx = camera.position.x, cz = camera.position.z;
         if (type === "stars") { fx.mat.opacity = 0.7 + Math.sin(clock * 2) * 0.2; }
@@ -200,6 +225,7 @@ export async function stage3d(sh, o = {}) {
     },
     render(dtMs) { sh.juice.beforeRender(dtMs); renderer.render(scene, camera); sh.juice.afterRender(); },
   };
+  if (o.dress) { dressWorld(st, o.world, o.dress).catch(() => {}); }
   return st;
 }
 

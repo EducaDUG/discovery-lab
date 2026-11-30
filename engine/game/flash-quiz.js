@@ -5,12 +5,12 @@
    N jumps the beam to the next coin (keyboard route). Wrong: soft bonk + right coin lights up + hook.
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountFlashlightNight(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=5";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=6";
 
 export async function mountFlashlightNight(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Night search complete!", es: "¡Búsqueda nocturna completa!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountFlashlightNight(host, opts)))(); };
-  const st = await stage3d(sh, { world: opts.world || "night", skyTop: "#050914", skyMid: "#0b1230", skyLow: "#18214a", fogColor: 0x0a1030, fog: [18, 46], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "night", dress: { center: [0, 0] }, skyTop: "#050914", skyMid: "#0b1230", skyLow: "#18214a", fogColor: 0x0a1030, fog: [18, 46], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = 0.12; }); st.sun.intensity = 0.12;
