@@ -281,6 +281,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 import { mountActivity } from "../../../../../../../../engine/engine.js?v=29";
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
 import { mountArcadeRush, renderArcadeLaunch } from "../../../../../../../../engine/arcade.js?v=5";
+import { mountCrateCannon } from "../../../../../../../../engine/game/cannon-quiz.js?v=1";
 
 const THREE_URL = "../../../../../../../../engine/vendor/three.min.js";
 
@@ -923,6 +924,36 @@ const simulation = {
       sortWrap.append(finishHost);
       const arcadeSection = document.createElement("div"); arcadeSection.id = "arcade-section";
       sortWrap.append(arcadeSection);
+      /* Second bonus option — "Separation Cannon" (Crate Cannon: aim-and-fire with real rigid-body
+         physics, from the shared game kit engine/game/; CC0 Kenney models). Additive, optional, no
+         marks, no fail state. Appears with the first bonus round once every sample is sorted. */
+      const cannonSection = document.createElement("div"); cannonSection.style.marginTop = "var(--sp-4)";
+      sortWrap.append(cannonSection);
+      const CANNON_QS = [
+        { q: L("Which method separates sand from water?", "¿Qué método separa la arena del agua?"), options: [L("Filtration", "Filtración"), L("Magnet", "Imán"), L("Chromatography", "Cromatografía")], answer: 0, hook: L("Filter paper lets water through but traps the sand.", "El papel de filtro deja pasar el agua y retiene la arena.") },
+        { q: L("How do you get salt back from salt water?", "¿Cómo recuperas la sal del agua salada?"), options: [L("Filter it", "Filtrarla"), L("Evaporate the water", "Evaporar el agua"), L("Use a magnet", "Usar un imán")], answer: 1, hook: L("The water evaporates and the salt crystals stay behind.", "El agua se evapora y los cristales de sal se quedan.") },
+        { q: L("Which method separates iron filings from sulfur?", "¿Qué método separa limaduras de hierro de azufre?"), options: [L("A magnet", "Un imán"), L("Distillation", "Destilación"), L("Evaporation", "Evaporación")], answer: 0, hook: L("Only iron is magnetic.", "Solo el hierro es magnético.") },
+        { q: L("Which method collects pure water from salt water?", "¿Qué método obtiene agua pura del agua salada?"), options: [L("Filtration", "Filtración"), L("Distillation", "Destilación"), L("Sieving", "Tamizado"), L("Decanting", "Decantación")], answer: 1, hook: L("Distillation boils the water off and condenses it again.", "La destilación hierve el agua y la vuelve a condensar.") },
+        { q: L("Which method separates the colours in an ink?", "¿Qué método separa los colores de una tinta?"), options: [L("Chromatography", "Cromatografía"), L("Evaporation", "Evaporación"), L("Magnet", "Imán")], answer: 0, hook: L("Different dyes travel up the paper at different speeds.", "Cada tinte sube por el papel a distinta velocidad.") },
+        { q: L("What is a mixture?", "¿Qué es una mezcla?"), options: [L("Substances mixed but not chemically joined", "Sustancias juntas pero sin unirse químicamente"), L("A single pure substance", "Una sola sustancia pura"), L("Always a liquid", "Siempre un líquido")], answer: 0, hook: L("Mixtures can be separated by physical methods.", "Las mezclas se separan con métodos físicos.") },
+      ];
+      function paintCannonSection(){
+        if (Object.keys(game.sortDone).length < SAMPLES.length){ cannonSection.innerHTML = ""; cannonSection.dataset.rendered = ""; return; }
+        if (cannonSection.dataset.rendered) return;
+        cannonSection.dataset.rendered = "1";
+        const card = document.createElement("div"); card.className = "card"; card.style.cssText = "padding:var(--sp-4);text-align:center";
+        card.innerHTML = `<h3 style="margin:0 0 6px">${L("Bonus round 2 — Separation Cannon","Ronda bonus 2 — Cañón de Separación")}</h3>
+          <p style="margin:0 0 12px">${L("Aim the cannon and knock down the crate with the right answer. Real physics - the dotted line shows your shot. Optional, no marks.","Apunta el cañón y derriba la caja con la respuesta correcta. Física real: la línea punteada muestra tu tiro. Opcional, sin notas.")}</p>
+          <button type="button" class="btn btn--signal" id="sep-c-play">${L("Play Separation Cannon","Jugar Cañón de Separación")}</button>
+          <button type="button" class="btn" id="sep-c-skip" style="margin-left:8px">${L("Skip","Saltar")}</button>
+          <p style="font-size:.8rem;opacity:.75;margin:10px 0 0">${L("Models: Kenney (CC0, public domain).","Modelos: Kenney (CC0, dominio público).")}</p>`;
+        cannonSection.append(card);
+        card.querySelector("#sep-c-skip").onclick = () => { cannonSection.innerHTML = ""; cannonSection.dataset.rendered = "skipped"; };
+        card.querySelector("#sep-c-play").onclick = () => {
+          card.remove(); const gh = document.createElement("div"); cannonSection.append(gh);
+          mountCrateCannon(gh, { lang: getLang(), questions: CANNON_QS, onFinish(st){ sim.toast(L(`Cannon round complete — score ${st.score}, ${st.accuracy}% accuracy.`,`Ronda del cañón completa — puntuación ${st.score}, ${st.accuracy}% de precisión.`), "info"); } });
+        };
+      }
       function updateProgress(){
         const doneCount = Object.keys(game.sortDone).length;
         progress.textContent = L(`${doneCount} / ${SAMPLES.length} separated`, `${doneCount} / ${SAMPLES.length} separadas`);
@@ -961,6 +992,7 @@ const simulation = {
          so the site alternates between the two genres (CLAUDE.md §4).
          ================================================================ */
       function paintArcadeSection(){
+        paintCannonSection();
         if (Object.keys(game.sortDone).length < SAMPLES.length){ arcadeSection.innerHTML = ""; arcadeSection.dataset.rendered = ""; return; }
         if (arcadeSection.dataset.rendered) return;
         arcadeSection.dataset.rendered = "1";
