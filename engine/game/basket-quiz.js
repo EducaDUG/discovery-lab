@@ -4,12 +4,12 @@
    the mouse / finger / arrow keys / A-D and catch the one you pick. "Gentle fall" toggle slows them more.
    Wrong: soft bonk + right crate pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBasketCatch(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountBasketCatch(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Great catching!", es: "¡Buenas atrapadas!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountBasketCatch(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#0e9f9a", skyMid: "#86e3d6", skyLow: "#f6ffd9", fogColor: 0xc0f0e0, fog: [34, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "ocean", skyTop: "#0e9f9a", skyMid: "#86e3d6", skyLow: "#f6ffd9", fogColor: 0xc0f0e0, fog: [34, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mCoin, mCloud, mIsland, mChar] = await Promise.all(["brick", "coin", "cloud", "platform-grass-large-round", "character"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -60,7 +60,7 @@ export async function mountBasketCatch(host, opts) {
     });
     st.sun.position.set(8, 24, 16); st.sun.target.position.set(0, 4, 0); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, get items() { return items; }, get bx() { return bx; }, setTarget(x) { tx = x; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); st.dispose(); host.innerHTML = ""; } };
   return api;

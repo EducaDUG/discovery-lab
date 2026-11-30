@@ -57,3 +57,9 @@ Never reuse the same bonus format in the same course, and never one of the last 
 ## Not built yet (next steps)
 Bloom post-processing addon, more CC0 packs (Quaternius animals/nature, Kenney
 space/city kits) for other subjects, more formats on the controller (hub world, escape room, boss quiz).
+
+
+## Worlds and pace (added 2026-11-30)
+- `WORLDS` in `common.js`: 11 art directions (meadow, desert, snow, volcano, space, candy, night, sunset, forest, autumn, ocean). A world sets sky, fog, hemisphere/sun light, exposure, a colour tint multiplied onto every Kenney/untextured model, ambient particles (snow, embers, fireflies, dust, stars, sparkles, leaves) and the answer-sign style (plain/sign/parchment/stone/neon). `stage3d(sh,{world:"desert"})`; each game has a default; `mountMystery` passes a random world that is not one of the last 3 played. Add a world = add one entry.
+- Pace: `sh.pace()` scales game time (Chill / Normal / Turbo button in every shell game, saved per device). Games must call `tick(d * sh.pace())`.
+- Kit version stamp is now `?v=4` everywhere (bump ALL kit imports together whenever a kit file changes, including the sims' `engine/game/mystery.js?v=` import, or returning students get stale code).

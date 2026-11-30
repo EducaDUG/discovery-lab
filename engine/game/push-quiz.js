@@ -4,14 +4,14 @@
    the glowing goal ring and let it settle there. Crates that fall off the edge simply respawn. A wrong
    crate shows the right answer + memory hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountCratePush(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
-import { createController } from "./controller.js?v=1";
-import { createPhysics } from "./physics.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
+import { createController } from "./controller.js?v=4";
+import { createPhysics } from "./physics.js?v=4";
 
 export async function mountCratePush(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "All crates delivered!", es: "¡Todas las cajas entregadas!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountCratePush(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#7a4bd8", skyMid: "#c8a6ff", skyLow: "#ffe0f0", fogColor: 0xdcc8f5, fog: [34, 96], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "autumn", skyTop: "#7a4bd8", skyMid: "#c8a6ff", skyLow: "#ffe0f0", fogColor: 0xdcc8f5, fog: [34, 96], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mBrick, mCoin, mCloud, mIsland, mFlag] = await Promise.all(["character", "brick", "coin", "cloud", "platform-grass-large-round", "flag"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -61,7 +61,7 @@ export async function mountCratePush(host, opts) {
     crates.forEach((c) => { c.lab.position.set(c.g.position.x, c.g.position.y + 2.7, c.g.position.z); c.lab.visible = Math.hypot(ctl.pos.x - c.g.position.x, ctl.pos.z - c.g.position.z) < 16 || locked; const dc = camera.position.distanceTo(c.lab.position), k = Math.max(0.45, Math.min(1, dc / 12)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); if (c.glow > 0) { c.glow -= dt; c.g.children[0].scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (c.good ? 0.12 : 0.03)); } });
     st.sun.position.set(ctl.pos.x + 12, 26, ctl.pos.z + 10); st.sun.target.position.copy(ctl.pos); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, ctl, GOAL, get crates() { return crates; }, deliver, destroy() { alive = false; clearInterval(poll); cancelAnimationFrame(raf); ctl.dispose(); st.dispose(); host.innerHTML = ""; } };
   return api;

@@ -5,14 +5,14 @@
    is safe and the boss loses a chunk of its bar. Cost time, never health: no lives, no fail state.
    Unanswered = counted as missed with the answer shown. Bonus only, no marks.
    Usage: await mountBossQuiz(hostEl, { lang, questions, theme, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
-import { createController } from "./controller.js?v=1";
-import { tint } from "./interact.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
+import { createController } from "./controller.js?v=4";
+import { tint } from "./interact.js?v=4";
 
 export async function mountBossQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Boss defeated!", es: "¡Jefe derrotado!" } });
   const { L, qs, stats } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountBossQuiz(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#5b2d8a", skyMid: "#c77dca", skyLow: "#ffc08a", fogColor: 0xd9a6c8, fog: [30, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "volcano", skyTop: "#5b2d8a", skyMid: "#c77dca", skyLow: "#ffc08a", fogColor: 0xd9a6c8, fog: [30, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mIsland, mPad, mCoin, mCloud] = await Promise.all(["character", "platform-grass-large-round", "platform", "coin", "cloud"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -72,7 +72,7 @@ export async function mountBossQuiz(host, opts) {
     pads.forEach((p) => { p.lab.visible = Math.hypot(ctl.pos.x - p.x, ctl.pos.z - p.z) < 14; const dc = camera.position.distanceTo(p.lab.position), k = Math.max(0.4, Math.min(1, dc / 10)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
     st.sun.position.set(ctl.pos.x + 14, 26, ctl.pos.z + 10); st.sun.target.position.copy(ctl.pos); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   sh.say(L("A boss blocks the way! Answer by standing on the right pad.", "¡Un jefe bloquea el camino! Responde parándote en la plataforma correcta."), "#fff", 4500);
   const api = { tick, stats, ctl, scene, st, get pads() { return pads; }, resolve, destroy() { alive = false; clearInterval(poll); cancelAnimationFrame(raf); ctl.dispose(); st.dispose(); host.innerHTML = ""; } };

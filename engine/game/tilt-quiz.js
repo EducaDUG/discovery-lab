@@ -5,13 +5,13 @@
    choose; the marble settling in a pocket is your answer. "Reset marble" is free and unlimited, no
    timer, no fail state. Bonus only, no marks.
    Usage: await mountTiltMarble(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=1";
-import { createPhysics } from "./physics.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=4";
+import { createPhysics } from "./physics.js?v=4";
 
 export async function mountTiltMarble(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Marble master!", es: "¡Maestro de la canica!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountTiltMarble(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#27408b", skyMid: "#6d8be0", skyLow: "#cfe0ff", fogColor: 0x9fb4ea, fog: [30, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "space", skyTop: "#27408b", skyMid: "#6d8be0", skyLow: "#cfe0ff", fogColor: 0x9fb4ea, fog: [30, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mCoin, mCloud] = await Promise.all(["brick", "coin", "cloud"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -67,7 +67,7 @@ export async function mountTiltMarble(host, opts) {
     labels.forEach((l) => { const dc = camera.position.distanceTo(l.getWorldPosition(new THREE.Vector3())), k = Math.max(0.5, Math.min(1, dc / 22)); l.scale.set(l.userData.base[0] * k, l.userData.base[1] * k, 1); });
     st.sun.position.set(10, 28, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   sh.say(L("Tilt the board to roll the marble into the right pocket!", "¡Inclina el tablero para llevar la canica al hueco correcto!"), "#fff", 4500);
   const api = { tick, stats: sh.stats, st, ball, ky, get pockets() { return pockets; }, resetBall, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); st.dispose(); host.innerHTML = ""; } };

@@ -5,12 +5,12 @@
    "Hold them up" toggle keeps every crate raised for students who prefer no timing at all.
    Wrong: soft bonk + hook, right crate pulses. No fail state. Bonus only, no marks.
    Usage: await mountPopUpGarden(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=4";
 
 export async function mountPopUpGarden(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Garden cleared!", es: "¡Jardín despejado!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountPopUpGarden(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#3fae5a", skyMid: "#b6f0a0", skyLow: "#fffbd0", fogColor: 0xd8f5c4, fog: [28, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "forest", skyTop: "#3fae5a", skyMid: "#b6f0a0", skyLow: "#fffbd0", fogColor: 0xd8f5c4, fog: [28, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mCoin, mCloud, mIsland, mGrass, mPad] = await Promise.all(["brick", "coin", "cloud", "platform-grass-large-round", "grass", "platform"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -63,7 +63,7 @@ export async function mountPopUpGarden(host, opts) {
     });
     st.sun.position.set(12, 26, 10); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
-  function frame(nowT) { if (!alive) return; const d = nowT - last; last = nowT; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(nowT) { if (!alive) return; const d = nowT - last; last = nowT; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, get items() { return items; }, choose, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

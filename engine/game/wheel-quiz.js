@@ -4,12 +4,12 @@
    The wheel is slow on purpose (Slow toggle makes it slower still) so a student who reads first can
    aim the stop. Wrong: soft bonk + right sector lights + hook. No fail state. Bonus only, no marks.
    Usage: await mountPrizeWheel(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=4";
 
 export async function mountPrizeWheel(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Lucky spins!", es: "¡Giros afortunados!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountPrizeWheel(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#a1203f", skyMid: "#ff7a8a", skyLow: "#ffe3c2", fogColor: 0xffc9c0, fog: [34, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "sunset", skyTop: "#a1203f", skyMid: "#ff7a8a", skyLow: "#ffe3c2", fogColor: 0xffc9c0, fog: [34, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mCoin, mCloud] = await Promise.all(["coin", "cloud"].map((n) => loadModel(MODELS + n + ".glb"))); st.clouds(mCloud, 14, [60, 10, 30], [0, 6, -14]);
@@ -50,7 +50,7 @@ export async function mountPrizeWheel(host, opts) {
     if (glowT > 0) { glowT -= dt; const s = sectors[glowK]; if (s) { s.material.emissive.setHex(0xffffff); s.material.emissiveIntensity = 0.3 + Math.abs(Math.sin(clock * 8)) * 0.6; } }
     st.sun.position.set(8, 22, 16); st.sun.target.position.set(0, 7, 0); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, brake, get state() { return state; }, get rot() { return rot; }, get sectors() { return sectors; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

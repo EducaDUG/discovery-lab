@@ -4,12 +4,12 @@
    mouse / finger, or arrow keys, and fire with click / tap / Space; number keys 1-4 pop that balloon
    directly. Wrong: soft bonk + right balloon pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBalloonShoot(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountBalloonShoot(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Sharp shooter!", es: "¡Tirador certero!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountBalloonShoot(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#2f7bff", skyMid: "#8fd0ff", skyLow: "#e8f7ff", fogColor: 0xcfeaff, fog: [40, 120], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "meadow", skyTop: "#2f7bff", skyMid: "#8fd0ff", skyLow: "#e8f7ff", fogColor: 0xcfeaff, fog: [40, 120], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mCoin, mCloud, mChar, mIsland] = await Promise.all(["coin", "cloud", "character", "platform-grass-large-round"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -65,7 +65,7 @@ export async function mountBalloonShoot(host, opts) {
     balloons.forEach((b) => { if (b.popped) return; b.g.position.x = b.bx + Math.sin(clock * b.sp + b.ph) * 1.3; b.g.position.y = b.y0 + Math.sin(clock * b.sp * 0.8 + b.ph) * 1.1; b.g.rotation.z = Math.sin(clock * b.sp + b.ph) * 0.12; if (b.glow > 0) { b.glow -= dt; b.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * 0.25); } const dc = camera.position.distanceTo(b.g.position), k = Math.max(0.5, Math.min(1.1, dc / 16)); b.lab.scale.set(b.lab.userData.base[0] * k, b.lab.userData.base[1] * k, 1); });
     st.sun.position.set(12, 26, 10); st.sun.target.position.set(0, 0, -6); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, get balloons() { return balloons; }, pop, fire, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

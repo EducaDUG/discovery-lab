@@ -5,12 +5,12 @@
    answer coin chooses it; you can always walk back and take another corridor before that. Wrong: soft
    bonk + right coin lights + hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountMazeWalk(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountMazeWalk(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Maze solved!", es: "¡Laberinto resuelto!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountMazeWalk(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#2d7a3a", skyMid: "#a8e08a", skyLow: "#fff7c9", fogColor: 0xcfeebb, fog: [28, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "forest", skyTop: "#2d7a3a", skyMid: "#a8e08a", skyLow: "#fff7c9", fogColor: 0xcfeebb, fog: [28, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mGrass, mCloud] = await Promise.all(["character", "coin", "grass", "cloud"].map((n) => loadModel(MODELS + n + ".glb"))); st.clouds(mCloud, 12, [70, 8, 30], [0, 14, -10]);
@@ -54,7 +54,7 @@ export async function mountMazeWalk(host, opts) {
     const hp = hero.root.position; camera.position.lerp(new THREE.Vector3(hp.x, hp.y + 13, hp.z + 9.5), 1 - Math.pow(0.003, dt)); camera.lookAt(hp.x, 0, hp.z - 4);
     st.sun.position.set(hp.x + 12, 26, hp.z + 10); st.sun.target.position.copy(hp); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, step, get items() { return items; }, get pos() { return pos; }, get busy() { return !!tgt; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); st.dispose(); host.innerHTML = ""; } };
   return api;

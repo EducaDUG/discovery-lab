@@ -5,12 +5,12 @@
    it into the hopper; every crate also has a "Drop A/B/C" button. Wrong: soft bonk + right crate pulses +
    hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountHopperDrop(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=4";
 
 export async function mountHopperDrop(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Machine fed!", es: "¡Máquina alimentada!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountHopperDrop(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#334155", skyMid: "#64748b", skyLow: "#cbd5e1", fogColor: 0x94a3b8, fog: [26, 70], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "snow", skyTop: "#334155", skyMid: "#64748b", skyLow: "#cbd5e1", fogColor: 0x94a3b8, fog: [26, 70], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mCoin, mCloud, mPlat] = await Promise.all(["brick", "coin", "cloud", "platform-large"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -61,7 +61,7 @@ export async function mountHopperDrop(host, opts) {
     });
     st.sun.position.set(8, 24, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, HOP, get crates() { return crates; }, dropIn, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

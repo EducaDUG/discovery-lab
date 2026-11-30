@@ -6,12 +6,12 @@
    Enter chooses. Picking uses the native click event with a travel threshold (CLAUDE.md 4).
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountTreasureHunt(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountTreasureHunt(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Treasure found!", es: "¡Tesoro encontrado!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountTreasureHunt(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#ff8a5b", skyMid: "#ffc78a", skyLow: "#fff1c9", fogColor: 0xffd9ae, fog: [26, 80], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "desert", skyTop: "#ff8a5b", skyMid: "#ffc78a", skyLow: "#fff1c9", fogColor: 0xffd9ae, fog: [26, 80], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const names = ["coin", "brick", "grass", "grass-small", "cloud", "flag", "platform", "platform-medium", "block-coin", "platform-grass-large-round"];
@@ -79,7 +79,7 @@ export async function mountTreasureHunt(host, opts) {
     decoys.forEach((d) => { if (d.wob > 0) { d.wob -= dt; d.g.rotation.z = Math.sin(clock * 30) * d.wob * 0.3; } else d.g.rotation.z = 0; });
     st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, get items() { return items; }, inspect, choose, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

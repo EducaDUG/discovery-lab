@@ -4,12 +4,12 @@
    labelled ring they choose. Slow button / S eases the pace (pace is the student's, never a penalty).
    Wrong ring: soft bonk + right ring pulses + hook; the flight never stops. Bonus only, no marks.
    Usage: await mountSkyGlider(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountSkyGlider(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Smooth landing!", es: "¡Aterrizaje perfecto!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountSkyGlider(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#1b6ee0", skyMid: "#7fc2ff", skyLow: "#ffeccb", fogColor: 0xb5dcff, fog: [40, 130], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "sunset", skyTop: "#1b6ee0", skyMid: "#7fc2ff", skyLow: "#ffeccb", fogColor: 0xb5dcff, fog: [40, 130], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mCloud, mIsland, mFlag] = await Promise.all(["character", "coin", "cloud", "platform-grass-large-round", "flag"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -63,7 +63,7 @@ export async function mountSkyGlider(host, opts) {
     if (!finished && qNext >= N && z < flag.position.z + 12) { finished = true; sfx.play("win"); sh.say(L("Smooth landing!", "¡Aterrizaje perfecto!"), "#ffd23f", 1500); setTimeout(() => alive && sh.summary(), 1600); }
     st.sun.position.set(gx + 14, gy + 26, z + 10); st.sun.target.position.set(gx, gy, z); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, gates, setTarget(x, y) { tx = x; ty = y; }, get z() { return z; }, get x() { return gx; }, get y() { return gy; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); st.dispose(); host.innerHTML = ""; } };
   return api;

@@ -5,12 +5,12 @@
    N jumps the beam to the next coin (keyboard route). Wrong: soft bonk + right coin lights up + hook.
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountFlashlightNight(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=4";
 
 export async function mountFlashlightNight(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Night search complete!", es: "¡Búsqueda nocturna completa!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountFlashlightNight(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#050914", skyMid: "#0b1230", skyLow: "#18214a", fogColor: 0x0a1030, fog: [18, 46], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "night", skyTop: "#050914", skyMid: "#0b1230", skyLow: "#18214a", fogColor: 0x0a1030, fog: [18, 46], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = 0.12; }); st.sun.intensity = 0.12;
@@ -60,7 +60,7 @@ export async function mountFlashlightNight(host, opts) {
     items.forEach((o) => { o.g.rotation.y += dt * 1.2; o.g.position.y = 1.1 + Math.sin(clock * 2 + o.k) * 0.15; o.lab.visible = locked || lit(o); if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } const dc = camera.position.distanceTo(o.lab.position), k = Math.max(0.5, Math.min(1, dc / 20)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
     st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, aim, target, get items() { return items; }, choose, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

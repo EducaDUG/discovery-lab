@@ -5,12 +5,12 @@
    the current floor - that is your answer. Wrong: soft bonk + right floor lights + hook. No timer, no
    fail state. Bonus only, no marks.
    Usage: await mountElevatorExpress(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountElevatorExpress(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Top floor reached!", es: "¡Piso más alto alcanzado!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountElevatorExpress(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#243b6b", skyMid: "#6f8fd0", skyLow: "#f3d9c2", fogColor: 0xa9b8dd, fog: [36, 100], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "snow", skyTop: "#243b6b", skyMid: "#6f8fd0", skyLow: "#f3d9c2", fogColor: 0xa9b8dd, fog: [36, 100], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mCloud, mPlat] = await Promise.all(["character", "coin", "cloud", "platform-large"].map((n) => loadModel(MODELS + n + ".glb"))); st.clouds(mCloud, 16, [80, 22, 30], [0, 0, -14]);
@@ -54,7 +54,7 @@ export async function mountElevatorExpress(host, opts) {
     floors.forEach((f) => { if (f === floors[cur]) f.door.position.z = -1.6 + Math.sin(clock * 3) * 0.05; });
     st.sun.position.set(10, 28 + n * 4, 16); st.sun.target.position.set(0, n * 2.5, 0); st.tickDecor(dt, clock);
   }
-  function frameL(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frameL); }
+  function frameL(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frameL); }
   qi = 0; build(0); raf = requestAnimationFrame(frameL);
   const api = { tick, stats: sh.stats, st, go, open, get floors() { return floors; }, get cur() { return cur; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
   return api;

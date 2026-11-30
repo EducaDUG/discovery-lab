@@ -5,12 +5,12 @@
    lanes between gates. S / Down / the Slow button slows the run (pace is the student's, never a
    penalty). Wrong door: soft bonk + right door pulses + memory hook, the run never stops.
    Usage: await mountDoorRunner(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountDoorRunner(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Finish line!", es: "¡Meta alcanzada!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountDoorRunner(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#0f2a6b", skyMid: "#3b82c9", skyLow: "#9be3ff", fogColor: 0x7fb9e6, fog: [40, 110], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "night", skyTop: "#0f2a6b", skyMid: "#3b82c9", skyLow: "#9be3ff", fogColor: 0x7fb9e6, fog: [40, 110], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mCloud, mFlag, mBrick] = await Promise.all(["character", "coin", "cloud", "flag", "brick"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -72,7 +72,7 @@ export async function mountDoorRunner(host, opts) {
     if (!finished && qNext >= qs.length && z < flag.position.z + 3) { finished = true; hero.play("jump"); sfx.play("win"); sh.say(L("Finish line!", "¡Meta!"), "#ffd23f", 1500); setTimeout(() => alive && sh.summary(), 1600); }
     st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   raf = requestAnimationFrame(frame);
   const api = { tick, stats: sh.stats, st, steer, get z() { return z; }, get x() { return x; }, gates, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); st.dispose(); host.innerHTML = ""; } };
   return api;

@@ -4,12 +4,12 @@
    the prize beneath it. Sweep speed is generous (Slow toggle for a calmer pace). If the claw closes
    on nothing it is simply "missed - try again" (unlimited, no penalty). Bonus only, no marks.
    Usage: await mountClawQuiz(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=1";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=4";
 
 export async function mountClawQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Prizes won!", es: "¡Premios ganados!" } });
   const { L, qs } = sh; sh.onReplay = () => { api.destroy(); (opts.replay || (() => mountClawQuiz(host, opts)))(); };
-  const st = await stage3d(sh, { skyTop: "#ff5fa2", skyMid: "#ffb3d1", skyLow: "#fff0c9", fogColor: 0xffd0e3, fog: [30, 90], ...(opts.stage || {}) });
+  const st = await stage3d(sh, { world: opts.world || "candy", skyTop: "#ff5fa2", skyMid: "#ffb3d1", skyLow: "#fff0c9", fogColor: 0xffd0e3, fog: [30, 90], ...(opts.stage || {}) });
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mBrick, mPed, mCoin, mCloud, mIsland] = await Promise.all(["brick", "platform-medium", "coin", "cloud", "platform-grass-large-round"].map((n) => loadModel(MODELS + n + ".glb")));
@@ -63,7 +63,7 @@ export async function mountClawQuiz(host, opts) {
     prizes.forEach((p) => { if (p.glow > 0) { p.glow -= dt; p.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (p.good ? 0.35 : 0.1)); } const dc = camera.position.distanceTo(p.lab.position), k = Math.max(0.5, Math.min(1, dc / 18)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
     st.sun.position.set(10, 26, 12); st.sun.target.position.set(0, 2, -6); st.tickDecor(dt, clock);
   }
-  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d); st.render(d); raf = requestAnimationFrame(frame); }
+  function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
   sh.say(L("Press DROP (or Space) when the claw is over the right prize!", "¡Pulsa SOLTAR (o Espacio) cuando la garra esté sobre el premio correcto!"), "#fff", 4500);
   const api = { tick, stats: sh.stats, st, claw, get prizes() { return prizes; }, drop, get state() { return state; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
