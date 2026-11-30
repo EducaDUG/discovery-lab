@@ -21,3 +21,6 @@ export { mountTiltMarble } from "./tilt-quiz.js?v=1";
 export { mountBalloonShoot } from "./balloon-quiz.js?v=1";
 export { mountCratePush } from "./push-quiz.js?v=1";
 export { mountHopperDrop } from "./hopper-quiz.js?v=1";
+export { mountFlashlightNight } from "./flash-quiz.js?v=1";
+export { mountPrizeWheel } from "./wheel-quiz.js?v=1";
+export { mountBasketCatch } from "./basket-quiz.js?v=1";

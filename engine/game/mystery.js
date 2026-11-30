@@ -18,6 +18,9 @@ const FORMATS = {
   balloon: { file: "./balloon-quiz.js?v=1", fn: "mountBalloonShoot", en: ["Balloon Shoot", "Aim and pop the balloon with the right answer!"], es: ["Tiro a los Globos", "¡Apunta y revienta el globo con la respuesta correcta!"], icon: "🎈" },
   push: { file: "./push-quiz.js?v=1", fn: "mountCratePush", en: ["Crate Push", "Shove the right crate into the golden ring!"], es: ["Empuja la Caja", "¡Empuja la caja correcta hasta el anillo dorado!"], icon: "📦" },
   hopper: { file: "./hopper-quiz.js?v=1", fn: "mountHopperDrop", en: ["Hopper Drop", "Drag the right crate into the machine!"], es: ["Tolva Mágica", "¡Arrastra la caja correcta a la máquina!"], icon: "🏭" },
+  flash: { file: "./flash-quiz.js?v=1", fn: "mountFlashlightNight", en: ["Flashlight Night", "Sweep your torch in the dark and find the answer coin!"], es: ["Noche de Linterna", "¡Mueve tu linterna en la oscuridad y encuentra la moneda!"], icon: "🔦" },
+  wheel: { file: "./wheel-quiz.js?v=1", fn: "mountPrizeWheel", en: ["Prize Wheel", "Brake the wheel on the right answer!"], es: ["Rueda de Premios", "¡Frena la rueda en la respuesta correcta!"], icon: "🎡" },
+  basket: { file: "./basket-quiz.js?v=1", fn: "mountBasketCatch", en: ["Basket Catch", "Slide the basket and catch the right crate!"], es: ["Atrapa en la Cesta", "¡Desliza la cesta y atrapa la caja correcta!"], icon: "🧺" },
   hunt: { file: "./hunt-quiz.js?v=1", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
 };
 const THEMES = [

@@ -33,6 +33,9 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 | `balloon-quiz.js` | Balloon Shoot: mouse/finger/arrows aim a crosshair, click/Space fires, 1-4 pops directly; balloons loop forever (no pressure). |
 | `push-quiz.js` | Crate Push: third-person avatar shoves labelled crates (cannon-es, kinematic pusher) into a golden ring; walls + speed cap stop tunnelling; stray crates respawn. |
 | `hopper-quiz.js` | Hopper Drop: drag a crate into the machine; released elsewhere it slides back; Drop buttons and arrows+Enter are the non-drag route. |
+| `flash-quiz.js` | Flashlight Night: dark island, torch beam (mouse/finger/arrows) reveals answer coins; Enter/click picks a lit coin; N cycles coins. |
+| `wheel-quiz.js` | Prize Wheel: slow wheel, BRAKE (Space/click) glides to a stop on the sector under the pointer; Slow toggle. |
+| `basket-quiz.js` | Basket Catch: slide a basket (mouse/finger/arrows/buttons) under the falling right crate; crates loop, Gentle fall toggle. |
 | `mysteryCard(opts)` (in `mystery.js`) | ONE-CALL bonus card for a sim: `anchorEl.after(mysteryCard({lang, questions:[{q,options,answer,hook}], onFinish}))`. Write 6 NEW concept questions per sim (never reuse the assessed Knowledge Check - it would leak answers). |
 
 ## FORMAT ROTATION RULE (read `formats.json` first)
