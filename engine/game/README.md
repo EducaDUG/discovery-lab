@@ -27,6 +27,10 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 | `door-runner.js` | Door Runner: auto-run, steer lanes (A/D, arrows, swipe, buttons), run through the right door; S/Slow = slower pace. |
 | `hunt-quiz.js` | Treasure Hunt: orbit the island, tap scenery to inspect, answer coins reveal labels, tap again/Enter to choose; N cycles coins (keyboard route). |
 | `mystery.js` | MYSTERY PICKER - `mountMystery(host,{lang,questions,onFinish})` picks a random format from all six, never one of this student's last 3 (localStorage `dl-gk-recent`), random sky; replay picks a new one. Sims should use this for bonus rounds. |
+| `claw-quiz.js` | Claw Machine: a claw sweeps over the answer prizes; Space/Enter/DROP/tap drops it (Slow claw toggle). Miss = retry. |
+| `popup-quiz.js` | Pop-Up Garden: crates pop out of holes in turn; tap one or press 1-4; "Hold them up" toggle removes all timing. |
+| `tilt-quiz.js` | Marble Tilt: tilt (arrows/WASD/pad) the gravity vector of a real cannon-es world and roll the marble into the answer pocket; Reset is free. |
+| `mysteryCard(opts)` (in `mystery.js`) | ONE-CALL bonus card for a sim: `anchorEl.after(mysteryCard({lang, questions:[{q,options,answer,hook}], onFinish}))`. Write 6 NEW concept questions per sim (never reuse the assessed Knowledge Check - it would leak answers). |
 
 ## FORMAT ROTATION RULE (read `formats.json` first)
 Never reuse the same bonus format in the same course, and never one of the last 3 formats used sitewide. `formats.json` is the registry and log; add your entry in the same commit. Note: `sim-fraction-training-camp` already has its own cannon game - do not add Crate Cannon there.

@@ -12,6 +12,9 @@ const FORMATS = {
   cannon: { file: "./cannon-quiz.js?v=1", fn: "mountCrateCannon", en: ["Crate Cannon", "Aim, fire and knock down the right crate!"], es: ["Cañón de Cajas", "¡Apunta, dispara y derriba la caja correcta!"], icon: "💥" },
   boss: { file: "./boss-quiz.js?v=1", fn: "mountBossQuiz", en: ["Boss Quiz", "A boss blocks the way - stand on the right pad!"], es: ["Jefe Final", "¡Un jefe bloquea el paso: párate en la plataforma correcta!"], icon: "👹" },
   runner: { file: "./door-runner.js?v=1", fn: "mountDoorRunner", en: ["Door Runner", "Run down the track and pick the right door!"], es: ["Corredor de Puertas", "¡Corre por la pista y elige la puerta correcta!"], icon: "🏃" },
+  claw: { file: "./claw-quiz.js?v=1", fn: "mountClawQuiz", en: ["Claw Machine", "Time your drop and grab the right prize!"], es: ["Máquina de Garra", "¡Calcula el momento y atrapa el premio correcto!"], icon: "🕹️" },
+  popup: { file: "./popup-quiz.js?v=1", fn: "mountPopUpGarden", en: ["Pop-Up Garden", "Crates pop up - tap the right one!"], es: ["Jardín Sorpresa", "¡Salen cajas: toca la correcta!"], icon: "🌱" },
+  tilt: { file: "./tilt-quiz.js?v=1", fn: "mountTiltMarble", en: ["Marble Tilt", "Tilt the board and roll the marble home!"], es: ["Canica Inclinada", "¡Inclina el tablero y lleva la canica a su hueco!"], icon: "🎱" },
   hunt: { file: "./hunt-quiz.js?v=1", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
 };
 const THEMES = [
@@ -58,3 +61,21 @@ export async function mountMystery(host, opts) {
   return api;
 }
 export default mountMystery;
+
+/** One-call card for a sim's bonus area: title, blurb, Reveal/Skip buttons, credit. Returns the element.
+    Usage: host.append(mysteryCard({ lang, questions, onFinish })) */
+export function mysteryCard(opts) {
+  const es = String(opts.lang || document.documentElement.lang || "en").startsWith("es");
+  const L = (a, b) => (es ? b : a);
+  const box = document.createElement("div"); box.style.marginTop = "var(--sp-4, 16px)";
+  const paint = () => {
+    box.innerHTML = `<div class="card" style="padding:var(--sp-4,16px);text-align:center"><h3 style="margin:0 0 6px">${L("Bonus round 2 — Mystery Game", "Ronda extra 2 — Juego Sorpresa")}</h3>
+      <p style="margin:0 0 12px">${L("A surprise game every time - you never know which one you will get! Optional, no marks.", "¡Un juego sorpresa cada vez: nunca sabes cuál te tocará! Opcional, sin notas.")}</p>
+      <button type="button" class="btn btn--signal" data-m="play">${L("Reveal my mystery game!", "¡Descubre mi juego sorpresa!")}</button>
+      <button type="button" class="btn" data-m="skip" style="margin-left:8px">${L("Skip", "Saltar")}</button>
+      <p style="font-size:.8rem;opacity:.75;margin:10px 0 0">${L("Mystery game models: Kenney (CC0, public domain).", "Modelos del juego sorpresa: Kenney (CC0, dominio público).")}</p></div>`;
+    box.querySelector('[data-m="skip"]').onclick = () => { box.innerHTML = ""; };
+    box.querySelector('[data-m="play"]').onclick = () => { const gh = document.createElement("div"); box.innerHTML = ""; box.append(gh); mountMystery(gh, opts); };
+  };
+  paint(); return box;
+}

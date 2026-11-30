@@ -169,6 +169,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 import { mountActivity } from "../../../../../../engine/engine.js?v=29";
 import { mountArcadeRush, renderArcadeLaunch } from "../../../../../../engine/arcade.js?v=5";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=1";
 
 const THREE_URL = "../../../../../../engine/vendor/three.min.js";
 const L = (en, es) => getLang() === "es" ? es : en;
@@ -702,6 +703,17 @@ const simulation = {
        engine/quest3d.js or a fresh mechanic per CLAUDE.md §4. ---- */
     const arcadeSection = document.createElement("div"); arcadeSection.style.marginTop = "var(--sp-5)";
     host.append(arcadeSection);
+    /* Second bonus option - Mystery Game (shared game kit engine/game/mystery.js): a random game each play
+       from the kit's pool, never repeating the student's last 3. Additive, optional, no marks. */
+    arcadeSection.after(mysteryCard({ lang: getLang(), questions: [
+      { q: L("A solar panel produces the most power when sunlight hits it...","Un panel solar produce más potencia cuando la luz del Sol lo golpea..."), options: [L("Straight on (head-on)","De frente (perpendicular)"),L("At a very shallow angle","En un ángulo muy rasante"),L("From behind","Por detrás")], answer: 0, hook: L("Facing the Sun directly catches the most light.","Mirar directamente al Sol capta más luz.") },
+      { q: L("What does a photovoltaic (PV) panel convert?","¿Qué convierte un panel fotovoltaico (FV)?"), options: [L("Light into electricity","Luz en electricidad"),L("Heat into light","Calor en luz"),L("Wind into heat","Viento en calor")], answer: 0, hook: L("PV cells turn light energy straight into electricity.","Las celdas FV convierten la luz directamente en electricidad.") },
+      { q: L("Which of these is a renewable energy source?","¿Cuál de estas es una fuente de energía renovable?"), options: [L("Coal","Carbón"),L("Sunlight","Luz solar"),L("Natural gas","Gas natural")], answer: 1, hook: L("The Sun keeps shining, so solar is renewable.","El Sol sigue brillando, por eso la solar es renovable.") },
+      { q: L("Why does a solar panel make less power on a cloudy day?","¿Por qué un panel solar produce menos en un día nublado?"), options: [L("Less sunlight reaches the cells","Llega menos luz a las celdas"),L("The panel gets too cold to work","El panel se enfría demasiado"),L("Clouds add resistance to wires","Las nubes añaden resistencia a los cables")], answer: 0, hook: L("Clouds block some of the light.","Las nubes bloquean parte de la luz.") },
+      { q: L("What happens to a solar panel's output at night?","¿Qué pasa con la producción de un panel solar de noche?"), options: [L("It doubles","Se duplica"),L("It falls to almost zero","Cae casi a cero"),L("It stays the same","Se mantiene igual")], answer: 1, hook: L("No sunlight means almost no electricity.","Sin luz solar casi no hay electricidad.") },
+      { q: L("Which unit measures electrical power?","¿Qué unidad mide la potencia eléctrica?"), options: [L("Watt (W)","Vatio (W)"),L("Metre (m)","Metro (m)"),L("Kilogram (kg)","Kilogramo (kg)")], answer: 0, hook: L("Power is measured in watts.","La potencia se mide en vatios.") }
+    ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
+
     const LANES = [
       { id: "solar", label: L("Solar", "Solar"), color: "#d9a521" },
       { id: "wind", label: L("Wind", "Eólica"), color: "#3f9e5c" },

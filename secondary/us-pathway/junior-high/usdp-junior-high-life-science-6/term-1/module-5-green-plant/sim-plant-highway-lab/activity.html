@@ -252,6 +252,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 <script type="module">
 import { mountActivity } from "../../../../../../../engine/engine.js?v=29";
 import { renderArcadeLaunch } from "../../../../../../../engine/arcade.js?v=5";
+import { mysteryCard } from "../../../../../../../engine/game/mystery.js?v=1";
 import { getLang } from "../../../../../../../engine/i18n.js?v=10";
 import { mountHighwayDash } from "./highway-dash.js?v=1";
 
@@ -651,6 +652,17 @@ const simulation = {
 
     /* ---- bonus round: Highway Dash ---- */
     const bonusSection = document.createElement("div"); bonusSection.style.marginTop = "var(--sp-5)"; host.append(bonusSection);
+    /* Second bonus option - Mystery Game (shared game kit engine/game/mystery.js): a random game each play
+       from the kit's pool, never repeating the student's last 3. Additive, optional, no marks. */
+    bonusSection.after(mysteryCard({ lang: getLang(), questions: [
+      { q: L("Which tissue carries water up from the roots?","¿Qué tejido lleva agua hacia arriba desde las raíces?"), options: [L("Xylem","Xilema"),L("Phloem","Floema"),L("Epidermis","Epidermis")], answer: 0, hook: L("Xylem is the water highway.","El xilema es la autopista del agua.") },
+      { q: L("Which tissue carries sugars made in the leaves?","¿Qué tejido lleva los azúcares hechos en las hojas?"), options: [L("Xylem","Xilema"),L("Phloem","Floema"),L("Bark only","Solo la corteza")], answer: 1, hook: L("Phloem moves sugar to where it is needed.","El floema lleva azúcar adonde se necesita.") },
+      { q: L("What is water loss from leaves as vapour called?","¿Cómo se llama la pérdida de agua como vapor por las hojas?"), options: [L("Transpiration","Transpiración"),L("Germination","Germinación"),L("Digestion","Digestión")], answer: 0, hook: L("Transpiration pulls water up the plant.","La transpiración tira del agua hacia arriba.") },
+      { q: L("What are the tiny pores on leaves called?","¿Cómo se llaman los pequeños poros de las hojas?"), options: [L("Roots","Raíces"),L("Stomata","Estomas"),L("Petals","Pétalos")], answer: 1, hook: L("Stomata open to let gases and water vapour pass.","Los estomas se abren para dejar pasar gases y vapor.") },
+      { q: L("Which part absorbs most water from the soil?","¿Qué parte absorbe más agua del suelo?"), options: [L("Root hairs","Pelos radiculares"),L("Flower","Flor"),L("Leaf veins","Nervaduras")], answer: 0, hook: L("Root hairs give a huge surface area.","Los pelos radiculares dan una enorme superficie.") },
+      { q: L("What mainly pulls water up a tall plant?","¿Qué tira principalmente del agua en una planta alta?"), options: [L("Evaporation from the leaves","La evaporación de las hojas"),L("A pump in the stem","Una bomba en el tallo"),L("Gravity","La gravedad")], answer: 0, hook: L("Evaporation at the leaves pulls the water column up.","La evaporación en las hojas sube la columna de agua.") }
+    ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
+
     const BONUS_NEEDED = 5;
     function paintBonus() {
       const n = QS.filter(q => game.quests[q.id]).length;

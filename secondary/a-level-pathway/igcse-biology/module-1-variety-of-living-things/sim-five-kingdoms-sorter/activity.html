@@ -228,6 +228,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 import { mountActivity } from "../../../../../engine/engine.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { mountArcadeRush, renderArcadeLaunch } from "../../../../../engine/arcade.js?v=5";
+import { mysteryCard } from "../../../../../engine/game/mystery.js?v=1";
 
 const THREE_URL = "../../../../../engine/vendor/three.min.js";
 
@@ -788,6 +789,17 @@ const simulation = {
       sortWrap.append(progress);
       const arcadeSection = document.createElement("div"); arcadeSection.id = "arcade-section";
       sortWrap.append(arcadeSection);
+      /* Second bonus option - Mystery Game (shared game kit engine/game/mystery.js): a random game each play
+         from the kit's pool, never repeating the student's last 3. Additive, optional, no marks. */
+      arcadeSection.after(mysteryCard({ lang: getLang(), questions: [
+        { q: L("Which kingdom's cells have no true nucleus?","¿Las células de qué reino no tienen un núcleo verdadero?"), options: [L("Prokaryotes","Procariotas"),L("Fungi","Hongos"),L("Plants","Plantas")], answer: 0, hook: L("Prokaryote DNA floats free - there is no nucleus.","El ADN de los procariotas flota libre: no hay núcleo.") },
+        { q: L("What are fungal cell walls made of?","¿De qué están hechas las paredes celulares de los hongos?"), options: [L("Cellulose","Celulosa"),L("Chitin","Quitina"),L("They have none","No tienen")], answer: 1, hook: L("Fungi use chitin; plants use cellulose.","Los hongos usan quitina; las plantas, celulosa.") },
+        { q: L("How do plants get their energy?","¿Cómo obtienen energía las plantas?"), options: [L("Eating other organisms","Comiendo otros organismos"),L("Photosynthesis","Fotosíntesis"),L("Absorbing dead matter","Absorbiendo materia muerta")], answer: 1, hook: L("Plants make their own food using light.","Las plantas fabrican su alimento con luz.") },
+        { q: L("Which kingdom feeds by absorbing nutrients from dead matter?","¿Qué reino se alimenta absorbiendo nutrientes de materia muerta?"), options: [L("Animals","Animales"),L("Plants","Plantas"),L("Fungi","Hongos"),L("Prokaryotes","Procariotas")], answer: 2, hook: L("Fungi release enzymes then absorb the food.","Los hongos liberan enzimas y luego absorben el alimento.") },
+        { q: L("A single-celled organism WITH a nucleus, such as Amoeba, belongs to which kingdom?","Un organismo unicelular CON núcleo, como la ameba, ¿a qué reino pertenece?"), options: [L("Protoctists","Protoctistas"),L("Prokaryotes","Procariotas"),L("Fungi","Hongos")], answer: 0, hook: L("Protoctists are mostly single-celled with a nucleus.","Los protoctistas suelen ser unicelulares con núcleo.") },
+        { q: L("Which structure do animal cells NOT have?","¿Qué estructura NO tienen las células animales?"), options: [L("Nucleus","Núcleo"),L("Cell wall","Pared celular"),L("Cell membrane","Membrana celular")], answer: 1, hook: L("Animal cells have no cell wall.","Las células animales no tienen pared celular.") }
+      ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
+
       function updateProgress(){
         const doneCount = Object.keys(game.sortDone).length;
         progress.textContent = L(`${doneCount} / ${SPECIMENS.length} classified`, `${doneCount} / ${SPECIMENS.length} clasificados`);
