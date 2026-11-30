@@ -17,6 +17,12 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 | `assets.js` | Vendored Three r128 + GLTFLoader + SkeletonUtils. `loadModel(url)` (cached), `cloneModel(model)` -> `{root, play("walk"), update(dt)}`, `modelCredits(url)`, `disposeTree(obj)`. |
 | `physics.js` | Vendored cannon-es. `createPhysics({gravity})`, `floor()`, `box(mesh,{size,mass})`, `sphere`, `step(dtSec)` (fixed timestep), `setGravity`, `onCollide`. Make gravity a lesson variable (Moon 1.62). |
 
+| `controller.js` | Third-person controller: `createController({THREE,camera,canvas,host,character,colliders})`. WASD/arrows, Space (double jump), Q/E or drag to turn camera, touch joystick + jump button, damped chase camera (camera is BEHIND: forward = (-sin yaw, -cos yaw)), animations idle/walk/jump. `on.land(collider)`, `on.fall()`, `respawn()`. |
+| `obby.js` | Flagship format "Question Climb": `mountObby(host,{lang,questions:[{q,options,answer,hook}],onFinish})`. Answers are labelled platforms you jump onto (quiz inside the action), combo, soft-bonk + memory hook on a miss, no fail state (falling = back to last hub), recap screen, button-quiz fallback without WebGL. Demo: `obby-demo.html`. Live in `sim-plant-biology` as a second bonus option. |
+
+## Models
+`models/kenney-platformer/` = Kenney Starter Kit 3D Platformer (CC0, README-verified; credits.json). Character has idle/walk/jump clips. Models reference `Textures/colormap.png` - always copy the Textures folder with any glb.
+
 ## Rules for using the kit
 - Models: CC0/CC-BY only, licence checked on the file's own page, vendored locally (keep each sim under ~5 MB),
   with a `credits.json` beside them and a visible credit on the page. `demo-assets/demo-cube.glb` is a generated test asset only.
@@ -25,5 +31,5 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 - Test on the Low tier and read a real screenshot before calling a game done.
 
 ## Not built yet (next steps)
-Third-person character controller + chase camera (forward axis is local -Z, see CLAUDE.md 4), interaction
-triggers, bloom post-processing addon, real CC0 character/prop packs (Kenney / Quaternius), a flagship game.
+Interaction triggers/NPC dialogue, bloom post-processing addon, more CC0 packs (Quaternius animals/nature, Kenney
+space/city kits) for other subjects, more formats on the controller (hub world, escape room, boss quiz).

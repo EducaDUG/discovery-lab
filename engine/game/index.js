@@ -6,3 +6,5 @@ export { createJuice } from "./juice.js?v=1";
 export { createQuality, setPref as setGraphicsPref } from "./quality.js?v=1";
 export { loadThree, loadModel, cloneModel, modelCredits, disposeTree } from "./assets.js?v=1";
 export { createPhysics } from "./physics.js?v=1";
+export { createController, createTouchControls } from "./controller.js?v=1";
+export { mountObby } from "./obby.js?v=1";

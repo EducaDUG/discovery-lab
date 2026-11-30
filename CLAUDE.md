@@ -2139,4 +2139,5 @@ Diego: videogames across all sites must feel like modern games (Roblox, PlayStat
 5. Runs on the Low tier on a weak laptop; models under ~5 MB per sim; no console errors.
 6. Keyboard route, reduced-motion, non-WebGL fallback, Spanish, no fail state, ~2 minutes, still bonus-only for marks.
 7. Format and mechanic differ from the last 3-4 sims (section 4 library + section 23 menu).
-Still to build into the kit: third-person controller/chase camera, interaction triggers, bloom addon, real CC0 model packs.
+**Built 2026-11-30:** `controller.js` (third-person + chase camera + touch), `obby.js` (flagship "Question Climb", real CC0 Kenney models in `engine/game/models/kenney-platformer/`), first used as a second bonus option in `sim-plant-biology`. Pattern for a new sim: `import { mountObby } from ".../engine/game/obby.js?v=1"` and pass 6-8 `{q, options, answer, hook}` questions (Spanish via `L()`), or build a new format on `createController`. Models that reference `Textures/` need that folder vendored with them. Mechanic log: obby/parkour used first in Primary 2 Biology M1 - vary next time.
+Still to build into the kit: interaction triggers/NPC dialogue, bloom addon, more CC0 packs, more formats.
