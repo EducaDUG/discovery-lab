@@ -424,15 +424,15 @@ async function initScene(view, rt) {
   const PRE = { room: { t: [.3, 1.35, -.6], d: 10.8, az: 0, pol: .32 }, bench: { t: [3.2, 1.35, -3.2], d: 4.6, az: -.25, pol: .22 }, lamp: { t: [TX, 2.4, TZ], d: 5.2, az: .15, pol: .12 }, fire: { t: [-1.2, 1.2, -3.2], d: 5.8, az: .1, pol: .2 } };
   const cam = { t: new THREE.Vector3(...PRE.room.t), d: PRE.room.d, az: 0, pol: PRE.room.pol }, goal = { t: new THREE.Vector3(...PRE.room.t), d: PRE.room.d, az: 0, pol: PRE.room.pol }, user = { az: 0, pol: 0, zoom: 1 };
   let punch = 0, clockT = 0;
-  const api = { goto(name) { const p = PRE[name] || PRE.room; goal.t.set(...p.t); goal.d = p.d; goal.az = p.az; goal.pol = p.pol; user.az = 0; user.pol = 0; user.zoom = 1; }, punch() { punch = 1; } };
+  const api = { goto(name) { const p = PRE[name] || PRE.room; goal.t.set(...p.t); goal.d = p.d; goal.az = p.az; goal.pol = p.pol; user.az = 0; user.pol = 0; user.zoom = 1; }, punch() { punch = 1; }, zoomBy(f) { user.zoom = Math.max(.3, Math.min(1.3, user.zoom * f)); } };
   const cv = renderer.domElement; let down = false, px = 0, py = 0;
   cv.addEventListener("pointerdown", e => { down = true; px = e.clientX; py = e.clientY; });
   addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; user.az = Math.max(-.9, Math.min(.9, user.az - dx * .006)); if (e.pointerType === "mouse") user.pol = Math.max(-.2, Math.min(.5, user.pol + dy * .004)); });
   addEventListener("pointerup", () => { down = false; });
-  cv.addEventListener("wheel", e => { if (!e.ctrlKey && !e.shiftKey) return; e.preventDefault(); user.zoom = Math.max(.55, Math.min(1.3, user.zoom * (1 + e.deltaY * .001))); }, { passive: false });
+  cv.addEventListener("wheel", e => { if (!e.ctrlKey && !e.shiftKey) return; e.preventDefault(); user.zoom = Math.max(.3, Math.min(1.3, user.zoom * (1 + e.deltaY * .001))); }, { passive: false });
   view.tabIndex = 0;
   view.addEventListener("keydown", e => { const k = e.key; if (k === "ArrowLeft") user.az = Math.min(.9, user.az + .12); else if (k === "ArrowRight") user.az = Math.max(-.9, user.az - .12); else if (k === "ArrowUp") user.pol = Math.min(.5, user.pol + .06); else if (k === "ArrowDown") user.pol = Math.max(-.2, user.pol - .06);
-    else if (k === "+" || k === "=") user.zoom = Math.max(.55, user.zoom * .92); else if (k === "-") user.zoom = Math.min(1.3, user.zoom * 1.08); else return; e.preventDefault(); });
+    else if (k === "+" || k === "=") user.zoom = Math.max(.3, user.zoom * .92); else if (k === "-") user.zoom = Math.min(1.3, user.zoom * 1.08); else return; e.preventDefault(); });
   const TAGS = [["battery", [TXc - .3, 1.25, -3.55]], ["switch", [TXc + .32, 1.1, -3.55]], ["wire", [3.06, 1.8, -3.9]], ["bulb", [TX, 2.62, TZ]], ["buzzer", [3.05, 2.35, -3.85]], ["motor", [4.0, 1.5, -3.5]]];
   const tagBtns = TAGS.map(([id, pos]) => { const b = $(`<button class="lr-tag" aria-label="${L("Show the symbol for this part","Muestra el símbolo de esta pieza")}">?</button>`); b.dataset.id = id; b.addEventListener("click", () => rt.onTag && rt.onTag(id)); view.append(b); return { id, v: new THREE.Vector3(...pos), b }; });
   api.tagButtons = tagBtns;
@@ -521,7 +521,7 @@ function mkSim(host, api) {
   const root = $(`<div></div>`);
   const top = $(`<div class="ar-top"><div class="ar-rank"><div class="ar-rank__badge">1</div><div><div class="ar-rank__name"></div><div class="ar-xpbar"><i></i></div><div class="ar-xp"></div></div></div><div class="ar-right"><div class="ar-miss" aria-live="polite"></div></div></div>`);
   top.querySelector(".ar-right").append(muteButton(getLang()));
-  const view = $(`<div class="ar-view" aria-label="${L("3D living room. Arrow keys orbit the camera.","Salón 3D. Las flechas giran la cámara.")}"><div class="ar-cam"></div><div class="ar-hint">${L("Drag to look around · tap the glowing ? marks","Arrastra para mirar · toca las marcas ? brillantes")}</div><div class="lr-card" hidden></div><div class="ar-msg" role="status"></div></div>`);
+  const view = $(`<div class="ar-view" aria-label="${L("3D living room. Arrow keys orbit the camera.","Salón 3D. Las flechas giran la cámara.")}"><div class="ar-cam"></div><div class="ar-hint">${L("Drag to look around · ＋ − to zoom · tap the glowing ? marks","Arrastra para mirar · ＋ − para acercar · toca las marcas ? brillantes")}</div><div class="lr-card" hidden></div><div class="ar-msg" role="status"></div></div>`);
   const msgEl = view.querySelector(".ar-msg"), cardEl = view.querySelector(".lr-card"), camEl = view.querySelector(".ar-cam");
   const stationsEl = $(`<div class="ar-stations" role="tablist"></div>`), dock = $(`<div class="ar-dock"></div>`);
   root.append(top, view, stationsEl, dock);
@@ -549,8 +549,9 @@ function mkSim(host, api) {
 
   /* camera preset buttons */
   const CAMS = [["room", L("Whole room","Salón")], ["bench", L("Sideboard","Aparador")], ["lamp", L("Chandelier","Lámpara")], ["fire", L("Fireplace","Chimenea")]]; let camNow = "room";
-  CAMS.forEach(([id, n]) => { const b = $(`<button aria-pressed="${id === "room"}">${n}</button>`); b.addEventListener("click", () => { camNow = id; scene3d && scene3d.goto(id); [...camEl.children].forEach(x => x.setAttribute("aria-pressed", x === b)); }); camEl.append(b); });
-  const setCam = id => { camNow = id; scene3d && scene3d.goto(id); [...camEl.children].forEach((x, i) => x.setAttribute("aria-pressed", CAMS[i][0] === id)); };
+  CAMS.forEach(([id, n]) => { const b = $(`<button aria-pressed="${id === "room"}">${n}</button>`); b.addEventListener("click", () => { camNow = id; scene3d && scene3d.goto(id); [...camEl.children].forEach((x, i) => i < CAMS.length && x.setAttribute("aria-pressed", x === b)); }); camEl.append(b); });
+  [["＋", .8, L("Zoom in","Acercar")], ["−", 1.25, L("Zoom out","Alejar")]].forEach(([t, f, n]) => { const b = $(`<button aria-label="${n}" title="${n}" style="min-width:40px;font-size:1.1rem">${t}</button>`); b.addEventListener("click", () => scene3d && scene3d.zoomBy(f)); camEl.append(b); });
+  const setCam = id => { camNow = id; scene3d && scene3d.goto(id); [...camEl.children].forEach((x, i) => i < CAMS.length && x.setAttribute("aria-pressed", CAMS[i][0] === id)); };
 
   /* tag card (tap a glowing ? in the room) */
   const TAGMAP = { battery: "battery", switch: "switch", wire: "wire", bulb: "bulb", buzzer: "buzzer", motor: "motor" };
@@ -659,7 +660,8 @@ function mkSim(host, api) {
 
   host.append(root); renderTop(); select(st.tab);
   say(L("It is a dark evening in the old living room. Collect the symbols, then bring the lights back on!","Es una noche oscura en el salón antiguo. ¡Colecciona los símbolos y devuelve la luz!"));
-  initScene(view, rt).then(s => { scene3d = s; if (s) s.goto(camNow); else view.prepend($(`<div class="ar-nogl">${L("3D view is not available on this device, but every control below still works.","La vista 3D no está disponible en este dispositivo, pero todos los controles de abajo funcionan.")}</div>`)); window.__lr = { st, rt, scene3d: s }; })
+  initScene(view, rt).then(s => { scene3d = s; if (s) s.goto(camNow); else view.prepend($(`<div class="ar-nogl">${L("3D view is not available on this device, but every control below still works.","La vista 3D no está disponible en este dispositivo, pero todos los controles de abajo funcionan.")}</div>`)); window.__lr = { st, rt, scene3d: s };
+    if (s && /[?&]cap/.test(location.search)) { st.board = [CE(), SW(true), BU(), CE(), W(), BU()]; select("build"); setCam("room"); camEl.hidden = true; view.querySelector(".ar-hint").hidden = true; msgEl.hidden = true; } })
     .catch(e => console.error("3D scene failed", e));
 }
 
