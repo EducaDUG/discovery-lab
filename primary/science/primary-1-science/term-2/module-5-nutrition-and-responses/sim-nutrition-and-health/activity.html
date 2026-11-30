@@ -109,6 +109,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 import { mountActivity } from "../../../../../../engine/engine.js?v=29";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { mountArcadeRush, renderArcadeLaunch } from "../../../../../../engine/arcade.js?v=5";
+import { mountVillageQuest } from "../../../../../../engine/game/quest-hub.js?v=1";
 
 const THREE_URL = "../../../../../../engine/vendor/three.min.js";
 const L = (en, es) => (getLang() === "es" ? es : en);
@@ -507,6 +508,38 @@ function drawInvestigate(host, sim) {
     });
   }
   paintArcade();
+
+  /* ---- Second bonus option — "Healthy Village Quests" (hub-world NPC format from the shared game
+     kit, engine/game/: real CC0 Kenney models, answers are blocks you carry to the villager).
+     Additive; optional; no marks; no fail state. ---- */
+  const questSection = document.createElement("div"); questSection.style.marginTop = "var(--sp-4)";
+  host.append(questSection);
+  const questCredit = document.createElement("p"); questCredit.style.cssText = "font-size:.8rem;opacity:.75";
+  questCredit.textContent = L("Village models: Kenney (CC0, public domain).", "Modelos del pueblo: Kenney (CC0, dominio público).");
+  host.append(questCredit);
+  const QUEST_QS = [
+    { q: L("Which of these is a healthy drink for your body?", "¿Cuál de estas es una bebida saludable para tu cuerpo?"), options: [L("Water", "Agua"), L("Fizzy soda", "Refresco con gas"), L("Sugary juice drink", "Bebida azucarada")], answer: 0, hook: L("Water keeps your whole body working.", "El agua mantiene todo tu cuerpo funcionando.") },
+    { q: L("Why do we need to sleep?", "¿Por qué necesitamos dormir?"), options: [L("To rest and grow", "Para descansar y crecer"), L("To get hungry", "Para tener hambre"), L("It is only for babies", "Solo es para bebés")], answer: 0, hook: L("Sleep helps your body and brain recharge.", "Dormir ayuda a que tu cuerpo y tu cerebro se recarguen.") },
+    { q: L("Which one is exercise?", "¿Cuál es ejercicio?"), options: [L("Watching TV", "Ver la tele"), L("Running and playing", "Correr y jugar"), L("Lying on the sofa", "Estar en el sofá")], answer: 1, hook: L("Moving makes your heart and muscles strong.", "Moverte fortalece tu corazón y tus músculos.") },
+    { q: L("Which food gives you vitamins?", "¿Qué alimento te da vitaminas?"), options: [L("Sweets", "Dulces"), L("Chips", "Papas fritas"), L("Fruit and vegetables", "Frutas y verduras"), L("Cake", "Pastel")], answer: 2, hook: L("Colourful fruit and vegetables are full of vitamins.", "Las frutas y verduras de colores están llenas de vitaminas.") },
+    { q: L("What can you do when you feel stressed or worried?", "¿Qué puedes hacer cuando te sientes estresado o preocupado?"), options: [L("Breathe slowly and talk to someone", "Respirar despacio y hablar con alguien"), L("Keep it a secret forever", "Guardarlo en secreto para siempre"), L("Shout at everyone", "Gritarle a todos")], answer: 0, hook: L("Slow breaths and sharing help you feel calm.", "Respirar despacio y compartir ayudan a calmarte.") },
+    { q: L("How does being kind help your health?", "¿Cómo ayuda la amabilidad a tu salud?"), options: [L("Friendships make us feel happy", "Las amistades nos hacen sentir felices"), L("It does not help at all", "No ayuda nada"), L("It makes us tired", "Nos cansa")], answer: 0, hook: L("Kindness and friendship are part of being healthy too!", "¡La amabilidad y la amistad también son parte de estar sano!") },
+  ];
+  function paintQuest() {
+    questSection.innerHTML = "";
+    const card = document.createElement("div"); card.className = "card"; card.style.cssText = "padding:var(--sp-4);text-align:center";
+    card.innerHTML = `<h3 style="margin:0 0 6px">${L("Bonus round 2 — Healthy Village Quests", "Ronda extra 2 — Misiones del Pueblo Saludable")}</h3>
+      <p style="margin:0 0 12px">${L("Meet three villagers, hear their health questions, then carry the right answer block to each one. Optional, no marks.", "Conoce a tres aldeanos, escucha sus preguntas de salud y llévale a cada uno el bloque con la respuesta correcta. Opcional, sin notas.")}</p>
+      <button type="button" class="btn btn--signal" id="nh-q-play">${L("Play Village Quests", "Jugar Misiones del Pueblo")}</button>
+      <button type="button" class="btn" id="nh-q-skip" style="margin-left:8px">${L("Skip", "Saltar")}</button>`;
+    questSection.append(card);
+    card.querySelector("#nh-q-skip").onclick = () => { questSection.innerHTML = ""; };
+    card.querySelector("#nh-q-play").onclick = () => {
+      card.remove(); const gh = document.createElement("div"); questSection.append(gh);
+      mountVillageQuest(gh, { lang: getLang(), questions: QUEST_QS, onFinish(st) { sim.toast(L(`Quests complete — score ${st.score}, ${st.accuracy}% accuracy.`, `Misiones completas — puntaje ${st.score}, ${st.accuracy}% de precisión.`), "info"); } });
+    };
+  }
+  paintQuest();
 }
 
 function drawOrient(host) {

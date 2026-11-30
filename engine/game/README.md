@@ -19,6 +19,8 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 
 | `controller.js` | Third-person controller: `createController({THREE,camera,canvas,host,character,colliders})`. WASD/arrows, Space (double jump), Q/E or drag to turn camera, touch joystick + jump button, damped chase camera (camera is BEHIND: forward = (-sin yaw, -cos yaw)), animations idle/walk/jump. `on.land(collider)`, `on.fall()`, `respawn()`. |
 | `obby.js` | Flagship format "Question Climb": `mountObby(host,{lang,questions:[{q,options,answer,hook}],onFinish})`. Answers are labelled platforms you jump onto (quiz inside the action), combo, soft-bonk + memory hook on a miss, no fail state (falling = back to last hub), recap screen, button-quiz fallback without WebGL. Demo: `obby-demo.html`. Live in `sim-plant-biology` as a second bonus option. |
+| `interact.js` | `createTriggers()` proximity zones, `createDialogue(host)` speech-bubble box, `makeBadge()` "!" sprites, `tint()` to recolour cloned characters (NPC variety). |
+| `quest-hub.js` | Second format "Village Quests": open island hub with 3 tinted villagers (NPCs) who ask the questions in a speech bubble; answers are labelled blocks you walk into, carry (touch another to swap) and deliver by walking to the villager. Right = coins + chime + combo; wrong = soft bonk + the right block pulses + memory hook, quest still completes. Beacon rises at the end, recap screen. `mountVillageQuest(host,{lang,questions,onFinish})`, demo `quest-demo.html`; `api.tick(ms)` steps the game for tests. Live in `sim-nutrition-and-health`. |
 
 ## Models
 `models/kenney-platformer/` = Kenney Starter Kit 3D Platformer (CC0, README-verified; credits.json). Character has idle/walk/jump clips. Models reference `Textures/colormap.png` - always copy the Textures folder with any glb.
@@ -31,5 +33,5 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 - Test on the Low tier and read a real screenshot before calling a game done.
 
 ## Not built yet (next steps)
-Interaction triggers/NPC dialogue, bloom post-processing addon, more CC0 packs (Quaternius animals/nature, Kenney
+Bloom post-processing addon, more CC0 packs (Quaternius animals/nature, Kenney
 space/city kits) for other subjects, more formats on the controller (hub world, escape room, boss quiz).

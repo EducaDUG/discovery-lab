@@ -8,3 +8,5 @@ export { loadThree, loadModel, cloneModel, modelCredits, disposeTree } from "./a
 export { createPhysics } from "./physics.js?v=1";
 export { createController, createTouchControls } from "./controller.js?v=1";
 export { mountObby } from "./obby.js?v=1";
+export { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=1";
+export { mountVillageQuest } from "./quest-hub.js?v=1";
