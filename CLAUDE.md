@@ -2124,3 +2124,19 @@ Diego: videogames across all sites must feel like modern games (Roblox, PlayStat
 - **Honest limit**: browser games on school Chromebooks do not match console fidelity; use the realism levers above and say so, never promise more.
 - **Sound effects and music APPROVED by Diego (2026-11-29), with mute.** This supersedes §6's "read-aloud is the only sound" wording. Rules: short synthesised (Web Audio, no files) or CC0 effects and optional light music; one shared audio helper in `engine/` (build once, never per activity) with a single master switch that also silences read-aloud (`setTTS`); an always-visible mute button inside every game and sim that can make sound; start muted until the student's first tap (browser autoplay rules) and remember the choice per device; reduced-motion/quiet preference respected; no sudden loud sounds, no flashing; the mute state must be tested before shipping. Until the shared helper exists, do not hand-roll sound in an activity.
 - **Pre-flight addition (§11):** name the game format, the avatar/camera approach, and the three hands-on moments at design time, and record them in the commit message.
+
+---
+
+## 24. Game kit and Game Quality Gate (agreed 2026-11-30, additive standing rule)
+
+`engine/game/` (see its README) is the shared kit for game feel: `audio.js` (synth sound + master mute, also silences read-aloud), `juice.js` (shake, FOV punch, combo, pops), `quality.js` (Low/Medium/High, auto-downgrade), `assets.js` (vendored Three r128 + GLTFLoader + SkeletonUtils, model cache, credits), `physics.js` (vendored cannon-es). It adds to, never replaces, `arcade.js`/`quest3d.js`/`conveyor.js` and every rule above. New games and any game next opened use it instead of hand-rolling these pieces.
+
+**Game Quality Gate - a game or hero 3D scene is not done until all are true (evidence = a mid-play screenshot):**
+1. Real models (glTF, CC0/CC-BY, credited) for characters/key props, not only primitives; PBR + HDRI-style lighting, fog, shadows.
+2. Sound via `sfx` with an always-visible `muteButton()`; streak chimes; wrong answers a soft bonk, never a buzzer.
+3. Juice: camera shake/FOV punch on big moments, combo multiplier, floating feedback on every hit and miss.
+4. Learning is the mechanic (quiz inside the action, concept drives physics/outcome), never a quiz gating the fun.
+5. Runs on the Low tier on a weak laptop; models under ~5 MB per sim; no console errors.
+6. Keyboard route, reduced-motion, non-WebGL fallback, Spanish, no fail state, ~2 minutes, still bonus-only for marks.
+7. Format and mechanic differ from the last 3-4 sims (section 4 library + section 23 menu).
+Still to build into the kit: third-person controller/chase camera, interaction triggers, bloom addon, real CC0 model packs.

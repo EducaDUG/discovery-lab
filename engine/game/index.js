@@ -1,0 +1,8 @@
+/* Discovery Lab game kit - single import point.
+   import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, cloneModel,
+            createPhysics } from "../../.../engine/game/index.js?v=1"; */
+export { sfx, muteButton } from "./audio.js?v=1";
+export { createJuice } from "./juice.js?v=1";
+export { createQuality, setPref as setGraphicsPref } from "./quality.js?v=1";
+export { loadThree, loadModel, cloneModel, modelCredits, disposeTree } from "./assets.js?v=1";
+export { createPhysics } from "./physics.js?v=1";

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discovery Lab game kit - demo</title>
+<style>
+ body{margin:0;background:#0b1020;color:#fff;font:15px system-ui,sans-serif}
+ #stage{position:relative;width:min(100vw,900px);height:min(70vh,520px);margin:0 auto;overflow:hidden;background:#101830}
+ canvas{display:block;width:100%;height:100%}
+ .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px}
+ button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#2a6df4;color:#fff;font-weight:700;cursor:pointer}
+ #hud{position:absolute;left:10px;top:10px;font-weight:800;text-shadow:0 2px 6px #000}
+ .gk-mute{position:absolute;right:10px;top:10px}
+</style></head><body>
+<div id="stage"><div id="hud"></div></div>
+<div class="bar">
+ <button id="b-right">Right answer</button><button id="b-wrong">Wrong answer</button>
+ <button id="b-drop">Drop crate (physics)</button><button id="b-moon">Gravity: Earth</button>
+ <button id="b-gfx">Quality: auto</button><button id="b-win">Win jingle</button>
+</div>
+<pre id="log" style="padding:10px;color:#9fe"></pre>
+<script type="module">
+import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, cloneModel, modelCredits, createPhysics } from "./index.js?v=1";
+const log = (m) => { document.getElementById("log").textContent += m + "\n"; };
+const THREE = await loadThree();
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x101830); scene.fog = new THREE.Fog(0x101830, 12, 40);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100); camera.position.set(0, 4, 9); camera.lookAt(0, 1, 0);
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 9, 4); sun.castShadow = true; scene.add(sun, new THREE.HemisphereLight(0x8fb8ff, 0x203040, 0.6));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x2b6a4f, roughness: 0.9 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const q = createQuality(); q.apply(renderer, { lights: [sun] });
+const juice = createJuice({ camera, host: stage });
+stage.appendChild(muteButton());
+const phys = await createPhysics(); phys.floor();
+
+function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+size(); addEventListener("resize", size);
+
+// glTF load + animation (test asset)
+const model = await loadModel("./demo-assets/demo-cube.glb");
+const cube = cloneModel(model); cube.root.position.set(-3, 1, 0); scene.add(cube.root);
+log("glTF loaded; clips: " + cube.names.join(", ") + "; play idle: " + cube.play("idle"));
+log("credits: " + JSON.stringify(await modelCredits("./demo-assets/demo-cube.glb")));
+
+let crates = 0, score = 0, grav = -9.81;
+const hud = document.getElementById("hud");
+const paint = () => { hud.textContent = `Score ${score}  x${juice.combo.multiplier}  streak ${juice.combo.streak}  [${q.tier}]`; };
+paint();
+const drop = () => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xf5a623, roughness: 0.5 }));
+  m.castShadow = true; m.position.set(Math.random() * 3 - 0.5, 7, 0); scene.add(m);
+  const b = phys.box(m, { size: [1, 1, 1], mass: 1 }); crates++;
+  phys.onCollide(b, (v) => { if (v > 3) { sfx.play("thud"); juice.shake(0.12, 160); } });
+};
+document.getElementById("b-drop").onclick = () => { sfx.play("whoosh"); drop(); };
+document.getElementById("b-right").onclick = () => { const c = juice.combo.hit(); score += 10 * c.multiplier; juice.pop("+" + 10 * c.multiplier, stage.clientWidth / 2, stage.clientHeight / 2, "#7CFC9A"); juice.burst(stage.clientWidth / 2, stage.clientHeight / 2, "#ffd24a", 14, q.settings.particles); juice.fovPunch(5); paint(); };
+document.getElementById("b-wrong").onclick = () => { juice.combo.miss(); juice.pop("Try again", stage.clientWidth / 2, stage.clientHeight / 2, "#ffb86b"); paint(); };
+document.getElementById("b-win").onclick = () => sfx.play("win");
+document.getElementById("b-moon").onclick = (e) => { grav = grav < -5 ? -1.62 : -9.81; phys.setGravity(grav); e.target.textContent = "Gravity: " + (grav < -5 ? "Earth" : "Moon"); };
+document.getElementById("b-gfx").onclick = (e) => { const o = ["low", "medium", "high"]; q.set(o[(o.indexOf(q.tier) + 1) % 3]); e.target.textContent = "Quality: " + q.tier; paint(); };
+
+let last = performance.now(), frames = 0;
+function loop(now) {
+  const dt = now - last; last = now; frames++;
+  q.frame(dt); phys.step(dt / 1000); cube.update(dt / 1000);
+  juice.beforeRender(dt); renderer.render(scene, camera); juice.afterRender();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__kit = { sfx, juice, q, phys, cube, drop, frames: () => frames, scene };
+</script></body></html>
