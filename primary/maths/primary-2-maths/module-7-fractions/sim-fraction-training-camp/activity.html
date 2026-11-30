@@ -63,6 +63,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 import { mountActivity } from "../../../../../engine/engine.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { renderArcadeLaunch } from "../../../../../engine/arcade.js?v=5";
+import { mysteryCard } from "../../../../../engine/game/mystery.js?v=1";
 import { mountBenchmarkCatch } from "./catch.js?v=1";
 import { mountFractionCannon, webglOK } from "./cannon.js?v=5";
 
@@ -399,6 +400,17 @@ function drawInvestigate(host, sim) {
   arcadeSection.id = "arcade-section";
   arcadeSection.style.marginTop = "var(--sp-5)";
   host.append(arcadeSection);
+  /* Second bonus option - Mystery Game (shared game kit engine/game/mystery.js): a random game each play
+     from the kit's pool, never repeating the student's last 3. Additive, optional, no marks. */
+  arcadeSection.after(mysteryCard({ lang: getLang(), exclude: ["cannon"], questions: [
+    { q: L("Which fraction is the same as one half?","¿Qué fracción es igual a un medio?"), options: [L("2/4","2/4"),L("1/3","1/3"),L("3/4","3/4")], answer: 0, hook: L("2 of 4 equal parts is the same as 1 of 2.","2 de 4 partes iguales es lo mismo que 1 de 2.") },
+    { q: L("A pizza is cut into 4 equal slices and you eat 1. What fraction did you eat?","Una pizza se corta en 4 trozos iguales y comes 1. ¿Qué fracción comiste?"), options: [L("1/4","1/4"),L("1/2","1/2"),L("4/1","4/1")], answer: 0, hook: L("One out of four equal slices is 1/4.","Un trozo de cuatro iguales es 1/4.") },
+    { q: L("Which is bigger: 1/2 or 1/4?","¿Cuál es mayor: 1/2 o 1/4?"), options: [L("1/2","1/2"),L("1/4","1/4"),L("They are equal","Son iguales")], answer: 0, hook: L("Fewer, bigger pieces: a half beats a quarter.","Menos pedazos pero más grandes: un medio gana a un cuarto.") },
+    { q: L("How many quarters make one whole?","¿Cuántos cuartos forman un entero?"), options: [L("2","2"),L("4","4"),L("8","8")], answer: 1, hook: L("Four quarters fill a whole.","Cuatro cuartos llenan un entero.") },
+    { q: L("What does 3/4 mean?","¿Qué significa 3/4?"), options: [L("3 of 4 equal parts","3 de 4 partes iguales"),L("3 plus 4","3 más 4"),L("4 of 3 parts","4 de 3 partes")], answer: 0, hook: L("The bottom number counts equal parts in the whole.","El número de abajo cuenta las partes iguales del entero.") },
+    { q: L("Which fraction is the smallest?","¿Qué fracción es la más pequeña?"), options: [L("1/2","1/2"),L("1/4","1/4"),L("1/8","1/8")], answer: 2, hook: L("The more parts a whole is cut into, the smaller each part.","Cuantas más partes, más pequeña es cada una.") }
+  ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
+
 
   const NEAR = { z0: "0", z05: "1/2", z1: "1" };
   const HOOKS = { z0: L("The top number is tiny next to the bottom, so it sits near 0.", "El numerador es muy pequeño junto al denominador, así que está cerca de 0."), z05: L("The top is about half the bottom, so it sits near 1/2.", "El numerador es casi la mitad del denominador, así que está cerca de 1/2."), z1: L("The top is almost the whole bottom, so it sits near 1.", "El numerador casi iguala al denominador, así que está cerca de 1.") };

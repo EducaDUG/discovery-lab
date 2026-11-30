@@ -15,6 +15,9 @@ const FORMATS = {
   claw: { file: "./claw-quiz.js?v=1", fn: "mountClawQuiz", en: ["Claw Machine", "Time your drop and grab the right prize!"], es: ["Máquina de Garra", "¡Calcula el momento y atrapa el premio correcto!"], icon: "🕹️" },
   popup: { file: "./popup-quiz.js?v=1", fn: "mountPopUpGarden", en: ["Pop-Up Garden", "Crates pop up - tap the right one!"], es: ["Jardín Sorpresa", "¡Salen cajas: toca la correcta!"], icon: "🌱" },
   tilt: { file: "./tilt-quiz.js?v=1", fn: "mountTiltMarble", en: ["Marble Tilt", "Tilt the board and roll the marble home!"], es: ["Canica Inclinada", "¡Inclina el tablero y lleva la canica a su hueco!"], icon: "🎱" },
+  balloon: { file: "./balloon-quiz.js?v=1", fn: "mountBalloonShoot", en: ["Balloon Shoot", "Aim and pop the balloon with the right answer!"], es: ["Tiro a los Globos", "¡Apunta y revienta el globo con la respuesta correcta!"], icon: "🎈" },
+  push: { file: "./push-quiz.js?v=1", fn: "mountCratePush", en: ["Crate Push", "Shove the right crate into the golden ring!"], es: ["Empuja la Caja", "¡Empuja la caja correcta hasta el anillo dorado!"], icon: "📦" },
+  hopper: { file: "./hopper-quiz.js?v=1", fn: "mountHopperDrop", en: ["Hopper Drop", "Drag the right crate into the machine!"], es: ["Tolva Mágica", "¡Arrastra la caja correcta a la máquina!"], icon: "🏭" },
   hunt: { file: "./hunt-quiz.js?v=1", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
 };
 const THEMES = [

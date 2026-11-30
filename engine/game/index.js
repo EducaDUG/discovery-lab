@@ -18,3 +18,6 @@ export { mountMystery, mysteryCard, pickFormat, mysteryFormats } from "./mystery
 export { mountClawQuiz } from "./claw-quiz.js?v=1";
 export { mountPopUpGarden } from "./popup-quiz.js?v=1";
 export { mountTiltMarble } from "./tilt-quiz.js?v=1";
+export { mountBalloonShoot } from "./balloon-quiz.js?v=1";
+export { mountCratePush } from "./push-quiz.js?v=1";
+export { mountHopperDrop } from "./hopper-quiz.js?v=1";

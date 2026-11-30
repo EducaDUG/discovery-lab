@@ -245,6 +245,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 <script type="module">
 import { mountActivity } from "../../../../../../engine/engine.js?v=29";
 import { mountArcadeRush, renderArcadeLaunch } from "../../../../../../engine/arcade.js?v=5";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=1";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 
 const THREE_URL = "../../../../../../engine/vendor/three.min.js";
@@ -1165,6 +1166,17 @@ const simulation = {
        investigation in Module 4 (CLAUDE.md §4). ---- */
     const arcadeSection = document.createElement("div"); arcadeSection.style.marginTop = "var(--sp-5)";
     host.append(arcadeSection);
+    /* Second bonus option - Mystery Game (shared game kit engine/game/mystery.js): a random game each play
+       from the kit's pool, never repeating the student's last 3. Additive, optional, no marks. */
+    arcadeSection.after(mysteryCard({ lang: getLang(), questions: [
+      { q: L("Which is the largest ocean?","¿Cuál es el océano más grande?"), options: [L("Pacific","Pacífico"),L("Atlantic","Atlántico"),L("Indian","Índico")], answer: 0, hook: L("The Pacific covers about a third of the planet.","El Pacífico cubre cerca de un tercio del planeta.") },
+      { q: L("About how much of Earth's surface is ocean?","¿Qué parte de la superficie de la Tierra es océano?"), options: [L("About 30%","Cerca del 30%"),L("About 71%","Cerca del 71%"),L("About 95%","Cerca del 95%")], answer: 1, hook: L("Roughly seven tenths of Earth is ocean.","Casi siete décimas partes de la Tierra son océano.") },
+      { q: L("What is the deepest known part of the ocean called?","¿Cómo se llama la parte más profunda conocida del océano?"), options: [L("Mariana Trench","Fosa de las Marianas"),L("Great Barrier Reef","Gran Barrera de Coral"),L("Sargasso Sea","Mar de los Sargazos")], answer: 0, hook: L("The Mariana Trench plunges nearly 11 km down.","La Fosa de las Marianas baja casi 11 km.") },
+      { q: L("Sunlight mostly reaches only the top of the ocean. About how deep?","La luz solar llega sobre todo a la parte alta del océano. ¿Qué profundidad?"), options: [L("About 200 m","Unos 200 m"),L("About 5 000 m","Unos 5 000 m"),L("About 20 m","Unos 20 m")], answer: 0, hook: L("Below about 200 m it quickly becomes dark.","Por debajo de unos 200 m se oscurece rápido.") },
+      { q: L("Coral reefs are built by tiny animals called...","Los arrecifes de coral los construyen unos animales diminutos llamados..."), options: [L("Polyps","Pólipos"),L("Plankton","Plancton"),L("Crabs","Cangrejos")], answer: 0, hook: L("Coral polyps build hard skeletons that form the reef.","Los pólipos del coral construyen esqueletos duros que forman el arrecife.") },
+      { q: L("Kelp is a kind of...","El kelp es un tipo de..."), options: [L("Fish","Pez"),L("Algae","Alga"),L("Shellfish","Marisco")], answer: 1, hook: L("Kelp is a large brown alga that forms underwater forests.","El kelp es un alga parda grande que forma bosques submarinos.") }
+    ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
+
     const LANES = [
       { id:"salinity", label:L("Salinity","Salinidad"), color:"#1f8fb3" },
       { id:"climate", label:L("Climate","Clima"), color:"#d9534f" },

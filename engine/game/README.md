@@ -30,6 +30,9 @@ import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, clon
 | `claw-quiz.js` | Claw Machine: a claw sweeps over the answer prizes; Space/Enter/DROP/tap drops it (Slow claw toggle). Miss = retry. |
 | `popup-quiz.js` | Pop-Up Garden: crates pop out of holes in turn; tap one or press 1-4; "Hold them up" toggle removes all timing. |
 | `tilt-quiz.js` | Marble Tilt: tilt (arrows/WASD/pad) the gravity vector of a real cannon-es world and roll the marble into the answer pocket; Reset is free. |
+| `balloon-quiz.js` | Balloon Shoot: mouse/finger/arrows aim a crosshair, click/Space fires, 1-4 pops directly; balloons loop forever (no pressure). |
+| `push-quiz.js` | Crate Push: third-person avatar shoves labelled crates (cannon-es, kinematic pusher) into a golden ring; walls + speed cap stop tunnelling; stray crates respawn. |
+| `hopper-quiz.js` | Hopper Drop: drag a crate into the machine; released elsewhere it slides back; Drop buttons and arrows+Enter are the non-drag route. |
 | `mysteryCard(opts)` (in `mystery.js`) | ONE-CALL bonus card for a sim: `anchorEl.after(mysteryCard({lang, questions:[{q,options,answer,hook}], onFinish}))`. Write 6 NEW concept questions per sim (never reuse the assessed Knowledge Check - it would leak answers). |
 
 ## FORMAT ROTATION RULE (read `formats.json` first)
