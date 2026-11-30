@@ -11,3 +11,7 @@ export { mountObby } from "./obby.js?v=1";
 export { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=1";
 export { mountVillageQuest } from "./quest-hub.js?v=1";
 export { mountCrateCannon } from "./cannon-quiz.js?v=1";
+export { mountBossQuiz } from "./boss-quiz.js?v=1";
+export { mountDoorRunner } from "./door-runner.js?v=1";
+export { mountTreasureHunt } from "./hunt-quiz.js?v=1";
+export { mountMystery, pickFormat, mysteryFormats } from "./mystery.js?v=1";

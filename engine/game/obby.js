@@ -45,7 +45,7 @@ export async function mountObby(host, opts) {
         <p style="font-size:12px;opacity:.7;margin:0 0 10px">${L("Bonus round - it adds no marks.", "Ronda extra: no suma notas.")}</p>
         <button id="gk-replay" style="min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#ffd23f;color:#3a2a00;font-weight:800;cursor:pointer">${L("Play again", "Jugar otra vez")}</button>
       </div>`);
-    card.querySelector("#gk-replay").onclick = () => { api.destroy(); mountObby(host, opts); };
+    card.querySelector("#gk-replay").onclick = () => { api.destroy(); (opts.replay || (() => mountObby(host, opts)))(); };
     opts.onFinish && opts.onFinish({ score: stats.score, correct: stats.correct, answered: stats.answered, accuracy: acc, bestStreak: juice.combo.best, seconds: secs });
   }
 

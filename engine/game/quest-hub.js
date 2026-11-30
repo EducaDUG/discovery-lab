@@ -59,7 +59,7 @@ export async function mountVillageQuest(host, opts) {
       ${miss ? `<p style="margin:0 0 4px;font-weight:700">${L("Worth another look:", "Vale la pena repasar:")}</p><ul style="text-align:left;margin:0 0 12px;padding-left:20px;font-size:14px">${miss}</ul>` : `<p>${L("Perfect - every villager happy!", "¡Perfecto: todos los aldeanos felices!")}</p>`}
       <p style="font-size:12px;opacity:.7;margin:0 0 10px">${L("Bonus round - it adds no marks.", "Ronda extra: no suma notas.")}</p>
       <button id="gk-replay" style="min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#ffd23f;color:#3a2a00;font-weight:800;cursor:pointer">${L("Play again", "Jugar otra vez")}</button></div>`);
-    card.querySelector("#gk-replay").onclick = () => { api.destroy(); mountVillageQuest(host, opts); };
+    card.querySelector("#gk-replay").onclick = () => { api.destroy(); (opts.replay || (() => mountVillageQuest(host, opts)))(); };
     opts.onFinish && opts.onFinish({ score: stats.score, correct: stats.correct, answered: stats.answered, accuracy: acc, bestStreak: juice.combo.best, seconds: secs });
   }
 
