@@ -5,7 +5,7 @@
    it into the hopper; every crate also has a "Drop A/B/C" button. Wrong: soft bonk + right crate pulses +
    hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountHopperDrop(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=10";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=20";
 
 export async function mountHopperDrop(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Machine fed!", es: "¡Máquina alimentada!" } });
@@ -50,7 +50,7 @@ export async function mountHopperDrop(host, opts) {
   cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", release);
   const kd = (e) => { if (e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return; if (e.code === "ArrowLeft") { sel = (sel + crates.length - 1) % crates.length; e.preventDefault(); } else if (e.code === "ArrowRight") { sel = (sel + 1) % crates.length; e.preventDefault(); } else if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); dropIn(crates[sel]); } };
   addEventListener("keydown", kd);
-  sh.ui("position:absolute;left:12px;top:60px;z-index:20;font-size:12px;" + sh.chip, L("Drag a crate into the hopper · or ←/→ then Enter · or use the Drop buttons", "Arrastra una caja a la tolva · o ←/→ y Enter · o usa los botones Soltar"));
+  sh.ui("position:absolute;left:12px;top:60px;z-index:20;font-size:12px;" + sh.chip, L("Drag a crate into the hopper · or ←/→ then Enter · or use the Drop buttons", "Arrastra una caja a la tolva · o ←/→ y Enter · o usa los botones Soltar")).className = "dlgk-hint-top";
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); hring.material.emissiveIntensity = (over ? 1.8 : 0.7) + Math.abs(Math.sin(clock * 3)) * 0.4;
     crates.forEach((c, i) => {

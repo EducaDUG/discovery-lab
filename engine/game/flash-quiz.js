@@ -5,7 +5,7 @@
    N jumps the beam to the next coin (keyboard route). Wrong: soft bonk + right coin lights up + hook.
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountFlashlightNight(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=10";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=20";
 
 export async function mountFlashlightNight(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Night search complete!", es: "¡Búsqueda nocturna completa!" } });
@@ -52,7 +52,7 @@ export async function mountFlashlightNight(host, opts) {
   const mk = (txt, css, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.style.cssText = "position:absolute;z-index:25;min-height:46px;border-radius:12px;border:2px solid #fff;background:rgba(10,20,40,.7);color:#fff;font:800 14px system-ui;cursor:pointer;padding:0 12px;" + css; b.onclick = fn; sh.wrap.appendChild(b); };
   mk(L("Next coin (N)", "Siguiente moneda (N)"), "right:12px;bottom:12px;", () => kd({ code: "KeyN", preventDefault() {}, target: document.body }));
   mk(L("Choose lit coin (Enter)", "Elegir moneda (Enter)"), "right:12px;bottom:66px;background:#ffd23f;color:#3a2a00;", () => kd({ code: "Enter", preventDefault() {}, target: document.body }));
-  sh.ui("position:absolute;left:12px;bottom:12px;z-index:20;font-size:12px;" + sh.chip, L("Move the torch: mouse / finger / arrows · click or Enter to pick a lit coin", "Mueve la linterna: ratón / dedo / flechas · clic o Enter para elegir una moneda iluminada"));
+  sh.ui("position:absolute;left:12px;bottom:12px;z-index:20;font-size:12px;" + sh.chip, L("Move the torch: mouse / finger / arrows · click or Enter to pick a lit coin", "Mueve la linterna: ratón / dedo / flechas · clic o Enter para elegir una moneda iluminada")).className = "dlgk-hint-l";
   camera.position.set(0, 17, 13); camera.lookAt(0, 0, 0);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); aim.lerp(target, Math.min(1, dt * 8));

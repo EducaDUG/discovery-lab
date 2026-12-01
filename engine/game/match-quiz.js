@@ -5,8 +5,8 @@
    Keyboard route: press the left crate's letter (A-E) then the right crate's number (1-5).
    Questions: [{ type:"match", topic?, pairs:[[a,b],...], hook }]  (the {a} prompt is ignored here).
    Usage: await mountMatchBoard(hostEl, { lang, questions, onFinish, world, twist }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=10";
-import { makeBadge } from "./interact.js?v=9";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=20";
+import { makeBadge } from "./interact.js?v=20";
 
 export async function mountMatchBoard(host, opts) {
   const all = (opts.questions || []).filter((q) => q.type === "match" && q.pairs && q.pairs.length >= 3).slice(0, 4);
@@ -53,8 +53,8 @@ export async function mountMatchBoard(host, opts) {
   cv.addEventListener("click", (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; const r = cv.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); raycaster.setFromCamera(mouse, camera); const all2 = [...L_, ...R_]; const hit = raycaster.intersectObjects(all2.map((c) => c.g), true)[0]; if (hit) { const c = all2.find((x) => x.g.getObjectById(hit.object.id)); if (c) choose(c); } });
   const kd = (e) => { if (e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return; const k = e.key.toUpperCase(); const li = LET.indexOf(k); if (li >= 0 && L_[li]) { choose(L_[li]); e.preventDefault(); return; } const n = +e.key; if (n >= 1 && R_[n - 1]) { choose(R_[n - 1]); e.preventDefault(); } };
   addEventListener("keydown", kd);
-  sh.ui("position:absolute;left:12px;top:92px;z-index:20;font-size:12px;max-width:34%;" + sh.chip, L("Tap a left crate then its partner on the right · or press its letter then its number", "Toca una caja izquierda y su pareja a la derecha · o pulsa su letra y su número"));
-  camera.position.set(0, 11, 13); camera.lookAt(0, 1, 0);
+  sh.ui("position:absolute;left:12px;top:92px;z-index:20;font-size:12px;max-width:34%;" + sh.chip, L("Tap a left crate then its partner on the right · or press its letter then its number", "Toca una caja izquierda y su pareja a la derecha · o pulsa su letra y su número")).className = "dlgk-hint-hide";
+  const fitCam = () => { const k = Math.max(1, 1.4 / (camera.aspect || 1.78)); camera.position.set(0, 11 * k, 13 * k); camera.lookAt(0, 1, 0); }; fitCam(); addEventListener("resize", fitCam);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs);
     [...L_, ...R_].forEach((c) => { c.g.scale.setScalar(c.glow > 0 ? 1 + Math.abs(Math.sin(clock * 6)) * 0.15 : 1); if (c.glow > 0 && c.glow < 90) c.glow -= dt; c.g.position.y = 1.0 + (c.done ? 0.25 : 0); const dc = camera.position.distanceTo(c.lab.position), k = Math.max(0.5, Math.min(1, dc / 16)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); });
@@ -62,7 +62,7 @@ export async function mountMatchBoard(host, opts) {
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }
   qi = 0; build(0); raf = requestAnimationFrame(frame);
-  const api = { tick, stats: sh.stats, st, choose, get left() { return L_; }, get right() { return R_; }, get mistakes() { return mistakes; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); st.dispose(); host.innerHTML = ""; } };
+  const api = { tick, stats: sh.stats, st, choose, get left() { return L_; }, get right() { return R_; }, get mistakes() { return mistakes; }, destroy() { alive = false; cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("resize", fitCam); st.dispose(); host.innerHTML = ""; } };
   return api;
 
   function listFallback() { // no WebGL: pair every left item with a dropdown

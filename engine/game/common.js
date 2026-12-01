@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=9";
-import { sfx, muteButton } from "./audio.js?v=9";
-import { createJuice } from "./juice.js?v=9";
-import { createQuality } from "./quality.js?v=9";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=20";
+import { sfx, muteButton } from "./audio.js?v=20";
+import { createJuice } from "./juice.js?v=20";
+import { createQuality } from "./quality.js?v=20";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -27,7 +27,7 @@ export function createShell(host, opts, T = {}) {
   wrap.style.cssText = `position:relative;width:100%;aspect-ratio:${T.aspect || "16/9"};min-height:${(typeof innerWidth !== 'undefined' && innerWidth < 600) ? 'min(68vh,580px)' : '340px'};max-height:76vh;overflow:hidden;border-radius:16px;background:#7ec8ff;font-family:system-ui,sans-serif;color:#fff;`;
   host.appendChild(wrap);
   wrap.style.containerType = "inline-size"; wrap.classList.add("dlgk-wrap");
-  if (!document.getElementById("dlgk-narrow-css")) { const st = document.createElement("style"); st.id = "dlgk-narrow-css"; st.textContent = "@container (max-width:560px){.dlgk-hud{font-size:12px!important;padding:6px 9px!important;top:8px!important}.dlgk-tools{top:8px!important;gap:5px!important}.dlgk-tools button{min-height:40px!important;padding:0 9px!important;font-size:12px!important}.dlgk-q{left:8px!important;right:8px!important;top:66px!important;max-width:none!important;transform:none!important;font-size:13px!important;padding:6px 10px!important}.dlgk-clock{left:8px!important;top:54px!important;width:calc(100% - 16px)!important;transform:none!important}.dlgk-twist{top:auto!important;bottom:8px!important;left:8px!important}}"; document.head.appendChild(st); }
+  if (!document.getElementById("dlgk-narrow-css")) { const st = document.createElement("style"); st.id = "dlgk-narrow-css"; st.textContent = "@container (max-width:560px){.dlgk-hud{font-size:12px!important;padding:6px 9px!important;top:8px!important}.dlgk-tools{top:8px!important;gap:5px!important}.dlgk-tools button{min-height:40px!important;padding:0 9px!important;font-size:12px!important}.dlgk-q{left:8px!important;right:8px!important;top:66px!important;max-width:none!important;transform:none!important;font-size:13px!important;padding:6px 10px!important}.dlgk-clock{left:8px!important;top:54px!important;width:calc(100% - 16px)!important;transform:none!important}.dlgk-twist{top:auto!important;bottom:54px!important;left:8px!important}.dlgk-hint-top{top:auto!important;bottom:100px!important;left:8px!important;right:8px!important;max-width:none!important}.dlgk-hint-l{max-width:44%!important}.dlgk-hint-hide{display:none!important}}"; document.head.appendChild(st); }
   const chip = "background:rgba(10,20,40,.72);border-radius:12px;padding:8px 12px;text-shadow:0 1px 3px #000;";
   const ui = (css, html = "", parent = wrap) => { const d = document.createElement("div"); d.style.cssText = css; d.innerHTML = html; parent.appendChild(d); return d; };
   const juice = createJuice({ host: wrap });
