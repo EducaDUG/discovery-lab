@@ -4,7 +4,7 @@
    mouse / finger, or arrow keys, and fire with click / tap / Space; number keys 1-4 pop that balloon
    directly. Wrong: soft bonk + right balloon pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBalloonShoot(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=8";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=10";
 
 export async function mountBalloonShoot(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Sharp shooter!", es: "¡Tirador certero!" } });

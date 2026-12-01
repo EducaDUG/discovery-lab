@@ -4,7 +4,7 @@
    the mouse / finger / arrow keys / A-D and catch the one you pick. "Gentle fall" toggle slows them more.
    Wrong: soft bonk + right crate pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBasketCatch(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=8";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=10";
 
 export async function mountBasketCatch(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Great catching!", es: "¡Buenas atrapadas!" } });

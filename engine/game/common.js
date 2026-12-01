@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=8";
-import { sfx, muteButton } from "./audio.js?v=8";
-import { createJuice } from "./juice.js?v=8";
-import { createQuality } from "./quality.js?v=8";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=9";
+import { sfx, muteButton } from "./audio.js?v=9";
+import { createJuice } from "./juice.js?v=9";
+import { createQuality } from "./quality.js?v=9";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -24,16 +24,18 @@ export function createShell(host, opts, T = {}) {
   const L = (a, b) => (es ? b : a);
   host.innerHTML = "";
   const wrap = document.createElement("div");
-  wrap.style.cssText = `position:relative;width:100%;aspect-ratio:${T.aspect || "16/9"};min-height:340px;max-height:76vh;overflow:hidden;border-radius:16px;background:#7ec8ff;font-family:system-ui,sans-serif;color:#fff;`;
+  wrap.style.cssText = `position:relative;width:100%;aspect-ratio:${T.aspect || "16/9"};min-height:${(typeof innerWidth !== 'undefined' && innerWidth < 600) ? 'min(68vh,580px)' : '340px'};max-height:76vh;overflow:hidden;border-radius:16px;background:#7ec8ff;font-family:system-ui,sans-serif;color:#fff;`;
   host.appendChild(wrap);
+  wrap.style.containerType = "inline-size"; wrap.classList.add("dlgk-wrap");
+  if (!document.getElementById("dlgk-narrow-css")) { const st = document.createElement("style"); st.id = "dlgk-narrow-css"; st.textContent = "@container (max-width:560px){.dlgk-hud{font-size:12px!important;padding:6px 9px!important;top:8px!important}.dlgk-tools{top:8px!important;gap:5px!important}.dlgk-tools button{min-height:40px!important;padding:0 9px!important;font-size:12px!important}.dlgk-q{left:8px!important;right:8px!important;top:66px!important;max-width:none!important;transform:none!important;font-size:13px!important;padding:6px 10px!important}.dlgk-clock{left:8px!important;top:54px!important;width:calc(100% - 16px)!important;transform:none!important}.dlgk-twist{top:auto!important;bottom:8px!important;left:8px!important}}"; document.head.appendChild(st); }
   const chip = "background:rgba(10,20,40,.72);border-radius:12px;padding:8px 12px;text-shadow:0 1px 3px #000;";
   const ui = (css, html = "", parent = wrap) => { const d = document.createElement("div"); d.style.cssText = css; d.innerHTML = html; parent.appendChild(d); return d; };
   const juice = createJuice({ host: wrap });
   const stats = { score: 0, correct: 0, answered: 0, missed: [], t0: Date.now() };
-  const hud = ui("position:absolute;left:10px;top:10px;z-index:20;" + chip + "font-weight:800;font-size:15px;");
-  const qbox = ui("position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:min(58%,560px);text-align:center;z-index:20;" + chip + "font-weight:700;font-size:16px;");
+  const hud = ui("position:absolute;left:10px;top:10px;z-index:20;" + chip + "font-weight:800;font-size:15px;"); hud.className = "dlgk-hud";
+  const qbox = ui("position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:min(58%,560px);text-align:center;z-index:20;" + chip + "font-weight:700;font-size:16px;"); qbox.className = "dlgk-q";
   const toast = ui("position:absolute;left:50%;top:19%;transform:translate(-50%,0);max-width:80%;text-align:center;z-index:30;font-weight:800;font-size:19px;pointer-events:none;opacity:0;transition:opacity .25s;" + chip);
-  const tools = ui("position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px;align-items:center;");
+  const tools = ui("position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px;align-items:center;"); tools.className = "dlgk-tools";
   const pb = document.createElement("button"); pb.type = "button";
   pb.style.cssText = "min-height:44px;padding:0 12px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font:800 13px system-ui;cursor:pointer;";
   const PN = { chill: ["Chill", "Tranquilo"], normal: ["Normal", "Normal"], turbo: ["Turbo", "Turbo"] };
@@ -44,8 +46,8 @@ export function createShell(host, opts, T = {}) {
   // ---- excitement layer (additive): TWIST of the round, speed-bonus clock (costs bonus points, never health), combo banners ----
   const TWISTS = { double: { en: "Double points!", es: "¡Puntos dobles!", mult: 2 }, speed: { en: "Speed round: bonus x2", es: "Ronda veloz: bono x2", speed: 2 }, fever: { en: "Combo fever!", es: "¡Fiebre de combos!", fever: true } };
   const tw = TWISTS[opts.twist] || null;
-  if (tw) ui("position:absolute;left:10px;top:54px;z-index:20;font-size:12px;font-weight:800;color:#ffd23f;" + chip, (es ? "Giro: " : "Twist: ") + (es ? tw.es : tw.en));
-  const clockBar = ui("position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(40%,280px);height:8px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;z-index:20;");
+  if (tw) ui("position:absolute;left:10px;top:54px;z-index:20;font-size:12px;font-weight:800;color:#ffd23f;" + chip, (es ? "Giro: " : "Twist: ") + (es ? tw.es : tw.en)).className = "dlgk-twist";
+  const clockBar = ui("position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(40%,280px);height:8px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;z-index:20;"); clockBar.className = "dlgk-clock";
   const clockFill = ui("height:100%;width:100%;background:linear-gradient(90deg,#ff7a45,#ffd23f,#7bd88f);transform-origin:left;", "", clockBar);
   let qStart = performance.now(), qFrozen = null;
   const qFrac = () => (qFrozen !== null ? qFrozen : Math.max(0, 1 - (performance.now() - qStart) / (24000 / paceFactor())));

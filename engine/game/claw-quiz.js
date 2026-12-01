@@ -4,7 +4,7 @@
    the prize beneath it. Sweep speed is generous (Slow toggle for a calmer pace). If the claw closes
    on nothing it is simply "missed - try again" (unlimited, no penalty). Bonus only, no marks.
    Usage: await mountClawQuiz(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=8";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=10";
 
 export async function mountClawQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Prizes won!", es: "¡Premios ganados!" } });
@@ -51,7 +51,7 @@ export async function mountClawQuiz(host, opts) {
   st.renderer.domElement.addEventListener("click", drop);
   const mk = (txt, css, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.style.cssText = "position:absolute;z-index:25;min-height:50px;border-radius:12px;border:2px solid #fff;background:rgba(10,20,40,.7);color:#fff;font:800 17px system-ui;cursor:pointer;padding:0 16px;" + css; b.onclick = fn; sh.wrap.appendChild(b); return b; };
   mk(L("DROP (Space)", "SOLTAR (Espacio)"), "left:50%;transform:translateX(-50%);bottom:12px;background:#ffd23f;color:#3a2a00;", drop);
-  const slowB = mk(L("Slow claw: off", "Garra lenta: no"), "right:12px;bottom:12px;font-size:13px;", () => { slow = !slow; slowB.textContent = slow ? L("Slow claw: on", "Garra lenta: sí") : L("Slow claw: off", "Garra lenta: no"); });
+  const slowB = mk(L("Slow claw: off", "Garra lenta: no"), "right:12px;bottom:64px;font-size:12px;", () => { slow = !slow; slowB.textContent = slow ? L("Slow claw: on", "Garra lenta: sí") : L("Slow claw: off", "Garra lenta: no"); });
   camera.position.set(0, 6.5, 12.5); camera.lookAt(0, 5.6, -6);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs);
