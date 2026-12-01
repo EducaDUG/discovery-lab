@@ -7,26 +7,26 @@
    Usage: await mountMystery(hostEl, { lang, questions, onFinish, exclude:[ids] })
    Add a new format by adding one entry to FORMATS (and to formats.json). */
 const FORMATS = {
-  obby: { file: "./obby.js?v=20", fn: "mountObby", en: ["Question Climb", "Jump up the platforms - each answer is a platform!"], es: ["Escalada de Preguntas", "¡Salta por las plataformas: cada respuesta es una!"], icon: "🧗" },
-  hubquest: { file: "./quest-hub.js?v=20", fn: "mountVillageQuest", en: ["Village Quests", "Villagers need help - carry them the right answer!"], es: ["Misiones del Pueblo", "¡Los aldeanos necesitan ayuda: llévales la respuesta!"], icon: "🏘️" },
-  cannon: { file: "./cannon-quiz.js?v=20", fn: "mountCrateCannon", en: ["Crate Cannon", "Aim, fire and knock down the right crate!"], es: ["Cañón de Cajas", "¡Apunta, dispara y derriba la caja correcta!"], icon: "💥" },
-  boss: { file: "./boss-quiz.js?v=20", fn: "mountBossQuiz", en: ["Boss Quiz", "A boss blocks the way - stand on the right pad!"], es: ["Jefe Final", "¡Un jefe bloquea el paso: párate en la plataforma correcta!"], icon: "👹" },
-  runner: { file: "./door-runner.js?v=20", fn: "mountDoorRunner", en: ["Door Runner", "Run down the track and pick the right door!"], es: ["Corredor de Puertas", "¡Corre por la pista y elige la puerta correcta!"], icon: "🏃" },
-  claw: { file: "./claw-quiz.js?v=20", fn: "mountClawQuiz", en: ["Claw Machine", "Time your drop and grab the right prize!"], es: ["Máquina de Garra", "¡Calcula el momento y atrapa el premio correcto!"], icon: "🕹️" },
-  popup: { file: "./popup-quiz.js?v=20", fn: "mountPopUpGarden", en: ["Pop-Up Garden", "Crates pop up - tap the right one!"], es: ["Jardín Sorpresa", "¡Salen cajas: toca la correcta!"], icon: "🌱" },
-  tilt: { file: "./tilt-quiz.js?v=20", fn: "mountTiltMarble", en: ["Marble Tilt", "Tilt the board and roll the marble home!"], es: ["Canica Inclinada", "¡Inclina el tablero y lleva la canica a su hueco!"], icon: "🎱" },
-  balloon: { file: "./balloon-quiz.js?v=20", fn: "mountBalloonShoot", en: ["Balloon Shoot", "Aim and pop the balloon with the right answer!"], es: ["Tiro a los Globos", "¡Apunta y revienta el globo con la respuesta correcta!"], icon: "🎈" },
-  push: { file: "./push-quiz.js?v=20", fn: "mountCratePush", en: ["Crate Push", "Shove the right crate into the golden ring!"], es: ["Empuja la Caja", "¡Empuja la caja correcta hasta el anillo dorado!"], icon: "📦" },
-  hopper: { file: "./hopper-quiz.js?v=20", fn: "mountHopperDrop", en: ["Hopper Drop", "Drag the right crate into the machine!"], es: ["Tolva Mágica", "¡Arrastra la caja correcta a la máquina!"], icon: "🏭" },
-  flash: { file: "./flash-quiz.js?v=20", fn: "mountFlashlightNight", en: ["Flashlight Night", "Sweep your torch in the dark and find the answer coin!"], es: ["Noche de Linterna", "¡Mueve tu linterna en la oscuridad y encuentra la moneda!"], icon: "🔦" },
-  wheel: { file: "./wheel-quiz.js?v=20", fn: "mountPrizeWheel", en: ["Prize Wheel", "Brake the wheel on the right answer!"], es: ["Rueda de Premios", "¡Frena la rueda en la respuesta correcta!"], icon: "🎡" },
-  basket: { file: "./basket-quiz.js?v=20", fn: "mountBasketCatch", en: ["Basket Catch", "Slide the basket and catch the right crate!"], es: ["Atrapa en la Cesta", "¡Desliza la cesta y atrapa la caja correcta!"], icon: "🧺" },
-  glider: { file: "./glider-quiz.js?v=20", fn: "mountSkyGlider", en: ["Sky Glider", "Fly your glider through the right ring!"], es: ["Planeador", "¡Vuela con tu planeador por el aro correcto!"], icon: "🪂" },
-  maze: { file: "./maze-quiz.js?v=20", fn: "mountMazeWalk", en: ["Maze Walk", "Walk the hedge maze to the answer coin!"], es: ["Laberinto", "¡Recorre el laberinto hasta la moneda con la respuesta!"], icon: "🌿" },
-  lift: { file: "./lift-quiz.js?v=20", fn: "mountElevatorExpress", en: ["Elevator Express", "Ride the lift to the right floor!"], es: ["Ascensor Exprés", "¡Sube en el ascensor al piso correcto!"], icon: "🛗" },
-  order: { file: "./order-quiz.js?v=21", fn: "mountSortLine", needs: "order", en: ["Sort Line", "Drag the blocks into the right order!"], es: ["Línea de Orden", "¡Arrastra los bloques al orden correcto!"], icon: "🔢" },
-  match: { file: "./match-quiz.js?v=21", fn: "mountMatchBoard", needs: "match", en: ["Match Board", "Link each crate with its partner!"], es: ["Tablero de Parejas", "¡Une cada caja con su pareja!"], icon: "🔗" },
-  hunt: { file: "./hunt-quiz.js?v=20", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
+  obby: { file: "./obby.js?v=22", fn: "mountObby", en: ["Question Climb", "Jump up the platforms - each answer is a platform!"], es: ["Escalada de Preguntas", "¡Salta por las plataformas: cada respuesta es una!"], icon: "🧗" },
+  hubquest: { file: "./quest-hub.js?v=22", fn: "mountVillageQuest", en: ["Village Quests", "Villagers need help - carry them the right answer!"], es: ["Misiones del Pueblo", "¡Los aldeanos necesitan ayuda: llévales la respuesta!"], icon: "🏘️" },
+  cannon: { file: "./cannon-quiz.js?v=22", fn: "mountCrateCannon", en: ["Crate Cannon", "Aim, fire and knock down the right crate!"], es: ["Cañón de Cajas", "¡Apunta, dispara y derriba la caja correcta!"], icon: "💥" },
+  boss: { file: "./boss-quiz.js?v=22", fn: "mountBossQuiz", en: ["Boss Quiz", "A boss blocks the way - stand on the right pad!"], es: ["Jefe Final", "¡Un jefe bloquea el paso: párate en la plataforma correcta!"], icon: "👹" },
+  runner: { file: "./door-runner.js?v=22", fn: "mountDoorRunner", en: ["Door Runner", "Run down the track and pick the right door!"], es: ["Corredor de Puertas", "¡Corre por la pista y elige la puerta correcta!"], icon: "🏃" },
+  claw: { file: "./claw-quiz.js?v=22", fn: "mountClawQuiz", en: ["Claw Machine", "Time your drop and grab the right prize!"], es: ["Máquina de Garra", "¡Calcula el momento y atrapa el premio correcto!"], icon: "🕹️" },
+  popup: { file: "./popup-quiz.js?v=22", fn: "mountPopUpGarden", en: ["Pop-Up Garden", "Crates pop up - tap the right one!"], es: ["Jardín Sorpresa", "¡Salen cajas: toca la correcta!"], icon: "🌱" },
+  tilt: { file: "./tilt-quiz.js?v=22", fn: "mountTiltMarble", en: ["Marble Tilt", "Tilt the board and roll the marble home!"], es: ["Canica Inclinada", "¡Inclina el tablero y lleva la canica a su hueco!"], icon: "🎱" },
+  balloon: { file: "./balloon-quiz.js?v=22", fn: "mountBalloonShoot", en: ["Balloon Shoot", "Aim and pop the balloon with the right answer!"], es: ["Tiro a los Globos", "¡Apunta y revienta el globo con la respuesta correcta!"], icon: "🎈" },
+  push: { file: "./push-quiz.js?v=22", fn: "mountCratePush", en: ["Crate Push", "Shove the right crate into the golden ring!"], es: ["Empuja la Caja", "¡Empuja la caja correcta hasta el anillo dorado!"], icon: "📦" },
+  hopper: { file: "./hopper-quiz.js?v=22", fn: "mountHopperDrop", en: ["Hopper Drop", "Drag the right crate into the machine!"], es: ["Tolva Mágica", "¡Arrastra la caja correcta a la máquina!"], icon: "🏭" },
+  flash: { file: "./flash-quiz.js?v=22", fn: "mountFlashlightNight", en: ["Flashlight Night", "Sweep your torch in the dark and find the answer coin!"], es: ["Noche de Linterna", "¡Mueve tu linterna en la oscuridad y encuentra la moneda!"], icon: "🔦" },
+  wheel: { file: "./wheel-quiz.js?v=22", fn: "mountPrizeWheel", en: ["Prize Wheel", "Brake the wheel on the right answer!"], es: ["Rueda de Premios", "¡Frena la rueda en la respuesta correcta!"], icon: "🎡" },
+  basket: { file: "./basket-quiz.js?v=22", fn: "mountBasketCatch", en: ["Basket Catch", "Slide the basket and catch the right crate!"], es: ["Atrapa en la Cesta", "¡Desliza la cesta y atrapa la caja correcta!"], icon: "🧺" },
+  glider: { file: "./glider-quiz.js?v=22", fn: "mountSkyGlider", en: ["Sky Glider", "Fly your glider through the right ring!"], es: ["Planeador", "¡Vuela con tu planeador por el aro correcto!"], icon: "🪂" },
+  maze: { file: "./maze-quiz.js?v=22", fn: "mountMazeWalk", en: ["Maze Walk", "Walk the hedge maze to the answer coin!"], es: ["Laberinto", "¡Recorre el laberinto hasta la moneda con la respuesta!"], icon: "🌿" },
+  lift: { file: "./lift-quiz.js?v=22", fn: "mountElevatorExpress", en: ["Elevator Express", "Ride the lift to the right floor!"], es: ["Ascensor Exprés", "¡Sube en el ascensor al piso correcto!"], icon: "🛗" },
+  order: { file: "./order-quiz.js?v=22", fn: "mountSortLine", needs: "order", en: ["Sort Line", "Drag the blocks into the right order!"], es: ["Línea de Orden", "¡Arrastra los bloques al orden correcto!"], icon: "🔢" },
+  match: { file: "./match-quiz.js?v=22", fn: "mountMatchBoard", needs: "match", en: ["Match Board", "Link each crate with its partner!"], es: ["Tablero de Parejas", "¡Une cada caja con su pareja!"], icon: "🔗" },
+  hunt: { file: "./hunt-quiz.js?v=22", fn: "mountTreasureHunt", en: ["Treasure Hunt", "Search the island for the golden answer coin!"], es: ["Caza del Tesoro", "¡Busca en la isla la moneda dorada con la respuesta!"], icon: "🔍" },
 };
 const THEMES = [
   { skyTop: "#4a90ff", skyMid: "#a9dcff", skyLow: "#ffe9b8", fogColor: 0xc4e6ff },
@@ -114,7 +114,7 @@ export async function mountMystery(host, opts) {
   remember(id);
   const mod = await import(f.file);
   const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
-  const { worldIds } = await import("./common.js?v=20"); const world = opts.world || pickWorld(worldIds);
+  const { worldIds } = await import("./common.js?v=22"); const world = opts.world || pickWorld(worldIds);
   const api = await mod[f.fn](host, { ...opts, questions: f.needs ? opts.questions.filter((q) => q.type === f.needs).sort(() => Math.random() - 0.5) : shuffleQuestions(expandQuestions(opts.questions, es)), twist, replay: () => mountMystery(host, { ...opts, force: undefined }), world, stage: { ...theme, ...(opts.stage || {}) } });
   if (api && api.destroy) { const d0 = api.destroy; api.destroy = () => d0(); }
   window.__lastMystery = id;

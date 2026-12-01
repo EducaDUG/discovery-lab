@@ -6,7 +6,9 @@
    - Every game that uses this MUST show muteButton() inside its own UI (CLAUDE.md 6 + 23).
    API: sfx.play(name, opts), sfx.streak(n), sfx.hum(on), sfx.music(on),
         sfx.isOn(), sfx.setOn(bool), muteButton(). */
-import { setTTS } from "../accessibility.js?v=91";
+// Optional: inside Discovery Lab the mute button also silences read-aloud. Standalone projects simply have no accessibility.js.
+let setTTS = () => {};
+import("../accessibility.js?v=91").then((m) => { if (m && m.setTTS) setTTS = m.setTTS; }).catch(() => {});
 
 const KEY = "dl-sfx";
 let on = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } })();

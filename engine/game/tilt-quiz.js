@@ -5,8 +5,8 @@
    choose; the marble settling in a pocket is your answer. "Reset marble" is free and unlimited, no
    timer, no fail state. Bonus only, no marks.
    Usage: await mountTiltMarble(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=20";
-import { createPhysics } from "./physics.js?v=20";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=22";
+import { createPhysics } from "./physics.js?v=22";
 
 export async function mountTiltMarble(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Marble master!", es: "¡Maestro de la canica!" } });
