@@ -128,6 +128,15 @@ export function mysteryCard(opts) {
   const es = String(opts.lang || document.documentElement.lang || "en").startsWith("es");
   const L = (a, b) => (es ? b : a);
   const box = document.createElement("div"); box.style.marginTop = "var(--sp-4, 16px)";
+  /* Bonus unlock: inside a Discovery Lab lab (engine.js sets window.__dlTrialCount) the card stays hidden until the
+     first reading is logged, then a one-time firework "unlocked" pop-up announces it. Elsewhere (portable kit) it is
+     simply visible. Pass unlock:false to opt out. */
+  if (opts.unlock !== false && typeof window.__dlTrialCount === "number" && window.__dlTrialCount === 0) {
+    box.hidden = true;
+    const onTrial = () => { document.removeEventListener("dl-trial", onTrial); box.hidden = false;
+      import("../unlock.js?v=2").then(m => m.showUnlock({ lang: opts.lang, title: L("Mystery Game unlocked!", "¡Juego Sorpresa desbloqueado!"), sub: L("A bonus game with a surprise every time. Optional, no marks, just for fun.", "Un juego extra con sorpresa cada vez. Opcional, sin notas, solo por diversión."), onGo: () => box.scrollIntoView({ behavior: "smooth", block: "center" }) })).catch(() => {}); };
+    document.addEventListener("dl-trial", onTrial);
+  }
   const paint = () => {
     box.innerHTML = `<div class="card" style="padding:var(--sp-4,16px);text-align:center"><h3 style="margin:0 0 6px">${L("Bonus round 2 — Mystery Game", "Ronda extra 2 — Juego Sorpresa")}</h3>
       <p style="margin:0 0 12px">${L("A surprise game every time - you never know which one you will get! Optional, no marks.", "¡Un juego sorpresa cada vez: nunca sabes cuál te tocará! Opcional, sin notas.")}</p>

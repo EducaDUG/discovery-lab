@@ -208,7 +208,7 @@ $$(".hs--pin").forEach(h => { h.innerHTML = `<p class="gx-note">${L("Open the Re
   }
   $("#gmGo").addEventListener("click", async () => {
     const host = $("#gmHost"); host.innerHTML = ""; $("#gmGo").disabled = true;
-    try { const { mountMystery } = await import("../../../../../../engine/game/mystery.js?v=24"); await mountMystery(host, { lang: isES() ? "es" : "en", questions: questions(), onFinish: st => { award("game"); toast(L(`Game complete: score ${st.score}, ${st.accuracy}% accuracy.`, `Juego completo: puntos ${st.score}, ${st.accuracy}% de acierto.`)); } }); }
+    try { const { mountMystery } = await import("../../../../../../engine/game/mystery.js?v=25"); await mountMystery(host, { lang: isES() ? "es" : "en", questions: questions(), onFinish: st => { award("game"); toast(L(`Game complete: score ${st.score}, ${st.accuracy}% accuracy.`, `Juego completo: puntos ${st.score}, ${st.accuracy}% de acierto.`)); } }); }
     catch (e) { console.error(e); host.innerHTML = `<p class="gx-note">${L("The game could not start on this device. Try the practice exam instead.", "El juego no pudo iniciarse en este dispositivo. Prueba el examen de práctica.")}</p>`; }
     $("#gmGo").disabled = false; $("#gmGo").textContent = L("Play another mystery game", "Jugar otro juego sorpresa");
   });

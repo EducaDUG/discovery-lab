@@ -25,6 +25,7 @@
 import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.js?v=21";
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
+import { showUnlock } from "./unlock.js?v=2";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 
@@ -415,6 +416,7 @@ export async function mountExternalActivity(opts = {}) {
     state.kcMarked = true; state.kcScore = { got, max }; save();
     renderKCResult(result, got, max);
     checkBtn.textContent = t("answers-checked"); checkBtn.disabled = true;
+    showUnlock({ lang: getLang(), title: t("unlock.evidence.title"), sub: t("unlock.evidence.sub"), go: t("unlock.evidence.go"), onGo: () => window.scrollTo({ top: document.body.scrollHeight, behavior: document.documentElement.getAttribute("data-reduced-motion") === "on" ? "auto" : "smooth" }) });
   }
   checkBtn.addEventListener("click", doMark);
   if (state.kcMarked && state.kcScore) {

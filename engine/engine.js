@@ -33,6 +33,7 @@
 import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.js?v=21";
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
+import { showUnlock } from "./unlock.js?v=2";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 const SCHEMA = 3;                                   // bump discards incompatible saves
@@ -394,6 +395,7 @@ export async function mountActivity({ simulation = {} } = {}) {
     locked: false, submittedAt: null,
   });
   let state = load() || fresh();
+  window.__dlTrialCount = (state.trials || []).length;   /* lets the game kit know whether a reading exists yet */
   const AL = config.adaptiveLevels && config.adaptiveLevels.enabled ? config.adaptiveLevels : null;
   const bank = () => config.knowledgeCheckBank || [];
   /* The questions this student actually received: the plain list, or the adaptive plan. */
@@ -465,8 +467,12 @@ export async function mountActivity({ simulation = {} } = {}) {
       if (state.locked) return state.trials.length;
       state.trials.push({ ...row });
       save(); refreshRecord();
+      window.__dlTrialCount = state.trials.length;
+      try { document.dispatchEvent(new CustomEvent("dl-trial", { detail: { n: state.trials.length } })); } catch {}
       return state.trials.length;
     },
+    /* Once-per-student firework + pop-up for any unlock moment (levels, badges, bonus games...). */
+    unlock(o) { return unlockOnce(o); },
     clearTrials() {
       if (state.locked) return;
       state.trials = []; state.pinned = [];
@@ -951,7 +957,7 @@ export async function mountActivity({ simulation = {} } = {}) {
       state.kcMarked = true; state.kcScore = { got: round1(got), max }; save();
       renderKCResult(result, round1(got), max);
       checkBtn.textContent = t("answers-checked"); checkBtn.disabled = true;
-      celebrate(got / max);
+      unlockOnce({ key: "evidence", title: t("unlock.evidence.title"), sub: t("unlock.evidence.sub"), go: t("unlock.evidence.go"), onGo: () => goto(STAGES.length - 1) });
     }
     checkBtn.addEventListener("click", doMark);
     if (state.kcMarked) {
@@ -1419,6 +1425,11 @@ export async function mountActivity({ simulation = {} } = {}) {
     // each toast schedules its OWN removal — never a shared timer, or a fast
     // burst of toasts would cancel each other's removal and linger forever.
     setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, 4200);
+  }
+  function unlockOnce(o = {}) {
+    state.unlockSeen = state.unlockSeen || {};
+    if (o.key) { if (state.unlockSeen[o.key]) return false; state.unlockSeen[o.key] = true; save(); }
+    showUnlock({ lang: getLang(), ...o }); return true;
   }
   function celebrate(ratio) {
     if (document.documentElement.getAttribute("data-reduced-motion") === "on") return;
