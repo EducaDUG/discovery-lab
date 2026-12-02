@@ -28,7 +28,7 @@ export async function mountElevatorExpress(host, opts) {
       const fy = k * FH, slab = new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 6), wall); slab.position.set(2.6, fy - 0.25, 0); slab.receiveShadow = true; hub.add(slab);
       const room = new THREE.Mesh(new THREE.BoxGeometry(0.4, FH - 0.6, 6), new THREE.MeshStandardMaterial({ color: new THREE.Color(COLORS[k]).convertSRGBToLinear(), roughness: 0.6 })); room.position.set(9.5, fy + (FH - 0.6) / 2, 0); hub.add(room);
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.4, 2.4), new THREE.MeshStandardMaterial({ color: new THREE.Color(COLORS[k]).convertSRGBToLinear(), emissive: new THREE.Color(COLORS[k]).convertSRGBToLinear(), emissiveIntensity: 0.4 })); door.position.set(3.2, fy + 1.7, -1.6); hub.add(door);
-      const lab = labelSprite(THREE, LETTERS[k], q.options[k], COLORS[k], [4.6, 2.3]); lab.position.set(6.8, fy + 2.4, 0.5); hub.add(lab);
+      const lab = labelSprite(THREE, LETTERS[k], q.options[k], COLORS[k], [7.2, 3.6]); lab.position.set(5.6, fy + 2.5, 0.5); hub.add(lab);
       floors.push({ k, y: fy, door, lab, glow: 0 });
     }
     camera.position.set(4, (FH * n) / 2 + 2, 20 + n * 2.2); camera.lookAt(4, (FH * n) / 2 - 0.5, 0);
