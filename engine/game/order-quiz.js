@@ -5,8 +5,8 @@
    Keyboard/switch route: Left/Right choose a block, number keys 1-9 drop it into that slot, Enter checks.
    Questions: [{ type:"order", topic?, items:[...in the CORRECT order...], hook }]  (a `q` with {pos} is ignored here).
    Usage: await mountSortLine(hostEl, { lang, questions, onFinish, world, twist }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=23";
-import { makeBadge } from "./interact.js?v=23";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { makeBadge } from "./interact.js?v=24";
 
 export async function mountSortLine(host, opts) {
   const all = (opts.questions || []).filter((q) => q.type === "order" && q.items && q.items.length >= 3).slice(0, 4);

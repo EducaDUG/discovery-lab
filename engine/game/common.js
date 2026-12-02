@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=23";
-import { sfx, muteButton } from "./audio.js?v=23";
-import { createJuice } from "./juice.js?v=23";
-import { createQuality } from "./quality.js?v=23";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=24";
+import { sfx, muteButton } from "./audio.js?v=24";
+import { createJuice } from "./juice.js?v=24";
+import { createQuality } from "./quality.js?v=24";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];

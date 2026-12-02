@@ -5,8 +5,8 @@
    Keyboard route: press the left crate's letter (A-E) then the right crate's number (1-5).
    Questions: [{ type:"match", topic?, pairs:[[a,b],...], hook }]  (the {a} prompt is ignored here).
    Usage: await mountMatchBoard(hostEl, { lang, questions, onFinish, world, twist }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=23";
-import { makeBadge } from "./interact.js?v=23";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { makeBadge } from "./interact.js?v=24";
 
 export async function mountMatchBoard(host, opts) {
   const all = (opts.questions || []).filter((q) => q.type === "match" && q.pairs && q.pairs.length >= 3).slice(0, 4);

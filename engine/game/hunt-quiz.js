@@ -6,7 +6,7 @@
    Enter chooses. Picking uses the native click event with a travel threshold (CLAUDE.md 4).
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountTreasureHunt(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=23";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
 
 export async function mountTreasureHunt(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Treasure found!", es: "¡Tesoro encontrado!" } });

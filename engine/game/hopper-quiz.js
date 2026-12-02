@@ -5,7 +5,7 @@
    it into the hopper; every crate also has a "Drop A/B/C" button. Wrong: soft bonk + right crate pulses +
    hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountHopperDrop(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=23";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
 
 export async function mountHopperDrop(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Machine fed!", es: "¡Máquina alimentada!" } });

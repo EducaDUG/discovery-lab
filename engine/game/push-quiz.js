@@ -4,9 +4,9 @@
    the glowing goal ring and let it settle there. Crates that fall off the edge simply respawn. A wrong
    crate shows the right answer + memory hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountCratePush(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=23";
-import { createController } from "./controller.js?v=23";
-import { createPhysics } from "./physics.js?v=23";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createController } from "./controller.js?v=24";
+import { createPhysics } from "./physics.js?v=24";
 
 export async function mountCratePush(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "All crates delivered!", es: "¡Todas las cajas entregadas!" } });
