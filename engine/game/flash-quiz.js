@@ -5,7 +5,7 @@
    N jumps the beam to the next coin (keyboard route). Wrong: soft bonk + right coin lights up + hook.
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountFlashlightNight(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=22";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=23";
 
 export async function mountFlashlightNight(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Night search complete!", es: "¡Búsqueda nocturna completa!" } });

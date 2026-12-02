@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=22";
-import { sfx, muteButton } from "./audio.js?v=22";
-import { createJuice } from "./juice.js?v=22";
-import { createQuality } from "./quality.js?v=22";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=23";
+import { sfx, muteButton } from "./audio.js?v=23";
+import { createJuice } from "./juice.js?v=23";
+import { createQuality } from "./quality.js?v=23";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -133,7 +133,7 @@ const STYLES = {
   plain:     { bg: "rgba(10,20,40,.86)", border: null, text: "#ffffff", glow: 0 },
   sign:      { bg: "#8b5a2b", border: "#4a2f12", text: "#fff3d0", glow: 0 },
   parchment: { bg: "#f3e3b8", border: "#7a5a2a", text: "#3a2a10", glow: 0 },
-  stone:     { bg: "#6b7280", border: "#374151", text: "#f3f4f6", glow: 0 },
+  stone:     { bg: "#1f2937", border: "#9ca3af", text: "#ffffff", glow: 0 },
   neon:      { bg: "rgba(4,6,22,.92)", border: null, text: "#ffffff", glow: 18 },
 };
 function softDot(THREE) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
@@ -245,9 +245,10 @@ export function labelSprite(THREE, letter, text, color, scale = [3.6, 1.8]) {
   g.lineWidth = 6; g.strokeStyle = S.border || color; if (S.glow) { g.shadowColor = color; g.shadowBlur = S.glow; } g.stroke(); g.shadowBlur = 0;
   if (LABEL_STYLE === "sign") { g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 2; for (let y = 40; y < 240; y += 34) { g.beginPath(); g.moveTo(24, y); g.lineTo(488, y + 4); g.stroke(); } }
   g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#10203a"; g.stroke(); g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
-  g.fillStyle = S.text; g.font = (LABEL_STYLE === "parchment" ? "700 34px Georgia, serif" : "700 34px system-ui"); g.textAlign = "left"; if (S.glow) { g.shadowColor = color; g.shadowBlur = 10; }
-  const words = text.split(" "), lines = []; let cur = ""; for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 380 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
-  const ls = lines.slice(0, 3), y0 = 128 - (ls.length - 1) * 21; ls.forEach((ln, i) => g.fillText(ln, 122, y0 + i * 42));
+  g.fillStyle = S.text; g.textAlign = "left"; if (S.glow) { g.shadowColor = color; g.shadowBlur = 10; }
+  const fam = LABEL_STYLE === "parchment" ? "Georgia, serif" : "system-ui"; let fs = 52, lines = [];
+  for (; fs >= 28; fs -= 3) { g.font = "800 " + fs + "px " + fam; lines = []; let cur = ""; for (const w of text.split(" ")) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 365 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); if (lines.length * fs * 1.12 <= 215) break; }
+  const lh = fs * 1.12, y0 = 128 - (lines.length - 1) * lh / 2; lines.forEach((ln, i) => g.fillText(ln, 122, y0 + i * lh));
   const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(scale[0], scale[1], 1); sp.userData.base = scale; sp.renderOrder = 10; return sp;
 }

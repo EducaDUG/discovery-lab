@@ -5,7 +5,7 @@
    answer coin chooses it; you can always walk back and take another corridor before that. Wrong: soft
    bonk + right coin lights + hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountMazeWalk(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=22";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=23";
 
 export async function mountMazeWalk(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Maze solved!", es: "¡Laberinto resuelto!" } });

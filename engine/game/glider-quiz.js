@@ -4,7 +4,7 @@
    labelled ring they choose. Slow button / S eases the pace (pace is the student's, never a penalty).
    Wrong ring: soft bonk + right ring pulses + hook; the flight never stops. Bonus only, no marks.
    Usage: await mountSkyGlider(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=22";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=23";
 
 export async function mountSkyGlider(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Smooth landing!", es: "¡Aterrizaje perfecto!" } });
