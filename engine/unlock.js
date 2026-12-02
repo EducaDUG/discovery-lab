@@ -63,3 +63,26 @@ export function showUnlock(o = {}) {
   })(t0);
   return { close };
 }
+
+/* gateBonus(el): inside a Discovery Lab lab, keep a bonus-game card hidden until the first reading is logged
+   (engine.js sets window.__dlTrialCount and fires "dl-trial"), then reveal every gated card and show ONE
+   "Bonus game(s) unlocked!" firework. Outside a lab, or once a reading exists, it does nothing (card stays visible). */
+const gated = [];
+let gateWired = false;
+export function gateBonus(el, o = {}) {
+  if (!el || typeof window.__dlTrialCount !== "number" || window.__dlTrialCount > 0) return false;
+  el.style.display = "none"; gated.push(el);
+  if (!gateWired) {
+    gateWired = true;
+    document.addEventListener("dl-trial", () => {
+      const live = gated.filter(g => g.isConnected), n = live.length; gated.length = 0;
+      live.forEach(g => { g.style.display = ""; });
+      if (!n) return;
+      const es = String(o.lang || document.documentElement.lang || "en").startsWith("es");
+      showUnlock({ lang: o.lang, title: n > 1 ? (es ? "¡Juegos extra desbloqueados!" : "Bonus games unlocked!") : (es ? "¡Juego extra desbloqueado!" : "Bonus game unlocked!"),
+        sub: es ? "Opcionales, sin notas, solo por diversión." : "Optional, no marks, just for fun.",
+        onGo: () => live[0].scrollIntoView({ behavior: "smooth", block: "center" }) });
+    }, { once: true });
+  }
+  return true;
+}

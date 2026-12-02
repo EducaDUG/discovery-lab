@@ -34,6 +34,7 @@
    ========================================================================== */
 
 import { ttsEnabled, setTTS } from "./accessibility.js?v=21";
+import { gateBonus } from "./unlock.js?v=3";
 
 /* Rasterise any image (incl. SVG data-URIs that have no intrinsic width/height, which
    WebGL uploads as black) onto a canvas texture. Shared fix for blank/black item cards. */
@@ -188,6 +189,7 @@ export function renderArcadeLaunch(host, { strings = {}, onPlay, onSkip }) {
   row.append(playBtn, skipBtn);
   card.append(row);
   host.append(card);
+  gateBonus(card);
 }
 
 /* ==========================================================================

@@ -132,10 +132,8 @@ export function mysteryCard(opts) {
      first reading is logged, then a one-time firework "unlocked" pop-up announces it. Elsewhere (portable kit) it is
      simply visible. Pass unlock:false to opt out. */
   if (opts.unlock !== false && typeof window.__dlTrialCount === "number" && window.__dlTrialCount === 0) {
-    box.hidden = true;
-    const onTrial = () => { document.removeEventListener("dl-trial", onTrial); box.hidden = false;
-      import("../unlock.js?v=2").then(m => m.showUnlock({ lang: opts.lang, title: L("Mystery Game unlocked!", "¡Juego Sorpresa desbloqueado!"), sub: L("A bonus game with a surprise every time. Optional, no marks, just for fun.", "Un juego extra con sorpresa cada vez. Opcional, sin notas, solo por diversión."), onGo: () => box.scrollIntoView({ behavior: "smooth", block: "center" }) })).catch(() => {}); };
-    document.addEventListener("dl-trial", onTrial);
+    box.style.display = "none";
+    import("../unlock.js?v=3").then(m => { if (!m.gateBonus(box, { lang: opts.lang })) box.style.display = ""; }).catch(() => { box.style.display = ""; });
   }
   const paint = () => {
     box.innerHTML = `<div class="card" style="padding:var(--sp-4,16px);text-align:center"><h3 style="margin:0 0 6px">${L("Bonus round 2 — Mystery Game", "Ronda extra 2 — Juego Sorpresa")}</h3>

@@ -33,7 +33,7 @@
 import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.js?v=21";
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
-import { showUnlock } from "./unlock.js?v=2";
+import { showUnlock } from "./unlock.js?v=3";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 const SCHEMA = 3;                                   // bump discards incompatible saves
@@ -1445,6 +1445,18 @@ export async function mountActivity({ simulation = {} } = {}) {
     }
     setTimeout(() => host.remove(), 2200);
   }
+
+  /* "Experiment complete" unlock: sims already show a completion card (class names below) when the student
+     finishes their investigation; the engine turns that moment into a once-only firework pop-up. */
+  (function watchComplete() {
+    const sel = ".cyc-complete,.invdone,.lc-invdone,.ssl-complete,.sp-complete,.cx-complete";
+    const host = stageEls.investigate; if (!host) return;
+    const fire = (node) => unlockOnce({ key: "experiment-complete", title: rl("Experiment complete!", "¡Experimento completo!"),
+      sub: rl("Great work - your readings are saved in your Record. Time to explain what you found.", "¡Buen trabajo! Tus lecturas están en tu Registro. Ahora explica lo que encontraste."),
+      go: rl("Go to my Record", "Ir a mi Registro"), onGo: () => goto(Math.max(0, STAGES.findIndex(s => s[0] === "record"))) });
+    new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(sel) || n.querySelector(sel))) { fire(n); return; } })
+      .observe(host, { childList: true, subtree: true });
+  })();
 
   /* --------- boot ------------------------------------------------------- */
   goto(state.stage || 0);

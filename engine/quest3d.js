@@ -48,6 +48,7 @@
    ========================================================================== */
 
 import { ttsEnabled, setTTS } from "./accessibility.js?v=21";
+import { gateBonus } from "./unlock.js?v=3";
 
 export const QUEST_DEFAULT_STRINGS = {
   title: "Field Quest",
@@ -200,6 +201,7 @@ export function renderQuestLaunch(host, opts) {
   row.append(playBtn, skipBtn);
   card.append(row);
   host.append(card);
+  gateBonus(card);
 }
 
 /* ==========================================================================
