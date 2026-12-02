@@ -1,10 +1,10 @@
 /* Year 7 Cambridge Admission Test revision website (Lower Secondary Stage 1, Term 2).
    Renders 13 units from content-a/b/c.js, runs 11 live labs, real-photo hunt, the game-kit Mystery hub, a practice exam,
    the 70-mark mock test and a downloadable booklet. English and Spanish: every string is a [en, es] pair chosen with g(). */
-import { UA } from "./content-a.js?v=1";
+import { UA } from "./content-a.js?v=2";
 import { UB } from "./content-b.js?v=1";
 import { UC } from "./content-c.js?v=1";
-import { DIAG, BANK, CUM, GLOSS } from "./content-d.js?v=1";
+import { DIAG, BANK, CUM, GLOSS } from "./content-d.js?v=3";
 import { leafLab, atomLab, ptableLab, particlesLab, ironLab } from "./labs-a.js?v=3";
 import { LABS_B } from "./labs-b.js?v=5";
 import { $, $$, el, shuffle, popIt, shake, burstOn, toast, L, isES, initLang, make3D, mat, rnd, reduced, makeSorter, makeMatch, makeOrder, initProgress, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=22";

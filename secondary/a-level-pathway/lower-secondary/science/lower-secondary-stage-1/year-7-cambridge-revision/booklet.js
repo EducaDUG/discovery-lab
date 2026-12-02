@@ -1,8 +1,8 @@
 /* Printable Discovery Lab revision guide (booklet.html?lang=en|es). Rendered from the same content files as the website, then printed to PDF by headless Edge. */
-import { UA } from "./content-a.js?v=1";
+import { UA } from "./content-a.js?v=2";
 import { UB } from "./content-b.js?v=1";
 import { UC } from "./content-c.js?v=1";
-import { DIAG, CUM, GLOSS } from "./content-d.js?v=1";
+import { DIAG, CUM, GLOSS } from "./content-d.js?v=3";
 const es = new URLSearchParams(location.search).get("lang") === "es", li = es ? 1 : 0, g = t => (Array.isArray(t) ? t[li] : t), L = (a, b) => (es ? b : a);
 document.documentElement.lang = es ? "es" : "en";
 const U = [...UA, ...UB, ...UC], strip = s => String(s).replace(/&ldquo;|&rdquo;/g, "\"");
