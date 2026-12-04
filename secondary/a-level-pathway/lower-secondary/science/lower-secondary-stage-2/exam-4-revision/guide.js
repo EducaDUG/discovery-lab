@@ -1,9 +1,10 @@
 /* Exam 4 Revision Website: lessons 17-20 (Acids and Bases, Electric Circuits, Series and Parallel, Changing the Current).
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { BANK } from "./quiz-data.js?v=1";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { mountGallery } from "./bonus.js?v=3";
 import { buildHero, buildNeutral, buildCircuit, buildCurrent } from "./labs.js?v=9";
-import { $, $$, el, rnd, shuffle, popIt, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=16";
+import { isES, $, $$, el, rnd, shuffle, popIt, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=16";
 
 await initLang();
 
@@ -217,3 +218,17 @@ wireBooklet("Exam-4-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit (random format each play, never the last 3) ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Acid + alkali makes a salt and...", "Ácido + álcali forma una sal y..."), options: [Q("Water", "Agua"), Q("Oxygen", "Oxígeno"), Q("Carbon", "Carbono")], answer: 0, hook: Q("Neutralisation: acid + alkali = salt + water.", "Neutralización: ácido + álcali = sal + agua.") },
+    { q: Q("In a series circuit, if one bulb blows...", "En un circuito en serie, si se funde una bombilla..."), options: [Q("All bulbs go out", "Todas se apagan"), Q("Only that bulb goes out", "Solo esa se apaga"), Q("The others get brighter", "Las demás brillan más")], answer: 0, hook: Q("One path: break it and the current stops.", "Un solo camino: si se rompe, la corriente se detiene.") },
+    { q: Q("In a parallel circuit, if one bulb blows the others...", "En un circuito en paralelo, si se funde una bombilla las demás..."), options: [Q("Stay lit", "Siguen encendidas"), Q("Go out", "Se apagan"), Q("Explode", "Explotan")], answer: 0, hook: Q("Each branch has its own path.", "Cada rama tiene su propio camino.") },
+    { q: Q("Which makes the current in a circuit bigger?", "¿Qué hace mayor la corriente de un circuito?"), options: [Q("More cells", "Más pilas"), Q("More bulbs in series", "Más bombillas en serie"), Q("A longer thin wire", "Un cable más largo y fino")], answer: 0, hook: Q("More voltage pushes more current.", "Más voltaje empuja más corriente.") },
+    { type: "tf", q: Q("An ammeter measures current.", "Un amperímetro mide la corriente."), answer: true, hook: Q("Amps = current.", "Amperios = corriente.") },
+    { type: "num", q: Q("Hazard check: pH 7 is neutral. What is the pH of pure water?", "El pH 7 es neutro. ¿Cuál es el pH del agua pura?"), answer: 7, hook: Q("Pure water is neutral.", "El agua pura es neutra.") },
+    { type: "match", topic: Q("Acids and bases", "Ácidos y bases"), q: Q("Which is an example of {a}?", "¿Cuál es un ejemplo de {a}?"), pairs: [[Q("an acid", "un ácido"), Q("vinegar", "vinagre")], [Q("an alkali", "un álcali"), Q("soap", "jabón")], [Q("a neutral", "un neutro"), Q("pure water", "agua pura")]], hook: Q("Use pH to sort them.", "Usa el pH para clasificarlos.") }
+  ] }));
+}

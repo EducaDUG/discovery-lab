@@ -1,5 +1,6 @@
 /* Exam 3 Revision Website: lessons 12-16. Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { BANK } from "./quiz-data.js?v=1";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { mountRunner } from "./runner.js?v=3";
 import { $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, make3D, mat, glowTexture, labelSprite, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
 
@@ -192,7 +193,7 @@ function makeEgg(THREE, r = 1) {
   g.userData.nuc = nuc; g.userData.zona = zona; return g;
 }
 (function () {
-  const S = make3D($("#heroStage"), { cam: [0, 1.6, 6.5], target: [0, 0, 0], auto: 0.18, bg: null, hint: "Drag sideways to turn it" });
+  const S = make3D($("#heroStage"), { cam: [0, 1.6, 6.5], target: [0, 0, 0], auto: 0.18, bg: null, real: true, hint: "Drag sideways to turn it" });
   if (!S) return; const THREE = S.THREE;
   const egg = makeEgg(THREE, 1.1); S.scene.add(egg);
   const swarm = []; for (let i = 0; i < 16; i++) { const sp = makeSperm(THREE, i === 0 ? 0xf3d36b : 0xe8f4ee); const a = rnd(0, 6.28), e = rnd(-0.6, 0.6), d = rnd(2.4, 4.2); sp.userData.a = a; sp.userData.e = e; sp.userData.d = d; sp.userData.sp = rnd(0.3, 0.6); sp.userData.ph = rnd(0, 6.28); sp.scale.setScalar(1.1); swarm.push(sp); S.scene.add(sp); }
@@ -206,7 +207,7 @@ function makeEgg(THREE, r = 1) {
 
 /* ================================================================ LAB 1: FERTILISATION QUEST (3D) */
 (function () {
-  const host = $("#fertStage"); const S = make3D(host, { cam: [2.4, 7.4, 6.6], target: [2.4, 0, 0], auto: 0, hint: null, onPick: rc => aimFromPick(rc) });
+  const host = $("#fertStage"); const S = make3D(host, { cam: [2.4, 7.4, 6.6], target: [2.4, 0, 0], auto: 0, real: true, hint: null, onPick: rc => aimFromPick(rc) });
   const hud = $("#fertHud"), tip = $("#fertTip");
   const steps = $$("#fertSteps li");
   const setStep = n => steps.forEach((li, i) => { li.classList.toggle("on", i === n); li.classList.toggle("done", i < n); });
@@ -258,7 +259,7 @@ function makeEgg(THREE, r = 1) {
 
 /* ================================================================ LAB 2: PREGNANCY EXPLORER (3D) */
 (function () {
-  const host = $("#pregStage"); const S = make3D(host, { cam: [0, 1.4, 7.2], target: [0, 0.1, 0], auto: 0.15 });
+  const host = $("#pregStage"); const S = make3D(host, { cam: [0, 1.4, 7.2], target: [0, 0.1, 0], auto: 0.15, real: true });
   const info = $("#pregInfo"), slider = $("#pregMonth");
   const MS = { 1: "The fertilised egg implants in the uterus.", 2: "The embryo grows. Its heart starts to beat.", 3: "The baby has eyes, arms, legs and a heartbeat.", 4: "Bones harden and the baby grows quickly.", 5: "The baby's movements may be felt.", 6: "The baby can move and hear sounds.", 7: "The baby opens its eyes and keeps growing.", 8: "The baby gains weight and turns head down.", 9: "The baby is fully developed and ready to be born." };
   Object.values(MS).forEach(T); ["Uterus", "Amniotic sac", "Placenta", "Umbilical cord", "Foetus", "The muscular bag where the baby grows for about nine months.", "A fluid-filled sac that cushions and protects the baby.", "Brings oxygen and nutrients to the baby and takes waste away.", "Links the baby to the placenta.", "The developing baby."].forEach(T);
@@ -388,3 +389,17 @@ wireBooklet("Exam-3-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit (random format each play, never the last 3) ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Which cell joins with an egg at fertilisation?", "¿Qué célula se une al óvulo en la fecundación?"), options: [Q("Sperm", "Espermatozoide"), Q("Red blood cell", "Glóbulo rojo"), Q("Nerve cell", "Neurona")], answer: 0, hook: Q("Sperm + egg = zygote.", "Espermatozoide + óvulo = cigoto.") },
+    { q: Q("On about which day of a 28-day cycle is an egg released?", "¿Alrededor de qué día de un ciclo de 28 días se libera un óvulo?"), options: [Q("Day 1", "Día 1"), Q("Day 14", "Día 14"), Q("Day 28", "Día 28")], answer: 1, hook: Q("Ovulation is in the middle of the cycle.", "La ovulación ocurre a mitad del ciclo.") },
+    { q: Q("A pH of 2 is...", "Un pH de 2 es..."), options: [Q("A strong acid", "Un ácido fuerte"), Q("Neutral", "Neutro"), Q("An alkali", "Un álcali")], answer: 0, hook: Q("Below 7 is acid; the lower, the stronger.", "Menos de 7 es ácido; cuanto menor, más fuerte.") },
+    { q: Q("Which indicator turns red in acid and blue in alkali?", "¿Qué indicador se pone rojo en ácido y azul en álcali?"), options: [Q("Litmus", "Tornasol"), Q("Sugar", "Azúcar"), Q("Salt", "Sal")], answer: 0, hook: Q("Litmus: red = acid, blue = alkali.", "Tornasol: rojo = ácido, azul = álcali.") },
+    { type: "tf", q: Q("An embryo attaches to the wall of the uterus.", "El embrión se une a la pared del útero."), answer: true, hook: Q("It implants and grows there.", "Se implanta y crece ahí.") },
+    { type: "order", q: Q("Which stage comes {pos}?", "¿Qué etapa va {pos}?"), items: [Q("Fertilisation", "Fecundación"), Q("Zygote", "Cigoto"), Q("Embryo", "Embrión"), Q("Foetus", "Feto")], hook: Q("Fertilisation, zygote, embryo, foetus.", "Fecundación, cigoto, embrión, feto.") },
+    { type: "match", topic: Q("Hazards", "Peligros"), q: Q("Which is an example of {a}?", "¿Cuál es un ejemplo de {a}?"), pairs: [[Q("an acid", "un ácido"), Q("lemon juice", "jugo de limón")], [Q("an alkali", "un álcali"), Q("oven cleaner", "limpiador de horno")], [Q("a neutral", "un neutro"), Q("pure water", "agua pura")]], hook: Q("Use pH to sort them.", "Usa el pH para clasificarlos.") }
+  ] }));
+}
