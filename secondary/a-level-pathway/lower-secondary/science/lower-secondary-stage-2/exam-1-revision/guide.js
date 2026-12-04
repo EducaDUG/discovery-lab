@@ -1,4 +1,5 @@
 /* Exam 1 Revision Website: lessons 1-6. Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountBonus } from "./bonus.js?v=3";
 import { buildCell3D } from "./cell3d.js?v=1";
@@ -515,3 +516,14 @@ wireBooklet("Exam-1-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Which process separates a solid dissolved in a liquid by boiling the liquid off and cooling the vapour?", "¿Qué proceso separa un sólido disuelto hirviendo el líquido y enfriando el vapor?"), options: [Q("Distillation", "Destilación"), Q("Filtration", "Filtración"), Q("Chromatography", "Cromatografía")], answer: 0, hook: Q("Distillation collects the pure liquid.", "La destilación recoge el líquido puro.") },
+    { q: Q("Which technique separates the coloured inks in a pen?", "¿Qué técnica separa las tintas de colores de un bolígrafo?"), options: [Q("Chromatography", "Cromatografía"), Q("Evaporation", "Evaporación"), Q("Filtration", "Filtración")], answer: 0, hook: Q("Different inks travel different distances.", "Cada tinta recorre una distancia distinta.") },
+    { q: Q("Which is the basic unit of life?", "¿Cuál es la unidad básica de la vida?"), options: [Q("The cell", "La célula"), Q("The organ", "El órgano"), Q("The system", "El sistema")], answer: 0, hook: Q("Cells make tissues, tissues make organs.", "Las células forman tejidos y los tejidos, órganos.") },
+    { q: Q("A group of similar cells working together is a...", "Un grupo de células parecidas que trabajan juntas es un..."), options: [Q("Tissue", "Tejido"), Q("Organ system", "Sistema de órganos"), Q("Mixture", "Mezcla")], answer: 0, hook: Q("Cell, tissue, organ, organ system.", "Célula, tejido, órgano, sistema de órganos.") }
+  ] }));
+}

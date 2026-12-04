@@ -1,9 +1,10 @@
 /* Exam 6 Revision Website: lessons 29-33 (Force and Mass, Friction and Sport, Pressure, Variation in Animals, Adaptations and Environmental Effects).
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountSafari } from "./bonus.js?v=3";
 import { buildHero, buildSpring, buildFriction, buildPressure, buildSelection } from "./labs.js?v=5";
-import { $, $$, T, shuffle, popIt, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=19";
+import { isES, $, $$, T, shuffle, popIt, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=19";
 
 await initLang();
 
@@ -191,3 +192,14 @@ wireBooklet("Exam-6-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Mass is measured in...", "La masa se mide en..."), options: [Q("Kilograms", "Kilogramos"), Q("Newtons", "Newtons"), Q("Pascals", "Pascales")], answer: 0, hook: Q("Weight is in newtons, mass in kg.", "El peso se mide en newtons y la masa en kg.") },
+    { q: Q("Which force slows a sliding object down?", "¿Qué fuerza frena un objeto que se desliza?"), options: [Q("Friction", "Fricción"), Q("Gravity", "Gravedad"), Q("Magnetism", "Magnetismo")], answer: 0, hook: Q("Friction opposes motion.", "La fricción se opone al movimiento.") },
+    { q: Q("Pressure is calculated by...", "La presión se calcula como..."), options: [Q("Force ÷ area", "Fuerza ÷ área"), Q("Force × area", "Fuerza × área"), Q("Mass ÷ time", "Masa ÷ tiempo")], answer: 0, hook: Q("Small area means big pressure.", "Área pequeña significa presión grande.") },
+    { q: Q("A feature that helps an animal survive in its habitat is an...", "Una característica que ayuda a un animal a sobrevivir en su hábitat es una..."), options: [Q("Adaptation", "Adaptación"), Q("Variation", "Variación"), Q("Reaction", "Reacción")], answer: 0, hook: Q("Adaptations improve survival.", "Las adaptaciones mejoran la supervivencia.") }
+  ] }));
+}

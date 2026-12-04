@@ -1,4 +1,5 @@
 /* Exam 2 Revision Website: lessons 7-9. Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountGrid } from "./grid.js?v=3";
 import { buildIsland } from "./island.js?v=1";
@@ -365,3 +366,14 @@ wireBooklet("Exam-2-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Which of these is a renewable energy resource?", "¿Cuál de estos es un recurso energético renovable?"), options: [Q("Wind", "Viento"), Q("Coal", "Carbón"), Q("Natural gas", "Gas natural")], answer: 0, hook: Q("Wind will not run out.", "El viento no se agota.") },
+    { q: Q("Which of these is a fossil fuel?", "¿Cuál de estos es un combustible fósil?"), options: [Q("Coal", "Carbón"), Q("Solar", "Solar"), Q("Hydroelectric", "Hidroeléctrica")], answer: 0, hook: Q("Fossil fuels took millions of years to form.", "Los combustibles fósiles tardaron millones de años en formarse.") },
+    { q: Q("Burning fossil fuels mainly releases which gas that adds to global warming?", "Quemar combustibles fósiles libera sobre todo qué gas que contribuye al calentamiento global?"), options: [Q("Carbon dioxide", "Dióxido de carbono"), Q("Oxygen", "Oxígeno"), Q("Nitrogen", "Nitrógeno")], answer: 0, hook: Q("CO2 traps heat in the air.", "El CO2 retiene el calor en el aire.") },
+    { q: Q("Which resource uses moving water to make electricity?", "¿Qué recurso usa agua en movimiento para producir electricidad?"), options: [Q("Hydroelectric", "Hidroeléctrica"), Q("Geothermal", "Geotérmica"), Q("Biomass", "Biomasa")], answer: 0, hook: Q("Water turns the turbines.", "El agua mueve las turbinas.") }
+  ] }));
+}

@@ -1,9 +1,10 @@
 /* Exam 5 Revision Website: lessons 23-28 (Breathing and Respiration, Bodies and Bones, Moving Bones and Medicines, Summary of Properties,
    Measuring Movements, Air and Particles). Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountBuilder } from "./bonus.js?v=2";
 import { buildHero, buildBreath, buildMuscle, buildParticles } from "./labs.js?v=5";
-import { $, $$, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=17";
+import { isES, $, $$, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=17";
 
 await initLang();
 
@@ -169,3 +170,14 @@ wireBooklet("Exam-5-Revision-Booklet");
 P.render();
 translateDom();
 observeDom();
+
+/* ---- Bonus round 2: Mystery Game from the shared game kit ---- */
+{
+  const es = isES(); const Q = (a, b) => es ? b : a;
+  $("#bonusHost").after(mysteryCard({ lang: es ? "es" : "en", unlock: false, onFinish: r => { if (r && r.score > 0) award("bonus"); }, questions: [
+    { q: Q("Which gas do we breathe out more of than we breathe in?", "¿De qué gas exhalamos más de lo que inhalamos?"), options: [Q("Carbon dioxide", "Dióxido de carbono"), Q("Oxygen", "Oxígeno"), Q("Nitrogen", "Nitrógeno")], answer: 0, hook: Q("Respiration makes carbon dioxide.", "La respiración produce dióxido de carbono.") },
+    { q: Q("Which part of the body protects the lungs?", "¿Qué parte del cuerpo protege los pulmones?"), options: [Q("The ribs", "Las costillas"), Q("The skull", "El cráneo"), Q("The pelvis", "La pelvis")], answer: 0, hook: Q("The rib cage is a shield.", "La caja torácica es un escudo.") },
+    { q: Q("What connects a muscle to a bone?", "¿Qué une un músculo con un hueso?"), options: [Q("A tendon", "Un tendón"), Q("A ligament", "Un ligamento"), Q("Cartilage", "Cartílago")], answer: 0, hook: Q("Tendon: muscle to bone.", "Tendón: músculo a hueso.") },
+    { q: Q("When a gas is squeezed into a smaller space its particles...", "Cuando se comprime un gas, sus partículas..."), options: [Q("Hit the walls more often", "Chocan más con las paredes"), Q("Get bigger", "Se hacen más grandes"), Q("Stop moving", "Dejan de moverse")], answer: 0, hook: Q("More collisions means more pressure.", "Más choques significa más presión.") }
+  ] }));
+}
