@@ -2,8 +2,8 @@
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountGrid } from "./grid.js?v=3";
-import { buildIsland } from "./island.js?v=1";
-import { $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, flipCards, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
+import { buildIsland } from "./island.js?v=2";
+import { make3D, labelSprite, $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, flipCards, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
 
 await initLang();
 
@@ -131,6 +131,24 @@ makeAnswer($("#ans3"), [
   ["Renewables release more CO₂ than coal.", false]
 ], $("#ans3Check"), $("#ans3Reset"), $("#ans3Out"));
 
+/* ---- hyper-real 3D helpers for the three bench labs (the old 2D canvas stays as the fallback) ---- */
+function lab3d(stageId, cv, cam, target) {
+  const host = $(stageId); if (!host) return null;
+  const S = make3D(host, { cam, target, auto: 0, real: true, hint: "Drag sideways to turn it" });
+  if (!S) { host.remove(); return null; }
+  cv.style.display = "none";
+  const THREE = S.THREE;
+  const bench = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.75 })); bench.rotation.x = -Math.PI / 2; bench.position.y = -1.7; bench.receiveShadow = true; S.scene.add(bench);
+  S.glass = new THREE.MeshPhysicalMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.25, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  S.pm = (col, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: col, roughness: 0.4, clearcoat: 0.5 }, o));
+  S.hook = fn => { const orig = S.renderer.render.bind(S.renderer); S.renderer.render = (a, b) => { fn(performance.now() / 1000); orig(a, b); }; };
+  S.dots = (n, size, col, o = {}) => { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(size, 8, 6), new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.4 }, o)), n); m.count = 0; m.frustumCulled = false; S.scene.add(m); return m; };
+  S.flame = (x, y, z, col) => { const g = new THREE.Group(); for (let i = -1; i <= 1; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.5, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 })); f.position.set(i * 0.22, 0.25, 0); g.add(f); } g.position.set(x, y, z); g.visible = false; S.scene.add(g); return g; };
+  return S;
+}
+const _m4 = (S, im, i, x, y, z, s = 1) => { const d = _m4.d || (_m4.d = new S.THREE.Object3D()); d.position.set(x, y, z); d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); };
+
+
 /* ================================================================ LAB 1: BODY ENERGY */
 (function () {
   const cv = $("#bodyCanvas");
@@ -188,6 +206,35 @@ makeAnswer($("#ans3"), [
     parts.forEach(p => { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 6.28); ctx.fill(); }); ctx.globalAlpha = 1;
     ctx.fillStyle = "#7dc6ff"; ctx.fillText(act > 0 ? T("movement") : "", 470, 235);
   });
+
+  /* ---- 3D view: runner on a treadmill track, energy-store gauge, heat and movement particles, fat store ---- */
+  (function () {
+    const S = lab3d("#bodyStage", cv, [0, 1.0, 7.4], [0, 0.2, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const X = x => (x - 320) * 0.01, Y = y => (300 - y) / 100;
+    const track = new THREE.Mesh(new THREE.BoxGeometry(7, 0.1, 2.2), S.pm(0x1c3a2c, { roughness: 0.8 })); track.position.y = -1.6; track.receiveShadow = true; sc.add(track);
+    const stripes = Array.from({ length: 12 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.08), new THREE.MeshBasicMaterial({ color: 0x4f8f6f })); m.position.y = -1.54; sc.add(m); return m; });
+    const skin = S.pm(0xe8f4ee, { clearcoat: 0.2 }), shirt = S.pm(0x3a8fd8);
+    const run = new THREE.Group(); sc.add(run);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), skin); head.position.y = 1.55; head.castShadow = true; run.add(head);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.2, 0.6, 6, 14) : new THREE.CylinderGeometry(0.2, 0.2, 0.9, 14), shirt); torso.position.y = 0.95; torso.castShadow = true; run.add(torso);
+    const limb = (len, mat) => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, len, 10), mat); m.position.y = -len / 2; m.castShadow = true; g.add(m); return g; };
+    const aL = limb(0.7, skin), aR = limb(0.7, skin), lL = limb(0.9, S.pm(0x25324a)), lR = limb(0.9, S.pm(0x25324a));
+    aL.position.set(0, 1.2, 0.25); aR.position.set(0, 1.2, -0.25); lL.position.set(0, 0.55, 0.12); lR.position.set(0, 0.55, -0.12); run.add(aL, aR, lL, lR); run.position.set(0.2, -1.55, 0);
+    const gm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.3), S.glass); gm.position.set(X(65), Y(230), 0); sc.add(gm);
+    const gf = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1, 0.22), S.pm(0xf3d36b, { emissive: 0x7a5a00, emissiveIntensity: 0.4 })); sc.add(gf);
+    const gl = labelSprite(THREE, T("Chemical energy store")); gl.position.set(X(65), Y(100), 0); gl.scale.set(1.8, 0.45, 1); sc.add(gl);
+    const fatBlob = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), S.pm(0xffd9a8)); fatBlob.position.set(X(555), -1.2, 0); sc.add(fatBlob);
+    const fl = labelSprite(THREE, T("Stored as fat")); fl.position.set(X(555), -1.95, 0.4); fl.scale.set(1.3, 0.33, 1); sc.add(fl);
+    const pp = S.dots(120, 0.07, 0xffffff, { emissive: 0x333333 }); const cc = new THREE.Color();
+    S.hook(t => {
+      const A = ACT[act], sw = Math.sin(phase) * (act === 0 ? 0 : 0.9), bob = act === 0 ? 0 : Math.abs(Math.sin(phase)) * 0.06;
+      run.position.y = -1.55 + bob; aL.rotation.z = sw; aR.rotation.z = -sw; lL.rotation.z = -sw; lR.rotation.z = sw; torso.rotation.z = act > 0 ? -0.1 : 0; run.rotation.y = 0;
+      stripes.forEach((m, i) => { m.position.x = (((i * 0.6 - phase * 0.4) % 7.2) + 7.2) % 7.2 - 3.6; m.position.z = 0.9; });
+      const h = Math.max(0.02, store / 100 * 2.1); gf.scale.y = h; gf.position.set(X(65), -0.85 + h / 2 - 0.05, 0);
+            const n = Math.min(120, parts.length); parts.slice(0, n).forEach((p, i) => { _m4(S, pp, i, X(p.x), Y(p.y), Math.sin(i * 5) * 0.3, clamp(p.life, 0.1, 1)); pp.setColorAt(i, cc.set(p.c)); }); pp.count = n; pp.instanceMatrix.needsUpdate = true; if (pp.instanceColor) pp.instanceColor.needsUpdate = true;
+      fatBlob.scale.setScalar(0.18 + Math.cbrt(fat) * 0.12);
+    });
+      })();
 })();
 
 /* ================================================================ LAB 2: POWER STATION */
@@ -238,6 +285,37 @@ makeAnswer($("#ans3"), [
     ctx.fillStyle = S.ren ? "#3fd9a0" : "#ff9d8d"; ctx.font = "bold 14px sans-serif"; ctx.fillText(S.ren ? T("RENEWABLE") : T("NON-RENEWABLE"), 20, 440);
     ctx.fillStyle = "#cfe4dc"; ctx.font = "12px sans-serif"; ctx.fillText(S.co2 > 0 ? T("Releases CO₂ when running") : T("No CO₂ when running"), 20, 460);
   });
+
+  /* ---- 3D view: the energy chain as glowing blocks, flowing energy, smoke, pylon, sun or clouds ---- */
+  (function () {
+    const S = lab3d("#psStage", cv, [0, 1.6, 8.2], [0, 0.2, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const X = x => (x - 320) * 0.0105, Y = y => (300 - y) / 100;
+    const chain = new THREE.Group(); sc.add(chain); let lastKey = null, blocks = [], labs = [], links = [];
+    const sunM = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18), new THREE.MeshBasicMaterial({ color: 0xf3d36b })); sunM.position.set(X(560), 2.6, -1); sc.add(sunM);
+    const clouds = Array.from({ length: 4 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc8cdd2, roughness: 1 })); m.scale.set(1.6, 0.7, 0.8); m.position.set(X(80 + i * 150), 2.5 + (i % 2) * 0.2, -1); sc.add(m); return m; });
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf3d36b, transparent: true, opacity: 0.3 })); sc.add(glow);
+    const pylon = new THREE.Group(); [[-0.3, 0], [0.3, 0]].forEach(p => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), S.pm(0xe8f4ee)); l.position.set(p[0] * 0.8, -0.8, 0); l.rotation.z = p[0] * 0.4; pylon.add(l); }); sc.add(pylon);
+    const smoke = S.dots(40, 0.25, 0x5a5a5a, { transparent: true, opacity: 0.45, roughness: 1 });
+    const flowD = S.dots(30, 0.07, 0xffffff, { emissive: 0xffffff }); const cc = new THREE.Color();
+    function build() {
+      blocks.forEach(b => chain.remove(b)); labs.forEach(l => chain.remove(l)); links.forEach(l => chain.remove(l)); blocks = []; labs = []; links = [];
+      const Sx = SRC[key], n = Sx.steps.length, bw = Math.min(110, 600 / n - 16), gap = (640 - n * bw) / (n + 1);
+      Sx.steps.forEach((s, i) => { const cx = gap + i * (bw + gap) + bw / 2; const b = new THREE.Mesh(new THREE.BoxGeometry(bw / 100, 0.8, 0.7), S.pm(new THREE.Color(s[2]), { roughness: 0.5, emissive: new THREE.Color(s[2]), emissiveIntensity: 0.12 })); b.position.set(X(cx), Y(270), 0); b.castShadow = true; chain.add(b); blocks.push(b);
+        const l = labelSprite(THREE, String(i + 1)); l.scale.set(0.5, 0.25, 1); l.position.set(X(cx), Y(270) + 0.65, 0.3); chain.add(l); labs.push(l); });
+      lastKey = key; S.cx = blocks.map(b => b.position.x);
+      const last = blocks[blocks.length - 1]; pylon.position.set(last.position.x, Y(270) - 0.4, 0); glow.position.set(last.position.x, Y(270), 0);
+    }
+    S.hook(t => {
+      if (lastKey !== key) build();
+      const Sx = SRC[key], out = lvl * weather(), co = Sx.co2 * lvl / 100;
+      blocks.forEach((b, i) => { b.material.emissiveIntensity = i === hot ? 0.9 : 0.12 + Math.sin(t * 2 + i) * 0.04; b.scale.y = i === hot ? 1.12 : 1; });
+      glow.scale.setScalar(0.9 + out / 80); glow.material.opacity = 0.15 + out / 300;
+      sunM.visible = wx === "sun"; clouds.forEach(c => c.visible = wx === "cloud");
+      const n = Math.min(40, puffs.length); puffs.slice(0, n).forEach((p, i) => _m4(S, smoke, i, X(p.x) + 0.3, Y(p.y) + 0.4, 0, 0.3 + p.r * 0.06)); smoke.count = n; smoke.instanceMatrix.needsUpdate = true;
+      let k = 0; for (let i = 1; i < blocks.length; i++) for (let q = 0; q < 3; q++) { const u = ((flow * 0.8 + q / 3 + i * 0.1) % 1); const x0 = S.cx[i - 1] + 0.45, x1 = S.cx[i] - 0.45; _m4(S, flowD, k, x0 + (x1 - x0) * u, Y(270) + 0.1, 0.3); flowD.setColorAt(k, cc.set(Sx.steps[i][2])); k++; }
+      flowD.count = k; flowD.instanceMatrix.needsUpdate = true; if (flowD.instanceColor) flowD.instanceColor.needsUpdate = true;
+    });
+  })();
 })();
 
 /* ================================================================ LAB 3: SITE PLANNER */
@@ -332,6 +410,32 @@ makeAnswer($("#ans3"), [
     flame.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.t -= dt * 0.6; ctx.globalAlpha = clamp(f.t, 0, 1); ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.c === "#6b6b6b" ? 12 : 7, 0, 6.28); ctx.fill(); }); ctx.globalAlpha = 1; flame = flame.filter(f => f.t > 0);
     if (burnT > 0) { ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif"; ctx.fillText(T("CO₂ + heat + light"), 250, 70); }
   });
+
+  /* ---- 3D view: surface scene, sediment layers building up, remains changing, pressure arrows, burning ---- */
+  (function () {
+    const S = lab3d("#ffStage", cv, [0, 0.6, 8.4], [0, 0, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const Y = y => (300 - y) / 100;
+    const cols = [0xb99a6b, 0xa58257, 0x8d6b45, 0x7a5c3a, 0x6d5232];
+    const layers = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.2, 2.4), S.pm(cols[i % 5], { roughness: 0.95, clearcoat: 0 })); m.castShadow = m.receiveShadow = true; m.visible = false; sc.add(m); return m; });
+    const rem = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.5, 2.4), S.pm(0x5b7a2e, { roughness: 0.9, clearcoat: 0 })); sc.add(rem);
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.3, 2.4), S.pm(0x3b6b3a, { roughness: 1, clearcoat: 0 })); ground.position.y = Y(115); sc.add(ground);
+    const wat = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.4, 2.4), S.pm(0x1c5f8a, { transparent: true, opacity: 0.8 })); wat.position.y = Y(120); sc.add(wat);
+    const plants = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6 + (i % 3) * 0.2, 6), S.pm(0x2f8f3a)); m.position.set(-2.8 + i * 0.5, Y(100) + 0.4, Math.sin(i * 3) * 0.7); sc.add(m); return m; });
+    const fish = Array.from({ length: 8 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), S.pm(0xcfe9f5)); m.scale.set(1.6, 0.6, 0.6); sc.add(m); return m; });
+    const arrows = Array.from({ length: 5 }, (_, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })); m.rotation.x = Math.PI; sc.add(m); return m; });
+    const fp = S.dots(80, 0.12, 0xff8b4c, { emissive: 0x552200 }); const cc = new THREE.Color();
+    const lbl = labelSprite(THREE, T("Peat")); lbl.scale.set(1.8, 0.45, 1); sc.add(lbl); let lastNm = "";
+    S.hook(t => {
+      const [nm] = stage(); const lc = Math.floor(yr / 20), band = 0.203; const nL = Math.min(lc, 12);
+      layers.forEach((m, i) => { m.visible = i < nL; m.position.y = Y(135) - band * (i + 0.5); m.scale.y = 1; });
+      const ry = Y(135) - nL * band, rh = (30 + Math.min(40, yr / 6)) / 100; rem.scale.y = rh / 0.5; rem.position.y = ry - rh / 2 - 0.0;
+      let rc; if (kind === "plants") rc = yr < 40 ? 0x5b7a2e : yr < 120 ? 0x6a4a2a : yr < 200 ? 0x2c2420 : 0x111111; else rc = yr < 40 ? 0xd98a8a : yr < 120 ? 0x5a3f46 : 0xb7791f; rem.material.color.set(rc);
+      ground.visible = kind === "plants"; plants.forEach(p => p.visible = kind === "plants"); wat.visible = kind !== "plants"; fish.forEach((f, i) => { f.visible = kind !== "plants"; f.position.set(((i * 0.9 + t * 0.4) % 6.4) - 3.2, Y(120) + 0.1 + Math.sin(t + i) * 0.1, Math.sin(i * 2) * 0.6); });
+      const press = yr / 3, a = Math.min(1, press / 50); arrows.forEach((m, i) => { m.visible = a * 24 > 4; m.position.set(-2.4 + i * 1.2, ry + 0.3 + a * 0.3 + Math.sin(t * 3 + i) * 0.05, 0.9); m.scale.setScalar(0.5 + a); });
+      const n = Math.min(80, flame.length); flame.slice(0, n).forEach((f, i) => { _m4(S, fp, i, (f.x - 320) * 0.01, Y(f.y), 0.3, clamp(f.t, 0.2, 1) * (f.c === "#6b6b6b" ? 1.8 : 1)); fp.setColorAt(i, cc.set(f.c)); }); fp.count = n; fp.instanceMatrix.needsUpdate = true; if (fp.instanceColor) fp.instanceColor.needsUpdate = true;
+      lbl.position.set(-2.2, Math.min(ry - rh / 2, Y(135)) , 1.3);
+    });
+  })();
   setY(0);
 })();
 

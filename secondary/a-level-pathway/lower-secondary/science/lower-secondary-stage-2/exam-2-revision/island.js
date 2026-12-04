@@ -4,7 +4,7 @@ import { $, make3D, mat, glowTexture, clamp, rnd, reduced, T } from "../../../..
 
 export function buildIsland({ award }) {
   const host = $("#heroStage"); if (!host) return;
-  const S = make3D(host, { cam: [0, 4.6, 9.4], target: [0, 0.8, 0], auto: 0.12, bg: null, hint: "Drag sideways to turn the island" });
+  const S = make3D(host, { cam: [0, 4.6, 9.4], target: [0, 0.8, 0], auto: 0.12, bg: null, real: true, hint: "Drag sideways to turn the island" });
   const ui = { time: $("#isTime"), wind: $("#isWind"), coal: $("#isCoal"), solar: $("#isSolarOut"), windOut: $("#isWindOut"), coalOut: $("#isCoalOut"), total: $("#isTotal"), co2: $("#isCo2"), lamps: $("#isLamps") };
   if (!S) { return; }
   const THREE = S.THREE; const used = { time: false, wind: false, coal: false };
