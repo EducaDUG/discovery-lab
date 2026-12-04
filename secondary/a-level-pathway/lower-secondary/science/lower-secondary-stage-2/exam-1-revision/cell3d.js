@@ -16,7 +16,7 @@ export function buildCell3D({ award }) {
   const host = $("#heroStage"); if (!host) return;
   Object.values(INFO).forEach(i => { T(i[0]); T(i[1]); });
   T("Plant cell"); T("Animal cell"); T("Tap a part of the cell, in 3D or on the buttons."); T("Animal cells do not have this part.");
-  const S = make3D(host, { cam: [0, 1.5, 7.2], target: [0, 0, 0], auto: 0.2, bg: null, hint: "Drag sideways to turn the cell. Tap a part." , onPick: rc => pick(rc) });
+  const S = make3D(host, { cam: [0, 1.5, 7.2], target: [0, 0, 0], auto: 0.2, bg: null, real: true, hint: "Drag sideways to turn the cell. Tap a part." , onPick: rc => pick(rc) });
   const tabs = $("#cTabs"), parts = $("#cParts"), info = $("#cInfo");
   let kind = "plant"; const seen = new Set(); let sel = null, pulse = 0;
   const groups = {};

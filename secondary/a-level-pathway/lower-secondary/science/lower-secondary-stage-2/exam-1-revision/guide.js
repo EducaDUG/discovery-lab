@@ -2,8 +2,8 @@
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountBonus } from "./bonus.js?v=3";
-import { buildCell3D } from "./cell3d.js?v=1";
-import { $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, flipCards, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
+import { buildCell3D } from "./cell3d.js?v=2";
+import { make3D, labelSprite, $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, flipCards, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
 
 await initLang();
 
@@ -155,6 +155,23 @@ $("#flowchart").innerHTML = `
  <div class="flow__step">Vapour cools and condenses in the condenser</div>
  <div class="flow__step">Pure water drips into a separate container<br><span class="flow__tag keep">Water (solvent): KEPT</span></div></div>`;
 
+/* ---- hyper-real 3D helpers for the three bench labs (the old 2D canvas stays as the fallback) ---- */
+function lab3d(stageId, cv, cam, target) {
+  const host = $(stageId); if (!host) return null;
+  const S = make3D(host, { cam, target, auto: 0, real: true, hint: "Drag sideways to turn it" });
+  if (!S) { host.remove(); return null; }
+  cv.style.display = "none";
+  const THREE = S.THREE;
+  const bench = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.75 })); bench.rotation.x = -Math.PI / 2; bench.position.y = -1.7; bench.receiveShadow = true; S.scene.add(bench);
+  S.glass = new THREE.MeshPhysicalMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.25, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  S.pm = (col, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: col, roughness: 0.4, clearcoat: 0.5 }, o));
+  S.hook = fn => { const orig = S.renderer.render.bind(S.renderer); S.renderer.render = (a, b) => { fn(performance.now() / 1000); orig(a, b); }; };
+  S.dots = (n, size, col, o = {}) => { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(size, 8, 6), new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.4 }, o)), n); m.count = 0; m.frustumCulled = false; S.scene.add(m); return m; };
+  S.flame = (x, y, z, col) => { const g = new THREE.Group(); for (let i = -1; i <= 1; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.5, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 })); f.position.set(i * 0.22, 0.25, 0); g.add(f); } g.position.set(x, y, z); g.visible = false; S.scene.add(g); return g; };
+  return S;
+}
+const _m4 = (S, im, i, x, y, z, s = 1) => { const d = _m4.d || (_m4.d = new S.THREE.Object3D()); d.position.set(x, y, z); d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); };
+
 /* ================================================================ LAB 1: DISSOLVE */
 (function () {
   const cv = $("#disCanvas");
@@ -280,6 +297,33 @@ $("#flowchart").innerHTML = `
     // burner flame under beaker when heating
     if (evapOn || temp > 40) { for (let i = 0; i < 5; i++) { const fx = BX + 60 + i * 45, fh = 18 + Math.sin(performance.now() / 110 + i) * 6 + (evapOn ? 14 : 0); ctx.fillStyle = evapOn ? "rgba(255,150,40,.9)" : "rgba(80,150,255,.7)"; ctx.beginPath(); ctx.moveTo(fx - 8, 450); ctx.quadraticCurveTo(fx, 450 - fh * 1.6, fx + 8, 450); ctx.fill(); } }
   });
+
+  /* ---- 3D view of the same beaker: water, crystals, dissolved particles, vapour, stirrer, flame ---- */
+  (function () {
+    const S = lab3d("#disStage", cv, [0, 1.1, 6.4], [0, -0.1, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const X = x => (x - 320) * 0.0085, Y = y => (265 - y) / 100, Z = i => Math.sin(i * 12.9898) * 0.95 * 0.85;
+    const R = 1.4;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 3.2, 48, 1, true), S.glass); wall.position.y = 0; sc.add(wall);
+    const wmat = S.pm(0x78bee9, { transparent: true, opacity: 0.55, roughness: 0.05 });
+    const wat = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.96, R * 0.96, 1, 40), wmat); sc.add(wat);
+    const wp = S.dots(80, 0.035, 0xb4e1ff, { transparent: true, opacity: 0.6 });
+    const dp = S.dots(160, 0.05, 0xffffff); const vp = S.dots(80, 0.05, 0xe6f5ff, { transparent: true, opacity: 0.6 });
+    const pool = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), S.pm(0xffffff, { roughness: 0.3 })); m.visible = false; m.castShadow = true; sc.add(m); return m; });
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 10), S.pm(0xe6c37a)); rod.visible = false; sc.add(rod);
+    const fl = S.flame(0, -1.62, 0, 0xff9628); const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.1, 20), S.pm(0x666666)); pad.position.set(0, -1.65, 0); sc.add(pad);
+    const tint = new THREE.Color(); const dummyC = new THREE.Color();
+    S.hook(t => {
+      const sy = Y(surface()), hgt = Math.max(0.03, sy + 1.55); wat.scale.y = hgt; wat.position.y = -1.55 + hgt / 2; wat.visible = water > 0.03;
+      const cu = dissolved.filter(d => d.sol === "cusulfate").length, f = Math.min(1, cu / 12); const sand = crystals.some(c => c.sol === "sand") && stir > 0;
+      tint.setRGB((120 - 60 * f) / 255, (190 - 40 * f) / 255, 235 / 255); if (sand) tint.setRGB(0.75, 0.63, 0.43); wmat.color.copy(tint);
+      ws.forEach((w, i) => _m4(S, wp, i, X(w.x), Math.min(Y(w.y), sy - 0.04), Z(i))); wp.count = water > 0.03 ? ws.length : 0; wp.instanceMatrix.needsUpdate = true;
+      const dn = Math.min(160, dissolved.length); dissolved.slice(0, dn).forEach((d, i) => { _m4(S, dp, i, X(d.x), Math.min(Y(d.y), sy - 0.05), Z(i + 100)); dp.setColorAt(i, dummyC.set(d.c)); }); dp.count = dn; dp.instanceMatrix.needsUpdate = true; if (dp.instanceColor) dp.instanceColor.needsUpdate = true;
+      const vn = Math.min(80, vapour.length); vapour.slice(0, vn).forEach((v, i) => _m4(S, vp, i, X(v.x), Y(v.y) + 0.1, Z(i + 40), 0.6 + v.a)); vp.count = vn; vp.instanceMatrix.needsUpdate = true;
+      pool.forEach((m, i) => { const c = crystals[i]; if (!c) { m.visible = false; return; } m.visible = true; m.position.set(X(c.x), Math.max(Y(c.y), -1.48), Z(i + 7)); m.rotation.set(i, i * 2, 0); m.material.color.set(SOL[c.sol].crystal); });
+      rod.visible = stir > 0; if (rod.visible) { rod.position.set(Math.sin(t * 11) * 0.5, 0.35, Math.cos(t * 11) * 0.5); rod.rotation.z = Math.sin(t * 11) * 0.12; }
+      fl.visible = evapOn || temp > 40; if (fl.visible) { fl.children.forEach((c, i) => { c.scale.y = 0.7 + Math.sin(t * 14 + i * 2) * 0.25 + (evapOn ? 0.5 : 0); c.material.color.set(evapOn ? 0xff9628 : 0x5096ff); }); }
+    });
+  })();
 })();
 
 /* ================================================================ LAB 2: DISTILLATION */
@@ -359,6 +403,38 @@ $("#flowchart").innerHTML = `
     ctx.fillStyle = "rgba(120,200,255,.95)"; drops.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, 3.2, 0, 6.28); ctx.fill(); });
     if (mode === "evap") { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "13px sans-serif"; ctx.fillText(T("vapour escapes into the air"), 240, 60); }
   });
+
+  /* ---- 3D view: flask, condenser, receiving beaker or open dish, flame, vapour and drops ---- */
+  (function () {
+    const S = lab3d("#dtStage", cv, [0, 1.0, 7.4], [0, -0.2, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const X = x => (x - 300) * 0.01, Y = y => (300 - y) / 100;
+    const A = new THREE.Group(), B = new THREE.Group(); sc.add(A, B);
+    const pts = [[0, -1.1], [0.8, -1.05], [0.85, -0.9], [0.3, -0.1], [0.17, 0.1], [0.17, 0.9], [0.14, 0.9]].map(p => new THREE.Vector2(p[0], p[1]));
+    const flask = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), S.glass); flask.position.x = X(150); A.add(flask);
+    const wmat = S.pm(0x64aae6, { transparent: true, opacity: 0.7, roughness: 0.05 }); const wat = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.8, 1, 32), wmat); wat.position.x = X(150); A.add(wat);
+    const path = new THREE.CatmullRomCurve3([[150, 170], [230, 150], [420, 280], [470, 322]].map(p => new THREE.Vector3(X(p[0]), Y(p[1]), 0)), false, "catmullrom", 0.05);
+    A.add(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.07, 10), S.glass));
+    const jacket = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(X(250), Y(160), 0), new THREE.Vector3(X(430), Y(282), 0)), 4, 0.2, 14), S.pm(0x78beff, { transparent: true, opacity: 0.4 })); A.add(jacket);
+    const rb = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1, 32, 1, true), S.glass); rb.position.set(X(480), -0.9, 0); A.add(rb);
+    const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 1, 28), wmat); cw.position.x = X(480); A.add(cw);
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.0, 0.45, 40, 1, true), S.glass); dish.position.set(0.2, -1.4, 0); B.add(dish);
+    const dw = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.0, 1, 36), wmat); dw.position.set(0.2, -1.4, 0); B.add(dw);
+    const salt = Array.from({ length: 50 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), S.pm(0xf5f5f0)); m.rotation.set(i, i * 2, 0); m.visible = false; sc.add(m); return m; });
+    const vp = S.dots(260, 0.06, 0xebf5ff, { transparent: true, opacity: 0.7 }); const dpp = S.dots(60, 0.05, 0x78c8ff);
+    const f1 = S.flame(X(150), -1.55, 0, 0xff9f28), f2 = S.flame(0.2, -1.65, 0, 0xff9f28);
+    const burn = (x) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.1, 18), S.pm(0x666666)); m.position.set(x, -1.62, 0); sc.add(m); }; burn(X(150)); burn(0.2);
+    S.hook(t => {
+      A.visible = mode === "distil"; B.visible = mode !== "distil";
+      const lvl = 0.01 + (W / 100) * 0.95; wat.scale.y = lvl; wat.position.y = -1.05 + lvl / 2; wat.visible = W > 0.5;
+      const cl = Math.max(0.01, col * 0.0055); cw.scale.y = cl; cw.position.y = -1.4 + cl / 2; cw.visible = col > 0.2; rb.scale.y = 1; rb.position.y = -0.9; rb.scale.set(1, 1, 1);
+      const dl = 0.05 + (W / 100) * 0.4; dw.scale.y = dl; dw.position.y = -1.62 + dl / 2; dw.visible = W > 0.5;
+      const dry = W <= 0; salt.forEach((m, i) => { const inFlask = mode === "distil"; m.visible = dry; if (dry) m.position.set(inFlask ? X(150) + Math.sin(i * 7) * 0.5 : 0.2 + Math.sin(i * 7) * 0.8, inFlask ? -1.05 : -1.58, Math.cos(i * 5) * 0.5); });
+      const n = Math.min(260, vap.length); vap.slice(0, n).forEach((v, i) => _m4(S, vp, i, X(v.x), Y(v.y), Math.sin(i * 3.7) * 0.12, 0.7 + clamp(v.a, 0, 1))); vp.count = n; vp.instanceMatrix.needsUpdate = true;
+      const dn = Math.min(60, drops.length); drops.slice(0, dn).forEach((d, i) => _m4(S, dpp, i, X(d.x), Y(d.y), 0)); dpp.count = dn; dpp.instanceMatrix.needsUpdate = true;
+      f1.visible = heat && mode === "distil"; f2.visible = heat && mode !== "distil";
+      [f1, f2].forEach(f => { if (f.visible) f.children.forEach((c, i) => { c.scale.y = 0.9 + Math.sin(t * 14 + i * 2) * 0.3; }); });
+    });
+  })();
 })();
 
 /* ================================================================ LAB 3: CHROMATOGRAPHY */
@@ -434,6 +510,35 @@ $("#flowchart").innerHTML = `
     ctx.fillStyle = "#e0e0e0"; ctx.font = "12px sans-serif"; ctx.fillText(T("pencil start line"), sx + 134, START + 4); ctx.fillText(T("solvent (mobile phase)"), bx0 + 4, 456); ctx.fillText(T("paper = stationary phase"), sx + 134, 90);
     if (fo && evid) { drawStrip(ctx, 470, evid, P, "Evidence from the note", P); }
   });
+
+  /* ---- 3D view: glass beaker of solvent, paper strip(s) with the dyes climbing, wet front ---- */
+  (function () {
+    const S = lab3d("#chStage", cv, [0, 0.6, 6.4], [0, 0, 0]); if (!S) return; const THREE = S.THREE, sc = S.scene;
+    const Yp = y => (240 - y) / 100;
+    const mkStrip = () => {
+      const g = new THREE.Group(); const paper = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.6, 0.03), S.pm(0xf4f1e6, { roughness: 0.9, clearcoat: 0 })); paper.position.y = Yp(240); paper.castShadow = true; g.add(paper);
+      const wet = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1, 0.035), S.pm(0x82aad2, { transparent: true, opacity: 0.4, roughness: 0.2 })); g.add(wet);
+      const dots = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), S.pm(0xffffff, { roughness: 0.6, clearcoat: 0 })); m.visible = false; g.add(m); return m; });
+      const start = new THREE.Mesh(new THREE.CircleGeometry(0.07, 14), new THREE.MeshBasicMaterial({ color: 0x222222 })); start.position.set(0, Yp(360), 0.02); g.add(start);
+      const line = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.012, 0.04), new THREE.MeshBasicMaterial({ color: 0x777777 })); line.position.y = Yp(360); g.add(line);
+      sc.add(g);
+      return { g, wet, dots, start, upd(inkKey, fp) {
+        const wy = fp > 0 ? Math.min(fp, 360) : 0; const top = Yp(360 + 30 - wy) ; const bot = Yp(420);
+        wet.visible = fp > 0; wet.scale.y = Math.max(0.01, top - bot); wet.position.y = (top + bot) / 2;
+        start.visible = fp < 1; dots.forEach((m, i) => { const d = INKS[inkKey][1][i]; if (!d) { m.visible = false; return; } m.visible = true; const dist = Math.min(d[1] * fp, P - 4); m.position.set(0, Yp(START - dist), 0.03); m.scale.set(0.42, 0.1 + dist * 0.0007, 0.04); m.material.color.set(DYE[d[0]][1]); });
+      } };
+    };
+    const A = mkStrip(), B = mkStrip(); B.g.visible = false;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1.2, 40, 1, true), S.glass); wall.position.set(0, Yp(440) + 0.0, 0); sc.add(wall);
+    const sol = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.5, 36), S.pm(0x78beff, { transparent: true, opacity: 0.5, roughness: 0.05 })); sol.position.set(0, -1.55, 0); sc.add(sol);
+    wall.position.y = -1.25;
+    const lab = (txt, x, y) => { const s = labelSprite(THREE, T(txt)); s.position.set(x, y, 0.3); s.scale.set(1.5, 0.37, 1); sc.add(s); return s; };
+    lab("paper = stationary phase", 1.7, 1.5); lab("solvent (mobile phase)", 0, -2.0); lab("pencil start line", 1.7, Yp(360));
+    S.hook(t => {
+      const two = !!(fo && evid); A.g.position.x = two ? -0.8 : 0; B.g.visible = two; B.g.position.x = 1.0;
+      A.upd(ink, front); if (two) B.upd(evid, P);
+    });
+  })();
 })();
 
 /* ================================================================ LAB 4: CELL BUILDER */
