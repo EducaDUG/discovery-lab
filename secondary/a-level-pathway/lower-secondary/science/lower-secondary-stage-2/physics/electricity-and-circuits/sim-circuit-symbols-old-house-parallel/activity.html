@@ -101,6 +101,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .lr-status.run{border-color:var(--ok);color:var(--ok);} .lr-status.bad{border-color:var(--bad);color:#ffb0ba;}
 .lr-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 .lr-story{font-weight:800;color:#fff;margin:.1em 0 .5em;}
+.lr-how{background:rgba(255,200,87,.1);border:1px solid #8a6a32;border-radius:10px;padding:.5em .8em;margin:.3em 0 .7em;font-size:.84rem;color:#f5ecdc;} .lr-how ol{margin:.3em 0 0 1.1em;padding:0;} .lr-how li{margin:.25em 0;line-height:1.35;}
 @media (prefers-reduced-motion:reduce){.lr-tag.pulse,.lr-opt.no,.lr-slot.pop{animation:none;}}
 [data-reduced-motion=on] .lr-tag.pulse,[data-reduced-motion=on] .lr-opt.no,[data-reduced-motion=on] .lr-slot.pop{animation:none;}
 .gk-mute{color:#fff;}
@@ -111,7 +112,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .lr-ideas button{border-radius:12px;border:1px solid #5a4125;background:#2a1d10;color:#bba37a;padding:8px 9px;font:inherit;text-align:left;cursor:pointer;min-height:84px;touch-action:manipulation;display:flex;flex-direction:column;gap:3px;}
 .lr-ideas button b{font-size:.82rem;color:#e9c993;} .lr-ideas button span{font-size:.72rem;font-weight:700;line-height:1.25;}
 .lr-ideas button.got{border-color:var(--ok);color:#f5ecdc;} .lr-ideas button.got b{color:var(--ok);}
-.lr-slot{height:15%;width:12.5%;}
+.lr-slot{height:15%;width:11.5%;}
 </style>
 </head>
 <body>
@@ -203,7 +204,7 @@ const RANKS = [[0, L("Apprentice","Aprendiz")], [50, L("Handyman","Manitas")], [
    ===================================================================== */
 const LOAD = ["bulb", "buzzer", "motor", "speaker"];
 const SITE = ["bulb", "bulb", "motor", "buzzer", "speaker", "motor"];
-const BX = [125, 180, 235, 290, 345, 400];
+const BX = [110, 160, 210, 260, 310, 360];
 const SITE_N = () => [L("Living room lights","Luces del salón"), L("Kitchen lights","Luces de la cocina"), L("Extractor fan","Extractor de la cocina"), L("Doorbell","Timbre de la puerta"), L("Kitchen radio","Radio de la cocina"), L("Record player","Tocadiscos del salón")];
 const SITE_SHORT = () => [L("Lounge","Salón"), L("Kitchen","Cocina"), L("Fan","Extr."), L("Bell","Timbre"), L("Radio","Radio"), L("Vinyl","Vinilo")];
 const SITE_NEEDS = () => [L("a bulb","una bombilla"), L("a bulb","una bombilla"), L("a motor","un motor"), L("a buzzer","un timbre"), L("a loudspeaker","un altavoz"), L("a motor","un motor")];
@@ -245,7 +246,7 @@ const runText = c => { const n = noteText(c);
     `La corriente se divide en el nudo: ${c.liveCount} de ${c.br.length} ramas funcionan. Las corrientes de las ramas se suman: salen ${A1(c.amps)} A de la batería.${n ? " " + n + "." : ""}`); };
 const W = () => ({ t:"wire" }), CE = () => ({ t:"cell" }), SW = (closed) => ({ t:"switch", closed }), BU = () => ({ t:"bulb" }), MO = () => ({ t:"motor" }), BZ = () => ({ t:"buzzer" }), SPK = () => ({ t:"speaker" });
 const GOOD = () => [CE(), CE(), SW(true), SW(true), BU(), W(), BU(), SW(true), MO(), SW(true), BZ(), SW(true), SPK(), SW(true), MO()];
-const FB = () => { const b = GOOD(); for (let i = 11; i < 15; i++) b[i] = null; return b; }; /* repair puzzles use the first four branches only */
+const FB = () => GOOD(); /* repair puzzles start from the complete, working house */
 const FIXES = [
   { board: () => { const b = FB(); b[6] = null; return b; }, goal: c => c.run && c.br[1].dev, target: "kitchen",
     story: () => L("The kitchen lights are out, but the chandelier, fan and doorbell all work. Why only the kitchen?", "Las luces de la cocina están apagadas, pero la lámpara, el extractor y el timbre funcionan. ¿Por qué solo la cocina?"),
@@ -547,7 +548,7 @@ async function initScene(view, rt) {
   armG.rotation.y = .95; vp.traverse(o => { if (o.isMesh) o.castShadow = true; });
   /* ---------- DOOR between the living room and the kitchen (shared wall at x = 5) ---------- */
   const doorWood = M({ map: woodTex([92, 56, 30], 1, 1, 5), roughness: .5 });
-  [-1, 1].forEach(side => { const dg = grp(5 + side * .045, 0, .62, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+  [-1, 1].forEach(side => { const dg = grp(5 + side * .045, 0, .62, side > 0 ? Math.PI / 2 : -Math.PI / 2);
     add(B(1.1, .09, .05), mat.dark, 0, 2.18, 0, dg); [-.52, .52].forEach(x => add(B(.09, 2.2, .05), mat.dark, x, 1.1, 0, dg));
     add(B(.96, 2.1, .04), doorWood, 0, 1.05, -.005, dg);
     [[0, 1.55, .3, .6], [0, .6, .3, .6]].forEach(([x, y, w, h]) => { [-.22, .22].forEach(dx => add(B(.34, .7, .012), M({ color: C(0x6a3f20), roughness: .6 }), dx, y, .025, dg)); });
@@ -699,7 +700,7 @@ function mkLadder(get, onChange) {
       h += `<g transform="translate(${x},${y}) rotate(${a})"><rect x="-27" y="-20" width="54" height="40" fill="#0f1a33"/>`;
       if (!it) h += `<line x1="-27" y1="0" x2="-15" y2="0" stroke="#8aa0d0" stroke-width="3"/><line x1="15" y1="0" x2="27" y2="0" stroke="#8aa0d0" stroke-width="3"/><circle cx="-15" cy="0" r="4" fill="#ff5468"/><circle cx="15" cy="0" r="4" fill="#ff5468"/><circle r="19" fill="rgba(255,84,104,.1)" stroke="#ff5468" stroke-width="1.6" stroke-dasharray="4 4"/>`;
       else h += symInner(it.t, { rot: a, closed: it.closed, lit, plus: true }); h += `</g>`; });
-    BX.forEach((x, i) => { const b = c.br[i], col = b.live ? "#2bf0a0" : b.filled ? "#ff9aa7" : "#8aa0d0"; h += `<text x="${x}" y="233" text-anchor="middle" fill="${col}" font-size="12" font-weight="800" font-family="sans-serif">${nm[i]}</text>` + (b.live ? `<text x="${x}" y="249" text-anchor="middle" fill="#ffd977" font-size="11" font-weight="800" font-family="sans-serif">${A1(b.I * .5)} A</text>` : ""); });
+    BX.forEach((x, i) => { const b = c.br[i], col = b.live ? "#2bf0a0" : b.filled ? "#ff9aa7" : "#8aa0d0"; h += `<text x="${x}" y="233" text-anchor="middle" fill="${col}" font-size="11" font-weight="800" font-family="sans-serif">${nm[i]}</text>` + (b.live ? `<text x="${x}" y="249" text-anchor="middle" fill="#ffd977" font-size="11" font-weight="800" font-family="sans-serif">${A1(b.I * .5)} A</text>` : ""); });
     h += `<text x="60" y="233" text-anchor="middle" fill="#cfe0ff" font-size="12" font-weight="800" font-family="sans-serif">${L("Main","Tronco")}</text>` + (c.run ? `<text x="60" y="249" text-anchor="middle" fill="#ffd977" font-size="11" font-weight="800" font-family="sans-serif">${A1(c.amps)} A</text>` : "");
     svg.innerHTML = h;
     const list = []; if (c.run) c.br.forEach((b, i) => { if (b.live) list.push({ d: `M60,210 V50 H${BX[i]} V210 H60`, n: 9, spd: 28 + 55 * Math.min(2, b.I), color: "#ffd23f" }); });
@@ -991,12 +992,18 @@ function mkSim(host, api) {
   /* ----- STATION 4: FIX THE BLACKOUT ----- */
   const storyEl = $(`<p class="lr-story"></p>`), dotsF = $(`<div class="lr-dots"></div>`), actF = $(`<div class="lr-row"></div>`);
   sf.right.insertBefore(storyEl, sf.right.children[1]); sf.right.insertBefore(dotsF, storyEl);
+  const howEl = $(`<div class="lr-how"><b>${L("How to fix it - 4 steps","Cómo arreglarlo - 4 pasos")}</b><ol>
+    <li>${L("Read the problem above, then find that branch on the diagram. Each branch is one vertical line with TWO places: the TOP place holds a switch, the BOTTOM place holds the part (bulb, motor, buzzer or speaker).","Lee el problema de arriba y busca esa rama en el diagrama. Cada rama es una línea vertical con DOS sitios: el de ARRIBA es para un interruptor y el de ABAJO para la pieza (bombilla, motor, timbre o altavoz).")}</li>
+    <li>${L("Pick a tool in the Parts Tray below (the chosen one glows). Wire = a plain cable. Take out = removes a part.","Elige una herramienta en la bandeja de piezas (la elegida brilla). Wire = cable normal. Take out = quita una pieza.")}</li>
+    <li>${L("Tap the faulty place on the diagram to swap it. Tapping a switch with the Switch tool opens or closes it.","Toca el sitio defectuoso del diagrama para cambiarlo. Tocar un interruptor con la herramienta Switch lo abre o lo cierra.")}</li>
+    <li>${L("When the house works you will see a green FIXED! message and the Next blackout button switches on. Made a mess? Press Reset this circuit. Stuck? Press Hint (after 2 hints you may skip).","Cuando la casa funcione verás un mensaje verde ¡ARREGLADO! y se activará el botón Siguiente apagón. ¿Te has liado? Pulsa Reiniciar este circuito. ¿Atascado? Pulsa Pista (tras 2 pistas puedes saltar).")}</li></ol></div>`);
+  sf.right.insertBefore(howEl, storyEl.nextSibling);
   const hintBtn = $(`<button class="ar-go ghost">${L("Hint from the electrician","Pista del electricista")}</button>`), resetBtn = $(`<button class="ar-go ghost">${L("Reset this circuit","Reiniciar este circuito")}</button>`), nextBtn = $(`<button class="ar-go" disabled>${L("Next blackout →","Siguiente apagón →")}</button>`);
   actF.append(hintBtn, resetBtn, nextBtn); sf.right.append(actF);
   function drawFix() { storyEl.textContent = `${L("Blackout","Apagón")} ${st.fixIdx + 1}/4: ${FIXES[st.fixIdx].story()}`; dotsF.innerHTML = FIXES.map((_, i) => `<i class="${st.fixDone[i] ? "on" : i === st.fixIdx ? "cur" : ""}"></i>`).join("");
-    nextBtn.disabled = !st.fixDone[st.fixIdx] || st.fixIdx >= FIXES.length - 1; }
+    st.hints ??= {}; nextBtn.disabled = !(st.fixDone[st.fixIdx] || (st.hints[st.fixIdx] || 0) >= 2) || st.fixIdx >= FIXES.length - 1; }
   function checkFix(c) { const f = FIXES[st.fixIdx]; if (f.goal(c) && !st.fixDone[st.fixIdx]) { st.fixDone[st.fixIdx] = true; gain(15); say(L("Fixed! You found the fault and the house is working again.", "¡Arreglado! Encontraste la avería y la casa vuelve a funcionar."), "good"); drawFix(); api.save(); if (st.fixDone.every(Boolean)) mark("fixed", 25); } }
-  hintBtn.addEventListener("click", () => { say(FIXES[st.fixIdx].hint(), ""); sfx.play("pickup"); });
+  hintBtn.addEventListener("click", () => { st.hints ??= {}; st.hints[st.fixIdx] = (st.hints[st.fixIdx] || 0) + 1; say(FIXES[st.fixIdx].hint() + (st.hints[st.fixIdx] >= 2 && !st.fixDone[st.fixIdx] ? L(" You can now skip to the next blackout if you like."," Ahora puedes saltar al siguiente apagón si quieres.") : ""), ""); sfx.play("pickup"); drawFix(); api.save(); });
   resetBtn.addEventListener("click", () => { st.fixBoard = FIXES[st.fixIdx].board(); st.fixDone[st.fixIdx] = false; sfx.play("pickup"); drawFix(); sf.update(); api.save(); });
   nextBtn.addEventListener("click", () => { if (st.fixIdx < FIXES.length - 1) { st.fixIdx++; st.fixBoard = FIXES[st.fixIdx].board(); drawFix(); sf.update(); setCam(FIXES[st.fixIdx].target); api.save(); } });
   drawFix();
