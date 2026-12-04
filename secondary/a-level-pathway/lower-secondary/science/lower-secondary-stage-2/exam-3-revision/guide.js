@@ -324,6 +324,40 @@ function makeEgg(THREE, r = 1) {
     Object.keys(H).forEach(k => { ctx.strokeStyle = H[k][0]; ctx.lineWidth = 3; ctx.beginPath(); for (let d = 1; d <= 28; d += 0.25) { const v = H[k][1](d, pregnant()), x = X0 + (d - 1) / 27 * (X1 - X0), y = Y0 - clamp(v, 0, 1.05) * (Y0 - Y1 - 10); d === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); });
     const mx = X0 + (day - 1) / 27 * (X1 - X0); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, Y1 - 6); ctx.lineTo(mx, Y0); ctx.stroke();
   });
+
+  /* ---- hyper-real 3D: ovary, fallopian tube, uterus lining, travelling egg, embryo (the canvas below keeps the hormone chart) ---- */
+  (function () {
+    const host = $("#cycStage"); if (!host) return;
+    const S = make3D(host, { cam: [0, 0.9, 6.4], target: [0, 0.2, 0], auto: 0.1, real: true, hint: "Drag sideways to turn it" });
+    if (!S) { host.remove(); cv.classList.remove("fcanvas--crop"); cv.style.cssText = ""; return; }
+    const THREE = S.THREE; const sc = S.scene;
+    const bench = new THREE.Mesh(new THREE.CircleGeometry(5, 48), new THREE.MeshStandardMaterial({ color: 0x14202b, roughness: 0.8 })); bench.rotation.x = -Math.PI / 2; bench.position.y = -1.7; bench.receiveShadow = true; sc.add(bench);
+    const pm = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 }, o));
+    const ov = new THREE.Mesh(new THREE.SphereGeometry(0.62, 40, 28), pm(0xe57f9b)); ov.position.set(-2.0, 0.6, 0); ov.scale.set(1.2, 0.9, 0.9); ov.castShadow = true; sc.add(ov);
+    const fol = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), pm(0xfff2d6, { transparent: true, opacity: 0.85 })); fol.position.set(-1.75, 0.8, 0.4); sc.add(fol);
+    const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), pm(0xf3d36b)); yolk.position.copy(fol.position); sc.add(yolk);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-1.5, 0.95, 0.1), new THREE.Vector3(-0.8, 1.6, 0.2), new THREE.Vector3(0.3, 1.5, 0), new THREE.Vector3(1.1, 0.9, 0)]);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.1, 12, false), pm(0xe0889d)); tube.castShadow = true; sc.add(tube);
+    const wall = new THREE.Mesh(new THREE.SphereGeometry(1.15, 40, 30), pm(0x7a2f46, { transparent: true, opacity: 0.4, side: THREE.DoubleSide })); wall.position.set(1.9, 0, 0); wall.scale.set(1, 1.25, 0.85); wall.castShadow = true; sc.add(wall);
+    const lin = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 26), pm(0xe8648a, { roughness: 0.7 })); lin.position.copy(wall.position); sc.add(lin);
+    const egg = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 18), pm(0xf3d36b, { emissive: 0x6a4a00, emissiveIntensity: 0.5 })); sc.add(egg);
+    const emb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 18), pm(0xc58cf0, { emissive: 0x3a1060, emissiveIntensity: 0.6 })); sc.add(emb);
+    const blood = new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 60 }, () => new THREE.Vector3(1.9 + rnd(-0.3, 0.3), rnd(-1.6, -0.4), rnd(-0.3, 0.3)))), new THREE.PointsMaterial({ size: 0.09, color: 0xc81e3c, map: glowTexture(THREE, "255,60,80"), transparent: true, depthWrite: false })); sc.add(blood);
+    const lbl = (t, x, y, z) => { const s = labelSprite(THREE, T(t)); s.position.set(x, y, z); s.scale.set(1.3, 0.33, 1); sc.add(s); return s; };
+    lbl("Ovary", -2.0, -0.35, 0.6); lbl("Uterus", 1.9, -1.55, 0.6);
+    let t0 = 0;
+    S.scene.userData.tick = null;
+    const orig = S.renderer.render.bind(S.renderer);
+    S.renderer.render = (a, b) => {
+      t0 = performance.now() / 1000;
+      const L = clamp(lining(day), 0.05, 1); lin.scale.set(0.25 + 0.7 * L, (0.25 + 0.7 * L) * 1.25, (0.25 + 0.7 * L) * 0.8);
+      const f = day < 14 ? 0.12 + Math.max(0, day - 5) * 0.012 : 0.1; fol.scale.setScalar(f / 0.2 * (day < 14 ? 1 : 0.5)); fol.visible = day <= 14; yolk.visible = day < 14;
+      if (day >= 14) { const u = clamp((day - 14) / 5, 0, 1); egg.visible = true; egg.position.copy(curve.getPoint(u)); egg.position.y += Math.sin(t0 * 3) * 0.02; } else egg.visible = false;
+      emb.visible = pregnant() && day > 18; emb.position.set(1.9 - 0.2, 0.2 + Math.sin(t0 * 2) * 0.02, 0.5);
+      blood.visible = day <= 5; if (blood.visible) { const p = blood.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - 0.012; if (y < -1.7) y = -0.4; p.setY(i, y); } p.needsUpdate = true; }
+      orig(a, b);
+    };
+  })();
 })();
 
 /* ================================================================ LAB 4: pH LAB */
@@ -365,6 +399,42 @@ function makeEgg(THREE, r = 1) {
     // hazard
     if (cur[2]) { ctx.save(); ctx.translate(100, 190); ctx.rotate(Math.PI / 4); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#d32f2f"; ctx.lineWidth = 8; ctx.fillRect(-36, -36, 72, 72); ctx.strokeRect(-36, -36, 72, 72); ctx.restore(); ctx.fillStyle = "#111"; if (cur[2] === "excl") { ctx.fillRect(96, 168, 8, 24); ctx.beginPath(); ctx.arc(100, 202, 5, 0, 6.28); ctx.fill(); } else { ctx.save(); ctx.translate(100, 188); ctx.rotate(0.7); ctx.fillRect(-16, -22, 9, 24); ctx.fillRect(2, -22, 9, 24); ctx.restore(); ctx.beginPath(); ctx.arc(88, 200, 3, 0, 6.28); ctx.arc(112, 205, 3, 0, 6.28); ctx.arc(100, 208, 3, 0, 6.28); ctx.fill(); ctx.fillRect(78, 214, 44, 4); } ctx.font = "12px sans-serif"; ctx.fillStyle = "#ffd0d0"; ctx.fillText(T(cur[2] === "excl" ? "Irritant" : "Corrosive"), 70, 250); }
   });
+  /* ---- hyper-real 3D: glass test tube, dropper, falling drops, litmus strip and hazard label ---- */
+  (function () {
+    const host = $("#phStage"); if (!host) return;
+    const S = make3D(host, { cam: [0, 1.2, 6.2], target: [0, 0.3, 0], auto: 0, real: true, hint: "Drag sideways to turn it" });
+    if (!S) { host.remove(); cv.classList.remove("fcanvas--crop"); cv.style.cssText = ""; return; }
+    const THREE = S.THREE; const sc = S.scene;
+    const bench = new THREE.Mesh(new THREE.CircleGeometry(5, 48), new THREE.MeshStandardMaterial({ color: 0x1b2b33, roughness: 0.6, metalness: 0.2 })); bench.rotation.x = -Math.PI / 2; bench.position.y = -1.6; bench.receiveShadow = true; sc.add(bench);
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.28, roughness: 0.05, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+    const R = 0.55, H = 2.4;
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true), glass); body.position.y = 0; sc.add(body);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glass); cap.position.y = -H / 2; sc.add(cap);
+    const liqMat = new THREE.MeshPhysicalMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.88, roughness: 0.1, clearcoat: 0.8 });
+    const liq = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.93, R * 0.93, 1.5, 40), liqMat); liq.position.y = -0.4; sc.add(liq);
+    const liqB = new THREE.Mesh(new THREE.SphereGeometry(R * 0.93, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), liqMat); liqB.position.y = -H / 2 + 0.03 - 0.0; liqB.position.y = -1.15; sc.add(liqB);
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 1.2), new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.7 })); rack.position.y = -1.62; rack.receiveShadow = true; sc.add(rack);
+    const dBody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.05, 1.1, 20), new THREE.MeshPhysicalMaterial({ color: 0xe8f4ee, transparent: true, opacity: 0.7, clearcoat: 1 })); dBody.position.set(0, 3.0, 0); sc.add(dBody);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshStandardMaterial({ color: 0xc43a52, roughness: 0.5 })); bulb.position.set(0, 3.7, 0); bulb.scale.y = 1.3; sc.add(bulb);
+    const drops = []; const dmat = () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1 });
+    $("#phDrop").addEventListener("click", () => { for (let i = 0; i < 5; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), dmat()); d.material.color.set(IND[$("#phInd").value](cur[1])); d.position.set(rnd(-0.03, 0.03), 2.4 + i * 0.35, rnd(-0.03, 0.03)); sc.add(d); drops.push(d); } bulb.scale.y = 0.9; setTimeout(() => bulb.scale.y = 1.3, 250); });
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 0.02), new THREE.MeshStandardMaterial({ color: 0xf4efe0, roughness: 0.9 })); strip.position.set(1.8, 0, 0); sc.add(strip);
+    const stripLbl = labelSprite(THREE, T("litmus paper")); stripLbl.position.set(1.8, -1.0, 0.1); stripLbl.scale.set(1.3, 0.33, 1); sc.add(stripLbl);
+    const hz = document.createElement("canvas"); hz.width = hz.height = 128; const hx = hz.getContext("2d");
+    const hazTex = new THREE.CanvasTexture(hz); const haz = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: hazTex, transparent: true })); haz.position.set(-1.9, 0.5, 0); sc.add(haz);
+    let lastHz = null;
+    const drawHz = k => { hx.clearRect(0, 0, 128, 128); if (!k) return; hx.save(); hx.translate(64, 64); hx.rotate(Math.PI / 4); hx.fillStyle = "#fff"; hx.strokeStyle = "#d32f2f"; hx.lineWidth = 12; hx.fillRect(-40, -40, 80, 80); hx.strokeRect(-40, -40, 80, 80); hx.restore(); hx.fillStyle = "#111"; if (k === "excl") { hx.fillRect(60, 36, 9, 34); hx.beginPath(); hx.arc(64, 84, 6, 0, 6.28); hx.fill(); } else { hx.beginPath(); hx.moveTo(48, 40); hx.lineTo(60, 40); hx.lineTo(54, 62); hx.fill(); hx.beginPath(); hx.moveTo(72, 40); hx.lineTo(84, 40); hx.lineTo(78, 62); hx.fill(); hx.fillRect(40, 78, 48, 8); } hazTex.needsUpdate = true; };
+    const orig = S.renderer.render.bind(S.renderer);
+    S.renderer.render = (a, b) => {
+      const t = performance.now() / 1000;
+      liqMat.color.setRGB(lc[0] / 255, lc[1] / 255, lc[2] / 255); liqMat.color.convertSRGBToLinear();
+      for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.position.y -= 0.06; if (d.position.y < 0.35) { sc.remove(d); drops.splice(i, 1); } }
+      const showStrip = shown && $("#phInd").value === "lit"; strip.visible = stripLbl.visible = showStrip; if (showStrip) { strip.material.color.setRGB(lc[0] / 255, lc[1] / 255, lc[2] / 255).convertSRGBToLinear(); strip.position.y = Math.sin(t * 1.5) * 0.03; }
+      const k = cur[2] || ""; if (k !== lastHz) { lastHz = k; drawHz(k); } haz.visible = !!k;
+      orig(a, b);
+    };
+  })();
+
 })();
 
 /* ================================================================ PRACTICE EXAM */
