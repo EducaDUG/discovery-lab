@@ -111,7 +111,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .lr-ideas button{border-radius:12px;border:1px solid #5a4125;background:#2a1d10;color:#bba37a;padding:8px 9px;font:inherit;text-align:left;cursor:pointer;min-height:84px;touch-action:manipulation;display:flex;flex-direction:column;gap:3px;}
 .lr-ideas button b{font-size:.82rem;color:#e9c993;} .lr-ideas button span{font-size:.72rem;font-weight:700;line-height:1.25;}
 .lr-ideas button.got{border-color:var(--ok);color:#f5ecdc;} .lr-ideas button.got b{color:var(--ok);}
-.lr-slot{height:15%;}
+.lr-slot{height:15%;width:12.5%;}
 </style>
 </head>
 <body>
@@ -161,7 +161,7 @@ const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim()
    CIRCUIT SYMBOLS (drawn SVG, used on the board, in the cards and as quiz options)
    Local coords: leads run from x=-28 to x=28; current flows left -> right.
    ===================================================================== */
-const COL = { wire:"#cfe0ff", cell:"#ffd23f", battery:"#ffd23f", switch:"#35d0ff", bulb:"#ffb347", buzzer:"#ff7ab6", motor:"#8dffa7" };
+const COL = { wire:"#cfe0ff", cell:"#ffd23f", battery:"#ffd23f", switch:"#35d0ff", bulb:"#ffb347", buzzer:"#ff7ab6", motor:"#8dffa7", speaker:"#c9a6ff" };
 function symInner(t, o = {}) {
   const c = COL[t], sw = 3, rot = o.rot || 0, closed = o.closed, lit = o.lit || 0;
   const ln = (x1, y1, x2, y2, w = sw, col = c) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -174,6 +174,7 @@ function symInner(t, o = {}) {
     case "bulb": return ln(-28, 0, -13, 0) + ln(13, 0, 28, 0) + `<circle cx="0" cy="0" r="13" fill="${lit ? `rgba(255,214,102,${.25 + lit * .75})` : "none"}" stroke="${c}" stroke-width="${sw}"/>` + ln(-9.2, -9.2, 9.2, 9.2, 2.6) + ln(-9.2, 9.2, 9.2, -9.2, 2.6);
     case "buzzer": return ln(-28, 0, -10, 0) + ln(13, 0, 28, 0) + `<path d="M-10,-13 H0 A13 13 0 0 1 0 13 H-10 Z" fill="${lit ? "rgba(255,122,182,.45)" : "none"}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     case "motor": return ln(-28, 0, -13, 0) + ln(13, 0, 28, 0) + `<circle cx="0" cy="0" r="13" fill="${lit ? "rgba(141,255,167,.35)" : "none"}" stroke="${c}" stroke-width="${sw}"/>` + upright(0, 0, "M", 15);
+    case "speaker": return ln(-28, 0, -10, 0) + ln(13, 0, 28, 0) + `<path d="M-10,-7 H0 L13,-15 V15 L0,7 H-10 Z" fill="${lit ? "rgba(201,166,255,.4)" : "none"}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   }
   return "";
 }
@@ -186,10 +187,11 @@ const ITEMS = [
   { id:"bulb",    n:() => L("Bulb","Bombilla"), fn:() => L("Lights up when current flows","Se ilumina cuando pasa corriente"), desc:L("a circle with a cross inside","un círculo con una cruz dentro"), focus:"bulb" },
   { id:"buzzer",  n:() => L("Buzzer","Timbre"), fn:() => L("Makes sound when current flows","Suena cuando pasa corriente"), desc:L("a D-shape: half circle with a flat side","una forma de D: medio círculo con un lado plano"), focus:"buzzer" },
   { id:"motor",   n:() => L("Motor","Motor"), fn:() => L("Spins when current flows","Gira cuando pasa corriente"), desc:L("a circle with the letter M","un círculo con la letra M"), focus:"motor" },
+  { id:"speaker", n:() => L("Loudspeaker","Altavoz"), fn:() => L("Makes sound (music or speech) when current flows","Suena (música o voz) cuando pasa corriente"), desc:L("a small box with a cone opening to one side","una caja pequeña con un cono abierto a un lado"), focus:"speaker" },
 ];
 const TRAY = [
   { t:"wire", n:() => L("Wire","Cable") }, { t:"cell", n:() => L("Cell","Pila") }, { t:"switch", n:() => L("Switch","Interruptor") },
-  { t:"bulb", n:() => L("Bulb","Bombilla") }, { t:"buzzer", n:() => L("Buzzer","Timbre") }, { t:"motor", n:() => L("Motor","Motor") },
+  { t:"bulb", n:() => L("Bulb","Bombilla") }, { t:"buzzer", n:() => L("Buzzer","Timbre") }, { t:"motor", n:() => L("Motor","Motor") }, { t:"speaker", n:() => L("Speaker","Altavoz") },
   { t:"erase", n:() => L("Take out","Quitar") },
 ];
 const RANKS = [[0, L("Apprentice","Aprendiz")], [50, L("Handyman","Manitas")], [110, L("Electrician","Electricista")], [180, L("Master Electrician","Maestro electricista")]];
@@ -199,12 +201,12 @@ const RANKS = [[0, L("Apprentice","Aprendiz")], [50, L("Handyman","Manitas")], [
    (cell, cell, main switch) and four parallel branches, each with a switch slot and a part slot.
    Slots 0-2 = trunk (bottom to top, current flows UP), slots 3+2i / 4+2i = branch i (current flows DOWN).
    ===================================================================== */
-const LOAD = ["bulb", "buzzer", "motor"];
-const SITE = ["bulb", "bulb", "motor", "buzzer"];
-const BX = [150, 220, 290, 360];
-const SITE_N = () => [L("Living room lights","Luces del salón"), L("Kitchen lights","Luces de la cocina"), L("Extractor fan","Extractor de la cocina"), L("Doorbell","Timbre de la puerta")];
-const SITE_SHORT = () => [L("Lounge","Salón"), L("Kitchen","Cocina"), L("Fan","Extractor"), L("Bell","Timbre")];
-const SITE_NEEDS = () => [L("a bulb","una bombilla"), L("a bulb","una bombilla"), L("a motor","un motor"), L("a buzzer","un timbre")];
+const LOAD = ["bulb", "buzzer", "motor", "speaker"];
+const SITE = ["bulb", "bulb", "motor", "buzzer", "speaker", "motor"];
+const BX = [125, 180, 235, 290, 345, 400];
+const SITE_N = () => [L("Living room lights","Luces del salón"), L("Kitchen lights","Luces de la cocina"), L("Extractor fan","Extractor de la cocina"), L("Doorbell","Timbre de la puerta"), L("Kitchen radio","Radio de la cocina"), L("Record player","Tocadiscos del salón")];
+const SITE_SHORT = () => [L("Lounge","Salón"), L("Kitchen","Cocina"), L("Fan","Extr."), L("Bell","Timbre"), L("Radio","Radio"), L("Vinyl","Vinilo")];
+const SITE_NEEDS = () => [L("a bulb","una bombilla"), L("a bulb","una bombilla"), L("a motor","un motor"), L("a buzzer","un timbre"), L("a loudspeaker","un altavoz"), L("a motor","un motor")];
 const SLOTS = [[60,175,270],[60,130,270],[60,85,270], ...BX.flatMap(x => [[x,95,90],[x,160,90]])];
 const SLOT_NAMES = () => [L("trunk: battery place 1","tronco: sitio de pila 1"), L("trunk: battery place 2","tronco: sitio de pila 2"), L("trunk: main switch place","tronco: sitio del interruptor general"),
   ...SITE_N().flatMap(n => [L(`${n}: switch place`,`${n}: sitio del interruptor`), L(`${n}: part place`,`${n}: sitio de la pieza`)])];
@@ -212,7 +214,7 @@ function calc(b) {
   const tr = [b[0], b[1], b[2]];
   const tgaps = tr.filter(x => !x).length, tOpen = tr.filter(x => x && x.t === "switch" && !x.closed).length;
   const cells = tr.filter(x => x && x.t === "cell").length, tLoads = tr.filter(x => x && LOAD.includes(x.t)).length;
-  const br = [0, 1, 2, 3].map(i => { const s = [b[3 + 2 * i], b[4 + 2 * i]], sw = s.find(x => x && x.t === "switch");
+  const br = BX.map((_, i) => { const s = [b[3 + 2 * i], b[4 + 2 * i]], sw = s.find(x => x && x.t === "switch");
     const gap = s.filter(x => !x).length, open = s.filter(x => x && x.t === "switch" && !x.closed).length, loads = s.filter(x => x && LOAD.includes(x.t));
     return { i, gap, open, complete: !gap && !open, loads: loads.length, has: loads.some(x => x.t === SITE[i]), filled: s.filter(Boolean).length,
       I: 0, level: 0, live: false, dev: false, wrong: false, sw: sw ? (sw.closed ? "closed" : "open") : "none" }; });
@@ -239,21 +241,22 @@ const statusText = c => ({
   run: "",
 }[c.state]);
 const runText = c => { const n = noteText(c);
-  return L(`The current splits at the junction: ${c.liveCount} of 4 branches are live. Branch currents add up: ${A1(c.amps)} A leaves the battery.${n ? " " + n + "." : ""}`,
-    `La corriente se divide en el nudo: ${c.liveCount} de 4 ramas funcionan. Las corrientes de las ramas se suman: salen ${A1(c.amps)} A de la batería.${n ? " " + n + "." : ""}`); };
-const W = () => ({ t:"wire" }), CE = () => ({ t:"cell" }), SW = (closed) => ({ t:"switch", closed }), BU = () => ({ t:"bulb" }), MO = () => ({ t:"motor" }), BZ = () => ({ t:"buzzer" });
-const GOOD = () => [CE(), CE(), SW(true), SW(true), BU(), W(), BU(), SW(true), MO(), SW(true), BZ()];
+  return L(`The current splits at the junction: ${c.liveCount} of ${c.br.length} branches are live. Branch currents add up: ${A1(c.amps)} A leaves the battery.${n ? " " + n + "." : ""}`,
+    `La corriente se divide en el nudo: ${c.liveCount} de ${c.br.length} ramas funcionan. Las corrientes de las ramas se suman: salen ${A1(c.amps)} A de la batería.${n ? " " + n + "." : ""}`); };
+const W = () => ({ t:"wire" }), CE = () => ({ t:"cell" }), SW = (closed) => ({ t:"switch", closed }), BU = () => ({ t:"bulb" }), MO = () => ({ t:"motor" }), BZ = () => ({ t:"buzzer" }), SPK = () => ({ t:"speaker" });
+const GOOD = () => [CE(), CE(), SW(true), SW(true), BU(), W(), BU(), SW(true), MO(), SW(true), BZ(), SW(true), SPK(), SW(true), MO()];
+const FB = () => { const b = GOOD(); for (let i = 11; i < 15; i++) b[i] = null; return b; }; /* repair puzzles use the first four branches only */
 const FIXES = [
-  { board: () => { const b = GOOD(); b[6] = null; return b; }, goal: c => c.run && c.br[1].dev, target: "kitchen",
+  { board: () => { const b = FB(); b[6] = null; return b; }, goal: c => c.run && c.br[1].dev, target: "kitchen",
     story: () => L("The kitchen lights are out, but the chandelier, fan and doorbell all work. Why only the kitchen?", "Las luces de la cocina están apagadas, pero la lámpara, el extractor y el timbre funcionan. ¿Por qué solo la cocina?"),
     hint: () => L("Only that branch is affected, so look for a break inside the Kitchen branch.", "Solo afecta a esa rama, así que busca un corte dentro de la rama de la Cocina.") },
-  { board: () => { const b = GOOD(); b[2] = SW(false); return b; }, goal: c => c.run && c.br[0].dev && c.br[1].dev, target: "house",
+  { board: () => { const b = FB(); b[2] = SW(false); return b; }, goal: c => c.run && c.br[0].dev && c.br[1].dev, target: "house",
     story: () => L("Everything in the whole house is dark, even though every branch looks fine. What do ALL the branches share?", "Toda la casa está a oscuras, aunque cada rama parece bien. ¿Qué comparten TODAS las ramas?"),
     hint: () => L("Look at the shared trunk on the left: a switch there controls every branch.", "Mira el tronco compartido de la izquierda: un interruptor de ahí controla todas las ramas.") },
-  { board: () => { const b = GOOD(); b[10] = W(); return b; }, goal: c => c.run && c.br[3].dev, target: "living",
+  { board: () => { const b = FB(); b[10] = W(); return b; }, goal: c => c.run && c.br[3].dev, target: "living",
     story: () => L("Everything went dark the moment the doorbell branch was joined, and the cells feel hot. Something is wrong with that branch.", "Todo se apagó en cuanto se conectó la rama del timbre, y las pilas están calientes. Algo falla en esa rama."),
     hint: () => L("A branch with only wire gives the current an easy path. Swap one wire for the part the doorbell needs.", "Una rama solo con cable da a la corriente un camino fácil. Cambia un cable por la pieza que necesita el timbre.") },
-  { board: () => { const b = GOOD(); b[8] = BU(); return b; }, goal: c => c.run && c.br[2].dev, target: "kitchen",
+  { board: () => { const b = FB(); b[8] = BU(); return b; }, goal: c => c.run && c.br[2].dev, target: "kitchen",
     story: () => L("The kitchen extractor fan will not turn, but its branch is complete and live. What is wrong with the part?", "El extractor de la cocina no gira, pero su rama está completa y funciona. ¿Qué pasa con la pieza?"),
     hint: () => L("A fan needs a motor. Which symbol is a circle with an M?", "Un extractor necesita un motor. ¿Qué símbolo es un círculo con una M?") },
 ];
@@ -301,7 +304,7 @@ function miniSVG(sp) {
     xs.forEach(x => { h += `<circle cx="${x}" cy="24" r="3.8" fill="#fff"/><circle cx="${x}" cy="106" r="3.8" fill="#fff"/>`; }); }
   return `<svg viewBox="0 0 220 130" role="img" aria-label="${k === "s" ? L("a circuit with bulbs in one loop","un circuito con bombillas en un solo lazo") : L("a circuit with bulbs on separate branches","un circuito con bombillas en ramas separadas")}">${h}</svg>`;
 }
-const MISSIONS = [["spot", L("Spot","Detective")], ["rooms", L("Rooms","Habitaciones")], ["bell", L("Bell","Timbre")], ["fan", L("Fan","Extractor")], ["indep", L("Independent","Independientes")], ["compare", L("Compare","Comparar")], ["fixed", L("Repairs","Reparaciones")]];
+const MISSIONS = [["spot", L("Spot","Detective")], ["rooms", L("Rooms","Habitaciones")], ["bell", L("Bell","Timbre")], ["fan", L("Fan","Extractor")], ["indep", L("Independent","Independientes")], ["compare", L("Compare","Comparar")], ["music", L("Music","Música")], ["fixed", L("Repairs","Reparaciones")]];
 
 /* =====================================================================
    3D SCENE: a procedurally built, hyper-real old-fashioned living room at night.
@@ -518,9 +521,30 @@ async function initScene(view, rt) {
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); gl.scale.set(.9, .9, 1); gl.position.set(0, -1.07, 0); g.add(gl);
     const light = new THREE.PointLight(0xffc77a, 0, 8, 1.6); light.position.set(px, 2.25, 1.3); scene.add(light); return { bulb, gl, sh, light, g }; });
   /* consumer unit with four little branch switches (they move with the board) */
-  const cu = grp(1.55, 1.75, -3.93); add(B(.66, .95, .08), M({ color: C(0x3a3a3c), roughness: .5, metalness: .3 }), 0, 0, 0, cu); add(B(.58, .87, .02), M({ color: C(0x232325), roughness: .6 }), 0, 0, .05, cu);
-  const brLev = [0, 1, 2, 3].map(i => { const p = grp(0, .3 - i * .2, .07, 0, cu); add(B(.4, .05, .02), M({ color: C(0x111111) }), 0, 0, 0, p); const lv = grp(-.15, 0, .02, 0, p); add(B(.17, .018, .018), mat.brass, .085, 0, 0, lv); add(CY(.02, .02, .03, 8), M({ color: [0xffd23f, 0x35d0ff, 0x8dffa7, 0xff7ab6][i], emissive: new THREE.Color([0xffd23f, 0x35d0ff, 0x8dffa7, 0xff7ab6][i]), emissiveIntensity: .35 }), .18, 0, .02, lv); return lv; });
+  const cu = grp(1.55, 1.75, -3.93); add(B(.66, 1.35, .08), M({ color: C(0x3a3a3c), roughness: .5, metalness: .3 }), 0, 0, 0, cu); add(B(.58, 1.27, .02), M({ color: C(0x232325), roughness: .6 }), 0, 0, .05, cu);
+  const brLev = [0, 1, 2, 3, 4, 5].map(i => { const p = grp(0, .5 - i * .2, .07, 0, cu); add(B(.4, .05, .02), M({ color: C(0x111111) }), 0, 0, 0, p); const lv = grp(-.15, 0, .02, 0, p); add(B(.17, .018, .018), mat.brass, .085, 0, 0, lv); add(CY(.02, .02, .03, 8), M({ color: [0xffd23f, 0x35d0ff, 0x8dffa7, 0xff7ab6, 0xc9a6ff, 0xffa24a][i], emissive: new THREE.Color([0xffd23f, 0x35d0ff, 0x8dffa7, 0xff7ab6, 0xc9a6ff, 0xffa24a][i]), emissiveIntensity: .35 }), .18, 0, .02, lv); return lv; });
   cu.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  /* ---------- old valve RADIO on the kitchen worktop ---------- */
+  const rdo = grp(KX - .1, .92, -3.62, 0), walnut = M({ map: woodTex([96, 58, 30], 1, 1, 3), roughness: .45 });
+  add(B(.5, .3, .2), walnut, 0, .15, 0, rdo); add(B(.46, .02, .18), walnut, 0, .31, 0, rdo); [-.2, .2].forEach(x => add(CY(.02, .025, .03, 8), mat.dark, x, -.005, 0, rdo));
+  add(new THREE.PlaneGeometry(.24, .22), M({ map: ctex(128, 128, (g, w, h) => { g.fillStyle = "#6b4a22"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(20,10,4,.7)"; g.lineWidth = 2; for (let x = 0; x < w; x += 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.strokeStyle = "rgba(255,210,140,.18)"; for (let y = 0; y < h; y += 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } noise(g, w, h, 600, .15); }), roughness: .9 }), -.1, .15, .102, rdo);
+  const dialMat = M({ color: C(0x3a2a12), roughness: .25, emissive: new THREE.Color(0xffb04a), emissiveIntensity: 0 });
+  add(CY(.085, .085, .012, 28), dialMat, .14, .19, .104, rdo).rotation.x = Math.PI / 2; add(new THREE.TorusGeometry(.088, .008, 8, 28), mat.brass, .14, .19, .108, rdo);
+  const needle = add(B(.003, .075, .002), new THREE.MeshBasicMaterial({ color: 0xff3a2a }), .14, .19, .112, rdo);
+  [[.1, .05], [.18, .05]].forEach(([x, y]) => add(CY(.022, .022, .025, 14), mat.brass, x, y, .108, rdo).rotation.x = Math.PI / 2);
+  const radioLight = new THREE.PointLight(0xffa850, 0, 2.5, 1.8); radioLight.position.set(KX - .1 + .14, 1.15, -3.45); scene.add(radioLight);
+  const radioWaves = [0, 1, 2].map(i => { const r = new THREE.Mesh(new THREE.TorusGeometry(.18, .004, 6, 30), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0 })); r.position.set(-.1, .15, .12); rdo.add(r); r.userData.i = i; return r; });
+  rdo.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) o.castShadow = true; });
+  /* ---------- RECORD PLAYER console in the living room ---------- */
+  const vp = grp(-4.69, 0, 2.7, Math.PI / 2), wal = M({ map: woodTex([84, 50, 26], 1, 1, 4), roughness: .45 }), clothM = M({ color: C(0x7b6a3f), roughness: 1 });
+  add(B(1.2, .3, .52), wal, 0, .57, 0, vp); add(B(1.24, .03, .56), wal, 0, .735, 0, vp); [[-.52, -.2], [.52, -.2], [-.52, .2], [.52, .2]].forEach(([x, z]) => add(CY(.03, .018, .42, 8), wal, x, .21, z, vp));
+  [-.38, .38].forEach(x => add(B(.4, .2, .012), clothM, x, .57, .265, vp)); [-.08, .08].forEach(x => add(CY(.02, .02, .02, 12), mat.brass, x, .6, .27, vp).rotation.x = Math.PI / 2);
+  add(B(.8, .03, .46), M({ color: C(0x1a1410), roughness: .4 }), 0, .765, 0, vp);
+  const grooveTex = ctex(256, 256, (g, w, h) => { g.fillStyle = "#08080a"; g.fillRect(0, 0, w, h); for (let r = 40; r < 126; r += 1.6) { g.strokeStyle = `rgba(${40 + rnd() * 60},${40 + rnd() * 60},${44 + rnd() * 60},${.25 + rnd() * .3})`; g.lineWidth = .7; g.beginPath(); g.arc(128, 128, r, 0, 6.3); g.stroke(); }
+    g.fillStyle = "#b3322b"; g.beginPath(); g.arc(128, 128, 38, 0, 6.3); g.fill(); g.fillStyle = "#e9d8a8"; g.beginPath(); g.arc(128, 128, 30, 0, 6.3); g.fill(); g.fillStyle = "#2a1a10"; g.font = "bold 14px serif"; g.textAlign = "center"; g.fillText("CLASSICS", 128, 126); g.font = "10px serif"; g.fillText("33 1/3", 128, 142); g.fillStyle = "#08080a"; g.beginPath(); g.arc(128, 128, 4, 0, 6.3); g.fill(); }, 1, 1);
+  const discG = grp(-.18, .785, 0, 0, vp); add(CY(.2, .2, .02, 40), M({ color: C(0x9a9aa2), metalness: .85, roughness: .3 }), 0, 0, 0, discG); add(CY(.19, .19, .006, 48), M({ map: grooveTex, roughness: .3, metalness: .2 }), 0, .014, 0, discG);
+  const armG = grp(.25, .82, -.13, 0, vp); add(CY(.03, .03, .05, 16), mat.brass, 0, -.01, 0, armG); add(CY(.006, .006, .38, 6), mat.brass, -.19, .0, 0, armG).rotation.z = Math.PI / 2; add(B(.05, .01, .022), mat.black, -.385, -.004, 0, armG); add(CY(.014, .014, .05, 10), mat.dark, .06, 0, 0, armG).rotation.z = Math.PI / 2;
+  armG.rotation.y = .95; vp.traverse(o => { if (o.isMesh) o.castShadow = true; });
   /* electric bell on the wall */
   const bell = grp(3.05, 2.1, -3.93); add(CY(.2, .2, .03, 24), mat.dark, 0, 0, 0, bell).rotation.x = Math.PI / 2;
   const dome = add(new THREE.SphereGeometry(.15, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat.brass, 0, 0, .05, bell); dome.rotation.x = Math.PI / 2;
@@ -542,7 +566,10 @@ async function initScene(view, rt) {
     [tube([[3.0, .98, -3.7], [3.05, 1.0, -3.95], [3.05, 3.36, -3.95], [TX + .2, 3.38, -2.5], [TX, 3.38, TZ], [TX, 2.95, TZ]]), tube([[3.0, .98, -3.62], [2.5, .96, -3.5], [2.15, 1.0, -3.55]])],
     [tube([[3.0, .98, -3.66], [3.1, 1.0, -3.97], [3.1, 3.3, -3.97], [KX - 1.5, 3.3, -3.97], [KX - 1.5, 3.3, 1.3], [KX - 1.5, 3.38, 1.3]]), tube([[KX - 1.5, 3.3, 1.3], [KX - 2.2, 3.38, 1.3]]), tube([[KX - 1.5, 3.3, 1.3], [KX - .8, 3.38, 1.3]])],
     [tube([[3.0, .98, -3.62], [3.15, 1.0, -3.98], [3.15, 3.24, -3.98], [KX + 2.55, 3.24, -3.98], [KX + 2.55, 2.7, -3.5]])],
-    [tube([[3.12, .98, -3.7], [3.3, 1.2, -3.96], [3.3, 1.9, -3.96], [3.1, 2.05, -3.9]])]];
+    [tube([[3.12, .98, -3.7], [3.3, 1.2, -3.96], [3.3, 1.9, -3.96], [3.1, 2.05, -3.9]])],
+    [tube([[3.0, .98, -3.6], [3.2, 1.0, -3.99], [3.2, 3.18, -3.99], [KX - .1, 3.18, -3.99], [KX - .1, 1.3, -3.93], [KX - .1, 1.02, -3.66]])],
+    [tube([[3.0, .98, -3.58], [3.25, 1.0, -3.99], [3.25, 3.12, -3.99], [-4.9, 3.12, -3.99], [-4.93, 3.12, 2.7], [-4.93, .9, 2.7], [-4.6, .82, 2.7]])]];
+  let radioOn = 0, vSpin = 0;
   const kitL = [0, 0, 0]; let kitAvg = 0;
   /* dust motes drifting in the lamplight */
   const dn = 230, dpos = new Float32Array(dn * 3); for (let i = 0; i < dn; i++) { dpos[i * 3] = -4 + rnd() * 18; dpos[i * 3 + 1] = .3 + rnd() * 2.8; dpos[i * 3 + 2] = -3 + rnd() * 6.5; }
@@ -564,7 +591,7 @@ async function initScene(view, rt) {
   view.tabIndex = 0;
   view.addEventListener("keydown", e => { const k = e.key; if (k === "ArrowLeft") user.az = Math.min(.9, user.az + .12); else if (k === "ArrowRight") user.az = Math.max(-.9, user.az - .12); else if (k === "ArrowUp") user.pol = Math.min(.5, user.pol + .06); else if (k === "ArrowDown") user.pol = Math.max(-.2, user.pol - .06);
     else if (k === "+" || k === "=") user.zoom = Math.max(.3, user.zoom * .92); else if (k === "-") user.zoom = Math.min(1.3, user.zoom * 1.08); else return; e.preventDefault(); });
-  const TAGS = [["battery", [TXc - .3, 1.25, -3.55]], ["switch", [TXc + .32, 1.1, -3.55]], ["wire", [3.06, 1.8, -3.9]], ["bulb", [TX, 2.62, TZ]], ["buzzer", [3.05, 2.35, -3.85]], ["motor", [KX + 2.55, 2.05, -3.1]]];
+  const TAGS = [["speaker", [KX - .22, 1.5, -3.5]], ["battery", [TXc - .3, 1.25, -3.55]], ["switch", [TXc + .32, 1.1, -3.55]], ["wire", [3.06, 1.8, -3.9]], ["bulb", [TX, 2.62, TZ]], ["buzzer", [3.05, 2.35, -3.85]], ["motor", [KX + 2.55, 2.05, -3.1]]];
   const tagBtns = TAGS.map(([id, pos]) => { const b = $(`<button class="lr-tag" aria-label="${L("Show the symbol for this part","Muestra el símbolo de esta pieza")}">?</button>`); b.dataset.id = id; b.addEventListener("click", () => rt.onTag && rt.onTag(id)); view.append(b); return { id, v: new THREE.Vector3(...pos), b }; });
   api.tagButtons = tagBtns;
   function size() { const w = view.clientWidth || 300, h = view.clientHeight || 300; renderer.setSize(w, h, false); cv.style.width = "100%"; cv.style.height = "100%"; camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -595,6 +622,10 @@ async function initScene(view, rt) {
     /* bell */
     const ring = !!fx.bell; bellPh += dt * (ring ? 46 : 0); hamPivot.rotation.z = ring ? Math.sin(bellPh) * .25 : 0; dome.rotation.z = ring ? Math.sin(bellPh * 1.1) * .03 : 0;
     rings.forEach(r => { const ph = ring ? ((clockT * .9 + r.userData.i / 3) % 1) : 0; r.scale.setScalar(.6 + ph * 1.6); r.material.opacity = ring ? (1 - ph) * .7 : 0; });
+    /* radio and record player */
+    const kk = Math.min(1, dt * 4); radioOn = ease(radioOn, fx.radio ? 1 : 0, kk); dialMat.emissiveIntensity = 1.2 * radioOn; radioLight.intensity = 1.4 * radioOn; needle.position.x = .14 + Math.sin(clockT * .5) * .05 * radioOn;
+    radioWaves.forEach(r => { const ph = fx.radio ? ((clockT * .8 + r.userData.i / 3) % 1) : 0; r.scale.setScalar(.5 + ph * 1.5); r.material.opacity = fx.radio ? (1 - ph) * .5 : 0; });
+    vSpin = ease(vSpin, fx.vinyl ? 3.5 : 0, Math.min(1, dt * 1.6)); discG.rotation.y -= vSpin * dt; armG.rotation.y = ease(armG.rotation.y, fx.vinyl ? .05 : .95, Math.min(1, dt * 2));
     /* idle life: fire flicker, pendulum, curtains, dust */
     flick += dt * 14; fireLight.intensity = 1.25 + Math.sin(flick) * .18 + Math.sin(flick * 2.3) * .12;
     flames.forEach(f => { const p = f.userData.ph; f.scale.set(1 + Math.sin(clockT * 9 + p) * .12, 1 + Math.sin(clockT * 7 + p * 2) * .22, 1); f.position.y = .45 + Math.sin(clockT * 5 + p) * .02; }); fglow.material.opacity = .62 + Math.sin(flick * .8) * .1;
@@ -631,7 +662,7 @@ function mkFlow(svg) {
 }
 const slotButtons = (slotsEl, onClick) => SLOTS.map((s, i) => { const b = document.createElement("button"); b.className = "lr-slot"; b.style.left = s[0] / 420 * 100 + "%"; b.style.top = s[1] / 260 * 100 + "%";
   b.addEventListener("click", () => { onClick(i); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }); slotsEl.append(b); return b; });
-const PARTN = () => ({ wire: L("wire","cable"), cell: L("cell","pila"), bulb: L("bulb","bombilla"), buzzer: L("buzzer","timbre"), motor: L("motor","motor") });
+const PARTN = () => ({ wire: L("wire","cable"), cell: L("cell","pila"), bulb: L("bulb","bombilla"), buzzer: L("buzzer","timbre"), motor: L("motor","motor"), speaker: L("speaker","altavoz") });
 function mkLadder(get, onChange) {
   const el = $(`<div class="lr-board"><svg viewBox="0 0 420 260" aria-hidden="true"></svg><div class="lr-slots"></div></div>`);
   const svg = el.querySelector("svg"), btns = slotButtons(el.querySelector(".lr-slots"), onChange), flow = mkFlow(svg);
@@ -687,8 +718,9 @@ function mkCompare(get, onUnscrew) {
    ===================================================================== */
 function mkSim(host, api) {
   const st = api.state;
-  st.tab ??= "spot"; st.explored ??= {}; st.xp ??= 0; st.board ??= Array(11).fill(null); st.fixIdx ??= 0; st.fixDone ??= [false, false, false, false]; st.flags ??= {}; st.tool ??= "wire";
-  st.fixBoard ??= FIXES[st.fixIdx].board(); st.cmp ??= { mode: "series", cells: 1, removed: [false, false, false] };
+  st.tab ??= "spot"; st.explored ??= {}; st.xp ??= 0; st.board ??= Array(15).fill(null); st.fixIdx ??= 0; st.fixDone ??= [false, false, false, false]; st.flags ??= {}; st.tool ??= "wire";
+  while (st.board.length < 15) st.board.push(null);
+  st.fixBoard ??= FIXES[st.fixIdx].board(); if (st.fixBoard.length !== 15) st.fixBoard = FIXES[st.fixIdx].board(); st.cmp ??= { mode: "series", cells: 1, removed: [false, false, false] };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const newSpot = () => ({ i: 0, first: 0, got: {}, perm: SPOT.map(() => shuffle([0, 1, 2, 3])), tried: [] });
   st.sp ??= newSpot();
@@ -734,16 +766,17 @@ function mkSim(host, api) {
     cardEl.querySelector("button").addEventListener("click", () => { cardEl.hidden = true; }); st.flags["tag_" + id] = true; api.save(); };
 
   /* ---------- what the 3D house shows (fx) ---------- */
-  function fxOf(c) { return { chand: c.br[0].dev ? c.br[0].level : 0, kit: [0, 1, 2].map(() => c.br[1].dev ? c.br[1].level : 0), kitGone: [false, false, false], fan: c.br[2].dev ? Math.min(2, c.br[2].I) / 1 : 0, bell: !!c.br[3].dev,
+  const n6 = v => BX.map(() => v);
+  function fxOf(c) { return { chand: c.br[0].dev ? c.br[0].level : 0, kit: [0, 1, 2].map(() => c.br[1].dev ? c.br[1].level : 0), kitGone: [false, false, false], fan: c.br[2].dev ? Math.min(2, c.br[2].I) : 0, bell: !!c.br[3].dev, radio: !!c.br[4].dev, vinyl: !!c.br[5].dev,
     cells: c.cells, mainOpen: c.tOpen > 0, swOpen: c.br.map(b => b.sw === "open" ? 1 : 0), live: c.br.map(b => b.live), cab: c.br.map(b => b.filled > 0) }; }
-  function fxCmp(s) { const k = cmpCalc(s); return { chand: 0, kit: k.lv, kitGone: s.removed.slice(), fan: 0, bell: false, cells: s.cells, mainOpen: false, swOpen: [0, 0, 0, 0], live: [false, k.I > 0, false, false], cab: [false, true, false, false] }; }
-  const IDLE = { chand: 0, kit: [0, 0, 0], kitGone: [false, false, false], fan: 0, bell: false, cells: 0, mainOpen: false, swOpen: [0, 0, 0, 0], live: [false, false, false, false], cab: [false, false, false, false] };
+  function fxCmp(s) { const k = cmpCalc(s); return { chand: 0, kit: k.lv, kitGone: s.removed.slice(), fan: 0, bell: false, radio: false, vinyl: false, cells: s.cells, mainOpen: false, swOpen: n6(0), live: n6(false).map((_, i) => i === 1 && k.I > 0), cab: n6(false).map((_, i) => i === 1) }; }
+  const IDLE = { chand: 0, kit: [0, 0, 0], kitGone: [false, false, false], fan: 0, bell: false, radio: false, vinyl: false, cells: 0, mainOpen: false, swOpen: n6(0), live: n6(false), cab: n6(false) };
   const boardOf = () => st.tab === "fix" ? st.fixBoard : st.board;
-  function refreshFx() { if (st.tab === "compare") { rt.fx = fxCmp(st.cmp); sound(false); } else if (st.tab === "spot") { rt.fx = IDLE; sound(false); } else { const c = calc(boardOf()); rt.calc = c; rt.fx = fxOf(c); sound(!!rt.fx.bell); } }
+  function refreshFx() { if (st.tab === "compare") { rt.fx = fxCmp(st.cmp); sound(rt.fx); } else if (st.tab === "spot") { rt.fx = IDLE; sound(rt.fx); } else { const c = calc(boardOf()); rt.calc = c; rt.fx = fxOf(c); sound(rt.fx); } }
   /* Old-fashioned two-note doorbell (ding-dong), synthesised; obeys the sound switch */
   let bellCtx = null;
   function doorbell() {
-    if (!sfx.isOn()) return;
+    if (!sfx.isOn() || !rt.userActed) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       bellCtx = bellCtx || new AC(); if (bellCtx.state === "suspended") bellCtx.resume();
@@ -756,7 +789,74 @@ function mkSim(host, api) {
       strike(659.3, t0, .9); strike(523.3, t0 + .55, 1.3);
     } catch {}
   }
-  function sound(ring) { if (ring && !rt._wasRing) doorbell(); rt._wasRing = !!ring; } /* rings once each time the bell circuit comes on, never on a loop */
+  /* ---------- old-time sound: classical record player + valve radio (all synthesised, no files) ---------- */
+  const actx = () => { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; bellCtx = bellCtx || new AC(); if (bellCtx.state === "suspended") bellCtx.resume(); return bellCtx; };
+  const midi = n => { const m = /^([A-G])(#|b)?(\d)$/.exec(n), base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); return 12 * (+m[3] + 1) + base; };
+  const hz = n => 440 * Math.pow(2, (midi(n) - 69) / 12);
+  /* a piece = bars of [note, beats] for the tune and a bass note per bar */
+  const PIECES = {
+    minuet: { beat: .47, bar: 3, tune: [["D5",1],["G4",.5],["A4",.5],["B4",.5],["C5",.5],["D5",1],["G4",1],["G4",1],["E5",1],["C5",.5],["D5",.5],["E5",.5],["F#5",.5],["G5",1],["G4",1],["G4",1],["C5",1],["D5",.5],["C5",.5],["B4",.5],["A4",.5],["B4",1],["C5",.5],["B4",.5],["A4",.5],["G4",.5],["F#4",1],["G4",.5],["A4",.5],["B4",.5],["G4",.5],["G4",3]], bass: ["G3","G3","C3","B2","A3","D3","D3","G3"] },
+    ode: { beat: .56, bar: 4, tune: [["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["E4",1.5],["D4",.5],["D4",2],["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["D4",1.5],["C4",.5],["C4",2]], bass: ["C3","G2","C3","G2","C3","G2","C3","C3"] },
+    waltzA: { beat: .4, bar: 3, tune: [["A4",1],["D5",1],["F#5",1],["E5",2],["D5",1],["B4",1],["D5",1],["G5",1],["F#5",3],["A5",1],["F#5",1],["D5",1],["E5",1],["C#5",1],["A4",1],["B4",1],["C#5",1],["D5",1],["D5",3]], bass: ["D3","A2","G2","D3","D3","A2","G2","D3"] },
+    waltzB: { beat: .37, bar: 3, tune: [["F#5",1],["E5",1],["D5",1],["E5",1],["F#5",1],["G5",1],["A5",2],["F#5",1],["D5",3],["B4",1],["D5",1],["F#5",1],["G5",2],["E5",1],["F#5",1],["E5",1],["C#5",1],["D5",3]], bass: ["D3","A2","G2","D3","G2","E3","A2","D3"] },
+  };
+  /* turn a piece into timed events (seconds from 0) and give its length */
+  function songEvents(pc, kind) { const ev = []; let t = 0, bars = 0;
+    pc.tune.forEach(([n, b]) => { ev.push({ k: "note", t: t * pc.beat, f: hz(n), d: b * pc.beat, v: kind === "radio" ? .16 : .2, w: kind }); t += b; }); bars = Math.round(t / pc.bar);
+    pc.bass.slice(0, bars).forEach((n, i) => { ev.push({ k: "note", t: i * pc.bar * pc.beat, f: hz(n), d: pc.bar * pc.beat * .95, v: kind === "radio" ? .2 : .17, w: kind === "radio" ? "bass" : "piano" });
+      if (kind === "radio") [1, 2].forEach(bt => ev.push({ k: "note", t: (i * pc.bar + bt) * pc.beat, f: hz(n) * 2.5, d: pc.beat * .35, v: .07, w: "bass" })); });
+    return { ev, len: t * pc.beat + .6 }; }
+  const VOWELS = [[730,1090],[270,2290],[300,870],[530,1840],[660,1720],[400,1600],[570,840]];
+  function talkEvents(secs) { const ev = []; let t = .2, f0 = 105 + Math.random() * 25; while (t < secs) { const syl = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < syl && t < secs; i++) { const d = .11 + Math.random() * .09; f0 = Math.max(88, Math.min(150, f0 + (Math.random() - .5) * 22)); ev.push({ k: "syl", t, f: f0, fm: VOWELS[Math.floor(Math.random() * VOWELS.length)], d, v: .5 + Math.random() * .4 }); t += d + .015; }
+      t += .12 + Math.random() * .34; if (Math.random() < .18) t += .5; } return { ev, len: secs + .5 }; }
+  const PLAYLISTS = {
+    vinyl: () => { const seq = ["minuet", "ode", "minuet", "ode"]; let i = 0; return () => songEvents(PIECES[seq[i++ % seq.length]], "piano"); },
+    radio: () => { const seq = [() => ({ ev: [{ k: "sweep", t: 0, d: 1.1 }], len: 1.3 }), () => songEvents(PIECES.waltzA, "radio"), () => talkEvents(10), () => songEvents(PIECES.waltzB, "radio"), () => talkEvents(8), () => ({ ev: [{ k: "sweep", t: 0, d: .9 }], len: 1.1 })]; let i = 0; return () => seq[i++ % seq.length](); },
+  };
+  let noiseBuf = null; const getNoise = c => { if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; };
+  const players = {};
+  function startPlayer(kind) {
+    if (players[kind] || !rt.userActed || !sfx.isOn() || document.hidden) return; const c = actx(); if (!c) return; const radio = kind === "radio";
+    const out = c.createGain(); out.gain.value = 0.0001; out.gain.linearRampToValueAtTime(radio ? .55 : .6, c.currentTime + .7);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = radio ? 2800 : 4200; const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = radio ? 380 : 110;
+    const comp = c.createDynamicsCompressor(), bus = c.createGain(); bus.connect(lp); lp.connect(hp); hp.connect(comp); comp.connect(out); out.connect(c.destination);
+    if (radio) { const ws = c.createWaveShaper(), cv = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; cv[i] = Math.tanh(x * 2.2); } ws.curve = cv; bus.disconnect(); bus.connect(ws); ws.connect(lp); }
+    const lfo = c.createOscillator(), lfoG = c.createGain(); lfo.frequency.value = radio ? .35 : .55; lfoG.gain.value = radio ? 14 : 7; lfo.connect(lfoG); lfo.start();
+    const hissSrc = c.createBufferSource(); hissSrc.buffer = getNoise(c); hissSrc.loop = true; const hb = c.createBiquadFilter(); hb.type = "bandpass"; hb.frequency.value = radio ? 1800 : 3500; hb.Q.value = .5; const hg = c.createGain(); hg.gain.value = radio ? .035 : .014; hissSrc.connect(hb); hb.connect(hg); hg.connect(comp); hissSrc.start();
+    const fade = c.createOscillator(), fadeG = c.createGain(); fade.frequency.value = .13; fadeG.gain.value = radio ? .02 : 0; fade.connect(fadeG); fadeG.connect(hg.gain); fade.start();
+    let rumble = null; if (!radio) { rumble = c.createOscillator(); const rg = c.createGain(); rumble.frequency.value = 49; rg.gain.value = .012; rumble.connect(rg); rg.connect(comp); rumble.start(); }
+    const p = { kind, out, bus, c, lfoG, nodes: [lfo, hissSrc, fade, rumble], next: PLAYLISTS[kind](), q: [], base: c.currentTime + .25, ck: c.currentTime + .25, timer: null };
+    p.timer = setInterval(() => tickPlayer(p), 120); players[kind] = p; tickPlayer(p);
+  }
+  function tickPlayer(p) {
+    if (!view.isConnected || !sfx.isOn() || document.hidden) { stopAll(); return; } const c = p.c, horizon = c.currentTime + .8;
+    for (let guard = 0; guard < 400; guard++) { if (!p.q.length) { const seg = p.next(); p.q = seg.ev.map(e => ({ ...e, t: e.t + p.base })).sort((a, b) => a.t - b.t); p.base += seg.len; } if (p.q[0].t > horizon) break; playEv(p, p.q.shift()); }
+    while (p.ck < horizon) { const radio = p.kind === "radio"; clickAt(p, p.ck, radio ? .1 : .32); p.ck += (radio ? .25 : .06) + Math.random() * (radio ? 1.6 : .35); }
+  }
+  function clickAt(p, t, v) { const c = p.c, s = c.createBufferSource(); s.buffer = getNoise(c); const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1800; const g = c.createGain(); const lv = v * (.3 + Math.random() * .9);
+    g.gain.setValueAtTime(lv, t); g.gain.exponentialRampToValueAtTime(.0005, t + .006 + Math.random() * .01); s.connect(f); f.connect(g); g.connect(p.out); s.start(t, Math.random() * 1.5, .03); }
+  function playEv(p, e) { const c = p.c, t = Math.max(e.t, c.currentTime + .01);
+    if (e.k === "note") { const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(); const piano = e.w === "piano", bass = e.w === "bass";
+      o1.type = piano ? "triangle" : bass ? "square" : "sawtooth"; o2.type = "sine"; o1.frequency.value = e.f; o2.frequency.value = e.f * (piano ? 2 : 1.003); o1.detune.value = (Math.random() - .5) * 8; p.lfoG.connect(o1.detune); p.lfoG.connect(o2.detune);
+      const fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = piano ? 3200 : bass ? 700 : 1700; const end = piano ? t + Math.max(.5, e.d * 1.7) : t + e.d + .08;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(e.v, t + (piano ? .008 : .03)); if (piano) g.gain.exponentialRampToValueAtTime(.0008, end); else { g.gain.setValueAtTime(e.v * .85, t + e.d); g.gain.exponentialRampToValueAtTime(.0008, end); }
+      o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(p.bus); o1.start(t); o2.start(t); o1.stop(end + .05); o2.stop(end + .05); }
+    else if (e.k === "syl") { const o = c.createOscillator(), g = c.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(e.f, t); o.frequency.linearRampToValueAtTime(e.f * (.94 + Math.random() * .1), t + e.d);
+      const fs = e.fm.map((f, i) => { const b = c.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = i ? 9 : 6; return b; }); const m = c.createGain(); m.gain.value = .9;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(e.v * .5, t + .025); g.gain.linearRampToValueAtTime(e.v * .35, t + e.d * .7); g.gain.linearRampToValueAtTime(.0001, t + e.d);
+      o.connect(fs[0]); o.connect(fs[1]); fs[0].connect(g); fs[1].connect(g); g.connect(m); m.connect(p.bus); o.start(t); o.stop(t + e.d + .05); }
+    else if (e.k === "sweep") { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(1500, t + e.d * .55); o.frequency.exponentialRampToValueAtTime(760, t + e.d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.linearRampToValueAtTime(.0001, t + e.d); o.connect(g); g.connect(p.bus); o.start(t); o.stop(t + e.d + .05);
+      for (let i = 0; i < 14; i++) clickAt(p, t + Math.random() * e.d, .35); }
+  }
+  function stopPlayer(kind) { const p = players[kind]; if (!p) return; delete players[kind]; clearInterval(p.timer); const c = p.c; try { p.out.gain.cancelScheduledValues(c.currentTime); p.out.gain.setValueAtTime(Math.max(.0001, p.out.gain.value), c.currentTime); p.out.gain.linearRampToValueAtTime(.0001, c.currentTime + .35); } catch {}
+    setTimeout(() => { p.nodes.forEach(n => { try { n && n.stop(); } catch {} }); try { p.out.disconnect(); } catch {} }, 450); }
+  function stopAll() { Object.keys(players).forEach(stopPlayer); }
+  function audioSet(fx) { ["radio", "vinyl"].forEach(k => { if (fx[k]) startPlayer(k); else stopPlayer(k); }); }
+  window.addEventListener("pointerdown", () => { rt.userActed = true; }, { capture: true, passive: true }); window.addEventListener("keydown", () => { rt.userActed = true; }, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); else if (rt.fx) audioSet(rt.fx); }); window.addEventListener("pagehide", stopAll);
+  sfx.onChange(on => { if (!on) stopAll(); else if (rt.fx) audioSet(rt.fx); });
+  function sound(fx) { const ring = !!fx.bell; if (ring && !rt._wasRing) doorbell(); rt._wasRing = ring; audioSet(fx); } /* the bell rings once each time its circuit comes on; radio and record player play while their branch is live */
 
   /* ================= stations ================= */
   const TAB = [
@@ -809,7 +909,7 @@ function mkSim(host, api) {
     const bd = (mode === "build" ? panels.build : panels.fix).querySelector(".lr-board");
     if (c.run && !prev.run) { sfx.play("win"); burst(bd, "#ffd23f", 26); }
     if (mode === "build") {
-      if (c.run && c.br[0].dev && c.br[1].dev) mark("rooms", 25); if (c.br[3].dev) mark("bell", 15); if (c.br[2].dev) mark("fan", 15);
+      if (c.run && c.br[0].dev && c.br[1].dev) mark("rooms", 25); if (c.br[3].dev) mark("bell", 15); if (c.br[4].dev) st.flags.radio = true; if (c.br[5].dev) st.flags.vinyl = true; if (st.flags.radio && st.flags.vinyl) mark("music", 20); if (c.br[2].dev) mark("fan", 15);
       if (prev.run && c.run && prev.liveCount >= 2 && c.liveCount === prev.liveCount - 1) { mark("indep", 25); say(L("One branch is off, yet the other branches are still working! Parallel branches are independent.", "¡Una rama está apagada y las demás siguen funcionando! Las ramas en paralelo son independientes."), "good"); }
       else if (c.state === "short") say(L("Short circuit! Look at the branch that has only wire.", "¡Cortocircuito! Mira la rama que solo tiene cable."), "bad");
       else if (c.run && c.liveCount > prev.liveCount) say(L(`${c.liveCount} branches live. Notice the battery current went up to ${A1(c.amps)} A: each branch draws its own current.`, `${c.liveCount} ramas funcionan. Fíjate: la corriente de la batería subió a ${A1(c.amps)} A, porque cada rama toma la suya.`), "good");
@@ -820,14 +920,14 @@ function mkSim(host, api) {
     const left = $(`<div class="ar-card"></div>`), right = $(`<div class="ar-card"></div>`); p.append(left, right);
     const sEl = $(`<div class="lr-status" role="status"></div>`), stat = $(`<div class="lr-stat"></div>`);
     const bd = mkLadder(arr, i => { const prev = calc(arr()); place(arr(), i); bd.pop(i); update(prev); });
-    function update(prev) { const c = bd.render(); rt.calc = c; rt.fx = fxOf(c); sound(!!rt.fx.bell); sEl.className = "lr-status " + (c.run ? "run" : c.state === "empty" ? "" : "bad"); sEl.textContent = c.run ? runText(c) : statusText(c);
-      stat.innerHTML = `<span>${L("Cells","Pilas")}: ${c.cells}</span><span>${L("Branches live","Ramas activas")}: ${c.liveCount}/4</span><span>${L("Battery current","Corriente de la batería")}: ${A1(c.amps)} A</span>`;
+    function update(prev) { const c = bd.render(); rt.calc = c; rt.fx = fxOf(c); sound(rt.fx); sEl.className = "lr-status " + (c.run ? "run" : c.state === "empty" ? "" : "bad"); sEl.textContent = c.run ? runText(c) : statusText(c);
+      stat.innerHTML = `<span>${L("Cells","Pilas")}: ${c.cells}</span><span>${L("Branches live","Ramas activas")}: ${c.liveCount}/${c.br.length}</span><span>${L("Battery current","Corriente de la batería")}: ${A1(c.amps)} A</span>`;
       if (prev) afterChange(c, prev, mode); if (mode === "fix") checkFix(c); }
     left.append($(`<h3>${mode === "build" ? L("Circuit diagram: wire the whole house","Diagrama del circuito: conecta toda la casa") : L("Broken circuit: find the fault","Circuito roto: encuentra la avería")}</h3>`), bd.el, sEl, stat);
     right.append($(`<h3>${L("Parts tray","Bandeja de piezas")}</h3>`)); trayUI(right);
-    if (mode === "build") { right.append($(`<p>${L("The left trunk holds the cells and the main switch. Each branch (Lounge, Kitchen, Fan, Bell) has a switch place and a part place. Each device needs the right part: a bulb, a motor or a buzzer.","El tronco de la izquierda lleva las pilas y el interruptor general. Cada rama (Salón, Cocina, Extractor, Timbre) tiene un sitio de interruptor y otro de pieza. Cada aparato necesita su pieza: bombilla, motor o timbre.")}</p>`));
-      const row = $(`<div class="lr-row"></div>`); const clr = $(`<button class="ar-go ghost">${L("Clear the board","Vaciar el tablero")}</button>`); clr.addEventListener("click", () => { const prev = calc(st.board); st.board = Array(11).fill(null); sfx.play("pickup"); update(prev); }); row.append(clr);
-      const ex = $(`<button class="ar-go ghost">${L("Show a working example","Ver un ejemplo que funciona")}</button>`); ex.addEventListener("click", () => { const prev = calc(st.board); st.board = GOOD(); sfx.play("click"); update(prev); say(L("Two cells and a closed main switch feed four branches. Every branch has a closed switch and the right part, so the whole house works.","Dos pilas y un interruptor general cerrado alimentan cuatro ramas. Cada rama tiene un interruptor cerrado y su pieza, y toda la casa funciona."), "good"); }); row.append(ex); right.append(row);
+    if (mode === "build") { right.append($(`<p>${L("The left trunk holds the cells and the main switch. Each branch (Lounge, Kitchen, Fan, Bell, Radio, Vinyl) has a switch place and a part place. Each device needs the right part: a bulb, a motor, a buzzer or a speaker.","El tronco de la izquierda lleva las pilas y el interruptor general. Cada rama (Salón, Cocina, Extractor, Timbre, Radio, Vinilo) tiene un sitio de interruptor y otro de pieza. Cada aparato necesita su pieza: bombilla, motor, timbre o altavoz.")}</p>`));
+      const row = $(`<div class="lr-row"></div>`); const clr = $(`<button class="ar-go ghost">${L("Clear the board","Vaciar el tablero")}</button>`); clr.addEventListener("click", () => { const prev = calc(st.board); st.board = Array(15).fill(null); sfx.play("pickup"); update(prev); }); row.append(clr);
+      const ex = $(`<button class="ar-go ghost">${L("Show a working example","Ver un ejemplo que funciona")}</button>`); ex.addEventListener("click", () => { const prev = calc(st.board); st.board = GOOD(); sfx.play("click"); update(prev); say(L("Two cells and a closed main switch feed six branches. Every branch has a closed switch and the right part, so the whole house works.","Dos pilas y un interruptor general cerrado alimentan seis ramas. Cada rama tiene un interruptor cerrado y su pieza, y toda la casa funciona."), "good"); }); row.append(ex); right.append(row);
       right.append($(`<p style="color:#bba37a;font-size:.8rem">${L("Try this: with the house running, open ONE branch switch. Then open the main switch. What is different?","Prueba esto: con la casa funcionando, abre UN interruptor de rama. Luego abre el interruptor general. ¿Qué cambia?")}</p>`)); }
     return { update, bd, sEl, right, stat };
   }
@@ -837,7 +937,7 @@ function mkSim(host, api) {
   { const p = panels.compare, left = $(`<div class="ar-card"></div>`), right = $(`<div class="ar-card"></div>`); p.append(left, right);
     const sEl = $(`<div class="lr-status" role="status"></div>`), stat = $(`<div class="lr-stat"></div>`);
     const cm = mkCompare(() => st.cmp, i => { const prev = cmpCalc(st.cmp); st.cmp.removed[i] = !st.cmp.removed[i]; sfx.play(st.cmp.removed[i] ? "pickup" : "click"); update(prev, true); });
-    function update(prev, edited) { const s = st.cmp, c = cm.render(); rt.fx = fxCmp(s); sound(false); sEl.className = "lr-status " + (c.I > 0 ? "run" : "bad");
+    function update(prev, edited) { const s = st.cmp, c = cm.render(); rt.fx = fxCmp(s); sound(rt.fx); sEl.className = "lr-status " + (c.I > 0 ? "run" : "bad");
       const out = s.removed.filter(Boolean).length;
       sEl.textContent = s.mode === "series" ? (out ? L("SERIES: one bulb is out, so the single loop is broken and ALL the bulbs are dark.", "SERIE: una bombilla está fuera, así que el único lazo está roto y TODAS las bombillas están apagadas.") : L(`SERIES: three bulbs share one loop, so each gets a third of the energy: ${Math.round(c.lv[0] * 100)}% bright.`, `SERIE: tres bombillas comparten un lazo, así que cada una recibe un tercio de la energía: ${Math.round(c.lv[0] * 100)}% de brillo.`))
         : (out ? L(`PARALLEL: ${out} bulb${out > 1 ? "s are" : " is"} out, but the other branch${out === 2 ? "" : "es"} stay lit at full strength.`, `PARALELO: ${out} bombilla${out > 1 ? "s están" : " está"} fuera, pero ${out === 2 ? "la otra rama sigue" : "las otras ramas siguen"} encendida${out === 2 ? "" : "s"} con toda su fuerza.`) : L(`PARALLEL: each bulb has its own branch and gets the full push of the cells: ${Math.round(c.lv[0] * 100)}% bright.`, `PARALELO: cada bombilla tiene su propia rama y recibe todo el empuje de las pilas: ${Math.round(c.lv[0] * 100)}% de brillo.`));
