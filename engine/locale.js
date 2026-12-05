@@ -150,3 +150,6 @@ if (isUS() && document.documentElement.hasAttribute("data-unit-convert")) {
   };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 }
+
+/* Analytics: GoatCounter (no cookies, no personal data). Loads once per page. */
+(function(){if(window.__dlGC||location.protocol==='file:')return;window.__dlGC=1;var s=document.createElement('script');s.async=true;s.setAttribute('data-goatcounter','https://morehumaned.goatcounter.com/count');s.src='https://gc.zgo.at/count.js';(document.head||document.documentElement).appendChild(s);})();
