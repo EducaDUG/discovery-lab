@@ -174,14 +174,15 @@ export function mkSim(host, api) {
       <div class="rg-btns"><button type="button" class="rg-big sun" id="b-sun" aria-pressed="${st.where === "sun"}"><span>☀️</span>${L("Sun", "Sol")}</button><button type="button" class="rg-big shade" id="b-shade" aria-pressed="${st.where === "shade"}"><span>☁️</span>${L("Shade", "Sombra")}</button></div>
       <div class="rg-meters"><div class="rg-meter"><span>🦎 ${L("Lizard", "Lagartija")}</span><div class="rg-track"><div class="rg-zone" style="left:${pct(ZONE[0])}%;width:${pct(ZONE[1]) - pct(ZONE[0])}%"></div><div class="rg-needle" id="nd"></div></div><b id="tv"></b></div>
         <div class="rg-meter"><span>🧒 ${L("You", "Tú")}</span><div class="rg-track"><div class="rg-needle" style="left:${pct(37)}%"></div></div><b>${fmtTemp(37)}</b></div></div>
-      <div class="rg-face" id="face"></div>
+      <div class="rg-wp"><img id="wp" src="photos/${st.where === "sun" ? "sun" : "shade"}.jpg" alt=""><b id="wpc"></b></div><div class="rg-face" id="face"></div>
       <div class="rg-h">${L("Hunting energy", "Energía para cazar")}</div><div class="rg-prog"><i id="en" style="width:${st.energy}%"></i></div>`;
-    const set = w => { if (st.warmDone) return; st.where = w; save(); panel.querySelector("#b-sun").setAttribute("aria-pressed", String(w === "sun")); panel.querySelector("#b-shade").setAttribute("aria-pressed", String(w === "shade")); scene && scene.setBaskX(w === "sun" ? scene.SUN_X : scene.SHADE_X);
+    const set = w => { if (st.warmDone) return; st.where = w; save(); panel.querySelector("#b-sun").setAttribute("aria-pressed", String(w === "sun")); panel.querySelector("#b-shade").setAttribute("aria-pressed", String(w === "shade")); scene && scene.setBaskX(w === "sun" ? scene.SUN_X : scene.SHADE_X); wph();
       say(w === "sun" ? L("Into the Sun! The lizard warms up.", "¡Al sol! La lagartija se calienta.") : L("Into the shade! The lizard cools down.", "¡A la sombra! La lagartija se enfría.")); mark("warm"); };
     panel.querySelector("#b-sun").onclick = () => set("sun"); panel.querySelector("#b-shade").onclick = () => set("shade");
     scene && (scene.baskView(), scene.setBaskX(st.where === "sun" ? scene.SUN_X : scene.SHADE_X), scene.select(null));
-    paintWarm(); say(st.warmDone ? L("The lizard is full of energy! 🎉", "¡La lagartija está llena de energía! 🎉") : L("The lizard is cold. Tap the Sun!", "La lagartija tiene frío. ¡Toca el Sol!"));
+    wph(); paintWarm(); say(st.warmDone ? L("The lizard is full of energy! 🎉", "¡La lagartija está llena de energía! 🎉") : L("The lizard is cold. Tap the Sun!", "La lagartija tiene frío. ¡Toca el Sol!"));
   }
+  function wph() { const i = panel.querySelector("#wp"); if (!i) return; i.src = "photos/" + (st.where === "sun" ? "sun" : "shade") + ".jpg"; panel.querySelector("#wpc").textContent = st.where === "sun" ? L("Real lizard warming up in the Sun", "Una lagartija real calentándose al sol") : L("Cool, shady place", "Un lugar fresco y con sombra"); }
   function paintWarm() {
     const nd = panel.querySelector("#nd"); if (!nd) return; nd.style.left = pct(st.temp) + "%"; panel.querySelector("#tv").textContent = fmtTemp(Math.round(st.temp));
     const cold = st.temp < 22, hot = st.temp > ZONE[1], ok = !cold && !hot && st.temp >= ZONE[0];
