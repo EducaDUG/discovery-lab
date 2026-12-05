@@ -33,12 +33,14 @@ function liveCount(node) {
   // (see tile()'s own live/walkable rules below) — it must count as live too,
   // or a module holding only a finished revision hub reads as "coming soon".
   if (node.type === "guide") return 1;
-  return (node.children || []).reduce((n, c) => n + liveCount(c), 0);
+  if (node.linkLive) return node.linkCount || 0;
+  return (node.children || []).reduce((n, c) => n + (c.hidden ? 0 : liveCount(c)), 0);
 }
 function totalCount(node) {
   if (node.type === "simulation") return 1;
   if (node.type === "guide") return 1;
-  return (node.children || []).reduce((n, c) => n + totalCount(c), 0);
+  if (node.url && node.linkTotal != null) return node.linkTotal;
+  return (node.children || []).reduce((n, c) => n + (c.hidden ? 0 : totalCount(c)), 0);
 }
 
 const PLURAL_KEY = { activity: "activities", question: "questions" };
@@ -85,10 +87,10 @@ function tile(node, href, photo, root) {
   // it is always available, the same way a finished simulation always is.
   const live = node.type === "simulation" ? node.status === "live"
     : node.type === "guide" ? true
-    : (liveCount(node) > 0 || !!node.featuredGame);
+    : (liveCount(node) > 0 || !!node.featuredGame || !!node.linkLive);
   const walkable = node.type === "simulation" ? node.status === "live"
     : node.type === "guide" ? true
-    : ((node.children || []).length > 0 || hasExtras);
+    : ((node.children || []).length > 0 || hasExtras || !!node.url);
 
   const n = el(walkable && href ? "a" : "div", "tile");
   if (walkable && href) n.href = href; else n.setAttribute("aria-disabled", "true");
@@ -127,7 +129,7 @@ function tile(node, href, photo, root) {
     img.setAttribute("aria-hidden", "true");
     media.append(img);
     n.append(media);
-  } else if (node.type === "simulation") {
+  } else {
     // No photo and no thumbnail: show a default picture, never a blank space.
     const media = el("span", "tile__media tile__media--default");
     media.append(defaultThumb(node));
@@ -310,7 +312,7 @@ export async function mountNav(forcedIds) {
 
   renderFeaturedGame(node, mount);
 
-  const children = node.children || [];
+  const children = (node.children || []).filter(c => !c.hidden);
   if (children.length) {
     const grid = el("div", "grid-tiles");
     children.forEach(child => {
@@ -319,7 +321,7 @@ export async function mountNav(forcedIds) {
     });
     mount.append(grid);
   } else {
-    mount.append(el("p", "nav-empty", t("activities-being-built")));
+    mount.append(el("p", "nav-empty", getLang() === "es" ? "Próximamente." : "Coming soon."));
   }
 
   renderResources(node, mount);

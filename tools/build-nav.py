@@ -78,7 +78,7 @@ SHELL = """<!DOCTYPE html>
 </html>
 """
 
-ASSET_VERSION = "26"
+ASSET_VERSION = "27"
 STYLE_VERSION = "36"
 
 
