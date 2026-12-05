@@ -2,7 +2,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { fmtTemp } from "../../../../engine/locale.js?v=4";
-import { initScene, islandPos } from "./rangers-scene.js?v=7";
+import { initScene, islandPos } from "./rangers-scene.js?v=9";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
@@ -138,7 +138,7 @@ export function mkSim(host, api) {
     panel.innerHTML = `<div class="rg-h">${L("1. Pick a reptile", "1. Elige un reptil")}</div><div class="rg-row" id="row">${ANIMALS.map(x => aniBtn(x, "home")).join("")}</div>
       <div class="rg-h">${L("2. Tap its home", "2. Toca su hogar")}</div><div class="rg-homes">${HABS.map((h, i) => `<button type="button" class="rg-home" data-h="${h.id}" data-i="${i}"><span class="i">${h.i}</span>${h.n}</button>`).join("")}</div>`;
     const rowEl = panel.querySelector("#row");
-    panel.querySelectorAll(".rg-ani").forEach(b => b.onclick = () => { if (busy) return; selectAni(b.dataset.a); const A = ANIMALS.find(x => x.id === b.dataset.a);
+    panel.querySelectorAll(".rg-ani").forEach(b => b.onclick = () => { if (busy) { st.sel = b.dataset.a; save(); panel.querySelectorAll(".rg-ani").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return; } selectAni(b.dataset.a); const A = ANIMALS.find(x => x.id === b.dataset.a);
       say(st.placed[A.id] ? L(`${A.name} is already home! ✓`, `¡${A.name} ya está en casa! ✓`) : L(`Where does the ${A.name} live? Tap a home!`, `¿Dónde vive: ${A.name}? ¡Toca un hogar!`)); panel.querySelectorAll(".rg-ani").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     panel.querySelectorAll(".rg-home").forEach(b => b.onclick = () => place(+b.dataset.i, rowEl));
     scene && (scene.onPick = i => place(i, rowEl));
@@ -150,7 +150,7 @@ export function mkSim(host, api) {
     if (!a || st.placed[a.id]) { shake(rowEl); say(L("Pick a reptile that is still waiting!", "¡Elige un reptil que todavía espera!"), "bad"); return; }
     if (!scene) { // no-3D fallback still plays
       if (a.hab === hi) { st.placed[a.id] = true; gain(30); say(a.home, "good"); mark("home"); const n = nextUnplaced(); if (n) st.sel = n.id; viewHome(); } else { shake(rowEl); say(L(`Hmm! ${a.hint} Try again!`, `¡Hmm! ${a.hint} ¡Inténtalo otra vez!`), "bad"); } return; }
-    busy = true; panel.querySelectorAll("button").forEach(b => b.disabled = true);
+    busy = true; panel.querySelectorAll(".rg-home").forEach(b => b.disabled = true);
     const ip = islandPos(hi), idx = ANIMALS.indexOf(a), home = scene.animals[a.id].home;
     scene.focus({ x: ip.x, y: 1.5, z: ip.z }, 15, 1.0); scene.select(null);
     scene.hop(a.id, { x: ip.x + (a.hab === hi ? 0 : 0), y: .95, z: ip.z }, 2.2, () => {
@@ -158,7 +158,7 @@ export function mkSim(host, api) {
       if (a.hab === hi) {
         const first = !st.wrong?.[a.id]; st.placed[a.id] = true; st.streak++; scene.homeFlash(hi); scene.punch(); burst(at.x, at.y, "❤️", 10); gain(30 + (first ? 10 : 0), at); say(L("Home sweet home! ", "¡Hogar, dulce hogar! ") + a.home, "good"); mark("home");
         scene.animals[a.id].group.rotation.y = Math.atan2(-ip.x, -ip.z + 0); busy = false;
-        setTimeout(() => { const n = nextUnplaced(); if (n) { st.sel = n.id; save(); } if (st.tab === "home") viewHome(); }, 2600);
+        setTimeout(() => { const n = nextUnplaced(); if (n && st.sel === a.id) { st.sel = n.id; save(); } if (st.tab === "home") viewHome(); }, 2600);
       } else {
         st.streak = 0; st.wrong ??= {}; st.wrong[a.id] = true; scene.wobble(a.id); burst(at.x, at.y, "💧", 6); say(L(`Oh no! The ${a.name} is not happy here. ${a.hint} Try again!`, `¡Oh no! ${a.name} no está feliz aquí. ${a.hint} ¡Inténtalo otra vez!`), "bad");
         setTimeout(() => { scene.hop(a.id, { x: home.x, y: .72, z: home.z }, 1.8, () => { busy = false; if (st.tab === "home") { scene.overview(); viewHome(); say(L(`${a.hint} Try again!`, `${a.hint} ¡Inténtalo otra vez!`)); } }); scene.focus({ x: 0, y: 1, z: 0 }, 22, 1.0); }, 1700);

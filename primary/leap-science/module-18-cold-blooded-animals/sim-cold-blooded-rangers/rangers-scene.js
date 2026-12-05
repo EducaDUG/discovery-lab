@@ -229,7 +229,7 @@ export async function initScene(view, opts = {}) {
   const animals = {}; ids.forEach(id => animals[id] = makeAnimal(id));
   const campAt = i => { const a = i * Math.PI * 2 / 5 + .6; return { x: Math.cos(a) * 3.1, z: Math.sin(a) * 3.1, a }; };
   ids.forEach((id, i) => { const c = campAt(i); animals[id].pos.set(c.x, .72, c.z); animals[id].group.rotation.y = Math.atan2(-c.x, -c.z) + 0; animals[id].home = c; });
-  const bask = makeAnimal("lizard"); bask.pos.set(BASK_POS.x + SUN_X, 1.0, BASK_POS.z + 2); bask.group.rotation.y = Math.PI / 2; bask.group.scale.setScalar(1.9); scene.add(bask.group);
+  const bask = makeAnimal("lizard"); bask.pos.set(BASK_POS.x + SUN_X, 1.7, BASK_POS.z); bask.group.rotation.y = Math.PI / 2; bask.group.scale.setScalar(1.6); scene.add(bask.group);
   bask.bx = SUN_X; bask.tx = SUN_X;
   const bug = mesh(sph, M(0x2a2a2a, { roughness: .3 }), 0, 0, 0); bug.scale.set(.1, .08, .14); bug.visible = false; scene.add(bug);
 
@@ -267,8 +267,8 @@ export async function initScene(view, opts = {}) {
   api.wobble = (id) => { const A = animals[id]; pushTween({ dur: .9, upd: k => { A.group.rotation.z = Math.sin(k * 24) * (1 - k) * .22; }, done: () => { A.group.rotation.z = 0; } }); };
   api.setBaskX = x => { bask.tx = x; };
   api.baskState = (cold, hot) => { bask.cold = cold; bask.hot = hot; };
-  api.baskSnap = () => { bask.lunge = 1; bug.visible = true; bug.position.set(BASK_POS.x + bask.bx + 1.1, 1.15, BASK_POS.z + 2.1); setTimeout(() => { bug.visible = false; }, 650); };
-  api.baskView = () => api.focus({ x: BASK_POS.x, y: 1.8, z: BASK_POS.z + 1 }, 12, 1.0, 0);
+  api.baskSnap = () => { bask.lunge = 1; bug.visible = true; bug.position.set(BASK_POS.x + bask.bx + 1.3, bask.pos.y + .15, bask.pos.z + .2); setTimeout(() => { bug.visible = false; }, 650); };
+  api.baskView = () => api.focus({ x: BASK_POS.x, y: 1.8, z: BASK_POS.z + 1.6 }, 13.5, 1.05, 0);
   api.worldPos = (obj, off = 1.5) => { const v = new THREE.Vector3(obj.x, (obj.y ?? 1) + off, obj.z).project(camera); const r = el.getBoundingClientRect(); return { x: (v.x * .5 + .5) * r.width, y: (-v.y * .5 + .5) * r.height }; };
 
   /* ---------- loop (cosmetic only; game state never depends on it) ---------- */
@@ -288,7 +288,7 @@ export async function initScene(view, opts = {}) {
     cloth.rotation.y = Math.sin(t * 2) * .25; flag.rotation.y = 0;
     islands.forEach(i => { if (i.flash > 0) { i.flash -= dt; i.ring.material.opacity = Math.max(0, Math.min(1, i.flash)) * .9; i.ring.scale.setScalar(1 + (2.2 - i.flash) * .06); } else i.ring.material.opacity = 0; });
     ids.forEach(id => animals[id].update(t, dt));
-    bask.bx += (bask.tx - bask.bx) * Math.min(1, dt * 1.6); if (Math.abs(bask.tx - bask.bx) > .05) bask.moving = .3; bask.pos.x = BASK_POS.x + bask.bx; bask.pos.y = bask.bx < 0 ? 1.15 : 1.0; bask.pos.z = BASK_POS.z + (bask.bx < 0 ? 0 : -.2); bask.update(t, dt); bask.cold = bask.cold || 0;
+    bask.bx += (bask.tx - bask.bx) * Math.min(1, dt * 1.6); if (Math.abs(bask.tx - bask.bx) > .05) bask.moving = .3; bask.pos.x = BASK_POS.x + bask.bx; const f = Math.max(0, Math.min(1, (bask.bx - SUN_X) / (SHADE_X - SUN_X))); bask.pos.y = 1.7 + (.95 - 1.7) * Math.min(1, f * 3); bask.pos.z = BASK_POS.z + 2.8 * f; bask.update(t, dt); bask.cold = bask.cold || 0;
     hot.material.opacity = .5 + Math.sin(t * 2) * .08; beam.material.opacity = .15 + Math.sin(t * 1.3) * .03;
     renderer.render(scene, camera);
   };
