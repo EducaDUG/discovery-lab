@@ -3,7 +3,8 @@
    - Quiz-in-the-action: the answer is the door you steer through. Nothing ever stops, and a wrong door just names the right one with a memory hook.
    - Game state runs on setInterval wall-clock time. requestAnimationFrame only draws the scene from performance.now().
    - Real <button>s (and arrow keys, and swipe) steer; has its own mute button; respects reduced motion; calm DOM fallback if WebGL is missing. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T, L, reduced, shuffle, el } from "../../../../../../engine/revision-kit.js?v=12";
 
 const TOTAL_MS = 120000, FIRST = 4500, GAP = 5500, SPEED = 6;
@@ -81,8 +82,10 @@ export function mountRunner(host, { onFinish }) {
     <div class="rn__fb" id="rnFb" aria-live="polite">${T("Read the substance on the next gate, then steer through the matching door.")}</div>
     <div class="rn__foot"><button type="button" class="rn__mute" id="rnMute"></button><span>${T("Left and right arrows, buttons, or swipe. No lives: keep running.")}</span></div></div>`;
   const $ = s => host.querySelector(s);
-  const paintMute = () => { const on = ttsEnabled(); $("#rnMute").textContent = on ? T("Sound on") : T("Sound off"); $("#rnMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#rnMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#rnMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".rn"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   const setLane = n => { lane = Math.max(0, Math.min(2, n)); host.querySelectorAll(".rn__lanes button").forEach(b => b.classList.toggle("on", +b.dataset.l === lane)); };
   setLane(1);
   $("#rnL").addEventListener("click", () => setLane(lane - 1)); $("#rnR").addEventListener("click", () => setLane(lane + 1));
@@ -138,15 +141,15 @@ export function mountRunner(host, { onFinish }) {
     gates.forEach(g => {
       if (g.done || now < g.t) return; g.done = true; answered++;
       const ok = lane === g.item[1];
-      if (ok) { score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; $("#rnFb").innerHTML = `<b style="color:#7dffd0">${T("Through the right door!")}</b> ${T(g.item[2])}`; }
-      else { streak = 0; missed.push(g.item); $("#rnFb").innerHTML = `<b style="color:#ff9d8d">${T("Not that door.")}</b> ${T(g.item[0])} ${T("belongs through")} <b>${nameOf(g.item[1])}</b>. ${T(g.item[2])}`; }
+      if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; $("#rnFb").innerHTML = `<b style="color:#7dffd0">${T("Through the right door!")}</b> ${T(g.item[2])}`; }
+      else { J.combo.miss(); streak = 0; missed.push(g.item); $("#rnFb").innerHTML = `<b style="color:#ff9d8d">${T("Not that door.")}</b> ${T(g.item[0])} ${T("belongs through")} <b>${nameOf(g.item[1])}</b>. ${T(g.item[2])}`; }
       if (g.obj) { g.gone = true; g.obj.visible = false; }
       paint();
     });
     if (left <= 0) end();
   }, 100);
   function end() {
-    if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
+    if (over) return; over = true; sfx.play("win"); clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
     if (renderer) renderer.dispose();
     const acc = answered ? Math.round(hits / answered * 100) : 0;
     host.innerHTML = `<div class="rn"><div class="rn__end"><h3>${T("Run complete!")}</h3><div class="rn__stats"><div><b>${score}</b>${T("score")}</div><div><b>${acc}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>

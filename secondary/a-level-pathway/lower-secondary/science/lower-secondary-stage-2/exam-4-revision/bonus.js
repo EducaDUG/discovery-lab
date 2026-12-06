@@ -4,7 +4,8 @@
    - Quiz-in-the-action: the answer is where the flask lands. A wrong board (or a miss) never ends the round; it names the right answer with a hook.
    - Game state runs on setInterval wall-clock time and setTimeout. requestAnimationFrame only draws.
    - Real <button>s and the arrow keys aim, Space fires; always-visible mute button; reduced motion respected; button-only fallback without WebGL. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=16";
 
 const TOTAL_MS = 120000, G = 9.8, ANG = Math.PI / 4, R_BOARD = 2.7;
@@ -113,8 +114,10 @@ export function mountGallery(host, { onFinish }) {
     <div class="sg__fb" id="sgFb" aria-live="polite">${T("Aim at the board with the right answer, then press Fire.")}</div>
     <div class="sg__foot"><button type="button" class="sg__mute" id="sgMute"></button><span>${T("Aim with the arrows, set the power, then press Fire (Space). No lives: keep shooting.")}</span></div></div>`;
   const $ = s => host.querySelector(s);
-  const paintMute = () => { const on = ttsEnabled(); $("#sgMute").textContent = on ? T("Sound on") : T("Sound off"); $("#sgMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#sgMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#sgMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".sg"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   const paint = () => { $("#sgS").textContent = streak; $("#sgP").textContent = score; $("#sgYaw").textContent = Math.round(yaw * 180 / Math.PI) + "°"; $("#sgPow").textContent = power; };
   const setYaw = d => { yaw = Math.max(-0.7, Math.min(0.7, yaw + d)); paint(); };
   const setPow = d => { power = Math.max(8, Math.min(26, power + d)); paint(); };
@@ -210,8 +213,8 @@ export function mountGallery(host, { onFinish }) {
   }
   function resolve(b, direct, d = 99) {
     if (over) return; const q = cur.q; const ok = b.ok; const idx = cur.boards.indexOf(b); if (boardObjs[idx]) boardObjs[idx].shake = 1;
-    if (ok) { score += 10 + Math.min(streak, 10) * 2 + (d < 1.1 ? 5 : 0); streak++; best = Math.max(best, streak); hits++; $("#sgFb").innerHTML = `<b style="color:#7dffb0">${T(d < 1.1 ? "Bull's-eye!" : "Right board!")}</b> ${T(q[4])}`; }
-    else { streak = 0; missed.push(q); shake = 0.5; $("#sgFb").innerHTML = `<b style="color:#ff9d8d">${T("Wrong board.")}</b> ${T("The answer was")} <b>${T(q[1])}</b>. ${T(q[4])}`; }
+    if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); score += 10 + Math.min(streak, 10) * 2 + (d < 1.1 ? 5 : 0); streak++; best = Math.max(best, streak); hits++; $("#sgFb").innerHTML = `<b style="color:#7dffb0">${T(d < 1.1 ? "Bull's-eye!" : "Right board!")}</b> ${T(q[4])}`; }
+    else { J.combo.miss(); streak = 0; missed.push(q); shake = 0.5; $("#sgFb").innerHTML = `<b style="color:#ff9d8d">${T("Wrong board.")}</b> ${T("The answer was")} <b>${T(q[1])}</b>. ${T(q[4])}`; }
     paint(); setTimeout(() => { if (!over) nextQ(); }, gl ? 1300 : 900);
   }
 
@@ -221,7 +224,7 @@ export function mountGallery(host, { onFinish }) {
     $("#sgT").textContent = Math.ceil(left / 1000); $("#sgBar").style.width = (left / TOTAL_MS * 100) + "%"; if (left <= 0) end();
   }, 100);
   function end() {
-    if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose();
+    if (over) return; over = true; sfx.play("win"); clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose();
     const acc = shots || !gl ? Math.round(hits / Math.max(1, gl ? shots : hits + missed.length) * 100) : 0;
     host.innerHTML = `<div class="sg"><div class="sg__end"><h3>${T("Round complete!")}</h3><div class="sg__stats"><div><b>${score}</b>${T("score")}</div><div><b>${acc}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>
       ${missed.length ? `<p><b>${T("Revisit these:")}</b></p><ul>${missed.map(m => `<li>${T(m[0])} <b>${T(m[1])}</b>. ${T(m[4])}</li>`).join("")}</ul>` : `<p>${T("Every shot was right. Brilliant!")}</p>`}

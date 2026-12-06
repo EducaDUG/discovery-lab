@@ -5,7 +5,24 @@
    - Source cards are real <button>s with real photos (keys 1-7 mirror them). Has its own mute button. */
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
 import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
-import { T } from "../../../../../../engine/revision-kit.js?v=12";
+import { T as T0, isES } from "../../../../../../engine/revision-kit.js?v=12";
+/* Spanish for this game's own strings (not in the shared dictionary) */
+const ES_LOCAL = {
+  "Chart of electricity demand and your supply over the day": "Gráfico de la demanda de electricidad y tu suministro a lo largo del día",
+  "Power sources: press to change Off, Half, Full": "Fuentes de energía: pulsa para cambiar entre Apagada, Media y Máxima",
+  "free, but only by day": "gratis, pero solo de día",
+  "free, but only when it blows": "gratis, pero solo cuando sopla",
+  "Hydro": "Hidroeléctrica",
+  "reliable, clean": "fiable y limpia",
+  "steady day and night": "constante de día y de noche",
+  "renewable, some CO₂": "renovable, algo de CO₂",
+  "dependable, dirty": "fiable, contaminante",
+  "dependable, dirtiest": "fiable, la más contaminante",
+  "Switch sources so supply matches demand. Solar and wind follow the weather. The battery stores spare power for later.": "Cambia las fuentes para que el suministro iguale la demanda. La solar y la eólica dependen del tiempo. La batería guarda la energía sobrante para después.",
+  "Press a card (or keys 1 to 7) to cycle Off, Half, Full. No lives: take your time.": "Pulsa una tarjeta (o las teclas 1 a 7) para cambiar entre Apagada, Media y Máxima. Sin vidas: tómate tu tiempo.",
+  "Wasted power: turn off sources you do not need, especially fossil fuels.": "Energía desperdiciada: apaga las fuentes que no necesites, sobre todo los combustibles fósiles."
+};
+const T = (s, ...r) => (isES() && ES_LOCAL[s]) || T0(s, ...r);
 
 const HOUR_MS = 5000, HOURS = 24;
 const DEMAND = [40, 36, 34, 34, 38, 50, 68, 82, 80, 74, 70, 70, 72, 70, 70, 72, 78, 92, 100, 96, 86, 74, 58, 46];

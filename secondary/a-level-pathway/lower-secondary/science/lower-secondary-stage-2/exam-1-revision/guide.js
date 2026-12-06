@@ -455,7 +455,7 @@ const _m4 = (S, im, i, x, y, z, s = 1) => { const d = _m4.d || (_m4.d = new S.TH
   const P = 270, START = 360;
   let ink = "black", front = 0, running = false, speed = 2, ran = new Set(), fo = null, foScore = 0, foRounds = 0, evid = null, finished = false;
   const SPD = [0, "Slow", "Normal", "Fast"];
-  $("#chSpeed").addEventListener("input", e => { speed = +e.target.value; $("#chSLbl").textContent = T(SPD[speed]); });
+  $("#chSpeed").addEventListener("input", e => { speed = +e.target.value; $("#chSLbl").textContent = SPD[speed] === "Fast" && isES() ? "Rápido" : T(SPD[speed]); });
   $("#chInk").addEventListener("change", () => { ink = $("#chInk").value; resetPaper(); });
   function resetPaper() { front = 0; running = false; finished = false; $("#chRun").textContent = "Start the solvent"; $("#chHud").textContent = T(INKS[ink][0]) + ": " + T("ready"); $("#chInfo").innerHTML = "<b>Dyes found</b><p>Start the solvent to see which dyes are in the ink.</p>"; }
   $("#chReset").addEventListener("click", resetPaper);
