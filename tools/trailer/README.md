@@ -21,3 +21,12 @@
   `sync-markers.py <workdir> <record.log>` finds them in the video and writes `marks.txt`. Mark a moment only after it is
   on screen, so the voice line matches the footage.
 - **No zoompan** in ffmpeg: it makes the picture shimmer/vibrate.
+
+## v3 "premium" (2026-12-07)
+- No static title shot: a **cold open** of 5 rapid cuts (best 3D moments, slight punch-in) under a big sliding title.
+- Headlines **slide in**; clips join with **xfade transitions** (slide, smooth, circle) with a whoosh on each cut;
+  124 bpm synth track (kick, snare, hats, bass, arp) ducked under the voice.
+- Recorder answers the **quiz while scrolling**, marks it, types a sample name, **generates the real PDF** (saved as
+  evidence.pdf); the builder renders it (PyMuPDF) and **scrolls through it elegantly** on a dark background.
+- Markers are **numbered** (magenta square + 5 bit squares) so a dropped marker can't shift the others.
+- Build: `python build-trailer.py <workdir> en trailer-en.mp4` after `python sync-markers.py <workdir> <record.log>`.

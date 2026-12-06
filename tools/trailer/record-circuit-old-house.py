@@ -8,8 +8,14 @@ T0 = time.time()
 marks = []
 
 PG=None
+NMARK=[0]
 async def flash():
-    await PG.evaluate("""()=>{const d=document.createElement('div');d.style.cssText='position:fixed;right:0;bottom:0;width:10px;height:10px;background:#ff00ff;z-index:2147483647';document.body.append(d);setTimeout(()=>d.remove(),700)}""")
+    # numbered marker: magenta square + 5 bit squares (white=1) along the bottom-right edge, shown 1.5 s
+    i=NMARK[0]; NMARK[0]+=1
+    await PG.evaluate("""(i)=>{const w=document.createElement('div');w.style.cssText='position:fixed;right:0;bottom:0;height:12px;display:flex;z-index:2147483647';
+      for(let b=4;b>=0;b--){const s=document.createElement('div');s.style.cssText='width:12px;height:12px;background:'+((i>>b)&1?'#fff':'#000');w.append(s);}
+      const m=document.createElement('div');m.style.cssText='width:12px;height:12px;background:#ff00ff';w.append(m);
+      document.body.append(w);setTimeout(()=>w.remove(),1500)}""", i)
 
 def mark(name):  # call AFTER the moment is visible on screen
     marks.append((name, round(time.time() - T0, 2)))
@@ -75,10 +81,33 @@ async def main():
         await click(pg, "Arregla el" if ES else "Fix the Blackout", 800)
         await flash(); mark("fix")
         await click(pg, "Pista del" if ES else "Hint from the electrician", 5500)
-        await pg.evaluate(r"""()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Show what you know|Demuestra lo que sabes/.test(e.innerText));(h||document.querySelector('input[type=radio]')).scrollIntoView({block:'start'});window.scrollBy(0,-90)}""")
+        await pg.evaluate(r"""()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Show what you know|Demuestra lo que sabes/.test(e.innerText));h.scrollIntoView({block:'start'});window.scrollBy(0,-90)}""")
+        await pg.wait_for_timeout(500)
+        await flash(); mark("quiz")
+        ANS = [["c"],["a"],["d"],["b"],["c"],["a","b","c"],["a"],["d"],["b"],["a","b"]]
+        names = await pg.evaluate("""()=>{const n=[];document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i=>{if(i.name&&!n.includes(i.name))n.push(i.name)});return n}""")
+        for qi, nm in enumerate(names[:10]):
+            # glide so this question sits ~35% down the screen
+            target = await pg.evaluate("(nm)=>{const e=document.querySelector(`input[name='${nm}']`);return e.getBoundingClientRect().top-innerHeight*0.38}", nm)
+            steps = 14
+            for i in range(steps):
+                await pg.evaluate(f"window.scrollBy(0,{target/steps})"); await pg.wait_for_timeout(28)
+            for v in ANS[qi]:
+                await pg.evaluate("([nm,v])=>{const i=document.querySelector(`input[name='${nm}'][value='${v}']`);(i.closest('label')||i).click()}", [nm, v])
+                await pg.wait_for_timeout(260)
+            await pg.wait_for_timeout(200)
+        await click(pg, "Comprobar mis" if ES else "Check my answers", 300)
+        await flash(); mark("check"); await pg.wait_for_timeout(2600)
+        await click(pg, "Llévame" if ES else "Take me there", 1500)
+        await pg.evaluate("document.getElementById('student-name').scrollIntoView({block:'center'})")
+        await pg.click("#student-name"); await pg.keyboard.type("Alex Rivera", delay=70)
         await pg.wait_for_timeout(400)
-        await flash(); mark("quiz"); await pg.wait_for_timeout(6500)
-        await flash(); mark("end")
+        async with pg.expect_download(timeout=90000) as dl:
+            await click(pg, "Generar evidencia" if ES else "Generate Evidence", 200)
+        await flash(); mark("pdf")
+        d = await dl.value; await d.save_as(OUT + "/evidence.pdf")
+        await pg.wait_for_timeout(2500)
+        await flash(); mark("end"); await pg.wait_for_timeout(800)
         await ctx.close(); await b.close()
         open(OUT + "/marks.txt", "w").write("\n".join(f"{n} {t}" for n, t in marks))
 
