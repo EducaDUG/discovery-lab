@@ -8,6 +8,7 @@ export function loadThree() {
     s.src = "../../../../engine/vendor/three.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
 }
 
+import { buildFarm, FARM_POS } from "./farm-scene.js?v=2";
 export const TRIO = ["human", "cow", "daisy"];
 export const CLASSES = ["fish", "frog", "lizard", "bird", "cow"];
 export const TREE = ["daisy", "fish", "frog", "lizard", "bird", "cow", "human"];
@@ -55,7 +56,7 @@ export async function initScene(view, opts = {}) {
   const hillMat = M(0x5f9e45, { map: noiseTex("#5f9e45", ["#4a8a35", "#79b85a"], 3) });
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, r = rnd(92, 105); const h = mesh(new THREE.SphereGeometry(rnd(10, 18), 16, 10), hillMat, Math.cos(a) * r, -4, Math.sin(a) * r, false); h.scale.y = .5; scene.add(h); }
   const trunkMat = M(0x6b4a2b, { map: noiseTex("#6b4a2b", ["#4f341c", "#86613b"], 2) }), crownMat = M(0x2f7f32, { roughness: .75, map: noiseTex("#2f7f32", ["#246626", "#4a9a3e", "#1c5420"], 2) });
-  for (let i = 0; i < 40; i++) { const a = rnd(0, 6.28), r = rnd(26, 70), x = Math.cos(a) * r, z = Math.sin(a) * r, s = rnd(.8, 1.5); if (Math.hypot(x - 44, z) < 20 || Math.hypot(x, z + 38) < 20 || Math.hypot(x, z - 30) < 26) continue;
+  for (let i = 0; i < 40; i++) { const a = rnd(0, 6.28), r = rnd(26, 70), x = Math.cos(a) * r, z = Math.sin(a) * r, s = rnd(.8, 1.5); if (Math.hypot(x - 44, z) < 20 || Math.hypot(x, z + 38) < 20 || Math.hypot(x, z - 30) < 26 || Math.hypot(x - FARM_POS.x, z - FARM_POS.z) < 34) continue;
     const t = mesh(new THREE.CylinderGeometry(.3 * s, .45 * s, 3 * s, 8), trunkMat, x, 1.5 * s, z); scene.add(t);
     const cr = mesh(new THREE.IcosahedronGeometry(2.2 * s, 1), crownMat, x, 4 * s, z); scene.add(cr); }
   const flowerCols = [0xffffff, 0xffd84a, 0xff7aa8, 0xb38cff];
@@ -141,6 +142,8 @@ export async function initScene(view, opts = {}) {
   const motes = new THREE.Points(mg, new THREE.PointsMaterial({ size: .22, map: glowTex, color: 0xfff6c0, transparent: true, depthWrite: false, opacity: .85 })); scene.add(motes);
   const flies = []; for (let i = 0; i < 5; i++) { const f = sprite(emojiTex("🦋"), .9); f.userData = { a: rnd(0, 6), r: rnd(9, 14), s: rnd(.3, .6), y: rnd(2, 6), cx: i < 3 ? 0 : 44, cz: i < 3 ? 2 : 0 }; scene.add(f); flies.push(f); }
 
+  const farm = buildFarm({ THREE, scene, M, mesh, noiseTex, tex, sprite, emojiTex, glowTex, rnd, C });
+
   /* ---------- particles: flows (photosynthesis, food) + bursts ---------- */
   const flows = [];
   function flow(from, to, emoji, n = 10, dur = 1.6) {
@@ -150,18 +153,19 @@ export async function initScene(view, opts = {}) {
   const W = (obj, y = 0) => { const v = new THREE.Vector3(); obj.getWorldPosition(v); v.y += y; return v; };
 
   /* ---------- camera ---------- */
-  const STAGE = { trio: { tg: new THREE.Vector3(1.5, 5.2, 0), d: 30, th: 0, ph: 1.25 }, classes: { tg: new THREE.Vector3(0, 3.5, -38), d: 25, th: 0, ph: 1.2 }, tree: { tg: new THREE.Vector3(44, 12.8, 0), d: 33, th: 0, ph: 1.4 } };
+  const STAGE = { trio: { tg: new THREE.Vector3(1.5, 5.2, 0), d: 30, th: 0, ph: 1.25 }, classes: { tg: new THREE.Vector3(0, 3.5, -38), d: 25, th: 0, ph: 1.2 }, tree: { tg: new THREE.Vector3(44, 12.8, 0), d: 33, th: 0, ph: 1.4 }, farm: { tg: new THREE.Vector3(FARM_POS.x + 1, 1, FARM_POS.z), d: 46, th: 0, ph: .95 } };
   const cam = { th: 0, ph: 1.25, d: 30, tg: STAGE.trio.tg.clone(), th0: 0, ph0: 1.2, d0: 27, tg0: STAGE.trio.tg.clone(), drag: false, idle: 0, punch: 0, mode: "trio" };
   const el = renderer.domElement; let pd = null, last = null, travel = 0;
   el.addEventListener("pointerdown", e => { pd = { x: e.clientX, y: e.clientY }; travel = 0; last = pd; cam.drag = true; el.style.cursor = "grabbing"; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
   el.addEventListener("pointermove", e => { if (!pd) return; const dx = e.clientX - last.x, dy = e.clientY - last.y; travel += Math.hypot(dx, dy); last = { x: e.clientX, y: e.clientY };
-    cam.th0 = Math.max(-1.1, Math.min(1.1, cam.th0 - dx * .006)); cam.ph0 = Math.min(1.45, Math.max(.75, cam.ph0 - dy * .005)); });
+    cam.th0 = Math.max(-1.1, Math.min(1.1, cam.th0 - dx * .006)); cam.ph0 = Math.min(1.45, Math.max(.6, cam.ph0 - dy * .005)); });
   const up = () => { pd = null; cam.drag = false; cam.idle = 0; el.style.cursor = "grab"; };
   el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-  el.addEventListener("wheel", e => { e.preventDefault(); cam.d0 = Math.max(12, Math.min(48, cam.d0 + e.deltaY * .02)); }, { passive: false });
+  el.addEventListener("wheel", e => { e.preventDefault(); cam.d0 = Math.max(12, Math.min(60, cam.d0 + e.deltaY * .02)); }, { passive: false });
   /* tap a photo plaque in 3D = same as tapping its card */
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
   el.addEventListener("click", e => { if (travel > 8 || !api.onPick) return; const r = el.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, camera);
+    if (cam.mode === "farm") { const n = farm.pick(ray); if (n) api.onPick(n, e); return; }
     const pref = cam.mode === "trio" ? "trio:" : cam.mode === "classes" ? "cls:" : "tree:";
     const list = Object.entries(plaques).filter(([k]) => k.startsWith(pref)).map(([k, p]) => ({ k: k.slice(pref.length), b: p.userData.board }));
     const hits = ray.intersectObjects(list.map(x => x.b), true); if (!hits.length) return;
@@ -188,6 +192,7 @@ export async function initScene(view, opts = {}) {
       rootOrb.scale.setScalar(4 + Math.sin(tm * 2.4) * .5); }
     Object.values(plaques).forEach((p, i) => { const b = p.userData.board; if (!rd && b.parent !== tree) b.position.y = 2.6 + p.userData.h / 2 + Math.sin(tm * 1.4 + i) * .06;
       p.userData.badges.forEach((s, j) => { s.position.x = (j % 3 - 1) * .95; s.position.y = (p.userData.h || 2) / 2 + .9 + Math.floor(j / 3) * .95 + (rd ? 0 : Math.sin(tm * 2 + j) * .08); }); });
+    farm.update(dt, tm, rd);
     /* daisy growth */
     bloomT += (bloom - bloomT) * Math.min(1, dt * 2.5); plant.scale.setScalar(.75 + bloomT * .14); coreMat.emissiveIntensity = .25 + bloomT * .18;
     /* tree growth */
@@ -221,6 +226,9 @@ export async function initScene(view, opts = {}) {
     growTree(keys) { Object.entries(branches).forEach(([k, B]) => { B.target = keys.includes(k) ? 1 : 0; }); },
     punch() { if (!reduced()) cam.punch = 1; },
     worldPos(key, yOff = 0) { const p = plaqueOf(key); if (!p) return null; const v = W(p.userData.board, yOff).project(camera); const r = el.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
+    farm: farm.api,
+    farmFocus(name, d = 20) { const v = farm.centre(name); cam.tg0.copy(v); cam.tg0.y = 1; cam.d0 = d; cam.idle = -4; farm.api.highlight(name); },
+    farmBoatFocus() { const u = farm.api.boatU; cam.tg0.set(FARM_POS.x - 22 + 44 * u, 1, FARM_POS.z + 9); cam.d0 = 20; cam.idle = -4; },
     get mode() { return cam.mode; },
   };
   return api;

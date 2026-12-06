@@ -4,7 +4,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
-import { initScene } from "./anatomy-scene.js?v=1";
+import { initScene } from "./anatomy-scene.js?v=3";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
@@ -59,14 +59,42 @@ const TREEQ = [
 ];
 const TREENAME = { daisy: L("Daisy", "Margarita"), fish: L("Fish", "Pez"), frog: L("Frog", "Rana"), lizard: L("Lizard", "Lagartija"), bird: L("Bird", "Ave"), cow: L("Cow", "Vaca"), human: L("Human", "Humano") };
 const RANKS = [[0, L("Junior Detective", "Detective junior")], [80, L("Body Detective", "Detective del cuerpo")], [200, L("Super Detective", "Superdetective")], [340, L("Master Detective", "Detective experto")], [480, L("Chief Scientist", "Científico jefe")]];
-const MISSIONS = [["cmp", "🔎", L("Compare", "Comparar")], ["lab", "📷", L("Label", "Etiquetar")], ["food", "☀️", L("Food", "Alimento")], ["cls", "🐾", L("Classes", "Clases")], ["tree", "🌳", L("Family", "Familia")]];
+const MISSIONS = [["cmp", "🔎", L("Compare", "Comparar")], ["lab", "📷", L("Label", "Etiquetar")], ["food", "☀️", L("Food", "Alimento")], ["cls", "🐾", L("Classes", "Clases")], ["tree", "🌳", L("Family", "Familia")], ["farm", "🚜", L("Farm", "Granja")]];
+
+/* Farm: the Safe Meat science case */
+const MEAT = [
+  { q: L("Oh no! A sheep got sick and died. Can we eat its meat?", "¡Oh no! Una oveja enfermó y murió. ¿Podemos comer su carne?"),
+    o: [[L("No, it may not be safe", "No, puede no ser segura"), 1], [L("Yes, all meat is the same", "Sí, toda la carne es igual"), 0]],
+    why: L("Right! We never eat meat from an animal that died from being sick.", "¡Bien! Nunca comemos carne de un animal que murió por estar enfermo.") },
+  { q: L("Why is it not safe?", "¿Por qué no es segura?"),
+    o: [[L("The meat looks a funny colour", "La carne tiene un color raro"), 0], [L("Germs that made it sick may be in it", "Puede tener los gérmenes que la enfermaron"), 1], [L("Sheep meat is always bad", "La carne de oveja siempre es mala"), 0]],
+    why: L("Yes! Tiny germs (bacteria or viruses) made the sheep sick. They can still be in the meat.", "¡Sí! Gérmenes diminutos (bacterias o virus) enfermaron a la oveja. Pueden seguir en la carne.") },
+  { q: L("Why could those germs make US sick too?", "¿Por qué esos gérmenes podrían enfermarnos A NOSOTROS?"),
+    o: [[L("Germs only live in grass", "Los gérmenes solo viven en la hierba"), 0], [L("Humans are plants", "Los humanos somos plantas"), 0], [L("Sheep and humans are both mammals", "Ovejas y humanos somos mamíferos"), 1]],
+    why: L("Yes! Our bodies work in similar ways. A germ that attacks a sheep might attack us too.", "¡Sí! Nuestros cuerpos funcionan de forma parecida. Un germen que ataca a una oveja podría atacarnos también.") },
+  { q: L("So which meat is safe to eat?", "Entonces, ¿qué carne es segura?"),
+    o: [[L("From a healthy farm animal, checked by a vet", "De un animal sano de granja, revisado por un veterinario"), 1], [L("From any animal we find dead in a field", "De cualquier animal que encontremos muerto en el campo"), 0]],
+    why: L("Yes! Meat comes from healthy animals that farmers raise for food. They are killed carefully, checked, kept clean and cooked well.", "¡Sí! La carne viene de animales sanos criados para alimento. Se sacrifican con cuidado, se revisan, se mantienen limpios y se cocinan bien.") },
+  { q: L("Who finds out which germs are dangerous?", "¿Quién descubre qué gérmenes son peligrosos?"),
+    o: [[L("Scientists, by testing germs", "Los científicos, analizando los gérmenes"), 1], [L("Nobody can ever find out", "Nadie lo puede averiguar nunca"), 0]],
+    why: L("Yes! Scientists study each germ. Some only make one kind of animal sick. Until science shows a germ cannot hurt us, we stay safe and don't eat it.", "¡Sí! Los científicos estudian cada germen. Algunos solo enferman a un tipo de animal. Hasta que la ciencia demuestre que un germen no nos hace daño, no comemos esa carne.") },
+];
+const NATURE = {
+  pond: ["🐸", L("Frog pond", "Estanque de ranas"), L("The pond is a home for frogs. Frogs eat pests like slugs and flies!", "El estanque es el hogar de las ranas. ¡Las ranas comen plagas como babosas y moscas!")],
+  hedge: ["🦔", L("Wildlife corridor", "Corredor de fauna"), L("This hedgerow is a wildlife corridor: a green path so hedgehogs, birds and insects travel safely from the wood to the river.", "Este seto es un corredor de fauna: un camino verde para que erizos, aves e insectos viajen seguros del bosque al río.")],
+  flowers: ["🐝", L("Wildflowers", "Flores silvestres"), L("Wildflowers feed bees and butterflies. Bees pollinate the farm's crops!", "Las flores silvestres alimentan a abejas y mariposas. ¡Las abejas polinizan los cultivos!")],
+  rocks: ["🦎", L("Sunny rocks", "Rocas al sol"), L("Sunny rocks let lizards and turtles warm up. They are cold-blooded!", "Las rocas al sol calientan a lagartijas y tortugas. ¡Tienen sangre fría!")],
+  river: ["🐟", L("Clean river", "Río limpio"), L("Reeds and trees by the river keep the water clean for fish and frogs.", "Los juncos y árboles junto al río mantienen el agua limpia para peces y ranas.")],
+  woods: ["🦉", L("Wild wood", "Bosque salvaje"), L("The wood is a home for owls, birds and foxes. This farm shares its land with nature!", "El bosque es el hogar de búhos, aves y zorros. ¡Esta granja comparte su tierra con la naturaleza!")],
+};
+const FISHCMP = [[L("Breathes with", "Respira con"), L("Gills", "Branquias"), L("Lungs", "Pulmones")], [L("Moves with", "Se mueve con"), L("Fins", "Aletas"), L("Legs", "Patas")], [L("Body covered in", "Cuerpo cubierto de"), L("Scales", "Escamas"), L("Hair", "Pelo")], [L("Blood", "Sangre"), L("Cold", "Fría"), L("Warm", "Caliente")], [L("Babies", "Crías"), L("Eggs in water", "Huevos en el agua"), L("Grow inside mum", "Crecen dentro de mamá")]];
 const FOODS_PLANT = [["sun", "☀️", L("Sunlight", "Luz del sol"), 1], ["water", "💧", L("Water", "Agua"), 1], ["air", "💨", L("Air (carbon dioxide)", "Aire (dióxido de carbono)"), 1], ["soil", "🟤", L("Soil nutrients", "Nutrientes del suelo"), 1], ["burger", "🍔", L("A burger", "Una hamburguesa"), 0], ["milk", "🥛", L("Milk", "Leche"), 0]];
 const FOODS_ANIMAL = { cow: [["grass", "🌿", L("Grass", "Hierba"), 1], ["sunE", "☀️", L("Sunlight only", "Solo luz del sol"), 0], ["rock", "🪨", L("Rocks", "Piedras"), 0]],
   human: [["apple", "🍎", L("Apple and carrots", "Manzana y zanahorias"), 1], ["sunE", "☀️", L("Sunlight only", "Solo luz del sol"), 0], ["soilE", "🟤", L("Soil", "Tierra"), 0]] };
 
 export function mkSim(host, api) {
   const st = api.state; st.explored ??= {}; st.xp ??= 0; st.cmp ??= {}; st.lab ??= {}; st.food ??= {}; st.cls ??= {}; st.tree ??= {};
-  st.tab ??= "cmp"; st.labOrg ??= "cow"; st.finShown ??= false;
+  st.meat ??= 0; st.nature ??= {}; st.fish ??= {}; st.farmTab ??= "meat"; st.tab ??= "cmp"; st.labOrg ??= "cow"; st.finShown ??= false;
   const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim(); return n.firstElementChild; };
   const root = $(`<div></div>`);
   root.innerHTML = `
@@ -89,6 +117,7 @@ export function mkSim(host, api) {
     cmp: () => FEATURES.every(f => st.cmp[f.id]), lab: () => labCount() >= 6,
     food: () => ["sun", "water", "air", "soil", "cow", "human"].every(k => st.food[k]),
     cls: () => ROWS.every(r => CLS.every(c => st.cls[r.id + ":" + c.id])), tree: () => TREEQ.every((t, i) => st.tree[i]),
+    farm: () => st.meat >= MEAT.length && Object.keys(NATURE).every(k => st.nature[k]) && Object.keys(st.fish).length >= 3,
   };
   const renderTop = () => {
     const r = rankOf(), a = RANKS[r][0], b = RANKS[r + 1] ? RANKS[r + 1][0] : a + 1;
@@ -112,7 +141,7 @@ export function mkSim(host, api) {
   /* ---------------- tabs ---------------- */
   const tabs = q("#tabs");
   MISSIONS.forEach(([k, i, n]) => { const b = $(`<button type="button" class="rg-tab" data-t="${k}" aria-pressed="false"><span>${i}</span>${n}</button>`); b.onclick = () => go(k); tabs.append(b); });
-  const go = t => { st.tab = t; save(); renderTop(); if (scene) scene.onPick = null; ({ cmp: viewCmp, lab: viewLab, food: viewFood, cls: viewCls, tree: viewTree })[t](); };
+  const go = t => { st.tab = t; save(); renderTop(); if (scene) scene.onPick = null; ({ cmp: viewCmp, lab: viewLab, food: viewFood, cls: viewCls, tree: viewTree, farm: viewFarm })[t](); };
   q("#cam-all").onclick = () => scene && scene.overview();
   const orgCard = (k, sel) => `<button type="button" class="rg-ani bd-org" data-o="${k}" aria-pressed="${!!sel}"><img src="photos/${k}.jpg" alt="" loading="lazy">${ORG[k]}</button>`;
 
@@ -256,6 +285,70 @@ export function mkSim(host, api) {
     say(L("Who is more like you? Tap one!", "¿Quién se parece más a ti? ¡Toca uno!"));
   }
 
+  /* ---------------- 6 FARM (nature-friendly farm: safe meat science, wildlife, fishing) ---------------- */
+  let fishMiss = 0;
+  function viewFarm() {
+    scene && scene.setMode("farm"); scene && scene.farm.sick(st.farmTab === "meat" && st.meat < MEAT.length);
+    scene && scene.farm.SPOTS.forEach((u, i) => scene.farm.spotOn(i, !st.fish[i]));
+    const sub = [["meat", "🔬", L("Safe meat", "Carne segura"), st.meat >= MEAT.length], ["nature", "🌿", L("Nature", "Naturaleza"), Object.keys(NATURE).every(k => st.nature[k])], ["fish", "🎣", L("Fishing", "Pesca"), Object.keys(st.fish).length >= 3]];
+    panel.innerHTML = `<div class="rg-h">🚜 ${L("The nature-friendly farm", "La granja amiga de la naturaleza")}</div>
+      <div class="bd-sub">${sub.map(([k, i, n, d]) => `<button type="button" class="rg-tab" data-f="${k}" aria-pressed="${st.farmTab === k}"><span>${i}</span>${n}${d ? " ✓" : ""}</button>`).join("")}</div><div id="fbody"></div>`;
+    panel.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { st.farmTab = b.dataset.f; save(); viewFarm(); });
+    if (scene) scene.onPick = n => { if (n === "farmer") { st.farmTab = "meat"; save(); viewFarm(); return; }
+      if (NATURE[n]) { if (st.farmTab !== "nature") { st.farmTab = "nature"; save(); viewFarm(); } findNature(n); return; }
+      if (n === "herd") { scene.farmFocus("herd", 18); say(L("Cows and sheep are raised for meat, milk and wool. Here they live next to wildlife.", "Vacas y ovejas se crían para carne, leche y lana. Aquí viven junto a la fauna salvaje."), "good"); } };
+    ({ meat: farmMeat, nature: farmNature, fish: farmFish })[st.farmTab]();
+  }
+  function farmMeat() {
+    const fb = panel.querySelector("#fbody"); scene && scene.farmFocus("farmer", 18);
+    if (st.meat >= MEAT.length) { fb.innerHTML = `<div class="bd-big">🔬🧑‍🔬</div><p class="bd-say">${L("Case solved! We eat meat only from healthy animals raised for food, never from animals that died from being sick. Science helps us make safe choices every day.", "¡Caso resuelto! Solo comemos carne de animales sanos criados para alimento, nunca de animales que murieron enfermos. La ciencia nos ayuda a tomar decisiones seguras cada día.")}</p>`;
+      say(L("Science is useful in everyday life! 🔬", "¡La ciencia sirve en la vida diaria! 🔬"), "good"); return; }
+    const m = MEAT[st.meat];
+    fb.innerHTML = `<div class="bd-feat"><span class="i">${st.meat === 0 ? "🐑" : st.meat < 3 ? "🦠" : st.meat === 3 ? "💉" : "🔬"}</span><span>${m.q}</span></div>
+      <div class="rg-ask">${L("Science case", "Caso científico")} ${st.meat + 1}/${MEAT.length}</div><div class="rg-clues bd-col">${m.o.map((o, i) => `<button type="button" class="rg-clue" data-i="${i}">${o[0]}</button>`).join("")}</div>
+      <div class="rg-prog"><i style="width:${st.meat / MEAT.length * 100}%"></i></div>`;
+    fb.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const o = m.o[+b.dataset.i], at = atEl(b);
+      if (!o[1]) { shake(b); say(L("Think like a scientist! ", "¡Piensa como un científico! ") + m.why.replace(/^(Right!|Yes!|¡Bien!|¡Sí!)\s*/, ""), "bad"); return; }
+      st.meat++; mark("farm"); burst(at.x, at.y, "🔬", 8); gain(15, at); say(m.why, "good"); scene && scene.punch();
+      setTimeout(() => st.tab === "farm" && viewFarm(), 2600); });
+    say(m.q);
+  }
+  function findNature(n) { const it = NATURE[n]; scene && scene.farmFocus(n, 17); const first = !st.nature[n]; st.nature[n] = true; mark("farm");
+    say(it[2], "good"); const c = centre(); burst(c.x, c.y, it[0], 8); if (first) gain(10); setTimeout(() => st.tab === "farm" && st.farmTab === "nature" && farmNature(true), 50); }
+  function farmNature(keep) {
+    const fb = panel.querySelector("#fbody"); if (!fb) return; if (!keep) scene && scene.overview();
+    const all = Object.keys(NATURE).every(k => st.nature[k]);
+    fb.innerHTML = `<div class="rg-ask">${L("Find 6 places where nature lives on this farm. Tap them in 3D or here!", "Encuentra 6 lugares donde vive la naturaleza en esta granja. ¡Tócalos en 3D o aquí!")}</div>
+      <div class="rg-clues">${Object.entries(NATURE).map(([k, v]) => `<button type="button" class="rg-clue ${st.nature[k] ? "got" : ""}" data-n="${k}"><span class="i">${v[0]}</span>${v[1]}</button>`).join("")}</div>
+      ${all ? `<p class="bd-say">${L("A nature-friendly farm grows food for people AND gives homes to wildlife. Hedges join wild places like bridges. This is called looking after biodiversity!", "Una granja amiga de la naturaleza produce alimento para las personas Y da hogar a la fauna. Los setos unen los lugares salvajes como puentes. ¡Esto es cuidar la biodiversidad!")}</p>` : ""}`;
+    fb.querySelectorAll("[data-n]").forEach(b => b.onclick = () => findNature(b.dataset.n));
+    if (!keep) say(L("Look around the farm. Where does nature live?", "Mira la granja. ¿Dónde vive la naturaleza?"));
+  }
+  function farmFish() {
+    const fb = panel.querySelector("#fbody"), n = Object.keys(st.fish).length, rows = Math.min(FISHCMP.length, n === 0 ? 0 : n === 1 ? 2 : n === 2 ? 4 : 5);
+    scene && scene.farmBoatFocus();
+    fb.innerHTML = `<div class="rg-ask">${L("Row to the rings on the water, then cast! (Arrow keys + Space work too.)", "Rema hasta los anillos del agua y lanza la caña. (También flechas + Espacio.)")}</div>
+      <div class="rg-btns bd-row3"><button type="button" class="rg-big" id="rl"><span>◀</span>${L("Row", "Remar")}</button><button type="button" class="rg-big sun" id="cast"><span>🎣</span>${L("Cast", "Lanzar")}</button><button type="button" class="rg-big" id="rr"><span>▶</span>${L("Row", "Remar")}</button></div>
+      <div class="rg-h">🐟 ${L("Fish caught", "Peces pescados")}: ${n}/3</div>
+      <div class="bd-cmp"><div class="bd-cmph"><span></span><span><img src="photos/fish.jpg" alt="">${L("Fish", "Pez")}</span><span><img src="photos/cow.jpg" alt="">${L("Cow", "Vaca")}</span></div>
+      ${FISHCMP.map((r, i) => `<div class="bd-cmpr ${i < rows ? "on" : ""}"><span>${r[0]}</span><b>${i < rows ? r[1] : "?"}</b><b>${i < rows ? r[2] : "?"}</b></div>`).join("")}</div>
+      ${n >= 3 ? `<p class="bd-say">${L("Fish are very different from cows and us: gills, fins and scales, cold blood, and eggs in the water. We let the fish go back to the river!", "Los peces son muy diferentes de las vacas y de nosotros: branquias, aletas y escamas, sangre fría y huevos en el agua. ¡Devolvemos los peces al río!")}</p>` : ""}`;
+    const row = d => { scene && (scene.farm.setBoat(scene.farm.boatU + d * .07), scene.farmBoatFocus()); const near = nearSpot(); if (near >= 0) say(L("Ripples! A fish is here. Cast!", "¡Ondas! Aquí hay un pez. ¡Lanza!"), "good"); };
+    fb.querySelector("#rl").onclick = () => row(-1); fb.querySelector("#rr").onclick = () => row(1);
+    fb.querySelector("#cast").onclick = e => cast(e.currentTarget);
+    say(n >= 3 ? L("Fishing mission complete! 🎣", "¡Misión de pesca completa! 🎣") : L("Row the boat to the ripples on the river.", "Rema hasta las ondas del río."));
+  }
+  const nearSpot = () => { if (!scene) return Object.keys(st.fish).length < 3 ? [0, 1, 2].find(i => !st.fish[i]) : -1; const u = scene.farm.boatU; return scene.farm.SPOTS.findIndex((s, i) => !st.fish[i] && Math.abs(s - u) < .06); };
+  function cast(btn) {
+    const i = nearSpot(), at = atEl(btn);
+    if (i < 0 || i === undefined) { shake(btn); fishMiss++; say(L("No ripples here. Row to a ring on the water!", "Aquí no hay ondas. ¡Rema hasta un anillo en el agua!"), "bad"); return; }
+    st.fish[i] = true; mark("farm"); scene && (scene.farm.catchFish(i), scene.farm.spotOn(i, false), scene.punch()); burst(at.x, at.y, "🐟", 10); gain(15, at);
+    say(L("You caught a fish! Look: it breathes with gills, not lungs.", "¡Pescaste un pez! Mira: respira con branquias, no con pulmones."), "good"); setTimeout(() => st.tab === "farm" && st.farmTab === "fish" && farmFish(), 1200);
+  }
+  addEventListener("keydown", e => { if (st.tab !== "farm" || st.farmTab !== "fish" || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (!view.getBoundingClientRect().height) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); panel.querySelector(e.key === "ArrowLeft" ? "#rl" : "#rr")?.click(); }
+    if (e.key === " " && document.activeElement === document.body) { e.preventDefault(); const b = panel.querySelector("#cast"); b && cast(b); } });
+
   /* ---------------- mount ---------------- */
   host.append(root);
   fetch("photos/credits.json").then(r => r.json()).then(c => { q("#credit").innerHTML = L("Photos: ", "Fotos: ") + Object.entries(c).map(([k, v]) => `${esc(k)}: ${esc(v.author)} (<a href="${esc(v.page)}" target="_blank" rel="noopener">${esc(v.license)}</a>)`).join(" · "); }).catch(() => {});
@@ -268,6 +361,8 @@ export function mkSim(host, api) {
     { q: L("Where does a frog start its life?", "¿Dónde empieza su vida una rana?"), options: [L("In water", "En el agua"), L("In a nest", "En un nido"), L("In the desert", "En el desierto")], answer: 0, hook: L("A tadpole swims in water first.", "El renacuajo nada primero en el agua.") },
     { q: L("What do roots take from the soil?", "¿Qué toman las raíces del suelo?"), options: [L("Water", "Agua"), L("Milk", "Leche"), L("Air", "Aire")], answer: 0, hook: L("Roots drink water and nutrients.", "Las raíces beben agua y nutrientes.") },
     { type: "match", topic: L("Body coverings", "Cubiertas del cuerpo"), q: L("What covers a {a}?", "¿Qué cubre a {a}?"), pairs: [[L("bird", "un ave"), L("feathers", "plumas")], [L("mammal", "un mamífero"), L("hair", "pelo")], [L("reptile", "un reptil"), L("dry scales", "escamas secas")], [L("frog", "una rana"), L("wet skin", "piel húmeda")]], hook: L("Each class has its own covering.", "Cada clase tiene su propia cubierta.") },
+    { q: L("Can we eat meat from an animal that died from being sick?", "¿Podemos comer carne de un animal que murió enfermo?"), options: [L("No, germs may be in it", "No, puede tener gérmenes"), L("Yes, it is fine", "Sí, no pasa nada"), L("Only if it is red", "Solo si es roja")], answer: 0, hook: L("Germs that hurt a mammal may hurt us too.", "Los gérmenes que dañan a un mamífero pueden dañarnos también.") },
+    { q: L("What is a wildlife corridor on a farm?", "¿Qué es un corredor de fauna en una granja?"), options: [L("A green path joining wild places", "Un camino verde que une lugares salvajes"), L("A road for tractors", "Una carretera para tractores"), L("A fence to keep animals out", "Una valla para que no entren animales")], answer: 0, hook: L("Hedges let animals travel safely.", "Los setos dejan viajar seguros a los animales.") },
   ], onFinish() { mark("bonus"); } }));
   const bh = q("#bonus h3"); if (bh) bh.textContent = "🎮 " + L("Bonus video game: Mystery Game", "Videojuego extra: Juego sorpresa");
   renderTop();
