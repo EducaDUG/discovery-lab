@@ -16,28 +16,32 @@ TITLE = {"en": "Circuit Symbols: The Old House Blackout", "es": "Símbolos de ci
 SEG = {
  "en": [
   ("title", "DISCOVERY LAB", "LIGHTS OUT!", "Lights out in the old house. Your students are the electricians."),
-  ("house", "1 · OBSERVE", "EXPLORE A 3D HOUSE", "In The Old House Blackout, they explore a 3D house, room by room, finding every real part."),
-  ("spot", "2 · QUESTION", "SPOT THE CIRCUIT", "They ask the big question: series or parallel?"),
-  ("wire", "3 · EXPERIMENT", "WIRE THE HOUSE", "Then they wire six branches from one battery: lights, fan, doorbell and radio."),
-  ("compare", "4 · HYPOTHESIS & TEST", "SERIES VS PARALLEL", "Like real scientists, they predict and test: unscrew one bulb, read the current, compare."),
-  ("fix", "5 · ANALYSE", "FIX THE BLACKOUT", "Then they use evidence to find the fault, and fix four blackouts."),
-  ("quiz", "6 · CONCLUDE & SHARE", "PDF LAB EVIDENCE", "A quick quiz builds a PDF report, ready for any LMS, or to share with families."),
-  ("end", "", "", "Science, problem solving, diagrams and maths, all while playing. In English and Spanish. Discovery Lab."),
+  ("house", "1 · OBSERVE", "A 3D HOUSE TO EXPLORE", "They explore a detailed 3D house from every angle,"),
+  ("lounge", "1 · OBSERVE", "THE LOUNGE", "from the old lounge,"),
+  ("kitchen", "1 · OBSERVE", "THE KITCHEN", "to the kitchen, finding every real part."),
+  ("spot", "2 · QUESTION", "SPOT THE CIRCUIT", "Then the big question: series or parallel?"),
+  ("wire", "3 · EXPERIMENT", "WIRE THE HOUSE", "They wire six branches from one battery."),
+  ("compare", "4 · HYPOTHESIS & TEST", "SERIES VS PARALLEL", "Like real scientists, they predict, unscrew a bulb, and compare."),
+  ("fix", "5 · ANALYSE", "FIX THE BLACKOUT", "Then they use evidence to fix four blackouts."),
+  ("quiz", "6 · CONCLUDE & SHARE", "QUIZ + PDF EVIDENCE", "A quick quiz builds a PDF report for any LMS, or for families."),
+  ("end", "", "", "Science, problem solving and maths, all while playing. In English and Spanish. Discovery Lab."),
  ],
  "es": [
   ("title", "DISCOVERY LAB", "¡APAGÓN!", "Se apagan las luces de la casa antigua. Tus alumnos son los electricistas."),
-  ("house", "1 · OBSERVA", "EXPLORA UNA CASA EN 3D", "Exploran una casa en 3D, habitación por habitación, y encuentran cada pieza real."),
-  ("spot", "2 · PREGÚNTATE", "DETECTIVE DE CIRCUITOS", "Se hacen la gran pregunta: ¿en serie o en paralelo?"),
-  ("wire", "3 · EXPERIMENTA", "CONECTA LA CASA", "Conectan seis ramas a una sola pila: luces, ventilador, timbre y radio."),
-  ("compare", "4 · HIPÓTESIS Y PRUEBA", "SERIE O PARALELO", "Como científicos de verdad, predicen y prueban: quitan una bombilla, miden la corriente y comparan."),
-  ("fix", "5 · ANALIZA", "ARREGLA EL APAGÓN", "Usan las pruebas para encontrar la avería y arreglar cuatro apagones."),
-  ("quiz", "6 · CONCLUYE Y COMPARTE", "INFORME PDF", "Un cuestionario rápido genera un informe en PDF, listo para cualquier plataforma o para las familias."),
-  ("end", "", "", "Ciencia, resolución de problemas, diagramas y matemáticas, mientras juegan. En inglés y en español. Discovery Lab."),
+  ("house", "1 · OBSERVA", "UNA CASA EN 3D", "Exploran una casa en 3D desde todos los ángulos,"),
+  ("lounge", "1 · OBSERVA", "EL SALÓN", "desde el salón antiguo,"),
+  ("kitchen", "1 · OBSERVA", "LA COCINA", "hasta la cocina, buscando cada pieza real."),
+  ("spot", "2 · PREGÚNTATE", "DETECTIVE DE CIRCUITOS", "Y la gran pregunta: ¿en serie o en paralelo?"),
+  ("wire", "3 · EXPERIMENTA", "CONECTA LA CASA", "Conectan seis ramas a una sola pila."),
+  ("compare", "4 · HIPÓTESIS Y PRUEBA", "SERIE O PARALELO", "Como científicos, predicen, quitan una bombilla y comparan."),
+  ("fix", "5 · ANALIZA", "ARREGLA EL APAGÓN", "Usan las pruebas para arreglar cuatro apagones."),
+  ("quiz", "6 · CONCLUYE Y COMPARTE", "CUESTIONARIO + PDF", "Un cuestionario rápido genera un informe PDF para cualquier plataforma o para las familias."),
+  ("end", "", "", "Ciencia, resolución de problemas y matemáticas, mientras juegan. En inglés y en español. Discovery Lab."),
  ]}[LANG]
 
 marks = dict((l.split()[0], float(l.split()[1])) for l in open(f"{W}/marks.txt"))
-order = ["title", "house", "spot", "wire", "compare", "fix", "quiz", "end"]
-SKIP = {"title": 0.3, "house": 0.3, "spot": 2.6, "wire": 2.2, "compare": 2.2, "fix": 2.6, "quiz": 0.5}
+order = ["title", "house", "lounge", "kitchen", "spot", "wire", "compare", "fix", "quiz", "end"]
+SKIP = {}
 
 def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -86,19 +90,28 @@ def endcard(path):
 
 parts = []
 for k, kick, head, _ in SEG:
-    vd = dur(f"{W}/v_{k}.mp3"); L = round(vd + 0.6, 2)
+    vd = dur(f"{W}/v_{k}.mp3"); L = round(max(vd + 0.6, {'house': 4.8, 'lounge': 4.2, 'kitchen': 4.5}.get(k, 0)), 2)
     out = f"{W}/s_{k}.mp4"
     if k == "end":
         endcard(f"{W}/end.png"); L = max(L, 5.5)
         run(["ffmpeg", "-y", "-loop", "1", "-t", str(L), "-i", f"{W}/end.png", "-i", f"{W}/v_{k}.mp3",
-             "-filter_complex", f"[0:v]scale=1280:720,zoompan=z='1+0.0002*on':d=1:s=1280x720:fps=30,fade=t=in:d=0.4[v];[1:a]adelay=300|300,apad[a]",
+             "-filter_complex", f"[0:v]scale=1280:720,fps=30,fade=t=in:d=0.4[v];[1:a]adelay=300|300,apad[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(L), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-ar", "48000", out])
     else:
-        st = marks[k] + SKIP[k]
+        st = marks[k] + 0.1
+        nxt = sorted(v for v in marks.values() if v > marks[k] + 0.2)
+        if nxt and k not in ('house','lounge','kitchen') and L > nxt[0] - st: print('WARN voice longer than shot', k, L, round(nxt[0]-st,1))
+        SPEED = ""
+        if k in ("house", "lounge", "kitchen") and nxt:
+            win = nxt[0] - st - 3.0
+            st += win * 0.45; win *= 0.55
+            sp = max(1.0, win / L)
+            SPEED = f"setpts=(PTS-STARTPTS)/{sp:.3f},"
+            print("speed", k, round(sp, 2))
         overlay(kick, head, f"{W}/o_{k}.png")
         run(["ffmpeg", "-y", "-ss", str(st), "-i", f"{W}/raw.webm", "-loop", "1", "-i", f"{W}/o_{k}.png", "-i", f"{W}/v_{k}.mp3",
              "-filter_complex",
-             f"[0:v]fps=30,scale=1280:720,tpad=stop_mode=clone:stop_duration=20,zoompan=z='1+0.0008*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1280x720:fps=30[b];"
+             f"[0:v]{SPEED}fps=30,scale=1280:720,tpad=stop_mode=clone:stop_duration=20[b];"
              f"[1:v]format=rgba,fade=t=in:st=0.15:d=0.35:alpha=1[o];[b][o]overlay=0:0:shortest=0,fade=t=in:d=0.25,trim=duration={L}[v];[2:a]adelay=250|250,apad[a]",
              "-map", "[v]", "-map", "[a]", "-t", str(L), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-ar", "48000", out])
     parts.append(out)

@@ -11,3 +11,13 @@
    to config.json, bump the engine import. `engine/trailer.js` draws the Watch the trailer button
    (simulation-only/external activities so far, via `engine/external-activity.js`).
 4. Check with `test-trailer-button.py` (routes the live URL to local files). Contact-sheet the MP4 with ffmpeg and look at it.
+
+## Lessons from v2 (2026-12-07, after Diego's feedback)
+- **Launch Edge with the GPU** (`--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist`): software 3D records at ~1 fps.
+- **Showcase the 3D scene full-screen** from several angles: `cinema()` toggles a class that pins `.ar-view` to the
+  whole viewport and hides header/tags; `orbit()` drags slowly. Build speeds these shots up (smooth result) and skips
+  the camera fly-in (first 45%).
+- **Never use wall-clock timings**: Playwright's video drifts. Each moment flashes a 10 px magenta square at bottom-right;
+  `sync-markers.py <workdir> <record.log>` finds them in the video and writes `marks.txt`. Mark a moment only after it is
+  on screen, so the voice line matches the footage.
+- **No zoompan** in ffmpeg: it makes the picture shimmer/vibrate.
