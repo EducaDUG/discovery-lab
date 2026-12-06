@@ -2159,3 +2159,17 @@ Students guessed Observation/Question/Hypothesis (and quiz) answers because the 
 The kit is also published as its own repo, `EducaDUG/game-kit` (public), so other projects (not Discovery Lab) can use the same games. **Discovery Lab stays the source of truth: never edit the kit in the other repo.** After ANY change under `engine/game/` (or the vendored three/cannon files it uses), run `bash tools/sync-game-kit.sh` in the same task, after the usual push and `tools/sync-to-morehumaned.sh`. The script copies `engine/game` + `engine/vendor/{three.min.js,three-addons,cannon}` and the files in `tools/game-kit-files/` (README, `install.sh`, `CLAUDE-BLOCK.md`) to the repo. Other projects install/update with `bash <(curl -fsSL https://raw.githubusercontent.com/EducaDUG/game-kit/main/install.sh)` and paste `CLAUDE-BLOCK.md` into their own CLAUDE.md. The kit has only one optional coupling to this site (`audio.js` dynamically imports `../accessibility.js` so muting also silences read-aloud; missing is fine). Tested standalone 2026-12-02 (installed into an empty folder, Mystery game ran). Kit import stamp is now `?v=22`.
 
 **Every new game, format, world, twist, question shape or model pack goes into the kit and the shared repo (agreed 2026-12-02, standing rule).** Whenever a new game or kit improvement is designed or built, in any session: (1) build it inside `engine/game/` (a new `*-quiz.js` module, registered in `mystery.js` FORMATS, logged in `formats.json`, with a `*-demo.html`), never as a one-off inside a single sim; (2) bump the kit `?v=` stamp everywhere; (3) in the same task run `tools/sync-game-kit.sh` so `EducaDUG/game-kit` has it; (4) tell Diego it is published and that other projects get it by re-running `install.sh`. A game is not "done" until it is in the repo. If a game is built while working in another project, copy it back into Discovery Lab's `engine/game/` first (Discovery Lab stays the source of truth), then sync. This is also a step in the section 11 pre-flight for any new simulation that adds a game.
+
+---
+
+## 25. Trailer for every simulation (agreed 2026-12-07, standing rule)
+
+Every new Discovery Lab (and any existing one after a round of changes) gets a ~45-55 s trailer in English and Spanish,
+built with `tools/trailer/` (see its README): recorded from the live sim, voiceover, one bold headline per clip labelled
+with the scientific-method step (Observe, Question, Experiment, Hypothesis & test, Analyse, Conclude & share), music,
+end card "<Sim name> · Discovery Lab". Tone: warm, competent educator, soft-selling; mention skills, fun learning, the
+PDF evidence for any LMS/families, English and Spanish. Files `trailer-en.mp4`/`trailer-es.mp4` in the activity folder
+plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHuman Ed channel, title
+"<Sim name> - Discovery Lab"): Diego uploads until he connects the account; then fill `youtube_en`/`youtube_es`.
+Not yet wired into `engine/engine.js` (full Discovery Labs): add `addTrailerButton` there the first time a full lab needs it.
+Roadmap: `docs/roadmap-2026-12.md`.

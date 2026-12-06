@@ -1,0 +1,13 @@
+# Trailer pipeline (first used 2026-12-07 on sim-circuit-symbols-old-house-parallel)
+
+1. **Record** the live sim headless (Playwright + Edge): copy `record-circuit-old-house.py`, change URL and the clicks
+   (click buttons by visible text through the page, not Playwright locators; the 3D canvas makes locators time out).
+   `python record.py <workdir> en` and again with `es`. It writes `raw.webm` + `marks.txt` (time of each moment).
+2. **Build**: copy `build-trailer.py`, edit `TITLE` and `SEG` (kicker = scientific-method step, headline, voice line,
+   both languages) and `SKIP`. `python build-trailer.py <workdir> en trailer-en.mp4`. It makes the voice (edge-tts,
+   free Microsoft neural voices en-GB-RyanNeural / es-ES-AlvaroNeural; only the trailer script text is sent),
+   headline overlays (Pillow), an end card, synthesised music (numpy, no licence needed) ducked under the voice.
+3. Copy both MP4s into the activity folder, add `"trailer": {"en": ..., "es": ..., "youtube_en": "", "youtube_es": ""}`
+   to config.json, bump the engine import. `engine/trailer.js` draws the Watch the trailer button
+   (simulation-only/external activities so far, via `engine/external-activity.js`).
+4. Check with `test-trailer-button.py` (routes the live URL to local files). Contact-sheet the MP4 with ffmpeg and look at it.
