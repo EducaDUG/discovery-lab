@@ -5,6 +5,7 @@ import { UA } from "./content-a.js?v=2";
 import { UB } from "./content-b.js?v=1";
 import { UC } from "./content-c.js?v=1";
 import { DIAG, BANK, CUM, GLOSS } from "./content-d.js?v=3";
+import { DX, LONGER } from "./content-e.js?v=1";
 import { leafLab, atomLab, ptableLab, particlesLab, ironLab } from "./labs-a.js?v=3";
 import { LABS_B } from "./labs-b.js?v=5";
 import { $, $$, el, shuffle, popIt, shake, burstOn, toast, L, isES, initLang, make3D, mat, rnd, reduced, makeSorter, makeMatch, makeOrder, initProgress, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=22";
@@ -48,7 +49,7 @@ let html = `
 </section>
 <nav class="gx-nav" aria-label="${L("Sections", "Secciones")}">${nav.map(n => `<a href="#${n[0]}" ${/^(photos|games)$/.test(n[0]) ? 'class="is-lab"' : n[0] === "exam" || n[0] === "mock" ? 'class="is-exam"' : ""}>${n[1]}</a>`).join("")}${dl("is-dl").replace("btn btn--signal btn--lg", "is-dl")}</nav>
 <section class="gx-sec" id="diag">
-  <header class="gx-sec__head"><span class="gx-lvl gx-lvl--lab">?</span><div><h2>${L("Quick check: where should I start?", "Prueba rápida: ¿por dónde empiezo?")}</h2><p>${L("12 questions. A wrong answer points you to the unit to study. It never blocks you.", "12 preguntas. Una respuesta incorrecta te lleva a la unidad que debes estudiar. Nunca te bloquea.")}</p></div></header>
+  <header class="gx-sec__head"><span class="gx-lvl gx-lvl--lab">?</span><div><h2>${L("Quick check: where should I start?", "Prueba rápida: ¿por dónde empiezo?")}</h2><p>${L("12 questions drawn from a bank of 200, so each attempt is different. A wrong answer points you to the unit to study. It never blocks you.", "12 preguntas de un banco de 200, así que cada intento es distinto. Una respuesta incorrecta te lleva a la unidad que debes estudiar. Nunca te bloquea.")}</p></div></header>
   <div class="quiz" id="diagBox"></div>
 </section>`;
 GROUPS.forEach(gr => {
@@ -162,10 +163,22 @@ function mkb(txt, cls, fn) { const b = el("button", cls, txt); b.type = "button"
 /* ================================================================== diagnostic */
 (function diag() {
   const box = $("#diagBox"); let i = 0, ok = 0; const wrong = new Set();
-  const rows = DIAG.map(r => ({ u: r[0], q: g(r[1]), o: shuffle([{ s: g(r[2]), ok: true }, ...[3, 4, 5].map(k => ({ s: g(r[k]) }))]), x: g(r[6]) }));
+  /* 200+ item bank (DIAG + DX). Each attempt: 12 questions, one per unit for 12 of the 13 units, always the least-seen item
+     for that unit (so questions do not repeat until the bank is used up), options shuffled, alternative answer wordings picked at random. */
+  const POOL = [...DIAG, ...DX].map(r => { const w = LONGER[r[1][0]]; return w ? [r[0], r[1], r[2], w[0], w[1], w[2], r[6]] : r; }), SEEN_KEY = "dl-y7cam-diag-seen";
+  const pickW = x => (Array.isArray(x[0]) ? x[Math.floor(Math.random() * x.length)] : x);
+  function draw() {
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) {}
+    const units = shuffle([...new Set(POOL.map(r => r[0]))]).slice(0, 12), picks = [];
+    units.forEach(un => { const c = POOL.map((r, k) => [r, k]).filter(([r]) => r[0] === un); const m = Math.min(...c.map(([, k]) => seen[k] || 0)); const best = shuffle(c.filter(([, k]) => (seen[k] || 0) === m)); picks.push(best[0]); });
+    picks.forEach(([, k]) => { seen[k] = (seen[k] || 0) + 1; }); try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+    return shuffle(picks).map(([r]) => { const wr = [3, 4, 5].map(k => g(pickW(r[k]))), mx = Math.max(...wr.map(x => x.length)), cv = (Array.isArray(r[2][0]) ? r[2] : [r[2]]).map(g), fit = cv.filter(x => x.length <= mx), c = fit.length ? fit[Math.floor(Math.random() * fit.length)] : cv.reduce((a, b) => (b.length < a.length ? b : a));
+      return { u: r[0], q: g(r[1]), o: shuffle([{ s: c, ok: true }, ...wr.map(s => ({ s }))]), x: g(r[6]) }; });
+  }
+  let rows = draw();
   function show() {
-    if (i >= rows.length) { P.prog.diagDone = true; DIAG.forEach(r => { P.prog.diag[r[0]] = !wrong.has(r[0]); }); P.save(); P.render(); UNITS.forEach(u => { const r = $("#rt-" + u.id); r._show(r._rec()); r._refresh(); });
-      const w = [...wrong].sort((a, b) => a - b); box.innerHTML = `<div class="qend"><h3>${ok} / ${rows.length}</h3><p>${w.length ? L("Study these units first. Your practice routes now start in Support for them:", "Estudia primero estas unidades. Tus rutas de práctica ahora empiezan en Apoyo para ellas:") : L("Strong start! Your practice routes start in Core. Try Challenge when you are ready.", "¡Gran comienzo! Tus rutas de práctica empiezan en Núcleo. Prueba el Desafío cuando estés listo.")}</p>${w.length ? `<ul>${w.map(n => `<li><a href="#l${n}">${L("Unit", "Unidad")} ${n}: ${uTitle(UNITS[n - 1])}</a></li>`).join("")}</ul>` : ""}<button class="btn" id="dgAgain">${L("Take it again", "Hacerla otra vez")}</button></div>`; $("#dgAgain").addEventListener("click", () => { i = 0; ok = 0; wrong.clear(); rows.forEach(r => { r.o = shuffle(r.o); }); show(); }); return; }
+    if (i >= rows.length) { P.prog.diagDone = true; rows.forEach(r => { P.prog.diag[r.u] = !wrong.has(r.u); }); P.save(); P.render(); UNITS.forEach(u => { const r = $("#rt-" + u.id); r._show(r._rec()); r._refresh(); });
+      const w = [...wrong].sort((a, b) => a - b); box.innerHTML = `<div class="qend"><h3>${ok} / ${rows.length}</h3><p>${w.length ? L("Study these units first. Your practice routes now start in Support for them:", "Estudia primero estas unidades. Tus rutas de práctica ahora empiezan en Apoyo para ellas:") : L("Strong start! Your practice routes start in Core. Try Challenge when you are ready.", "¡Gran comienzo! Tus rutas de práctica empiezan en Núcleo. Prueba el Desafío cuando estés listo.")}</p>${w.length ? `<ul>${w.map(n => `<li><a href="#l${n}">${L("Unit", "Unidad")} ${n}: ${uTitle(UNITS[n - 1])}</a></li>`).join("")}</ul>` : ""}<button class="btn" id="dgAgain">${L("Take it again", "Hacerla otra vez")}</button></div>`; $("#dgAgain").addEventListener("click", () => { i = 0; ok = 0; wrong.clear(); rows = draw(); show(); }); return; }
     const r = rows[i]; box.innerHTML = `<div class="quiz__bar"><span>${L("Question", "Pregunta")} <b>${i + 1}</b> ${L("of", "de")} ${rows.length}</span><span>${L("Score", "Puntos")} <b>${ok}</b></span></div><div class="quiz__prog"><i style="width:${i / rows.length * 100}%"></i></div><h3 class="quiz__q">${r.q}</h3><div class="quiz__opts"></div><div class="quiz__fb" hidden></div>`;
     const oh = $(".quiz__opts", box), fb = $(".quiz__fb", box);
     r.o.forEach(o => { const b = mkb(o.s, "", () => { $$("button", oh).forEach(x => { x.disabled = true; }); if (o.ok) { ok++; b.classList.add("ok"); popIt(b); burstOn(b, "#3fd9a0"); } else { wrong.add(r.u); b.classList.add("no"); shake(b); $$("button", oh)[r.o.findIndex(x => x.ok)].classList.add("ok"); } fb.hidden = false; fb.className = "quiz__fb " + (o.ok ? "ok" : "no"); fb.innerHTML = `<b>${o.ok ? L("Correct.", "Correcto.") : L("Not quite.", "No exactamente.")}</b> ${r.x} ${o.ok ? "" : `<a href="#l${r.u}">${L("Revise Unit", "Repasar Unidad")} ${r.u}</a>`} `; const nx = mkb(i + 1 >= rows.length ? L("See my results", "Ver mis resultados") : L("Next", "Siguiente"), "btn", () => { i++; show(); }); fb.append(nx); nx.focus(); }); oh.append(b); });
