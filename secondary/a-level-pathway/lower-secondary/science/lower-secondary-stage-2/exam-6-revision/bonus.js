@@ -6,7 +6,25 @@
    - Real <button>s and keys 1-3 also answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
 import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
-import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=19";
+import { T, L, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=19";
+import { loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=24";
+const ANIM = new URL("../../../../../../engine/game/models/animals/", import.meta.url).href;
+const REAL = {}; let mixers = [];
+function preloadAnimals() { return Promise.all(["fox", "frog", "lizard"].map(n => loadModel(ANIM + n + ".glb").then(m => { REAL[n] = m; }).catch(() => {}))); }
+/* real CC0 / CC-BY models for the colour-camouflage questions; procedural shapes stay for the body-shape questions */
+function realCreature(THREE, s) {
+  const key = s.m === "mammal" && s.thick > 0 && s.thick < 1 ? "fox" : s.m === "frog" ? "frog" : s.m === "lizard" ? "lizard" : null;
+  if (!key || !REAL[key]) return null;
+  const c = cloneModel(REAL[key]); const root = c.root; const col = new THREE.Color(s.fur).convertSRGBToLinear();
+  root.traverse(o => { if (!o.isMesh) return; const mats = Array.isArray(o.material) ? o.material : [o.material]; const out = mats.map(m => { const n = m.clone(); const nm = (m.name || "");
+    if (key === "fox" && nm === "Main") n.color.copy(col); else if (key === "fox" && nm === "Main_Light") n.color.copy(col).lerp(new THREE.Color(0xffffff), 0.45);
+    else if (key === "frog" && (nm === "Green" || nm === "Yellow")) n.color.copy(col).lerp(new THREE.Color(nm === "Yellow" ? 0xffffff : 0x000000), nm === "Yellow" ? 0.35 : 0);
+    else if (key === "lizard") { n.map = null; n.color.copy(col); }
+    n.roughness = key === "frog" ? 0.35 : 0.8; return n; }); o.material = Array.isArray(o.material) ? out : out[0]; o.castShadow = true; });
+  const box = new THREE.Box3().setFromObject(root), sz = box.getSize(new THREE.Vector3()); const k = { fox: 3.2, frog: 2.1, lizard: 3.8 }[key] / Math.max(sz.x, sz.z);
+  root.scale.setScalar(k); root.position.y = -box.min.y * k; if (c.play("idle")) mixers.push(c);
+  const g = new THREE.Group(); g.add(root); g.rotation.y = 0; return g;
+}
 
 const TOTAL_MS = 120000;
 const BIOME = { snow: [0xe9f1fa, 0xf5f9ff, "snow"], sand: [0xd9b873, 0xe7cc8d, "desert"], forest: [0x2f6b3a, 0x3d8a47, "forest"], clear: [0x5aa9de, 0xd8c9a0, "water"], deep: [0x0b2a52, 0x0a1d38, "deep sea"] };
@@ -87,6 +105,7 @@ function groundTexture(THREE, base) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 4); if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; return t;
 }
 function makeCreature(THREE, s) {
+  const real = realCreature(THREE, s); if (real) return real;
   const g = new THREE.Group(); const M = (c, r = 0.55) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
   if (s.m === "fish") {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), M(s.top, 0.4)); body.scale.set(s.long, s.round * 0.8, 0.55); g.add(body);
@@ -114,7 +133,7 @@ export function mountSafari(host, { onFinish }) {
   host.innerHTML = `<div class="cs"><div class="cs__hud"><span>${T("Time")}<b id="csT">120</b></span><span>${T("Found")}<b id="csF">0</b></span><span>${T("Streak")}<b id="csS">0</b></span><span>${T("Score")}<b id="csP">0</b></span></div>
     <div class="cs__timer"><i id="csBar"></i></div><div class="cs__stage" id="csStage"><div class="cs__q" id="csQ" aria-live="polite"></div></div>
     <div class="cs__ans" id="csAns" role="group" aria-label="${T("Choose an answer")}"></div><div class="cs__fb" id="csFb" aria-live="polite">${T("Tap the right one.")}</div>
-    <div class="cs__foot"><button type="button" class="cs__mute" id="csMute"></button><span>${T("Tap the right animal or card, or press 1, 2 or 3. No lives: keep hunting.")}</span></div></div>`;
+    <div class="cs__foot"><button type="button" class="cs__mute" id="csMute"></button><span>${T("Tap the right animal or card, or press 1, 2 or 3. No lives: keep hunting.")}</span></div><p class="cs__credit" style="font-size:.7rem;color:#a9c9bc;margin:.4rem 0 0">${L("3D animals", "Animales 3D")}: Fox &amp; Frog by Quaternius (CC0), Lizard by madtrollstudio (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>), ${L("via", "en")} <a href="https://poly.pizza" target="_blank" rel="noopener" style="color:inherit">Poly Pizza</a>.</p></div>`;
   const $ = s => host.querySelector(s); const stage = $("#csStage");
   $("#csMute").replaceWith(muteButton(document.documentElement.lang));
   const gRoot = host.querySelector(".cs"); gRoot.style.position = "relative";
@@ -129,7 +148,7 @@ export function mountSafari(host, { onFinish }) {
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / h; camera.updateProjectionMatrix(); };
     new ResizeObserver(size).observe(stage); size(); let vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(stage);
     renderer.domElement.addEventListener("click", e => { if (locked || over) return; const r = renderer.domElement.getBoundingClientRect(); const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(v, camera); const hit = rc.intersectObjects(items.flatMap(g => { const a = []; g.traverse(o => { if (o.isMesh) a.push(o); }); return a; }), false)[0]; if (hit) { let o = hit.object; while (o && o.userData.idx === undefined) o = o.parent; if (o) answer(o.userData.idx); } });
-    (function draw() { raf = requestAnimationFrame(draw); if (over || !vis) return; const t = performance.now() / 1000; if (!reduced()) az = Math.sin(t * 0.25) * 0.12; camera.position.set(Math.sin(az) * 12, 5.2, Math.cos(az) * 12); camera.lookAt(0, 0.9, 0); items.forEach((g, i) => { if (!reduced()) g.position.y = Math.sin(t * 1.4 + i) * 0.05; });
+    let lastT = performance.now(); (function draw() { raf = requestAnimationFrame(draw); if (over || !vis) return; const t = performance.now() / 1000; const dt = Math.min(0.05, (performance.now() - lastT) / 1000); lastT = performance.now(); if (!reduced()) mixers.forEach(m => m.update(dt)); if (!reduced()) az = Math.sin(t * 0.25) * 0.12; camera.position.set(Math.sin(az) * 12, 5.2, Math.cos(az) * 12); camera.lookAt(0, 0.9, 0); items.forEach((g, i) => { if (!reduced()) g.position.y = Math.sin(t * 1.4 + i) * 0.05; });
       sparks = sparks.filter(b => { b.life -= 0.02; b.pts.material.opacity = Math.max(0, b.life); const a = b.pts.geometry.attributes.position; for (let i = 0; i < a.count; i++) { a.array[i * 3] += b.vel[i * 3]; a.array[i * 3 + 1] += b.vel[i * 3 + 1]; a.array[i * 3 + 2] += b.vel[i * 3 + 2]; b.vel[i * 3 + 1] -= 0.003; } a.needsUpdate = true; if (b.life <= 0) { scene.remove(b.pts); return false; } return true; });
       renderer.render(scene, camera); })();
   } else stage.innerHTML = `<div class="cs__q" id="csQ" style="position:static;padding:1rem">${T("3D view is not available on this device. Use the answer buttons.")}</div>`;
@@ -141,7 +160,7 @@ export function mountSafari(host, { onFinish }) {
     cur = q; const label = kind === "scene" ? T("Spot the animal") : T("Power-up card question"); $("#csQ").innerHTML = `<small>${label}</small>${T(q.prompt)}`;
     $("#csAns").innerHTML = (kind === "scene" ? [0, 1, 2].map(i => `<button type="button" data-i="${i}">${i + 1}</button>`) : q.texts.map((t, i) => `<button type="button" data-i="${i}">${i + 1}. ${T(t)}</button>`)).join("");
     $("#csAns").querySelectorAll("button").forEach(b => b.addEventListener("click", () => answer(+b.dataset.i)));
-    if (gl) { items.forEach(g => scene.remove(g)); items = []; const bi = kind === "scene" ? BIOME[q.biome] : BIOME.forest; const nm = kind === "scene" ? q.biome : "card"; scene.background.setHex(kind === "scene" ? (q.biome === "snow" ? 0xcfe0f2 : q.biome === "sand" ? 0xf1dcae : q.biome === "forest" ? 0x6fa77a : q.biome === "deep" ? 0x071a33 : 0x7fc4ee) : 0x9fc9ee);
+    if (gl) { items.forEach(g => scene.remove(g)); items = []; mixers = []; const bi = kind === "scene" ? BIOME[q.biome] : BIOME.forest; const nm = kind === "scene" ? q.biome : "card"; scene.background.setHex(kind === "scene" ? (q.biome === "snow" ? 0xcfe0f2 : q.biome === "sand" ? 0xf1dcae : q.biome === "forest" ? 0x6fa77a : q.biome === "deep" ? 0x071a33 : 0x7fc4ee) : 0x9fc9ee);
       ground.material.map = groundTexture(THREE, kind === "scene" ? bi[1] : 0x6fa76a); ground.material.needsUpdate = true; if (kind === "scene" && (q.biome === "deep" || q.biome === "clear")) ground.material.color.setHex(0xffffff);
       [-4.2, 0, 4.2].forEach((x, i) => { let g; if (kind === "scene") { g = makeCreature(THREE, q.specs[i]); g.rotation.y = q.specs[i].m === "fish" ? 0 : 0.5; g.position.set(x, q.specs[i].m === "fish" ? 1.6 : 0, i === 1 ? -0.4 : 0.2); } else { g = new THREE.Group(); const card = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.55), new THREE.MeshStandardMaterial({ map: cardTexture(THREE, T(q.texts[i])), roughness: 0.6 })); card.position.y = 1.9; card.castShadow = true; g.add(card); const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0x777f8c })); post.position.y = 0.7; g.add(post); g.position.set(x, 0, 0); }
         g.userData.idx = i; const lab = document.createElement("canvas"); lab.width = lab.height = 64; const lx = lab.getContext("2d"); lx.fillStyle = "rgba(0,0,0,.7)"; lx.beginPath(); lx.arc(32, 32, 28, 0, 6.28); lx.fill(); lx.fillStyle = "#fff"; lx.font = "bold 38px sans-serif"; lx.textAlign = "center"; lx.textBaseline = "middle"; lx.fillText(String(i + 1), 32, 34); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(lab), transparent: true, depthTest: false })); sp.scale.set(0.7, 0.7, 1); sp.position.set(0, kind === "scene" ? (q.specs[i].m === "fish" ? 1.3 : 3.0) : 3.6, 0); g.add(sp); scene.add(g); items.push(g); }); }
@@ -163,5 +182,5 @@ export function mountSafari(host, { onFinish }) {
       <button type="button" class="btn" id="csAgain">${T("Play again")}</button> <button type="button" class="btn btn--ghost" id="csDone">${T("Close")}</button></div></div>`;
     host.querySelector("#csAgain").addEventListener("click", () => mountSafari(host, { onFinish })); host.querySelector("#csDone").addEventListener("click", () => { host.innerHTML = ""; }); if (onFinish) onFinish({ score, best });
   }
-  host.__cs = () => ({ cur, hits }); paint(); nextQ();
+  host.__cs = () => ({ cur, hits }); paint(); $("#csQ").textContent = "…"; preloadAnimals().then(() => { if (!over) nextQ(); });
 }

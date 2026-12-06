@@ -4,6 +4,7 @@
    - No lives and no fail state: a wrong or late answer resets the streak and names the right method plus a memory hook.
    - Bins are real <button>s (keys 1-6 mirror them). Reduced-motion aware. Has its own always-visible mute button. */
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { mountBench } from "./bench3d.js?v=3";
 import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T } from "../../../../../../engine/revision-kit.js?v=12";
 
@@ -92,7 +93,8 @@ export function mountBonus(host, { onFinish }) {
   const gRoot = host.querySelector(".bz"); gRoot.style.position = "relative";
   const J = createJuice({ host: gRoot });
   const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
-  let card = null, raf = null;
+  let card = null, raf = null, bench = null;
+  mountBench(host.querySelector(".bz__bins"), BINS).then(b => { if (over && b) b.destroy(); else bench = b; });
   const binBtn = id => host.querySelector(`.bz__bin[data-id="${id}"]`);
   const flash = (id, c) => { const b = binBtn(id); if (!b) return; b.classList.add(c); setTimeout(() => b.classList.remove(c), 450); };
   function paint() { $("#bzS").textContent = streak; $("#bzP").textContent = score; }
@@ -113,8 +115,8 @@ export function mountBonus(host, { onFinish }) {
   function resolve(binId, late) {
     if (answered || over || !cur) return; answered = true;
     const ok = !late && binId === cur.bin;
-    if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; flash(binId, "is-correct"); card.classList.add("ok"); fb.innerHTML = `<b style="color:#7dffd0">${T("Sorted!")}</b> ${T(cur.hook)}`; }
-    else { J.combo.miss(); streak = 0; if (!missed.includes(cur)) missed.push(cur); if (binId) flash(binId, "is-wrong"); flash(cur.bin, "is-correct"); card.classList.add("no"); fb.innerHTML = `<b style="color:#ff9d8d">${late ? T("Too slow") : T("Not quite")}.</b> ${T("The answer is")} <b>${T(NAME[cur.bin])}</b>. ${T(cur.hook)}`; }
+    if (ok) { if (bench) bench.right(cur.bin); const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; flash(binId, "is-correct"); card.classList.add("ok"); fb.innerHTML = `<b style="color:#7dffd0">${T("Sorted!")}</b> ${T(cur.hook)}`; }
+    else { if (bench) bench.wrong(binId, cur.bin); J.combo.miss(); streak = 0; if (!missed.includes(cur)) missed.push(cur); if (binId) flash(binId, "is-wrong"); flash(cur.bin, "is-correct"); card.classList.add("no"); fb.innerHTML = `<b style="color:#ff9d8d">${late ? T("Too slow") : T("Not quite")}.</b> ${T("The answer is")} <b>${T(NAME[cur.bin])}</b>. ${T(cur.hook)}`; }
     paint(); setTimeout(spawn, SETTLE);
   }
   host.querySelectorAll(".bz__bin").forEach(b => b.addEventListener("click", () => resolve(b.dataset.id, false)));
@@ -128,7 +130,7 @@ export function mountBonus(host, { onFinish }) {
     if (left <= 0) end();
   }, 150);
   function end() {
-    if (over) return; over = true; sfx.play("win");  clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
+    if (over) return; over = true; sfx.play("win"); if (bench) bench.destroy(); clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
     const acc = seen ? Math.round(hits / Math.max(1, seen - (answered ? 0 : 1)) * 100) : 0;
     host.innerHTML = `<div class="bz"><div class="bz__end"><h3>${T("Round complete!")}</h3><div class="bz__stats"><div><b>${score}</b>${T("score")}</div><div><b>${Math.min(100, acc)}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>
       ${missed.length ? `<p><b>${T("Revisit these:")}</b></p><ul>${missed.map(m => `<li>${T(m.text)}: <b>${T(NAME[m.bin])}</b>. ${T(m.hook)}</li>`).join("")}</ul>` : `<p>${T("Every situation sorted correctly. Brilliant!")}</p>`}
