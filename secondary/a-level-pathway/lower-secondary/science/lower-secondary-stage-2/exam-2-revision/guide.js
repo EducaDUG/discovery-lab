@@ -216,13 +216,13 @@ const _m4 = (S, im, i, x, y, z, s = 1) => { const d = _m4.d || (_m4.d = new S.TH
     const skin = S.pm(0xe8f4ee, { clearcoat: 0.2 }), shirt = S.pm(0x3a8fd8);
     const run = new THREE.Group(); sc.add(run);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), skin); head.position.y = 1.55; head.castShadow = true; run.add(head);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.2, 0.6, 6, 14) : new THREE.CylinderGeometry(0.2, 0.2, 0.9, 14), shirt); torso.position.y = 0.95; torso.castShadow = true; run.add(torso);
+    const torso = new THREE.Mesh(THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.2, 0.6, 6, 14) : new THREE.CylinderGeometry(0.2, 0.2, 0.9, 14), shirt); torso.position.y = 0.95; torso.castShadow = true; run.add(torso);
     const limb = (len, mat) => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, len, 10), mat); m.position.y = -len / 2; m.castShadow = true; g.add(m); return g; };
     const aL = limb(0.7, skin), aR = limb(0.7, skin), lL = limb(0.9, S.pm(0x25324a)), lR = limb(0.9, S.pm(0x25324a));
     aL.position.set(0, 1.2, 0.25); aR.position.set(0, 1.2, -0.25); lL.position.set(0, 0.55, 0.12); lR.position.set(0, 0.55, -0.12); run.add(aL, aR, lL, lR); run.position.set(0.2, -1.55, 0);
     const gm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.3), S.glass); gm.position.set(X(65), Y(230), 0); sc.add(gm);
     const gf = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1, 0.22), S.pm(0xf3d36b, { emissive: 0x7a5a00, emissiveIntensity: 0.4 })); sc.add(gf);
-    const gl = labelSprite(THREE, T("Chemical energy store")); gl.position.set(X(65), Y(100), 0); gl.scale.set(1.8, 0.45, 1); sc.add(gl);
+    const gl = labelSprite(THREE, L("Chemical energy store", "Almacén de energía química")); gl.position.set(X(65), Y(100), 0); gl.scale.set(1.8, 0.45, 1); sc.add(gl);
     const fatBlob = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), S.pm(0xffd9a8)); fatBlob.position.set(X(555), -1.2, 0); sc.add(fatBlob);
     const fl = labelSprite(THREE, T("Stored as fat")); fl.position.set(X(555), -1.95, 0.4); fl.scale.set(1.3, 0.33, 1); sc.add(fl);
     const pp = S.dots(120, 0.07, 0xffffff, { emissive: 0x333333 }); const cc = new THREE.Color();
@@ -363,6 +363,70 @@ const _m4 = (S, im, i, x, y, z, s = 1) => { const d = _m4.d || (_m4.d = new S.TH
     ctx.strokeStyle = "#3fd9a0"; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i <= 96 * prog; i++) { const h = i / 4, x = 40 + h / 24 * 580, y = 250 - out(picked, h, L) * 2.2; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
     ctx.fillStyle = "#f3d36b"; ctx.fillText(T(SN[picked]) + ": " + (picked === "solar" ? T("no output at night") : picked === "wind" ? T("changes with the wind") : T("steady all day")), 300, 20);
   });
+  /* 3D site: the chosen place as a little landscape, the chosen source built on it, a day passing as the chart draws */
+  (function () {
+    const host = $("#spStage"); if (!host) return;
+    const S = make3D(host, { cam: [0, 5.5, 11], target: [0, 0.4, 0], auto: 0.08, real: true, hint: "Drag sideways to turn it" });
+    if (!S) { host.remove(); return; }
+    const THREE = S.THREE, sc = S.scene, M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: 0.85, envMapIntensity: 0.15 }, o));
+    const BIOME = [ // ground, sky, extras
+      { g: 0x7fae4a, sky: 0x9fd0f5 }, { g: 0xe2c27a, sky: 0xbfe2ff }, { g: 0x4f8a3c, sky: 0x8fa9bb },
+      { g: 0x4a3a34, sky: 0xa6b9c9 }, { g: 0x9bb84e, sky: 0xa9d6f2 }, { g: 0x6f8a6a, sky: 0x8e9aa6 }];
+    if (sc.fog) { sc.fog.near = 18; sc.fog.far = 45; } sc.traverse(o => { if (o.isHemisphereLight || o.isAmbientLight) o.intensity *= 0.45; });
+    const geo = new THREE.PlaneGeometry(22, 22, 72, 72); geo.rotateX(-Math.PI / 2);
+    const ground = new THREE.Mesh(geo, M(0x7fae4a)); ground.receiveShadow = true; sc.add(ground);
+    const base0 = geo.attributes.position.array.slice();
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(22, 7).rotateX(-Math.PI / 2), M(0x2f78b8, { roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 })); sea.position.set(0, -0.05, 6.5); sc.add(sea);
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 22).rotateX(-Math.PI / 2), M(0x3d8fd6, { roughness: 0.1, metalness: 0.2 })); river.position.y = 0.06; sc.add(river);
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe08a })); sc.add(sun);
+    const dirL = sc.children.find(o => o.isDirectionalLight);
+    const extras = new THREE.Group(); sc.add(extras);
+    const site = new THREE.Group(); sc.add(site);
+    let spin = [], puffs = [];
+    function shapeLand(i) {
+      const p = geo.attributes.position.array;
+      for (let k = 0; k < p.length; k += 3) { const x = base0[k], z = base0[k + 2]; let y = 0;
+        if (i === 1) y = 0.25 * Math.sin(x * 0.9) * Math.cos(z * 0.7);
+        if (i === 2) y = Math.max(0, Math.abs(x) - 1.2) * 0.75 + 0.1 * Math.sin(z * 2);
+        if (i === 3) { const r = Math.hypot(x, z + 1); y = Math.max(0, 2.6 - r * 0.7) - (r < 0.8 ? 0.6 : 0); }
+        if (i === 5) y = z > 2.2 ? -0.4 : 0.15 * Math.sin(x + z);
+        p[k + 1] = y; }
+      geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+      ground.material.color.set(BIOME[i].g).convertSRGBToLinear(); S.scene.background = new THREE.Color(BIOME[i].sky);
+      sea.visible = i === 5 || i === 3; river.visible = i === 2;
+      extras.clear();
+      if (i === 1) for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.7, 8), M(0x3f8a3a)); c.position.set(rnd(-5, 5), 0.35, rnd(-5, 2)); c.castShadow = true; extras.add(c); }
+      if (i === 0 || i === 4) for (let k = 0; k < 7; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 0.9), M(i === 4 ? 0xd9b64a : 0x8fbf5a)); t.position.set(rnd(-5, 5), 0.03, rnd(-5, 3)); extras.add(t); }
+      if (i === 2 || i === 4) for (let k = 0; k < 8; k++) { const tr = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 8), M(0x2f6b34)); const x = rnd(-5.5, 5.5); tr.position.set(x, 0.55 + (i === 2 ? Math.max(0, Math.abs(x) - 1.2) * 0.75 : 0), rnd(-5, 4)); tr.castShadow = true; extras.add(tr); }
+      if (i === 5) for (let k = 0; k < 10; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(rnd(0.5, 0.9), 10, 8), M(0xdfe5ea, { transparent: true, opacity: 0.85 })); c.position.set(rnd(-6, 6), rnd(4, 5), rnd(-5, 2)); extras.add(c); }
+    }
+    function build(src) {
+      site.clear(); spin = []; puffs = []; if (!src) return;
+      if (src === "solar") for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.6), M(0x1d3c7a, { roughness: 0.2, metalness: 0.6 })); p.position.set(-1.5 + c * 1, 0.45, -1 + r * 0.8); p.rotation.x = -0.5; p.castShadow = true; const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), M(0x999999)); leg.position.set(p.position.x, 0.2, p.position.z); site.add(p, leg); }
+      if (src === "wind") for (let k = 0; k < 3; k++) { const x = -2 + k * 2, mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 3, 10), M(0xf2f2f2)); mast.position.set(x, 1.5, -1 + k * 0.4); mast.castShadow = true; const hub = new THREE.Group(); hub.position.set(x, 3, -0.85 + k * 0.4); for (let b = 0; b < 3; b++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.3, 0.03), M(0xffffff)); bl.position.y = 0.65; const arm = new THREE.Group(); arm.rotation.z = b * Math.PI * 2 / 3; arm.add(bl); hub.add(arm); } site.add(mast, hub); spin.push(hub); }
+      if (src === "hydro") { const dam = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 0.5), M(0xb8b2a6)); dam.position.set(0, 0.65, -1); dam.castShadow = true; const lake = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.05, 3), M(0x2f78b8, { roughness: 0.1, transparent: true, opacity: 0.85 })); lake.position.set(0, 0.55, -2.8); site.add(dam, lake); for (let k = 0; k < 14; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), M(0xbfe6ff)); d.userData.f = k / 14; site.add(d); puffs.push(d); } }
+      if (src === "geo") { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1), M(0xd0d4d8)); b.position.set(1.6, 0.4, 1); const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2, 8), M(0x888888)); pipe.rotation.z = Math.PI / 2; pipe.position.set(0.6, 0.2, 1); site.add(b, pipe); for (let k = 0; k < 10; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), M(0xffffff, { transparent: true, opacity: 0.6 })); s.userData.f = k / 10; s.userData.x = 1.4; site.add(s); puffs.push(s); } }
+      if (src === "bio") { const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1, 1.1), M(0x9a6a44)); b.position.set(0, 0.5, 0); const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.6, 10), M(0x7a7a7a)); ch.position.set(0.5, 1.6, 0); const pile = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.6, 10), M(0xc9a24a)); pile.position.set(-1.6, 0.3, 0.6); site.add(b, ch, pile); for (let k = 0; k < 10; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), M(0x777777, { transparent: true, opacity: 0.55 })); s.userData.f = k / 10; s.userData.x = 0.5; site.add(s); puffs.push(s); } }
+      site.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      if (!reduced()) { site.scale.setScalar(0.01); site.userData.grow = 1; }
+    }
+    let shownLi = -2, shownSrc = null;
+    const orig = S.renderer.render.bind(S.renderer);
+    S.renderer.render = (a, b) => {
+      const t = performance.now() / 1000;
+      if (li !== shownLi) { shownLi = li; if (li >= 0) shapeLand(li); }
+      if (picked !== shownSrc) { shownSrc = picked; build(picked); }
+      if (site.userData.grow) { const s = Math.min(1, site.scale.x + 0.06); site.scale.setScalar(s); if (s >= 1) site.userData.grow = 0; }
+      const hr = picked ? (prog * 24) : 12 + Math.sin(t * 0.2) * 2, ang = Math.PI * (hr - 6) / 12, day = Math.max(0, Math.sin(ang));
+      sun.position.set(Math.cos(ang) * -7, Math.sin(ang) * 6, -3); sun.visible = day > 0;
+      if (dirL) { dirL.position.copy(sun.position).setY(Math.max(0.5, sun.position.y)); dirL.intensity = 0.15 + day * 1.1; }
+      if (li >= 0) S.scene.background.set(BIOME[li].sky).multiplyScalar(0.25 + 0.75 * day);
+      const wind = li >= 0 ? LOC[li].s.wind / 100 : 0.5;
+      spin.forEach(h => { if (!reduced()) h.rotation.z -= 0.02 + wind * 0.08; });
+      puffs.forEach(p => { const f = (p.userData.f + t * 0.25) % 1; if (picked === "hydro") p.position.set(rnd(-0.8, 0.8), 1.2 - f * 1.2, -0.7 + f * 0.6); else { p.position.set(p.userData.x + Math.sin(f * 6) * 0.15, 1 + f * 2.5, 1 - (picked === "bio" ? 1 : 0)); p.scale.setScalar(0.5 + f); p.material.opacity = 0.6 * (1 - f); } });
+      orig(a, b);
+    };
+  })();
 })();
 
 /* ================================================================ LAB 4: FOSSIL FUEL TIME MACHINE */
