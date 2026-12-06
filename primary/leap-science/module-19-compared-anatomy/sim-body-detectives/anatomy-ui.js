@@ -4,7 +4,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
-import { initScene } from "./anatomy-scene.js?v=3";
+import { initScene } from "./anatomy-scene.js?v=8";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
@@ -141,7 +141,7 @@ export function mkSim(host, api) {
   /* ---------------- tabs ---------------- */
   const tabs = q("#tabs");
   MISSIONS.forEach(([k, i, n]) => { const b = $(`<button type="button" class="rg-tab" data-t="${k}" aria-pressed="false"><span>${i}</span>${n}</button>`); b.onclick = () => go(k); tabs.append(b); });
-  const go = t => { st.tab = t; save(); renderTop(); if (scene) scene.onPick = null; ({ cmp: viewCmp, lab: viewLab, food: viewFood, cls: viewCls, tree: viewTree, farm: viewFarm })[t](); };
+  const go = t => { st.tab = t; save(); renderTop(); if (scene) { scene.onPick = null; scene.explorer && scene.explorer.stop(); } ({ cmp: viewCmp, lab: viewLab, food: viewFood, cls: viewCls, tree: viewTree, farm: viewFarm })[t](); };
   q("#cam-all").onclick = () => scene && scene.overview();
   const orgCard = (k, sel) => `<button type="button" class="rg-ani bd-org" data-o="${k}" aria-pressed="${!!sel}"><img src="photos/${k}.jpg" alt="" loading="lazy">${ORG[k]}</button>`;
 
@@ -149,6 +149,10 @@ export function mkSim(host, api) {
   let pick = new Set(), miss = 0;
   function curFeature() { return FEATURES.find(f => !st.cmp[f.id]); }
   function tally() { const hc = FEATURES.filter(f => st.cmp[f.id] && f.has.includes("h") && f.has.includes("c")).length, hd = FEATURES.filter(f => st.cmp[f.id] && f.has.includes("h") && f.has.includes("d")).length; return { hc, hd }; }
+  const PADS = [{ id: "hc", x: -3.5, z: 6.5, col: "#e0533c", label: L("🧍🐄 Animals", "🧍🐄 Animales") }, { id: "d", x: 8, z: 6.5, col: "#2f9a4c", label: L("🌼 Plant only", "🌼 Solo planta") },
+    { id: "hcd", x: 2.2, z: 12, col: "#2b7bd6", label: L("⭐ All three", "⭐ Los tres") }];
+  const padName = id => PADS.find(p => p.id === id).label;
+  let cmpTick = 0;
   function viewCmp() {
     scene && scene.setMode("trio"); const f = curFeature(), t = tally();
     const meter = `<div class="rg-h">${L("Who is most alike?", "¿Quiénes se parecen más?")}</div>
@@ -156,6 +160,37 @@ export function mkSim(host, api) {
       <div class="bd-meter"><span>🧍 + 🌼</span><div class="rg-prog"><i style="width:${t.hd / 9 * 100}%;background:#ffc823"></i></div><b>${t.hd}</b></div>`;
     if (!f) { panel.innerHTML = `<div class="bd-big">🧍🐄 = ${t.hc}  ·  🧍🌼 = ${t.hd}</div><p class="bd-say">${L("Humans and cows share many body parts. The daisy is very different: it makes its own food. But all three are alive!", "Humanos y vacas comparten muchas partes del cuerpo. La margarita es muy diferente: fabrica su propio alimento. ¡Pero los tres están vivos!")}</p>${meter}`;
       say(L("Compare mission complete! 🎉", "¡Misión Comparar completa! 🎉"), "good"); return; }
+    if (!scene || !scene.explorer) return viewCmpClassic();
+    const got = FEATURES.filter(x => st.cmp[x.id]).length;
+    panel.innerHTML = `<div class="bd-game"><div class="rg-h">🎮 ${L("Feature Run", "Carrera de rasgos")} · ${got}/${FEATURES.length}</div>
+      <div class="bd-keys"><b>⬆️⬇️⬅️➡️</b> ${L("or W A S D to run · Space to jump", "o W A S D para correr · Espacio para saltar")}</div>
+      <ol class="bd-how"><li>${L("Run into a glowing bubble to grab a body part.", "Corre hacia una burbuja brillante para coger una parte del cuerpo.")}</li><li>${L("Carry it onto the gate of who has it.", "Llévala a la puerta de quien la tiene.")}</li></ol>
+      <div class="bd-carry" id="carry">${L("Carrying: nothing yet", "Llevas: nada todavía")}</div>
+      <div class="rg-ask">${L("No keyboard? Tap a gate:", "¿Sin teclado? Toca una puerta:")}</div>
+      <div class="rg-btns" id="gates">${PADS.map(p => `<button type="button" class="bd-gate" data-p="${p.id}" style="--g:${p.col}">${p.label}</button>`).join("")}</div></div>${meter}`;
+    const carryEl = panel.querySelector("#carry");
+    const showCarry = it => { carryEl.innerHTML = it ? `<span class="i">${it.i}</span> ${L("Carrying", "Llevas")} <b>${it.n}</b>. ${L("Who has it?", "¿Quién lo tiene?")}` : (scene.explorer.next ? `${L("Gate buttons send", "Los botones envían")} <span class="i">${scene.explorer.next.i}</span> <b>${scene.explorer.next.n}</b>` : L("Carrying: nothing yet", "Llevas: nada todavía")); carryEl.classList.toggle("on", !!it); };
+    clearInterval(cmpTick); cmpTick = setInterval(() => { if (st.tab !== "cmp" || !document.body.contains(carryEl)) return clearInterval(cmpTick); if (!scene.explorer.carrying) showCarry(null); }, 600);
+    const items = FEATURES.map(x => ({ ...x, done: !!st.cmp[x.id] }));
+    const misses = {};
+    const onDrop = (it, padId) => {
+      const ok = it.has === padId, c = centre();
+      if (ok) { it.done = true; st.cmp[it.id] = true; mark("cmp"); [...it.has].forEach(ch => scene.badge("trio", KEY[ch], it.i)); burst(c.x, c.y, it.i, 10); gain(misses[it.id] ? 10 : 15, c);
+        say(L("Yes! ", "¡Sí! ") + it.hook, "good"); showCarry(null); setTimeout(() => { if (st.tab === "cmp") { scene.explorer.refresh(); refreshCmp(); } }, 60); }
+      else { misses[it.id] = (misses[it.id] || 0) + 1; shake(view);
+        say(misses[it.id] >= 2 ? L(`The answer: ${padName(it.has)}. `, `La respuesta: ${padName(it.has)}. `) + it.hook : L(`Not ${padName(padId)}! Think: who has ${it.n}?`, `¡No es ${padName(padId)}! Piensa: ¿quién tiene ${it.n}?`), "bad"); showCarry(null); }
+      return ok;
+    };
+    scene.explorer.start({ items, pads: PADS, onDrop, onCarry: it => { showCarry(it); say(L(`You grabbed ${it.n}! Run to the gate of who has it.`, `¡Cogiste ${it.n}! Corre a la puerta de quien lo tiene.`)); } }).then(ok => { if (!ok && st.tab === "cmp") viewCmpClassic(); });
+    panel.querySelectorAll(".bd-gate").forEach(b => b.onclick = () => scene.explorer.dropOn(b.dataset.p));
+    say(L("Run with the arrow keys! Grab a glowing bubble.", "¡Corre con las flechas! Coge una burbuja brillante."));
+  }
+  function refreshCmp() { const t = tally(); const ms = panel.querySelectorAll(".bd-meter"); if (!curFeature()) return viewCmp();
+    const h = panel.querySelector(".bd-game .rg-h"); if (h) h.textContent = `🎮 ${L("Feature Run", "Carrera de rasgos")} · ${FEATURES.filter(x => st.cmp[x.id]).length}/${FEATURES.length}`;
+    if (ms[0]) { ms[0].querySelector("i").style.width = t.hc / 9 * 100 + "%"; ms[0].querySelector("b").textContent = t.hc; ms[1].querySelector("i").style.width = t.hd / 9 * 100 + "%"; ms[1].querySelector("b").textContent = t.hd; } }
+  function viewCmpClassic() {
+    const f = curFeature(), t = tally();
+    const meter = `<div class="bd-meter"><span>🧍 + 🐄</span><div class="rg-prog"><i style="width:${t.hc / 9 * 100}%"></i></div><b>${t.hc}</b></div>`;
     pick = new Set(); miss = 0;
     panel.innerHTML = `<div class="rg-h">${L("Clue", "Pista")} ${FEATURES.indexOf(f) + 1}/${FEATURES.length}</div>
       <div class="bd-feat"><span class="i">${f.i}</span><span>${L("Who has", "¿Quién tiene")} <b>${f.n}</b>?</span></div>
@@ -171,7 +206,7 @@ export function mkSim(host, api) {
       if (!pick.size) { shake(row); say(L("Tap at least one picture first!", "¡Primero toca al menos una imagen!"), "bad"); return; }
       const ok = want.size === pick.size && [...want].every(k => pick.has(k));
       if (ok) { st.cmp[f.id] = true; mark("cmp"); want.forEach(k => scene && scene.badge("trio", k, f.i)); scene && scene.punch();
-        const at = atEl(e.currentTarget); burst(at.x, at.y, f.i, 9); gain(miss ? 10 : 15, at); say(L("Yes! ", "¡Sí! ") + f.hook, "good"); setTimeout(() => { if (st.tab === "cmp") viewCmp(); }, 1500);
+        const at = atEl(e.currentTarget); burst(at.x, at.y, f.i, 9); gain(miss ? 10 : 15, at); say(L("Yes! ", "¡Sí! ") + f.hook, "good"); setTimeout(() => { if (st.tab === "cmp") (curFeature() ? viewCmpClassic() : viewCmp()); }, 1500);
       } else { miss++; row.querySelectorAll(".bd-org").forEach(b => { if (pick.has(b.dataset.o) !== want.has(b.dataset.o)) shake(b); });
         if (miss >= 2) { pick = new Set(want); row.querySelectorAll(".bd-org").forEach(b => b.setAttribute("aria-pressed", String(pick.has(b.dataset.o)))); say(L("Here is the answer: ", "Esta es la respuesta: ") + [...want].map(k => ORG[k]).join(", ") + ". " + f.hook + L(" Tap Check!", " ¡Toca Comprobar!"), "bad"); }
         else say(L("Not quite! Think again: ", "¡Casi! Piensa otra vez: ") + f.hook.split(".")[0] + "?", "bad"); }
@@ -183,14 +218,19 @@ export function mkSim(host, api) {
   function viewLab() {
     scene && scene.setMode("trio"); scene && scene.focus(st.labOrg, 13); const o = st.labOrg, P = PHOTOS[o]; st.lab[o] ??= {};
     const nextPart = P.parts.find(p => !st.lab[o][p.id]);
-    panel.innerHTML = `<div class="rg-h">${L("Pick a photo", "Elige una foto")}</div><div class="rg-row">${["cow", "daisy", "human"].map(k => orgCard(k, k === o)).join("")}</div>
+    panel.innerHTML = `<div class="rg-h">📸 ${L("Photo Safari: snap the right part!", "Safari fotográfico: ¡fotografía la parte correcta!")}</div><div class="rg-row">${["cow", "daisy", "human"].map(k => orgCard(k, k === o)).join("")}</div>
       <div class="rg-ask">${nextPart ? `${L("Tap the", "Toca")} <b>${nextPart.n}</b>!` : `✓ ${L("All found! Pick another photo.", "¡Todo encontrado! Elige otra foto.")}`}</div>
       <div class="rg-photo" id="photo"><img src="photos/${o}.jpg" alt="${esc(ORG[o])}" width="${P.w}" height="${P.h}" draggable="false"></div>
       <div class="bd-parts">${P.parts.map(p => `<span class="rg-chip ${st.lab[o][p.id] ? "done" : ""}">${st.lab[o][p.id] ? "✓" : "○"} ${p.n}</span>`).join("")}</div>
       <div class="rg-h">${L("Labels found", "Etiquetas encontradas")}: ${Math.min(6, labCount())}/6</div><div class="rg-prog"><i style="width:${Math.min(100, labCount() / 6 * 100)}%"></i></div>`;
     panel.querySelectorAll(".bd-org").forEach(b => b.onclick = () => { st.labOrg = b.dataset.o; save(); viewLab(); });
     if (scene) scene.onPick = k => { st.labOrg = k; save(); viewLab(); };
-    const ph = panel.querySelector("#photo");
+    const ph = panel.querySelector("#photo"); ph.classList.add("bd-cam");
+    const lens = document.createElement("div"); lens.className = "bd-lens"; lens.setAttribute("aria-hidden", "true"); lens.style.backgroundImage = `url(photos/${o}.jpg)`; ph.append(lens);
+    ph.insertAdjacentHTML("beforeend", `<div class="bd-vf" aria-hidden="true"><i></i><i></i><i></i><i></i><span>REC ●</span></div>`);
+    ph.addEventListener("pointermove", e => { const r = ph.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      lens.style.left = x + "px"; lens.style.top = y + "px"; lens.style.backgroundSize = r.width * 2.4 + "px " + r.height * 2.4 + "px"; lens.style.backgroundPosition = `${-x * 2.4 + 60}px ${-y * 2.4 + 60}px`; lens.classList.add("on"); });
+    ph.addEventListener("pointerleave", () => lens.classList.remove("on"));
     P.parts.forEach(p => { if (st.lab[o][p.id]) { const t = document.createElement("div"); t.className = "bd-tag"; t.textContent = p.n; t.style.left = p.x * 100 + "%"; t.style.top = p.y * 100 + "%"; ph.append(t); } });
     ph.addEventListener("click", e => {
       const r = ph.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -199,7 +239,7 @@ export function mkSim(host, api) {
       const spots = [nextPart, ...(nextPart.alt || [])];
       const hit = spots.some(s => Math.hypot((x - s.x) * r.width, (y - s.y) * r.height) <= nextPart.r * r.width * 1.25);
       ping.classList.toggle("no", !hit); ph.append(ping); setTimeout(() => ping.remove(), 950);
-      if (hit) { st.lab[o][nextPart.id] = true; mark("lab"); burst(e.clientX, e.clientY, "⭐", 8); gain(15, { x: e.clientX, y: e.clientY }); say(L(`Yes! That is the ${nextPart.n}!`, `¡Sí! ¡Eso es: ${nextPart.n}!`), "good"); setTimeout(() => st.tab === "lab" && viewLab(), 700); }
+      if (hit) { const fl = document.createElement("div"); fl.className = "bd-flash"; ph.append(fl); setTimeout(() => fl.remove(), 600); st.lab[o][nextPart.id] = true; mark("lab"); burst(e.clientX, e.clientY, "⭐", 8); gain(15, { x: e.clientX, y: e.clientY }); say(L(`Yes! That is the ${nextPart.n}!`, `¡Sí! ¡Eso es: ${nextPart.n}!`), "good"); setTimeout(() => st.tab === "lab" && viewLab(), 700); }
       else { shake(ph); ph.dataset.miss = (+ph.dataset.miss || 0) + 1; say(L("Not there. Look closer!", "Ahí no. ¡Mira más de cerca!"), "bad");
         if (+ph.dataset.miss >= 2 && !ph.querySelector(".hint")) { const h = document.createElement("div"); h.className = "rg-ping hint"; h.style.left = nextPart.x * 100 + "%"; h.style.top = nextPart.y * 100 + "%"; ph.append(h); } }
     });

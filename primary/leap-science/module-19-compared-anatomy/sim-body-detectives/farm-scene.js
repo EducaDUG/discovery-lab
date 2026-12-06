@@ -73,7 +73,7 @@ export function buildFarm(k) {
   /* wildflower strip along the fence, with bees and butterflies */
   const cols = [0xffffff, 0xffd84a, 0xff6f9f, 0xb58cff, 0xff8a3a];
   for (let i = 0; i < 140; i++) { const f = mesh(new THREE.SphereGeometry(.12, 6, 4), M(cols[i % 5], { roughness: .5 }), rnd(PAD.x0, PAD.x1), .25, PAD.z1 + rnd(.6, 2.6), false); g.add(f); }
-  const bugs = []; ["🐝", "🐝", "🐝", "🦋", "🦋"].forEach((e, i) => { const s = sprite(emojiTex(e), 1); g.add(s); bugs.push({ s, a: rnd(0, 6), cx: rnd(4, 16), sp: rnd(.8, 1.5) }); });
+  const bugs = []; ["🦋", "🦋"].forEach((e, i) => { const s = sprite(emojiTex(e), 1); g.add(s); bugs.push({ s, a: rnd(0, 6), cx: rnd(4, 16), sp: rnd(.8, 1.5) }); });
   /* sunny rocks with lizards on the far bank */
   const ROCKS = { x: 13, z: 16 };
   for (let i = 0; i < 6; i++) { const r = mesh(new THREE.DodecahedronGeometry(rnd(.7, 1.3), 0), stoneMat, ROCKS.x + rnd(-2.5, 2.5), .4, ROCKS.z + rnd(-1.2, 1.2)); r.scale.y = .6; g.add(r); }
@@ -82,7 +82,7 @@ export function buildFarm(k) {
   /* far bank meadow trees */
   for (let i = 0; i < 6; i++) tree(rnd(-24, 4), rnd(15, 20), rnd(.8, 1.2));
   /* birds */
-  const birds = []; ["🐦", "🐦", "🐦", "🦅", "🦆"].forEach((e, i) => { const s = sprite(emojiTex(e), i === 3 ? 2 : 1.5); g.add(s); birds.push({ s, a: rnd(0, 6), r: rnd(8, 18), y: e === "🦆" ? .5 : rnd(7, 12), sp: rnd(.2, .45), duck: e === "🦆" }); });
+  const birds = []; ["🦆"].forEach((e, i) => { const s = sprite(emojiTex(e), i === 3 ? 2 : 1.5); g.add(s); birds.push({ s, a: rnd(0, 6), r: rnd(8, 18), y: e === "🦆" ? .5 : rnd(7, 12), sp: rnd(.2, .45), duck: e === "🦆" }); });
   /* jumping fish */
   const jumper = sprite(emojiTex("🐟"), 1.5); jumper.visible = false; g.add(jumper); let jt = -1, jx = 0;
   /* the farmer and the vet */
