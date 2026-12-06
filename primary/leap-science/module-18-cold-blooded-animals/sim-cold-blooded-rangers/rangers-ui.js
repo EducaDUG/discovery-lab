@@ -2,7 +2,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { fmtTemp } from "../../../../engine/locale.js?v=4";
-import { initScene, islandPos } from "./rangers-scene.js?v=9";
+import { initScene, islandPos } from "./rangers-scene.js?v=10";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||

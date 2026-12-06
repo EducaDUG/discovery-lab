@@ -130,8 +130,9 @@ export async function initScene(view, opts = {}) {
   bk.add(mesh(new THREE.CylinderGeometry(7.5, 8.3, 1.6, 40), M(0xb06a3a, { map: noiseTex("#b06a3a", ["#8a4a24", "#d89058"], 3) }), 0, -.1, 0));
   bk.add(mesh(new THREE.CylinderGeometry(7.4, 7.5, .3, 40), topMat.desert, 0, .75, 0));
   const sunRock = mesh(new THREE.DodecahedronGeometry(1, 1), M(0xc0804a, { map: noiseTex("#c0804a", ["#a0602c", "#e0a070"], 2), roughness: .9 }), -3.4, 1.1, 0); sunRock.scale.set(2.6, .55, 2); bk.add(sunRock);
-  const shade = mesh(new THREE.DodecahedronGeometry(1, 1), rockMat, 3.8, 2, -.6); shade.scale.set(2.8, 1.8, 2.4); bk.add(shade);
-  const shade2 = mesh(new THREE.DodecahedronGeometry(1, 1), rockMat, 3.2, 3.2, .4); shade2.scale.set(2.4, 1, 2.2); bk.add(shade2);
+  const shade = mesh(new THREE.DodecahedronGeometry(1, 1), rockMat, 5.6, 1.7, -1.2); shade.scale.set(1.8, 1.8, 1.6); bk.add(shade);
+  const shade2 = mesh(new THREE.BoxGeometry(1, 1, 1), rockMat, 3.6, 2.9, -.2); shade2.scale.set(4.4, .5, 3.2); bk.add(shade2);
+  const shadeDisc = new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), new THREE.MeshBasicMaterial({ color: 0x0a1020, transparent: true, opacity: .5, depthWrite: false })); shadeDisc.rotation.x = -Math.PI / 2; shadeDisc.position.set(3.6, .93, .5); bk.add(shadeDisc);
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0a0, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   beam.position.set(-3.4, 8, 0); bk.add(beam);
   const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd84a, transparent: true, opacity: .6, fog: false, blending: THREE.AdditiveBlending })); hot.scale.set(7, 7, 1); hot.position.set(-3.4, 1.7, 0); bk.add(hot);
@@ -268,7 +269,7 @@ export async function initScene(view, opts = {}) {
   api.setBaskX = x => { bask.tx = x; };
   api.baskState = (cold, hot) => { bask.cold = cold; bask.hot = hot; };
   api.baskSnap = () => { bask.lunge = 1; bug.visible = true; bug.position.set(BASK_POS.x + bask.bx + 1.3, bask.pos.y + .15, bask.pos.z + .2); setTimeout(() => { bug.visible = false; }, 650); };
-  api.baskView = () => api.focus({ x: BASK_POS.x, y: 1.8, z: BASK_POS.z + 1.6 }, 13.5, 1.05, 0);
+  api.baskView = () => api.focus({ x: BASK_POS.x, y: 1.8, z: BASK_POS.z + 1.5 }, 19, 1.15, 0);
   api.worldPos = (obj, off = 1.5) => { const v = new THREE.Vector3(obj.x, (obj.y ?? 1) + off, obj.z).project(camera); const r = el.getBoundingClientRect(); return { x: (v.x * .5 + .5) * r.width, y: (-v.y * .5 + .5) * r.height }; };
 
   /* ---------- loop (cosmetic only; game state never depends on it) ---------- */
@@ -288,7 +289,7 @@ export async function initScene(view, opts = {}) {
     cloth.rotation.y = Math.sin(t * 2) * .25; flag.rotation.y = 0;
     islands.forEach(i => { if (i.flash > 0) { i.flash -= dt; i.ring.material.opacity = Math.max(0, Math.min(1, i.flash)) * .9; i.ring.scale.setScalar(1 + (2.2 - i.flash) * .06); } else i.ring.material.opacity = 0; });
     ids.forEach(id => animals[id].update(t, dt));
-    bask.bx += (bask.tx - bask.bx) * Math.min(1, dt * 1.6); if (Math.abs(bask.tx - bask.bx) > .05) bask.moving = .3; bask.pos.x = BASK_POS.x + bask.bx; const f = Math.max(0, Math.min(1, (bask.bx - SUN_X) / (SHADE_X - SUN_X))); bask.pos.y = 1.7 + (.95 - 1.7) * Math.min(1, f * 3); bask.pos.z = BASK_POS.z + 2.8 * f; bask.update(t, dt); bask.cold = bask.cold || 0;
+    bask.bx += (bask.tx - bask.bx) * Math.min(1, dt * 1.6); if (Math.abs(bask.tx - bask.bx) > .05) bask.moving = .3; bask.pos.x = BASK_POS.x + bask.bx; const f = Math.max(0, Math.min(1, (bask.bx - SUN_X) / (SHADE_X - SUN_X))); bask.pos.y = 1.7 + (.95 - 1.7) * Math.min(1, f * 3); bask.pos.z = BASK_POS.z + .5 * f; bask.update(t, dt); bask.cold = bask.cold || 0;
     hot.material.opacity = .5 + Math.sin(t * 2) * .08; beam.material.opacity = .15 + Math.sin(t * 1.3) * .03;
     renderer.render(scene, camera);
   };
