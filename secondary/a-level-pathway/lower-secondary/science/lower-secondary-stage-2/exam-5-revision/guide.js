@@ -2,7 +2,7 @@
    Measuring Movements, Air and Particles). Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
-import { mountBuilder } from "./bonus.js?v=2";
+import { mountBuilder } from "./bonus.js?v=3";
 import { buildHero, buildBreath, buildMuscle, buildParticles } from "./labs.js?v=5";
 import { isES, $, $$, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=17";
 

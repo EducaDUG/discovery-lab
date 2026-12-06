@@ -2,7 +2,7 @@
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
-import { mountSafari } from "./bonus.js?v=3";
+import { mountSafari } from "./bonus.js?v=4";
 import { buildHero, buildSpring, buildFriction, buildPressure, buildSelection } from "./labs.js?v=5";
 import { isES, $, $$, T, shuffle, popIt, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=19";
 

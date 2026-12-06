@@ -4,7 +4,8 @@
    - Quiz-in-the-action: tap the animal in the scene. Wrong picks show the right answer and a hook; nothing ever ends the round.
    - Game state runs on setInterval wall-clock time. requestAnimationFrame only draws.
    - Real <button>s and keys 1-3 also answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=19";
 
 const TOTAL_MS = 120000;
@@ -115,8 +116,10 @@ export function mountSafari(host, { onFinish }) {
     <div class="cs__ans" id="csAns" role="group" aria-label="${T("Choose an answer")}"></div><div class="cs__fb" id="csFb" aria-live="polite">${T("Tap the right one.")}</div>
     <div class="cs__foot"><button type="button" class="cs__mute" id="csMute"></button><span>${T("Tap the right animal or card, or press 1, 2 or 3. No lives: keep hunting.")}</span></div></div>`;
   const $ = s => host.querySelector(s); const stage = $("#csStage");
-  const paintMute = () => { const on = ttsEnabled(); $("#csMute").textContent = on ? T("Sound on") : T("Sound off"); $("#csMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#csMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#csMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".cs"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   const paint = () => { $("#csF").textContent = hits; $("#csS").textContent = streak; $("#csP").textContent = score; };
   let renderer, scene, camera, raf = null, ground, ghost = [], items = [], az = 0, sparks = [];
   if (gl) {
@@ -145,8 +148,8 @@ export function mountSafari(host, { onFinish }) {
   }
   function answer(i) {
     if (over || locked || !cur || i < 0 || i > 2) return; locked = true; answered++; const ok = i === cur.ans; const btns = $("#csAns").querySelectorAll("button"); if (btns[i]) btns[i].classList.add(ok ? "ok" : "no"); if (!ok && btns[cur.ans]) btns[cur.ans].classList.add("ok");
-    if (ok) { hits++; score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); $("#csFb").innerHTML = `<b style="color:#7dffb0">${T("Well spotted!")}</b> ${T(cur.hook)}`; if (items[i]) spark(items[i].position, 0x7dffb0); }
-    else { streak = 0; missed.push(cur); $("#csFb").innerHTML = `<b style="color:#ff9d8d">${T("Not quite.")}</b> ${T("The answer was")} <b>${cur.kind === "scene" ? T("number") + " " + (cur.ans + 1) : T(cur.correctText)}</b>. ${T(cur.hook)}`; if (items[cur.ans]) spark(items[cur.ans].position, 0xffd166); }
+    if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); hits++; score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); $("#csFb").innerHTML = `<b style="color:#7dffb0">${T("Well spotted!")}</b> ${T(cur.hook)}`; if (items[i]) spark(items[i].position, 0x7dffb0); }
+    else { J.combo.miss(); streak = 0; missed.push(cur); $("#csFb").innerHTML = `<b style="color:#ff9d8d">${T("Not quite.")}</b> ${T("The answer was")} <b>${cur.kind === "scene" ? T("number") + " " + (cur.ans + 1) : T(cur.correctText)}</b>. ${T(cur.hook)}`; if (items[cur.ans]) spark(items[cur.ans].position, 0xffd166); }
     paint(); setTimeout(() => { if (!over) nextQ(); }, ok ? 1500 : 2300);
   }
   T("number");
@@ -154,7 +157,7 @@ export function mountSafari(host, { onFinish }) {
   document.addEventListener("keydown", onKey);
   const clock = setInterval(() => { const left = Math.max(0, TOTAL_MS - (performance.now() - t0)); $("#csT").textContent = Math.ceil(left / 1000); $("#csBar").style.width = (left / TOTAL_MS * 100) + "%"; if (left <= 0) end(); }, 100);
   function end() {
-    if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose(); const acc = answered ? Math.round(hits / answered * 100) : 0; const sm = new Set(); const uniq = missed.filter(m => !sm.has(m.prompt) && sm.add(m.prompt));
+    if (over) return; over = true; sfx.play("win");  clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose(); const acc = answered ? Math.round(hits / answered * 100) : 0; const sm = new Set(); const uniq = missed.filter(m => !sm.has(m.prompt) && sm.add(m.prompt));
     host.innerHTML = `<div class="cs"><div class="cs__end"><h3>${T("Round complete!")}</h3><div class="cs__stats"><div><b>${score}</b>${T("score")}</div><div><b>${hits}</b>${T("found")}</div><div><b>${acc}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>
       ${uniq.length ? `<p><b>${T("Revisit these:")}</b></p><ul>${uniq.map(m => `<li>${T(m.prompt)} ${m.kind === "card" ? "<b>" + T(m.correctText) + "</b>. " : ""}${T(m.hook)}</li>`).join("")}</ul>` : `<p>${T("Every answer was right. Brilliant!")}</p>`}
       <button type="button" class="btn" id="csAgain">${T("Play again")}</button> <button type="button" class="btn btn--ghost" id="csDone">${T("Close")}</button></div></div>`;

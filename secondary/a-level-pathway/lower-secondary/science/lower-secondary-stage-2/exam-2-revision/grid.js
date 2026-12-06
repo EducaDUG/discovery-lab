@@ -3,7 +3,8 @@
    - Game state runs on setInterval wall-clock time, never requestAnimationFrame.
    - No lives and no fail state: a blackout hour just scores fewer points and names how to fix it.
    - Source cards are real <button>s with real photos (keys 1-7 mirror them). Has its own mute button. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T } from "../../../../../../engine/revision-kit.js?v=12";
 
 const HOUR_MS = 5000, HOURS = 24;
@@ -84,8 +85,10 @@ export function mountGrid(host, { onFinish }) {
     <div class="gg__fb" id="ggFb" aria-live="polite">${T("Switch sources so supply matches demand. Solar and wind follow the weather. The battery stores spare power for later.")}</div>
     <div class="gg__foot"><button type="button" class="gg__mute" id="ggMute"></button><span>${T("Press a card (or keys 1 to 7) to cycle Off, Half, Full. No lives: take your time.")}</span></div></div>`;
   const $ = s => host.querySelector(s);
-  const paintMute = () => { const on = ttsEnabled(); $("#ggMute").textContent = on ? T("Sound on") : T("Sound off"); $("#ggMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#ggMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#ggMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".gg"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   const cards = {}; host.querySelectorAll(".gg__card").forEach(c => { cards[c.dataset.id] = c; c.addEventListener("click", () => cycle(c.dataset.id)); });
   function cycle(id) {
     const s = SRC.find(x => x.id === id);
@@ -122,6 +125,7 @@ export function mountGrid(host, { onFinish }) {
     const pts = Math.min(1, used / D) * 60 + (met ? cleanFrac * 40 : 0);
     score += pts; co2 += S.co; cleanSum += cleanFrac; tickCount++;
     log.push({ sup, D, met, h });
+    if (met) { const c = J.combo.hit(); J.pop("+" + Math.round(pts) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffd0"); if (cleanFrac > 0.8) J.burst(gx(), gy() + 20, "#7dffd0"); } else J.combo.miss();
     let msg;
     if (met) msg = `<b style="color:#7dffd0">${String(h).padStart(2, "0")}:00 ${T("fully powered.")}</b> ${T("Demand")} ${D} MW, ${T("supply")} ${Math.round(sup)} MW.${note} ${S.co > 150 ? T("Lots of CO₂ this hour: could renewables or the battery cover more?") : ""}`;
     else { msg = `<b style="color:#ff9d8d">${String(h).padStart(2, "0")}:00 ${T("short by")} ${Math.round(D - used)} MW.</b> ${T("Demand")} ${D} MW, ${T("supply")} ${Math.round(sup)} MW.${note}`; if (sunAt(h) === 0) tips.add(T("Solar gives nothing at night, so plan geothermal, hydro, wind, biomass or battery cover.")); else tips.add(T("Wind and solar change with the weather: keep a steady source such as geothermal or hydro on as backup.")); }
@@ -134,7 +138,7 @@ export function mountGrid(host, { onFinish }) {
     if (el >= (hour + 1) * HOUR_MS && !over) tick();
   }, 150);
   function end() {
-    if (over) return; over = true; clearInterval(clock); document.removeEventListener("keydown", onKey);
+    if (over) return; over = true; sfx.play("win"); clearInterval(clock); document.removeEventListener("keydown", onKey);
     const pct = Math.round(score / (HOURS * 100) * 100), clean = tickCount ? Math.round(cleanSum / tickCount * 100) : 0;
     host.innerHTML = `<div class="gg"><div class="gg__end"><h3>${T("Day complete!")}</h3><div class="gg__stats"><div><b>${Math.round(score)}</b>${T("score (max 2400)")}</div><div><b>${metHours} / 24</b>${T("hours fully powered")}</div><div><b>${clean}%</b>${T("clean power")}</div><div><b>${Math.round(co2)}</b>CO&#8322; ${T("released")}</div></div>
       <p>${T(pct >= 80 && clean >= 60 ? "Excellent: you kept the lights on with a low-carbon mix." : pct >= 80 ? "The lights stayed on, but try to use more clean power and less coal and gas." : pct >= 55 ? "Good effort. Try using more steady renewables and the battery next time." : "The grid struggled. Plan ahead using the forecast and keep a steady source on.")}</p>

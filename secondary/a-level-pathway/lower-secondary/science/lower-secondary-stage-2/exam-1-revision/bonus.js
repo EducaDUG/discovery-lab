@@ -3,7 +3,8 @@
    - The 2-minute round is time-boxed on setInterval wall-clock time; requestAnimationFrame only draws the belt.
    - No lives and no fail state: a wrong or late answer resets the streak and names the right method plus a memory hook.
    - Bins are real <button>s (keys 1-6 mirror them). Reduced-motion aware. Has its own always-visible mute button. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T } from "../../../../../../engine/revision-kit.js?v=12";
 
 const BINS = [
@@ -87,8 +88,10 @@ export function mountBonus(host, { onFinish }) {
     <div class="bz__foot"><button type="button" class="bz__mute" id="bzMute"></button><span>${T("Keys 1 to 6 work too. No lives: take your time.")}</span></div></div>`;
   const $ = s => host.querySelector(s);
   const belt = $("#bzBelt"), fb = $("#bzFb");
-  const paintMute = () => { const on = ttsEnabled(); $("#bzMute").textContent = on ? T("Sound on") : T("Sound off"); $("#bzMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#bzMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#bzMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".bz"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   let card = null, raf = null;
   const binBtn = id => host.querySelector(`.bz__bin[data-id="${id}"]`);
   const flash = (id, c) => { const b = binBtn(id); if (!b) return; b.classList.add(c); setTimeout(() => b.classList.remove(c), 450); };
@@ -110,8 +113,8 @@ export function mountBonus(host, { onFinish }) {
   function resolve(binId, late) {
     if (answered || over || !cur) return; answered = true;
     const ok = !late && binId === cur.bin;
-    if (ok) { score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; flash(binId, "is-correct"); card.classList.add("ok"); fb.innerHTML = `<b style="color:#7dffd0">${T("Sorted!")}</b> ${T(cur.hook)}`; }
-    else { streak = 0; if (!missed.includes(cur)) missed.push(cur); if (binId) flash(binId, "is-wrong"); flash(cur.bin, "is-correct"); card.classList.add("no"); fb.innerHTML = `<b style="color:#ff9d8d">${late ? T("Too slow") : T("Not quite")}.</b> ${T("The answer is")} <b>${T(NAME[cur.bin])}</b>. ${T(cur.hook)}`; }
+    if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); score += 10 + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); hits++; flash(binId, "is-correct"); card.classList.add("ok"); fb.innerHTML = `<b style="color:#7dffd0">${T("Sorted!")}</b> ${T(cur.hook)}`; }
+    else { J.combo.miss(); streak = 0; if (!missed.includes(cur)) missed.push(cur); if (binId) flash(binId, "is-wrong"); flash(cur.bin, "is-correct"); card.classList.add("no"); fb.innerHTML = `<b style="color:#ff9d8d">${late ? T("Too slow") : T("Not quite")}.</b> ${T("The answer is")} <b>${T(NAME[cur.bin])}</b>. ${T(cur.hook)}`; }
     paint(); setTimeout(spawn, SETTLE);
   }
   host.querySelectorAll(".bz__bin").forEach(b => b.addEventListener("click", () => resolve(b.dataset.id, false)));
@@ -125,7 +128,7 @@ export function mountBonus(host, { onFinish }) {
     if (left <= 0) end();
   }, 150);
   function end() {
-    if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
+    if (over) return; over = true; sfx.play("win");  clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey);
     const acc = seen ? Math.round(hits / Math.max(1, seen - (answered ? 0 : 1)) * 100) : 0;
     host.innerHTML = `<div class="bz"><div class="bz__end"><h3>${T("Round complete!")}</h3><div class="bz__stats"><div><b>${score}</b>${T("score")}</div><div><b>${Math.min(100, acc)}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>
       ${missed.length ? `<p><b>${T("Revisit these:")}</b></p><ul>${missed.map(m => `<li>${T(m.text)}: <b>${T(NAME[m.bin])}</b>. ${T(m.hook)}</li>`).join("")}</ul>` : `<p>${T("Every situation sorted correctly. Brilliant!")}</p>`}

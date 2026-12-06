@@ -4,7 +4,8 @@
    - Quiz-in-the-action: wrong answers never stop the game: they show the right answer and a hook, and the same part is asked again.
    - Game state runs on setInterval wall-clock time. requestAnimationFrame only draws.
    - Real <button>s and keys 1-3 answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
-import { ttsEnabled, setTTS } from "../../../../../../engine/accessibility.js?v=21";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
 import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=17";
 
 const TOTAL_MS = 120000;
@@ -108,8 +109,10 @@ export function mountBuilder(host, { onFinish }) {
     <div class="bb__ans" id="bbAns" role="group" aria-label="${T("Choose an answer")}"></div><div class="bb__fb" id="bbFb" aria-live="polite">${T("Build the missing part by answering.")}</div>
     <div class="bb__foot"><button type="button" class="bb__mute" id="bbMute"></button><span>${T("Answer with the buttons or keys 1 to 3. No lives: keep building.")}</span></div></div>`;
   const $ = s => host.querySelector(s); const stage = $("#bbStage");
-  const paintMute = () => { const on = ttsEnabled(); $("#bbMute").textContent = on ? T("Sound on") : T("Sound off"); $("#bbMute").setAttribute("aria-label", on ? T("Sound on. Press to mute") : T("Sound off. Press to unmute")); };
-  paintMute(); $("#bbMute").addEventListener("click", () => { setTTS(!ttsEnabled()); paintMute(); });
+  $("#bbMute").replaceWith(muteButton(document.documentElement.lang));
+  const gRoot = host.querySelector(".bb"); gRoot.style.position = "relative";
+  const J = createJuice({ host: gRoot });
+  const gx = () => gRoot.clientWidth / 2, gy = () => Math.min(140, gRoot.clientHeight / 3);
   const paint = () => { $("#bbB").textContent = built + "/" + PARTS.length; $("#bbS").textContent = streak; $("#bbP").textContent = score; };
   /* ------------------------------------------------------------ 3D scene */
   let renderer, scene, camera, raf = null, slots = {}, flying = [], bursts = [], az = 0, glow = 0, hiMat = null;
@@ -133,7 +136,7 @@ export function mountBuilder(host, { onFinish }) {
       hiMat.opacity = 0.6 + Math.sin(t * 6) * 0.3;
       flying = flying.filter(f => { const e = Math.min(1, (now - f.t) / 900); const k = 1 - Math.pow(1 - e, 3); f.g.position.set(f.from.x * (1 - k), f.from.y * (1 - k), f.from.z * (1 - k)); f.g.rotation.set(f.rot.x * (1 - k), f.rot.y * (1 - k), 0); if (e >= 1) { burst(f.at); return false; } return true; });
       bursts = bursts.filter(b => { b.life -= 0.02; b.pts.material.opacity = Math.max(0, b.life); const a = b.pts.geometry.attributes.position; for (let i = 0; i < a.count; i++) { a.array[i * 3] += b.vel[i * 3]; a.array[i * 3 + 1] += b.vel[i * 3 + 1]; a.array[i * 3 + 2] += b.vel[i * 3 + 2]; b.vel[i * 3 + 1] -= 0.003; } a.needsUpdate = true; if (b.life <= 0) { scene.remove(b.pts); return false; } return true; });
-      renderer.render(scene, camera);
+      J.beforeRender(16); renderer.render(scene, camera); J.afterRender();
     })();
   } else stage.innerHTML = `<div class="bb__q" id="bbQ" style="position:static;padding:1rem">${T("3D view is not available on this device. Use the answer buttons.")}</div>`;
   function burst(p) { if (!gl) return; const n = 60, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), vel = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; const a = Math.random() * 6.28, b = Math.random() * 3.14, s = 0.04 + Math.random() * 0.08; vel[i * 3] = Math.cos(a) * Math.sin(b) * s; vel[i * 3 + 1] = Math.cos(b) * s + 0.04; vel[i * 3 + 2] = Math.sin(a) * Math.sin(b) * s; } g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd166, size: 0.2, transparent: true, depthWrite: false })); scene.add(pts); bursts.push({ pts, vel, life: 1 }); }
@@ -151,15 +154,15 @@ export function mountBuilder(host, { onFinish }) {
   }
   function answer(i) {
     if (over || locked || !cur) return; locked = true; answered++; const ok = cur.opts[i][1]; const btns = $("#bbAns").querySelectorAll("button"); btns[i].classList.add(ok ? "ok" : "no"); if (!ok) btns.forEach((b, k) => { if (cur.opts[k][1]) b.classList.add("ok"); });
-    if (ok) { hits++; score += (mode === "power" ? 15 : 10) + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); $("#bbFb").innerHTML = `<b style="color:#7dffb0">${T(mode === "power" ? "Power-up! Bonus points." : "Right! The part flies into place.")}</b> ${T(cur.hook)}`; if (mode === "part") { place(cur.part); built++; oi++; tries = 0; if (built >= PARTS.length) $("#bbFb").innerHTML += ` <b>${T("Body complete!")}</b>`; } }
-    else { streak = 0; missed.push(cur); tries++; $("#bbFb").innerHTML = `<b style="color:#ff9d8d">${T("Not quite.")}</b> ${T("The answer was")} <b>${T(cur.a)}</b>. ${T(cur.hook)}`; if (mode === "part" && tries >= 2) { place(cur.part); built++; oi++; tries = 0; } }
+    if (ok) { const c = J.combo.hit(); J.pop("+" + (10 + Math.min(streak, 10) * 2) + (c.multiplier > 1 ? "  x" + c.multiplier : ""), gx(), gy(), "#7dffb0"); J.burst(gx(), gy() + 20, "#7dffb0"); if (mode === "part") { sfx.play("levelup"); } hits++; score += (mode === "power" ? 15 : 10) + Math.min(streak, 10) * 2; streak++; best = Math.max(best, streak); $("#bbFb").innerHTML = `<b style="color:#7dffb0">${T(mode === "power" ? "Power-up! Bonus points." : "Right! The part flies into place.")}</b> ${T(cur.hook)}`; if (mode === "part") { place(cur.part); built++; oi++; tries = 0; if (built >= PARTS.length) $("#bbFb").innerHTML += ` <b>${T("Body complete!")}</b>`; } }
+    else { J.combo.miss(); streak = 0; missed.push(cur); tries++; $("#bbFb").innerHTML = `<b style="color:#ff9d8d">${T("Not quite.")}</b> ${T("The answer was")} <b>${T(cur.a)}</b>. ${T(cur.hook)}`; if (mode === "part" && tries >= 2) { place(cur.part); built++; oi++; tries = 0; } }
     paint(); setTimeout(() => { if (!over) nextQ(); }, ok ? 1500 : 2100);
   }
   const onKey = e => { if (over) return; if (e.key >= "1" && e.key <= "3" && host.querySelector(".bb")) answer(+e.key - 1); };
   document.addEventListener("keydown", onKey);
   const clock = setInterval(() => { const left = Math.max(0, TOTAL_MS - (performance.now() - t0)); $("#bbT").textContent = Math.ceil(left / 1000); $("#bbBar").style.width = (left / TOTAL_MS * 100) + "%"; if (left <= 0) end(); }, 100);
   function end() {
-    if (over) return; over = true; clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose();
+    if (over) return; over = true; sfx.play("win"); clearInterval(clock); cancelAnimationFrame(raf); document.removeEventListener("keydown", onKey); if (renderer) renderer.dispose();
     const acc = answered ? Math.round(hits / answered * 100) : 0; const seenM = new Set(); const uniq = missed.filter(m => !seenM.has(m.q) && seenM.add(m.q));
     host.innerHTML = `<div class="bb"><div class="bb__end"><h3>${T("Round complete!")}</h3><div class="bb__stats"><div><b>${score}</b>${T("score")}</div><div><b>${built}/${PARTS.length}</b>${T("parts built")}</div><div><b>${acc}%</b>${T("accuracy")}</div><div><b>${best}</b>${T("best streak")}</div></div>
       ${uniq.length ? `<p><b>${T("Revisit these:")}</b></p><ul>${uniq.map(m => `<li>${T(m.q)} <b>${T(m.a)}</b>. ${T(m.hook)}</li>`).join("")}</ul>` : `<p>${T("Every answer was right. Brilliant!")}</p>`}

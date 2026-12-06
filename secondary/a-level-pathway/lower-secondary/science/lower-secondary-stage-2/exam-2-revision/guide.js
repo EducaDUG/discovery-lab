@@ -1,7 +1,7 @@
 /* Exam 2 Revision Website: lessons 7-9. Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { BANK } from "./quiz-data.js?v=1";
-import { mountGrid } from "./grid.js?v=3";
+import { mountGrid } from "./grid.js?v=4";
 import { buildIsland } from "./island.js?v=2";
 import { make3D, labelSprite, $, $$, el, rnd, clamp, shuffle, shake, popIt, burstOn, T, L, isES, initLang, translateDom, observeDom, initProgress, flipCards, makeSorter, makeMatch, makeAnswer, makeOrder, rafLoop, rr, initHotspots, loadCredits, initQuiz, wireBooklet, reduced } from "../../../../../../engine/revision-kit.js?v=12";
 
