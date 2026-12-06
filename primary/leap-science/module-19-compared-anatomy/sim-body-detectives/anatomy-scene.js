@@ -9,8 +9,8 @@ export function loadThree() {
 }
 
 import { buildFarm, FARM_POS } from "./farm-scene.js?v=3";
-import { dressWorld } from "./world-models.js?v=4";
-import { makeExplorer } from "./explore.js?v=4";
+import { dressWorld } from "./world-models.js?v=5";
+import { makeExplorer } from "./explore.js?v=6";
 export const TRIO = ["human", "cow", "daisy"];
 export const CLASSES = ["fish", "frog", "lizard", "bird", "cow"];
 export const TREE = ["daisy", "fish", "frog", "lizard", "bird", "cow", "human"];
@@ -156,7 +156,7 @@ export async function initScene(view, opts = {}) {
   const motes = new THREE.Points(mg, new THREE.PointsMaterial({ size: .22, map: glowTex, color: 0xfff6c0, transparent: true, depthWrite: false, opacity: .85 })); scene.add(motes);
   const flies = []; for (let i = 0; i < 5; i++) { const f = sprite(emojiTex("🦋"), .9); f.userData = { a: rnd(0, 6), r: rnd(9, 14), s: rnd(.3, .6), y: rnd(2, 6), cx: i < 3 ? 0 : 44, cz: i < 3 ? 2 : 0 }; scene.add(f); flies.push(f); }
 
-  const avoid = (x, z, pad = 0) => Math.hypot(x, z - 4) < 20 + pad || Math.hypot(x, z + 38) < 19 + pad || Math.hypot(x - 44, z) < 15 + pad || Math.hypot(x - FARM_POS.x, z - FARM_POS.z) < 33 + pad;
+  const avoid = (x, z, pad = 0) => Math.hypot(x, z - 8) < 28 + pad || Math.hypot(x, z + 34) < 24 + pad || Math.hypot(x - 44, z - 10) < 26 + pad || Math.hypot(x - FARM_POS.x, z - FARM_POS.z) < 33 + pad;
   let world = null; dressWorld({ THREE, scene, FARM_POS, reduced, avoid }).then(w => world = w).catch(e => console.warn(e));
   const farm = buildFarm({ THREE, scene, M, mesh, noiseTex, tex, sprite, emojiTex, glowTex, rnd, C });
 

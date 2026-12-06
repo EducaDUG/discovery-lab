@@ -42,7 +42,7 @@ export async function dressWorld({ THREE, scene, FARM_POS, reduced, avoid }) {
     { n: "dog", c: 1, s: 1.8, zone: [24, 26, 6], sp: 2.4 }, { n: "deer", c: 4, s: 2, zone: [30, -60, 18], sp: 2 },
     { n: "fox", c: 2, s: 1.9, zone: [-25, -60, 16], sp: 2.6 }, { n: "beaver", c: 2, s: 1.5, zone: [FARM_POS.x - 12, FARM_POS.z + 15, 6], sp: 1.2 },
     { n: "cow", c: 4, s: 1.6, zone: [FARM_POS.x + 10, FARM_POS.z - 11.5, 6.5], sp: .9 }, { n: "pig", c: 3, s: 1.3, zone: [FARM_POS.x - 4, FARM_POS.z - 20, 5], sp: 1.1 },
-    { n: "deer", c: 3, s: 2, zone: [75, 10, 15], sp: 2 }, { n: "bunny", c: 4, s: 1.3, zone: [44, 18, 12], sp: 1.6 },
+    { n: "deer", c: 3, s: 2, zone: [75, 10, 15], sp: 2 }, { n: "bunny", c: 4, s: 1.3, zone: [66, -22, 10], sp: 1.6 },
   ];
   for (const h of herd) {
     let m; try { m = await pet(h.n); } catch (e) { continue; }

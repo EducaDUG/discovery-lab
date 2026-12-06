@@ -4,7 +4,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
-import { initScene } from "./anatomy-scene.js?v=8";
+import { initScene } from "./anatomy-scene.js?v=10";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
@@ -246,35 +246,50 @@ export function mkSim(host, api) {
     say(nextPart ? L(`Find the ${nextPart.n} on the real photo!`, `¡Busca: ${nextPart.n} en la foto real!`) : L("Great! Try another photo.", "¡Genial! Prueba otra foto."));
   }
 
+  const PADCOL = ["#e0533c", "#2b7bd6", "#2f9a4c", "#b04fd6"];
+  const gameBar = t => `<div class="bd-game bd-mini"><b>🎮 ${t}</b><div class="bd-keys">⬆️⬇️⬅️➡️ / W A S D ${L("to run · or tap the buttons below", "para correr · o toca los botones de abajo")}</div></div>`;
+  const play = cfg => { if (scene && scene.explorer) scene.explorer.start(Object.assign({ keep: true, onCarry: it => say(L(`You grabbed ${it.n}! Run to the right gate.`, `¡Cogiste ${it.n}! Corre a la puerta correcta.`)) }, cfg)); };
+  const trapsDone = new Set();
   /* ---------------- 3 FOOD ---------------- */
   function viewFood() {
     scene && scene.setMode("trio"); const plantDone = ["sun", "water", "air", "soil"].every(k => st.food[k]);
     scene && (plantDone ? scene.focus("cow", 20) : scene.focus("daisy", 16)); scene && scene.setBloom(["sun", "water", "air", "soil"].filter(k => st.food[k]).length / 4);
     const plantBtns = FOODS_PLANT.map(([k, i, n]) => `<button type="button" class="rg-clue ${st.food[k] ? "got" : ""}" data-k="${k}"><span class="i">${i}</span>${n}</button>`).join("");
     const animal = ["cow", "human"].find(k => !st.food[k]);
-    panel.innerHTML = `<div class="rg-h">🌼 ${L("Help the daisy make its own food", "Ayuda a la margarita a fabricar su alimento")}</div>
+    panel.innerHTML = `${(plantDone && !animal) ? "" : gameBar(plantDone ? L("Food Delivery: feed the animal!", "Reparto: ¡alimenta al animal!") : L("Food Delivery: sort the bubbles!", "Reparto: ¡clasifica las burbujas!"))}<div class="rg-h">🌼 ${L("Help the daisy make its own food", "Ayuda a la margarita a fabricar su alimento")}</div>
       <div class="rg-ask">${L("A plant needs 4 things. Tap them!", "Una planta necesita 4 cosas. ¡Tócalas!")}</div><div class="rg-clues bd-foods">${plantBtns}</div>
       <div class="rg-prog"><i style="width:${["sun", "water", "air", "soil"].filter(k => st.food[k]).length * 25}%"></i></div>
       ${plantDone ? `<div class="rg-h">${animal ? (animal === "cow" ? "🐄 " + L("Now feed the cow", "Ahora alimenta a la vaca") : "🧍 " + L("Now feed the human", "Ahora alimenta al humano")) : "✓ " + L("Everyone has food!", "¡Todos tienen alimento!")}</div>
         ${animal ? `<div class="rg-ask">${L("Animals cannot make food. What do they eat?", "Los animales no pueden fabricar alimento. ¿Qué comen?")}</div><div class="rg-clues">${FOODS_ANIMAL[animal].map(([k, i, n]) => `<button type="button" class="rg-clue" data-a="${k}"><span class="i">${i}</span>${n}</button>`).join("")}</div>` :
         `<p class="bd-say">${L("Plants MAKE food (photosynthesis). Animals EAT food. That is a big difference!", "Las plantas FABRICAN alimento (fotosíntesis). Los animales COMEN alimento. ¡Es una gran diferencia!")}</p>`}` : ""}`;
-    panel.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-      const it = FOODS_PLANT.find(x => x[0] === b.dataset.k), at = atEl(b);
-      if (!it[3]) { shake(b); say(L("Plants do not eat that! A plant has no mouth. It makes its own food.", "¡Las plantas no comen eso! Una planta no tiene boca. Fabrica su propio alimento."), "bad"); return; }
+    const feedPlant = (k, b) => {
+      const it = FOODS_PLANT.find(x => x[0] === k), at = b ? atEl(b) : centre();
+      if (!it[3]) { shake(b || view); say(L("Plants do not eat that! A plant has no mouth. It makes its own food.", "¡Las plantas no comen eso! Una planta no tiene boca. Fabrica su propio alimento."), "bad"); return; }
       scene && scene.feed(it[0]); burst(at.x, at.y, it[1], 7);
       const msg = { sun: L("Sunlight lands on the leaves!", "¡La luz del sol llega a las hojas!"), water: L("The roots drink water from the soil!", "¡Las raíces beben agua del suelo!"), air: L("The leaves take carbon dioxide from the air!", "¡Las hojas toman dióxido de carbono del aire!"), soil: L("The roots take nutrients from the soil!", "¡Las raíces toman nutrientes del suelo!") }[it[0]];
       if (!st.food[it[0]]) { st.food[it[0]] = true; mark("food"); gain(12, at); }
       say(msg, "good");
       if (["sun", "water", "air", "soil"].every(k => st.food[k])) { setTimeout(() => { scene && (scene.setBloom(1), scene.feed("sugar"), scene.punch()); say(L("The daisy made its own food! This is called photosynthesis. 🌼", "¡La margarita fabricó su propio alimento! Se llama fotosíntesis. 🌼"), "good"); }, 1500);
-        setTimeout(() => st.tab === "food" && viewFood(), 4200); } else viewFood();
-    });
-    panel.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
-      const it = FOODS_ANIMAL[animal].find(x => x[0] === b.dataset.a), at = atEl(b);
-      if (!it[3]) { shake(b); say(it[0] === "sunE" ? L("Animals cannot make food from sunlight. Only plants can!", "Los animales no pueden fabricar alimento con la luz del sol. ¡Solo las plantas!") : L("Yuck! That is not food. Try again!", "¡Puaj! Eso no es alimento. ¡Inténtalo otra vez!"), "bad"); return; }
+        setTimeout(() => st.tab === "food" && viewFood(), 4200); } else { viewFood(); say(msg, "good"); }
+    };
+    panel.querySelectorAll("[data-k]").forEach(b => b.onclick = () => feedPlant(b.dataset.k, b));
+    const feedAnimal = (k, b) => {
+      const it = FOODS_ANIMAL[animal].find(x => x[0] === k), at = b ? atEl(b) : centre();
+      if (!it[3]) { shake(b || view); say(it[0] === "sunE" ? L("Animals cannot make food from sunlight. Only plants can!", "Los animales no pueden fabricar alimento con la luz del sol. ¡Solo las plantas!") : L("Yuck! That is not food. Try again!", "¡Puaj! Eso no es alimento. ¡Inténtalo otra vez!"), "bad"); return; }
       scene && scene.eat(animal, it[1]); burst(at.x, at.y, it[1], 8); st.food[animal] = true; mark("food"); gain(15, at);
       say(animal === "cow" ? L("Munch! The cow eats grass that a plant made.", "¡Ñam! La vaca come hierba que fabricó una planta.") : L("Yum! You eat food, just like the cow.", "¡Qué rico! Tú comes alimento, igual que la vaca."), "good");
       setTimeout(() => st.tab === "food" && viewFood(), 1600);
-    });
+    };
+    panel.querySelectorAll("[data-a]").forEach(b => b.onclick = () => feedAnimal(b.dataset.a, b));
+    /* walk-around game: carry food bubbles to the right gate */
+    if (!plantDone) play({ items: FOODS_PLANT.filter(x => !st.food[x[0]] && !trapsDone.has(x[0])).map(x => ({ id: x[0], i: x[1], n: x[2], ok: x[3] })), max: 5,
+      pads: [{ id: "yes", x: 8, z: 6.5, col: "#2f9a4c", label: L("🌼 Daisy food factory", "🌼 Fábrica de la margarita") }, { id: "no", x: -5, z: 9, col: "#e0533c", label: L("❌ Not for plants", "❌ No es para plantas") }],
+      onDrop: (it, pad) => { if (it.ok ? pad === "yes" : pad === "no") { it.done = true; if (it.ok) feedPlant(it.id); else { trapsDone.add(it.id); say(L(`Right! A plant cannot eat ${it.n}. It has no mouth!`, `¡Bien! Una planta no puede comer eso. ¡No tiene boca!`), "good"); gain(5); } return true; }
+        say(it.ok ? L(`The daisy needs ${it.n}! Take it to the daisy.`, `¡La margarita necesita eso! Llévalo a la margarita.`) : L("Plants do not eat that! A plant has no mouth.", "¡Las plantas no comen eso! Una planta no tiene boca."), "bad"); shake(view); return false; } });
+    else if (animal) play({ items: FOODS_ANIMAL[animal].map(x => ({ id: x[0], i: x[1], n: x[2], ok: x[3] })),
+      pads: [{ id: "yes", x: animal === "cow" ? 0 : -7, z: 6.5, col: "#2f9a4c", label: animal === "cow" ? L("🐄 Feed the cow", "🐄 Alimenta a la vaca") : L("🧍 Feed the human", "🧍 Alimenta al humano") }, { id: "no", x: 7, z: 9, col: "#e0533c", label: L("❌ Not its food", "❌ No es su alimento") }],
+      onDrop: (it, pad) => { if (it.ok ? pad === "yes" : pad === "no") { it.done = true; if (it.ok) feedAnimal(it.id); else { say(L("Right! That is not food for an animal.", "¡Bien! Eso no es alimento para un animal."), "good"); gain(5); } return true; }
+        feedAnimal(it.id); return false; } });
     say(plantDone ? (animal ? L("Animals must EAT. Pick the right food!", "Los animales deben COMER. ¡Elige el alimento correcto!") : L("Food mission complete! 🎉", "¡Misión Alimento completa! 🎉")) : L("Plants do not eat. Help the daisy make food!", "Las plantas no comen. ¡Ayuda a la margarita a fabricar alimento!"));
   }
 
@@ -283,7 +298,7 @@ export function mkSim(host, api) {
   function viewCls() {
     scene && scene.setMode("classes"); const row = ROWS.find(r => CLS.some(c => !st.cls[r.id + ":" + c.id])) || ROWS[ROWS.length - 1];
     const allDone = done.cls(); if (!row.tokens.find(t => t[0] === tok)) tok = null;
-    panel.innerHTML = `<div class="rg-h">${L("The 5 vertebrate classes", "Las 5 clases de vertebrados")}</div>
+    panel.innerHTML = `${allDone ? "" : gameBar(L("Animal Sort: carry each animal to its answer!", "Clasifica: ¡lleva cada animal a su respuesta!"))}<div class="rg-h">${L("The 5 vertebrate classes", "Las 5 clases de vertebrados")}</div>
       <div class="bd-grid" role="table">
         <div class="bd-gh"></div>${CLS.map(c => `<div class="bd-gh"><img src="photos/${c.photo}.jpg" alt="">${c.n}</div>`).join("")}
         ${ROWS.map(r => `<div class="bd-rl">${r.q}</div>${CLS.map(c => { const a = st.cls[r.id + ":" + c.id]; const t = r.tokens.find(x => x[0] === r.ans[c.id]);
@@ -299,6 +314,14 @@ export function mkSim(host, api) {
         burst(at.x, at.y, t[1], 7); gain(8, at); say(L("Yes! ", "¡Sí! ") + r.hint[c], "good"); viewCls(); if (done.cls()) say(L("Classes mission complete! 🎉", "¡Misión Clases completa! 🎉"), "good"); }
       else { shake(b); say(L("Not that one. ", "Esa no. ") + r.hint[c], "bad"); }
     });
+    if (!allDone) play({ origin: [0, -28], spawn: [0, 17], spots: [[-10, 10], [10, 10], [-4, 13], [4, 13], [0, 9]], max: 5,
+      items: CLS.filter(c => !st.cls[row.id + ":" + c.id]).map(c => ({ id: c.id, n: c.n, i: "🐾", img: "photos/" + c.photo + ".jpg" })),
+      pads: row.tokens.map((t, j) => ({ id: t[0], x: (j - (row.tokens.length - 1) / 2) * 5.4, z: 3.5, col: PADCOL[j], label: t[1] + " " + t[2] })),
+      onCarry: it => say(L(`You grabbed the ${it.n}! `, `¡Cogiste: ${it.n}! `) + row.q),
+      onDrop: (it, pad) => { const c = it.id; if (row.ans[c] === pad) { it.done = true; st.cls[row.id + ":" + c] = true; mark("cls"); const t = row.tokens.find(x => x[0] === pad);
+          scene.badge("cls", CLS.find(x => x.id === c).photo, t[1], pad === "warm" ? "#c0392b" : pad === "cold" ? "#2471a3" : "#16744f"); burst(centre().x, centre().y, t[1], 7); gain(8);
+          const msg = L("Yes! ", "¡Sí! ") + row.hint[c]; setTimeout(() => { if (st.tab !== "cls") return; viewCls(); say(done.cls() ? L("Classes mission complete! 🎉", "¡Misión Clases completa! 🎉") : msg, "good"); }, 50); return true; }
+        say(L("Not that one. ", "Esa no. ") + row.hint[c], "bad"); shake(view); return false; } });
     if (scene) scene.onPick = k => { const c = CLS.find(x => x.photo === k); if (c) say(c.n + "! " + ROWS.map(r => st.cls[r.id + ":" + c.id] ? r.tokens.find(t => t[0] === r.ans[c.id])[2] : "?").join(" · ")); };
     if (!allDone) say(row.q + " " + L("Tap a sticker, then a box.", "Toca una pegatina y luego una casilla."));
     else say(L("Classes mission complete! 🎉", "¡Misión Clases completa! 🎉"), "good");
@@ -322,7 +345,13 @@ export function mkSim(host, api) {
       if (b.dataset.k === t.ok) { st.tree[i] = true; mark("tree"); scene && (scene.growTree(grownList()), scene.punch()); burst(at.x, at.y, "🌿", 10); gain(20, at); say(L("Yes! ", "¡Sí! ") + t.why, "good"); setTimeout(() => st.tab === "tree" && viewTree(), 2200); }
       else { shake(b); say(L("Hmm, look at their bodies again. ", "Hmm, mira otra vez sus cuerpos. ") + t.why, "bad"); }
     });
-    say(L("Who is more like you? Tap one!", "¿Quién se parece más a ti? ¡Toca uno!"));
+    panel.insertAdjacentHTML("afterbegin", gameBar(L("Cousin Hunt: carry the closer cousin to the human gate!", "Busca primos: ¡lleva al primo más cercano a la puerta del humano!")));
+    play({ origin: [44, 0], spawn: [0, 22], cam: { camDist: 19, camHeight: 11, lookHeight: 7 }, spots: [[-7, 14], [7, 14]], max: 2,
+      items: opts.map(k => ({ id: k, n: TREENAME[k], i: "🐾", img: "photos/" + k + ".jpg" })),
+      pads: [{ id: "close", x: 0, z: 8, col: "#2b7bd6", label: L("🧍 Closer cousin", "🧍 Primo cercano") }],
+      onDrop: it => { if (it.id === t.ok) { it.done = true; st.tree[i] = true; mark("tree"); scene.growTree(grownList()); burst(centre().x, centre().y, "🌿", 10); gain(20); say(L("Yes! ", "¡Sí! ") + t.why, "good"); setTimeout(() => st.tab === "tree" && viewTree(), 2200); return true; }
+        say(L("Hmm, look at their bodies again. ", "Hmm, mira otra vez sus cuerpos. ") + t.why, "bad"); shake(view); return false; } });
+    say(L("Who is more like you? Carry them to the gate, or tap one!", "¿Quién se parece más a ti? ¡Llévalo a la puerta o toca uno!"));
   }
 
   /* ---------------- 6 FARM (nature-friendly farm: safe meat science, wildlife, fishing) ---------------- */
