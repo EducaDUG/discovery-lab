@@ -3,6 +3,7 @@ import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { fmtTemp } from "../../../../engine/locale.js?v=4";
 import { initScene, islandPos } from "./rangers-scene.js?v=10";
+import { mountHunt, DIET } from "./hunt.js?v=2";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
@@ -44,12 +45,12 @@ const GROUP = {
 };
 const CARDNAME = { frog: L("Frog", "Rana"), frog2: L("Tree frog", "Rana arborícola"), fish: L("Clownfish", "Pez payaso"), fish2: L("Goldfish", "Pez dorado") };
 const RANKS = [[0, L("Cub Ranger", "Ranger cachorro")], [60, L("Scout Ranger", "Ranger explorador")], [150, L("Ranger", "Ranger")], [260, L("Senior Ranger", "Ranger veterano")], [380, L("Chief Ranger", "Ranger jefe")]];
-const MISSIONS = [["spot", L("Spot", "Descubre")], ["home", L("Homes", "Hogares")], ["warm", L("Warm up", "Calentar")], ["sort", L("Sort", "Clasificar")]];
+const MISSIONS = [["spot", L("Spot", "Descubre")], ["home", L("Homes", "Hogares")], ["warm", L("Warm up", "Calentar")], ["sort", L("Sort", "Clasificar")], ["hunt", L("Hunt", "Caza")]];
 const SPOT_GOAL = 8;
 
 export function mkSim(host, api) {
   const st = api.state; st.explored ??= {}; st.xp ??= 0; st.clues ??= {}; st.finds ??= {}; st.placed ??= {}; st.sorted ??= {};
-  st.tab ??= "spot"; st.sel ??= "croc"; st.temp ??= 16; st.energy ??= 0; st.where ??= "shade"; st.streak ??= 0; st.warmDone ??= false; st.finShown ??= false;
+  st.tab ??= "spot"; st.sel ??= "croc"; st.temp ??= 16; st.energy ??= 0; st.where ??= "shade"; st.streak ??= 0; st.warmDone ??= false; st.finShown ??= false; st.hunt ??= {};
   const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim(); return n.firstElementChild; };
   const root = $(`<div></div>`);
   root.innerHTML = `
@@ -68,7 +69,7 @@ export function mkSim(host, api) {
   const mark = k => { if (!st.explored[k]) { st.explored[k] = true; save(); } };
   const rankOf = () => { let r = 0; RANKS.forEach((x, i) => { if (st.xp >= x[0]) r = i; }); return r; };
   const done = {
-    spot: () => spotCount() >= SPOT_GOAL, home: () => ANIMALS.every(a => st.placed[a.id]), warm: () => !!st.warmDone, sort: () => CARDS.every(c => st.sorted[c.id]),
+    spot: () => spotCount() >= SPOT_GOAL, home: () => ANIMALS.every(a => st.placed[a.id]), warm: () => !!st.warmDone, sort: () => CARDS.every(c => st.sorted[c.id]), hunt: () => Object.keys(st.hunt).length >= 2,
   };
   const spotCount = () => Object.values(st.clues).reduce((n, o) => n + Object.keys(o).length, 0) + Object.keys(st.finds).length;
   const renderTop = () => {
@@ -91,9 +92,9 @@ export function mkSim(host, api) {
 
   /* ---------------- tabs ---------------- */
   const tabs = q("#tabs");
-  [["spot", "🔍", L("Spot", "Descubre")], ["home", "🏝️", L("Homes", "Hogares")], ["warm", "☀️", L("Warm up", "Calentar")], ["sort", "🧺", L("Sort", "Clasificar")]].forEach(([k, i, n]) => {
+  [["spot", "🔍", L("Spot", "Descubre")], ["home", "🏝️", L("Homes", "Hogares")], ["warm", "☀️", L("Warm up", "Calentar")], ["sort", "🧺", L("Sort", "Clasificar")], ["hunt", "🐊", L("Hunt", "Caza")]].forEach(([k, i, n]) => {
     const b = $(`<button type="button" class="rg-tab" data-t="${k}" aria-pressed="false"><span>${i}</span>${n}</button>`); b.onclick = () => go(k); tabs.append(b); });
-  const go = t => { st.tab = t; save(); busy = false; renderTop(); ({ spot: viewSpot, home: viewHome, warm: viewWarm, sort: viewSort })[t](); };
+  const go = t => { st.tab = t; save(); busy = false; renderTop(); ({ spot: viewSpot, home: viewHome, warm: viewWarm, sort: viewSort, hunt: viewHunt })[t](); };
   q("#cam-all").onclick = () => scene && scene.overview();
   const aniBtn = (a, mode) => `<button type="button" class="rg-ani" data-a="${a.id}" aria-pressed="${st.sel === a.id}" aria-label="${esc(a.name)}"><img src="photos/${a.id}.jpg" alt="" loading="lazy">${a.name}${mode === "home" && st.placed[a.id] ? '<span class="ok">✓</span>' : ""}</button>`;
   const selectAni = id => { st.sel = id; save(); scene && (scene.select(id), scene.faceCamera(id)); };
@@ -205,6 +206,17 @@ export function mkSim(host, api) {
   }, 100);
 
   /* ---------------- 4 SORT ---------------- */
+  function viewHunt() {
+    const n = Object.keys(st.hunt).length;
+    panel.innerHTML = `<div class="rg-h">${L("Hunt! Play with 2 different reptiles", "¡A cazar! Juega con 2 reptiles distintos")}: ${Math.min(2, n)}/2</div>
+      <div class="rg-anis">${ANIMALS.map(a => aniBtn(a, "hunt").replace("</button>", st.hunt[a.id] != null ? `<span class="ok">⭐${st.hunt[a.id]}</span></button>` : "</button>")).join("")}</div>
+      <div class="rg-diet" id="diet"></div><button type="button" class="rg-go" id="play">🎮 ${L("Play (100 seconds)", "Jugar (100 segundos)")}</button>`;
+    const info = () => { const a = ANIMALS.find(x => x.id === st.sel), d = DIET[a.id]; panel.querySelector("#diet").innerHTML = `<div>${L("Eats", "Come")}: <b>${d.food.map(f => f[0]).join(" ")}</b></div><div>${L("Danger", "Peligro")}: <b>${d.pred.e}</b></div><div>${L("Bushes hide you. Water is fast for swimmers!", "Los arbustos te esconden. ¡El agua es rápida para nadadores!")}</div>`; };
+    panel.querySelectorAll(".rg-ani").forEach(b => b.onclick = () => { st.sel = b.dataset.a; save(); panel.querySelectorAll(".rg-ani").forEach(x => x.setAttribute("aria-pressed", String(x === b))); info(); });
+    info(); scene && (scene.overview(), scene.select(null)); say(L("Pick a reptile, then play!", "¡Elige un reptil y juega!"));
+    panel.querySelector("#play").onclick = () => { const a = ANIMALS.find(x => x.id === st.sel); mark("hunt");
+      mountHunt(view, { id: a.id, name: a.name.toLowerCase(), L, onEnd: r => { const first = st.hunt[a.id] == null; st.hunt[a.id] = Math.max(st.hunt[a.id] || 0, r.score); save(); gain(Math.min(60, 10 + Math.round(r.score / 3)), centre()); if (done.hunt()) say(L("Hunt mission complete! 🎉", "¡Misión Caza completa! 🎉"), "good"); renderTop(); }, onClose: () => st.tab === "hunt" && viewHunt() }); };
+  }
   function viewSort() {
     const left = CARDS.filter(c => !st.sorted[c.id]), cur = left[0];
     const dots = `<div class="rg-dots">${CARDS.map(c => `<i class="${st.sorted[c.id] ? "on" : ""}"></i>`).join("")}</div>`;
