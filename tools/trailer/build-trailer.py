@@ -37,9 +37,8 @@ SEG = [
  ("quiz", "6 · CONCLUYE" if ES else "6 · CONCLUDE", "CUESTIONARIO" if ES else "QUICK QUIZ",
   "Un cuestionario rápido comprueba lo aprendido," if ES else "A quick quiz checks what they learned,", 5.5),
  ("pdf", "6 · COMPARTE" if ES else "6 · SHARE", "INFORME DE LABORATORIO" if ES else "PDF LAB REPORT",
-  "y genera un informe en PDF, listo para el colegio o para las familias." if ES else "and builds a PDF lab report, ready for school or to share with families.", 5.5),
- ("end", "", "", "Ciencia, matemáticas y resolución de problemas, jugando. En inglés y en español. Discovery Lab." if ES
-  else "Science, maths and problem solving, all while playing. In English and Spanish. Discovery Lab.", 5.0),
+  "y genera un informe en PDF para el colegio y las familias. Ciencia y matemáticas jugando, en inglés y en español." if ES else "and builds a PDF lab report for school and families. Science and maths, all while playing, in English and Spanish.", 6.0),
+ ("end", "", "", "Discovery Lab.", 1.9),
 ]
 
 marks = {}
@@ -130,7 +129,7 @@ def endcard(L, out):
     yy = np.linspace(0, 1, 720)[:, None]; xx = np.linspace(0, 1, 1280)[None, :]
     px[..., 0] = 14 + 30 * xx + 10 * yy; px[..., 1] = 18 + 14 * yy; px[..., 2] = 40 + 50 * (1 - yy) * xx
     base = Image.fromarray(px)
-    f1 = ImageFont.truetype(FX, 52); f2 = ImageFont.truetype(FX, 104); f3 = ImageFont.truetype(FR, 30)
+    f1 = ImageFont.truetype(FX, 52); f2 = ImageFont.truetype(FX, 104); f3 = ImageFont.truetype(FR, 28); f4 = ImageFont.truetype(FB, 40)
     d0 = ImageDraw.Draw(base)
     words, lines, cur = TITLE.split(), [], ""
     for w in words:
@@ -148,30 +147,31 @@ def endcard(L, out):
         glow = Image.new("RGBA", (1280, 720), (0, 0, 0, 0)); g = ImageDraw.Draw(glow)
         g.ellipse([1000 - r, 170 - r, 1000 + r, 170 + r], fill=(242, 140, 36, 70)); glow = glow.filter(ImageFilter.GaussianBlur(60))
         fr = Image.alpha_composite(fr.convert("RGBA"), glow).convert("RGB"); d = ImageDraw.Draw(fr)
-        def ease(t0): return 1 - (1 - min(1, max(0, (t - t0) / 0.5))) ** 3
+        def ease(t0): return 1 - (1 - min(1, max(0, (t - t0) / 0.3))) ** 3
         bar = int(90 * ease(0.0)); d.rectangle([80, 190, 80 + bar, 198], fill=GOLD)
         y = 222
         for j, l in enumerate(lines):
-            e = ease(0.1 + 0.08 * j); d.text((80 - int(60 * (1 - e)), y), l, font=f1, fill=tuple(int(255 * e) for _ in range(3))); y += 64
-        e = ease(0.35); d.text((80 - int(80 * (1 - e)), y + 6), "Discovery Lab", font=f2, fill=tuple(int(c * e) for c in GOLD))
-        e = ease(0.6); d.text((80, y + 140), "English · Español   |   morehumaned.com/discovery-lab", font=f3, fill=tuple(int(c * e) for c in (200, 205, 220)))
+            e = ease(0.04 * j); d.text((80 - int(60 * (1 - e)), y), l, font=f1, fill=tuple(int(255 * e) for _ in range(3))); y += 64
+        e = ease(0.12); d.text((80 - int(80 * (1 - e)), y + 6), "Discovery Lab", font=f2, fill=tuple(int(c * e) for c in GOLD))
+        e = ease(0.25); d.text((84, y + 128), ("por " if ES else "by ") + "Diego Urrutia Guevara", font=f4, fill=tuple(int(255 * e) for _ in range(3)))
+        e = ease(0.35); d.text((84, y + 178), "English · Español   |   morehumaned.com/discovery-lab", font=f3, fill=tuple(int(c * e) for c in (200, 205, 220)))
         proc.stdin.write(fr.tobytes())
     proc.stdin.close(); proc.wait()
 
 # ---- build segments (video only) ----
 vids, lens = [], []
 for k, kick, head, _, mn in SEG:
-    vd = dur(f"{W}/v_{k}.mp3"); L = round(max(vd + 0.5, mn), 2)
+    vd = dur(f"{W}/v_{k}.mp3"); L = round(max(vd + (0.2 if k == 'end' else 0.5), mn), 2)
     out = f"{W}/s_{k}.mp4"
     if k == "hook":
         # cold open: 5 rapid cuts of the most striking moments, big title
         cuts = []
-        picks = [("house", 0.55), ("lounge", 0.6), ("kitchen", 0.6), ("wire", 0.1), ("compare", 0.45)]
+        picks = [("house2", 0.35), ("power", 0.4), ("lounge2", 0.35), ("kitchen2", 0.4), ("compare", 0.45)]
         per = L / len(picks)
         for j, (src, frac) in enumerate(picks):
             a = marks[src]; b = nxt(src)
             st = a + (b - a) * frac
-            cf = f"{W}/h{j}.mp4"; clip(st, per, cf, speed=2.5 if src in ("house", "lounge", "kitchen") else 1.0, punch=True); cuts.append(cf)
+            cf = f"{W}/h{j}.mp4"; clip(st, per, cf, speed=2.2 if src in ("house2", "power", "lounge2", "kitchen2") else 1.0, punch=True); cuts.append(cf)
         with open(f"{W}/hl.txt", "w") as f:
             for c in cuts: f.write(f"file '{c}'\n")
         run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{W}/hl.txt", "-c", "copy", f"{W}/hook_raw.mp4"])
@@ -188,7 +188,7 @@ for k, kick, head, _, mn in SEG:
         st = marks[k] + 0.1; win = nxt(k) - st
         speed = 1.0
         if k in ("house", "lounge", "kitchen"):
-            win -= 4.5; st += win * 0.45; win *= 0.55; speed = max(1.0, win / L)
+            win -= 0.3; st += win * 0.12; win *= 0.88; speed = max(1.0, win / L)
         elif k == "quiz":
             speed = max(1.0, (win - 0.3) / L)  # fit the whole quiz scroll into the voice line
         clip(st, L, out, speed=speed, ov=f"{W}/o_{k}.png")

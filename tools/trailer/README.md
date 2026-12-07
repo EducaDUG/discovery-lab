@@ -30,3 +30,5 @@
   evidence.pdf); the builder renders it (PyMuPDF) and **scrolls through it elegantly** on a dark background.
 - Markers are **numbered** (magenta square + 5 bit squares) so a dropped marker can't shift the others.
 - Build: `python build-trailer.py <workdir> en trailer-en.mp4` after `python sync-markers.py <workdir> <record.log>`.
+
+- v4: varied camera moves (high/top-down, Power view, close lounge, low kitchen); cold open uses different footage than main shots; end card ~2 s with "by Diego Urrutia Guevara".
