@@ -52,10 +52,17 @@ def run(cmd): subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=
 def dur(f): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).decode().strip())
 ENC = ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS), "-an"]
 
-async def tts():
+VOICE_ENGINE = os.environ.get("TRAILER_VOICE", "elevenlabs")
+if VOICE_ENGINE == "elevenlabs":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import el
     for k, _, _, line, _ in SEG:
-        await edge_tts.Communicate(line, VOICE, rate="+6%").save(f"{W}/v_{k}.mp3")
-asyncio.run(tts())
+        el.tts(line, LANG, f"{W}/v_{k}.mp3")
+else:
+    async def tts():
+        for k, _, _, line, _ in SEG:
+            await edge_tts.Communicate(line, VOICE, rate="+6%").save(f"{W}/v_{k}.mp3")
+    asyncio.run(tts())
 
 def overlay(kicker, head, path, big=False):
     im = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))

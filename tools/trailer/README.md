@@ -32,3 +32,5 @@
 - Build: `python build-trailer.py <workdir> en trailer-en.mp4` after `python sync-markers.py <workdir> <record.log>`.
 
 - v4: varied camera moves (high/top-down, Power view, close lounge, low kitchen); cold open uses different footage than main shots; end card ~2 s with "by Diego Urrutia Guevara".
+
+- v5: narration in Diego's own cloned voice via ElevenLabs (`el.py`; key read from the Windows user env var ELEVENLABS_API_KEY, never stored in the repo; voice IDs en ZafywTmbasA7EILfXk7R, es 6nTBU1DOjvtJ5OIe9W4l). Set TRAILER_VOICE=edge to fall back to the free Microsoft voices.
