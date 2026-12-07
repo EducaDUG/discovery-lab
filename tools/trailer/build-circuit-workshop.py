@@ -46,6 +46,7 @@ if VOICE_ENGINE == "elevenlabs":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import el
     for k, _, _, line, _ in SEG:
+        if os.environ.get("TRAILER_REUSE_VOICE") and os.path.exists(f"{W}/v_{k}.mp3"): continue  # no new credits
         el.tts(line, LANG, f"{W}/v_{k}.mp3")
 else:
     async def tts():
@@ -204,46 +205,10 @@ for i in range(1, len(vids)):
 total = starts[-1] + lens[-1]
 run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", prev] + ENC + [f"{W}/cut.mp4"])
 
-# ---- music: energetic 124 bpm loop with whooshes at each cut ----
-sr = 48000; n = int(sr * (total + 0.5)); t = np.arange(n) / sr; beat = 60 / 124; bar = beat * 4
-hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-chords = [[57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71], [52, 59, 64, 67]]
-mus = np.zeros(n); rng = np.random.default_rng(3)
-def add(a, sig):
-    if a >= n: return
-    e = min(n, a + len(sig)); mus[a:e] += sig[:e - a]
-for i in range(int(total / bar) + 2):
-    ch = chords[i % 4]; s0 = int(i * bar * sr)
-    if s0 >= n: break
-    Lb = int(bar * sr); tt = np.arange(Lb) / sr
-    env = np.minimum(1, tt / 0.05) * np.exp(-tt * 0.7)
-    pad = sum(np.sin(2 * np.pi * hz(m) * tt) + 0.3 * np.sin(2 * np.pi * hz(m) * 2.003 * tt) for m in ch)
-    add(s0, 0.035 * env * pad)
-    bass = hz(ch[0] - 12)
-    for j in range(8):  # driving 8th-note bass
-        a = s0 + int(j * beat / 2 * sr); L = int(0.2 * sr); t2 = np.arange(L) / sr
-        add(a, 0.16 * np.exp(-t2 * 9) * np.tanh(3 * np.sin(2 * np.pi * bass * t2)))
-    for j in range(16):  # arp
-        a = s0 + int(j * beat / 4 * sr); L = int(0.12 * sr); t2 = np.arange(L) / sr
-        note = ch[[0, 1, 2, 3, 2, 1, 3, 2][j % 8]] + 12
-        add(a, 0.045 * np.exp(-t2 * 22) * np.sign(np.sin(2 * np.pi * hz(note) * t2)))
-    for j in range(4):  # kick + snare + hats
-        a = s0 + int(j * beat * sr); L = int(0.3 * sr); t2 = np.arange(L) / sr
-        add(a, 0.5 * np.exp(-t2 * 16) * np.sin(2 * np.pi * (48 + 110 * np.exp(-t2 * 35)) * t2))
-        if j % 2 == 1:
-            Ls = int(0.18 * sr); add(a, 0.18 * np.exp(-np.arange(Ls) / sr * 22) * rng.standard_normal(Ls))
-        for h in (0, 0.5):
-            ah = a + int(h * beat * sr); Lh = int(0.04 * sr)
-            add(ah, 0.05 * np.exp(-np.arange(Lh) / sr * 90) * rng.standard_normal(Lh))
-# whoosh on each transition
-for s in starts[1:]:
-    L = int(0.6 * sr); t2 = np.arange(L) / sr; a = int((s - 0.35) * sr)
-    nz = rng.standard_normal(L); nz = np.convolve(nz, np.ones(6) / 6, "same")
-    add(max(0, a), 0.22 * np.sin(np.pi * t2 / 0.6) ** 2 * nz)
-fade = np.ones(n); fl = int(2.5 * sr); fade[-fl:] = np.linspace(1, 0, fl); fade[:int(0.3 * sr)] = np.linspace(0, 1, int(0.3 * sr))
-mus = mus * fade; mus = mus / (np.abs(mus).max() + 1e-9) * 0.9
-with wave.open(f"{W}/music.wav", "w") as wv:
-    wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(sr); wv.writeframes((mus * 32000).astype(np.int16).tobytes())
+# ---- music: a style matched to this sim, never one of the last 3 trailers (tools/trailer/music.py) ----
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import music
+music.render("sim-circuit-workshop", ["synthwave-drive", "drum-and-bass"], total, starts, f"{W}/music.wav")
 
 # ---- voice track placed on the timeline ----
 vin, vfc, vl = [], [], []

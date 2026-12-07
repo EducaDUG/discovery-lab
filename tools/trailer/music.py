@@ -1,0 +1,239 @@
+"""Trailer music library: different high-energy styles, synthesised (no licence issues, no files).
+
+Rule (Diego, 2026-12-08): never the same music in every trailer. Each trailer gets a style that
+matches what the simulation is about, and never one used by the last 3 trailers (music-log.json).
+
+usage from a build script:
+    import music
+    music.render("sim-circuit-workshop", ["electric-house", "synthwave-drive"], total, starts, f"{W}/music.wav")
+`prefer` is your ordered wish list (best match first); the first one not used recently wins.
+"""
+import json, os, wave, datetime, hashlib
+import numpy as np
+
+SR = 48000
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOG = os.path.join(HERE, "music-log.json")
+
+# style -> what it suits (used when picking; keep this list honest and growing)
+STYLES = {
+    "electro-pulse":    "general tech/science, the original 124 bpm loop",
+    "electric-house":   "electricity, circuits, energy, power grids (126 bpm four-on-the-floor, pumping stabs)",
+    "synthwave-drive":  "computers, coding, networks, retro tech, cities at night (112 bpm, gated snare, saw arps)",
+    "space-arp":        "space, planets, orbits, physics, light (128 bpm, bright supersaw + pluck arps)",
+    "cinematic-epic":   "big discoveries, history, Earth, oceans, volcanoes, 3D worlds (taiko drums + string stabs)",
+    "jungle-adventure": "biology, animals, plants, habitats, nature (marimba ostinato, shakers, toms)",
+    "funk-lab":         "chemistry, mixing, cooking, maths games, playful labs (105 bpm slap bass + clav)",
+    "drum-and-bass":    "speed, races, forces, motion, vehicles, body systems in action (172 bpm breakbeat)",
+    "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
+}
+
+hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+
+
+def _log():
+    try: return json.load(open(LOG, encoding="utf-8"))
+    except Exception: return []
+
+
+def pick(sim, prefer, recent=3):
+    log = _log()
+    for e in log:                       # rebuilding the same sim keeps its own style
+        if e["sim"] == sim: return e["style"]
+    used = [e["style"] for e in log[-recent:]]
+    for s in list(prefer) + list(STYLES):
+        if s in STYLES and s not in used: return s
+    return prefer[0]
+
+
+def _remember(sim, style):
+    log = [e for e in _log() if e["sim"] != sim]
+    log.append({"sim": sim, "style": style, "date": datetime.date.today().isoformat()})
+    json.dump(log, open(LOG, "w", encoding="utf-8"), indent=1)
+
+
+class Mix:
+    def __init__(self, total, seed):
+        self.n = int(SR * (total + 0.5)); self.buf = np.zeros(self.n); self.rng = np.random.default_rng(seed)
+    def add(self, t0, sig, g=1.0):
+        a = int(t0 * SR)
+        if a >= self.n or a < 0: return
+        e = min(self.n, a + len(sig)); self.buf[a:e] += g * sig[:e - a]
+    # --- instruments ---
+    def tt(self, d): return np.arange(int(d * SR)) / SR
+    def kick(self, d=0.35, f0=48, punch=110):
+        t = self.tt(d); return np.exp(-t * 14) * np.sin(2 * np.pi * (f0 + punch * np.exp(-t * 35)) * t)
+    def snare(self, d=0.2, tone=190):
+        t = self.tt(d); return np.exp(-t * 20) * (0.8 * self.rng.standard_normal(len(t)) + 0.4 * np.sin(2 * np.pi * tone * t))
+    def clap(self):
+        t = self.tt(0.25); env = sum(np.exp(-np.clip(t - o, 0, None) * 60) * (t >= o) for o in (0, 0.012, 0.024)) + 0.5 * np.exp(-t * 12)
+        return env * self.rng.standard_normal(len(t))
+    def hat(self, d=0.045, open_=False):
+        t = self.tt(0.3 if open_ else d); n = self.rng.standard_normal(len(t)); n = n - np.convolve(n, np.ones(3) / 3, "same")
+        return np.exp(-t * (14 if open_ else 90)) * n
+    def shaker(self):
+        t = self.tt(0.09); return np.sin(np.pi * t / 0.09) ** 2 * self.rng.standard_normal(len(t))
+    def tom(self, f=110, d=0.6, decay=5):
+        t = self.tt(d); return np.exp(-t * decay) * np.sin(2 * np.pi * (f + f * 0.6 * np.exp(-t * 20)) * t)
+    def taiko(self, f=62):
+        t = self.tt(1.2); return np.exp(-t * 4) * np.tanh(2 * np.sin(2 * np.pi * (f + 40 * np.exp(-t * 25)) * t)) + 0.3 * np.exp(-t * 30) * self.rng.standard_normal(len(t))
+    def saw(self, f, t, voices=3, det=0.012):
+        return sum(2 * ((f * (1 + det * (v - (voices - 1) / 2)) * t + v * 0.37) % 1) - 1 for v in range(voices)) / voices
+    def pluck(self, m, d=0.18, bright=22, sq=False):
+        t = self.tt(d); w = np.sign(np.sin(2 * np.pi * hz(m) * t)) if sq else self.saw(hz(m), t, 2)
+        return np.exp(-t * bright) * w
+    def marimba(self, m, d=0.35):
+        t = self.tt(d); f = hz(m); return np.exp(-t * 11) * (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 30))
+    def bass(self, m, d, grit=3, glide=0):
+        t = self.tt(d); f = hz(m) * (1 + glide * np.exp(-t * 8)); ph = 2 * np.pi * np.cumsum(f) / SR
+        return np.minimum(1, t / 0.005) * np.exp(-t * (1.5 / d)) * np.tanh(grit * np.sin(ph))
+    def reese(self, m, d):
+        t = self.tt(d); f = hz(m); return np.minimum(1, t / 0.02) * np.tanh(2 * (self.saw(f, t, 2, 0.02))) * np.minimum(1, (d - t) / 0.03)
+    def pad(self, ch, d, bright=1.0):
+        t = self.tt(d); env = np.minimum(1, t / 0.08) * np.minimum(1, (d - t) / 0.1)
+        return env * sum(self.saw(hz(m), t, 3, 0.008) * 0.5 * bright + np.sin(2 * np.pi * hz(m) * t) for m in ch) / len(ch)
+    def riser(self, d=1.5):
+        t = self.tt(d); n = self.rng.standard_normal(len(t)); n = np.convolve(n, np.ones(4) / 4, "same")
+        return (t / d) ** 2 * n
+
+
+def _prog(key, minor=True):
+    r = key
+    return ([[r, r + 3, r + 7, r + 10], [r - 4, r, r + 3, r + 7], [r - 2, r + 2, r + 5, r + 9], [r - 5, r - 1, r + 2, r + 5]]
+            if minor else [[r, r + 4, r + 7, r + 11], [r + 5, r + 9, r + 12, r + 16], [r - 3, r, r + 4, r + 7], [r + 7, r + 11, r + 14, r + 17]])
+
+
+def _style(name, M, total, key):
+    bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
+    if name == "electro-pulse":
+        beat, bar, nb = bars(124); P = _prog(key)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad(ch, bar), 0.05)
+            for j in range(8): M.add(s + j * beat / 2, M.bass(ch[0] - 12, 0.2), 0.16)
+            for j in range(16): M.add(s + j * beat / 4, M.pluck(ch[[0, 1, 2, 3, 2, 1, 3, 2][j % 8]] + 12, 0.12, sq=True), 0.04)
+            for j in range(4):
+                M.add(s + j * beat, M.kick(), 0.5)
+                if j % 2: M.add(s + j * beat, M.snare(), 0.18)
+                for h in (0, .5): M.add(s + (j + h) * beat, M.hat(), 0.05)
+    elif name == "electric-house":
+        beat, bar, nb = bars(126); P = _prog(key)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            for j in range(4):
+                b = s + j * beat; M.add(b, M.kick(0.3, 50, 120), 0.6)
+                M.add(b + beat / 2, M.bass(ch[0] - 12, beat / 2 * 0.9, 4), 0.22)   # offbeat bass
+                M.add(b + beat / 2, M.hat(open_=True), 0.07)
+                M.add(b + beat / 2, M.pad(ch, beat * 0.4, 1.4), 0.09)                # pumping stab
+                if j % 2: M.add(b, M.clap(), 0.16)
+                for q in (0.25, 0.75): M.add(b + q * beat, M.hat(), 0.035)
+            if i % 2: [M.add(s + k * beat / 4, M.pluck(ch[k % 4] + 24, 0.1, 30), 0.035) for k in (2, 3, 6, 10, 11, 14)]
+    elif name == "synthwave-drive":
+        beat, bar, nb = bars(112); P = _prog(key)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad(ch, bar, 0.8), 0.07)
+            for j in range(8): M.add(s + j * beat / 2, M.bass(ch[0] - 12, beat / 2 * 0.95, 2), 0.17)
+            for j in range(16): M.add(s + j * beat / 4, M.pluck(ch[j % 3 + (j // 8)] + 12, 0.16, 14), 0.045)
+            for j in range(4):
+                M.add(s + j * beat, M.kick(0.4, 45, 90), 0.5)
+                if j % 2: M.add(s + j * beat, M.snare(0.35, 180), 0.24)   # big gated snare
+                M.add(s + (j + .5) * beat, M.hat(), 0.04)
+    elif name == "space-arp":
+        beat, bar, nb = bars(128); P = _prog(key, minor=False)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad([m + 12 for m in ch], bar, 1.6), 0.06)
+            for j in range(16): M.add(s + j * beat / 4, M.pluck(ch[[0, 2, 1, 3][j % 4]] + 12 + 12 * (j % 8 > 5), 0.14, 18), 0.05)
+            for j in range(4):
+                M.add(s + j * beat, M.kick(), 0.5); M.add(s + j * beat, M.bass(ch[0] - 24, beat * 0.9, 1.5), 0.15)
+                if j % 2: M.add(s + j * beat, M.clap(), 0.13)
+                for h in (0.5,): M.add(s + (j + h) * beat, M.hat(open_=True), 0.05)
+            if i % 4 == 3: M.add(s + bar - 1.4, M.riser(1.4), 0.08)
+    elif name == "cinematic-epic":
+        beat, bar, nb = bars(96); P = [[key, key + 3, key + 7], [key - 4, key, key + 3], [key - 2, key + 2, key + 5], [key - 5, key - 1, key + 2]]
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad([m - 12 for m in ch] + ch, bar, 1.2), 0.09)
+            for j in range(8):                          # driving string ostinato
+                M.add(s + j * beat / 2, M.pluck(ch[0] + (12 if j % 4 == 3 else 0), 0.22, 9), 0.06)
+            for t0, g in ((0, .6), (1.5, .4), (2, .55), (3, .35), (3.5, .45)):
+                M.add(s + t0 * beat, M.taiko(58), g * 0.6)
+            M.add(s + 3.75 * beat, M.tom(140, 0.4), 0.2)
+            if i % 2: M.add(s + 2 * beat, M.snare(0.5, 150), 0.2)
+            if i % 4 == 3: M.add(s + bar - 1.8, M.riser(1.8), 0.1)
+    elif name == "jungle-adventure":
+        beat, bar, nb = bars(120); P = _prog(key, minor=False)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad(ch, bar, 0.3), 0.05)
+            pat = [0, 2, 1, 3, 2, 1, 0, 2]
+            for j in range(8): M.add(s + j * beat / 2, M.marimba(ch[pat[j]] + 12), 0.13)
+            for j in range(16): M.add(s + j * beat / 4, M.shaker(), 0.05 if j % 2 else 0.08)
+            for t0, f in ((0, 90), (1, 120), (1.75, 150), (2.5, 90), (3, 120), (3.5, 150)): M.add(s + t0 * beat, M.tom(f, 0.4, 8), 0.22)
+            for j in range(4):
+                M.add(s + j * beat, M.kick(0.3, 55, 80), 0.45)
+                M.add(s + j * beat + beat / 2, M.bass(ch[0] - 12, beat * 0.4, 1.5), 0.15)
+    elif name == "funk-lab":
+        beat, bar, nb = bars(105); P = [[key, key + 4, key + 7, key + 10], [key + 5, key + 9, key + 12, key + 15]]
+        bl = [(0, 0, .2), (.75, 12, .1), (1.5, 0, .15), (2, 7, .15), (2.5, 10, .1), (3, 12, .12), (3.5, 7, .1)]
+        for i in range(nb):
+            ch = P[(i // 2) % 2]; s = i * bar
+            for t0, iv, d in bl: M.add(s + t0 * beat, M.bass(ch[0] - 12 + iv, d, 5), 0.22)
+            for t0 in (0.5, 1.25, 2.5, 3.25, 3.75): M.add(s + t0 * beat, M.pad([m + 12 for m in ch], 0.09, 2), 0.1)   # clav stabs
+            for t0 in (0, 1.75, 2.5): M.add(s + t0 * beat, M.kick(0.3), 0.5)
+            for t0 in (1, 3): M.add(s + t0 * beat, M.snare(0.22, 220), 0.25)
+            for j in range(16): M.add(s + j * beat / 4, M.hat(open_=(j == 14)), 0.05 if j % 2 else 0.07)
+    elif name == "drum-and-bass":
+        beat, bar, nb = bars(172); P = _prog(key)
+        for i in range(nb):
+            ch = P[(i // 2) % 4]; s = i * bar
+            if i % 2 == 0: M.add(s, M.reese(ch[0] - 24, bar * 2), 0.16); M.add(s, M.pad(ch, bar * 2, 0.6), 0.05)
+            for t0 in (0, 2.5): M.add(s + t0 * beat, M.kick(0.3, 50, 130), 0.55)
+            for t0 in (1, 3): M.add(s + t0 * beat, M.snare(0.22, 200), 0.32)
+            for t0 in (1.75, 3.75): M.add(s + t0 * beat, M.snare(0.1, 200), 0.1)   # ghost notes
+            for j in range(8): M.add(s + j * beat / 2, M.hat(), 0.05 + 0.03 * (j % 2))
+            if i % 2: [M.add(s + k * beat / 2, M.pluck(ch[k % 4] + 24, 0.1, 25), 0.035) for k in (0, 3, 6)]
+    elif name == "trap-hype":
+        beat, bar, nb = bars(140); P = _prog(key)
+        for i in range(nb):
+            ch = P[(i // 2) % 4]; s = i * bar
+            M.add(s, M.pad([m + 12 for m in ch], bar, 0.5), 0.05)
+            for t0, d in ((0, 1.2), (1.5, 0.6), (2.75, 1.0)): M.add(s + t0 * beat, M.bass(ch[0] - 12, d, 1.3, glide=0.5 if t0 else 0), 0.3)
+            for t0 in (0, 1.5, 2.75): M.add(s + t0 * beat, M.kick(0.25, 55, 100), 0.45)
+            M.add(s + 2 * beat, M.clap(), 0.25)
+            for j in range(8): M.add(s + j * beat / 2, M.hat(), 0.05)
+            if i % 2: [M.add(s + 3 * beat + k * beat / 8, M.hat(), 0.04) for k in range(8)]   # hat roll
+            for j, iv in enumerate([0, 3, 7, 10, 7, 3]): M.add(s + (j * 0.5 + 0.25) * beat, M.pluck(ch[0] + 12 + iv, 0.15, 16, sq=True), 0.03)
+    else:
+        raise ValueError("unknown music style " + name)
+
+
+def render(sim, prefer, total, starts, out, style=None):
+    """Writes a mono 48 kHz music bed with whooshes at each cut. Returns the style used."""
+    style = style or pick(sim, prefer)
+    seed = int(hashlib.md5(sim.encode()).hexdigest()[:8], 16)
+    key = 45 + seed % 7                        # each sim gets its own key, so even a repeated style differs
+    M = Mix(total, seed)
+    _style(style, M, total, key)
+    for s in starts[1:]:                       # whoosh into every transition
+        t = M.tt(0.6); nz = np.convolve(M.rng.standard_normal(len(t)), np.ones(6) / 6, "same")
+        M.add(max(0, s - 0.35), np.sin(np.pi * t / 0.6) ** 2 * nz, 0.22)
+    mus = M.buf; n = len(mus); fl = int(2.5 * SR); fi = int(0.3 * SR)
+    mus[-fl:] *= np.linspace(1, 0, fl); mus[:fi] *= np.linspace(0, 1, fi)
+    mus = np.tanh(1.3 * mus / (np.abs(mus).max() + 1e-9)) ; mus = mus / (np.abs(mus).max() + 1e-9) * 0.9
+    with wave.open(out, "w") as wv:
+        wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((mus * 32000).astype(np.int16).tobytes())
+    _remember(sim, style)
+    print("music:", style, "key", key)
+    return style
+
+
+if __name__ == "__main__":   # preview every style: python music.py <outdir>
+    import sys
+    d = sys.argv[1] if len(sys.argv) > 1 else "."
+    for s in STYLES:
+        M = Mix(20, 7); _style(s, M, 20, 48); x = M.buf / (np.abs(M.buf).max() + 1e-9) * 0.9
+        with wave.open(os.path.join(d, s + ".wav"), "w") as wv:
+            wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((x * 32000).astype(np.int16).tobytes())
+        print(s)
