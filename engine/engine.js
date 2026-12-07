@@ -34,6 +34,8 @@ import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
 import { showUnlock } from "./unlock.js?v=3";
+import { addTrailerButton } from "./trailer.js?v=1";
+import { addAskButton } from "./ask-guevara.js?v=1";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 const SCHEMA = 3;                                   // bump discards incompatible saves
@@ -422,6 +424,8 @@ export async function mountActivity({ simulation = {} } = {}) {
   meta.textContent = [config.activityId, config.estimatedMinutes ? `~${config.estimatedMinutes} min` : null,
     `v${config.version}`].filter(Boolean).join("  ·  ");
   header.append(meta);
+  addAskButton(header, config, "full");
+  addTrailerButton(header, config);
   root.append(header);
 
   const rail = el("nav", "rail"); rail.setAttribute("aria-label", t("activity-progress"));
