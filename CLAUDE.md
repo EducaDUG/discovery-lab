@@ -2181,7 +2181,7 @@ uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single lin
 works. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
 **Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
-narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs), never the free voices unless ElevenLabs
+narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, "fuller" settings + microphone-puff filter, chosen 2026-12-07), never the free voices unless ElevenLabs
 fails; cold open of rapid 3D cuts, no static title/home shot; the 3D scene full-screen from VARIED angles (high, low,
 close, top-down), never the same angle twice, cold-open footage different from main shots; smooth (GPU recording,
 speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
