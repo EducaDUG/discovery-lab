@@ -133,8 +133,8 @@ export function mountOrbitLab(host, ctx) {
       updBtns();
     } else {
       fb.dataset.t = "no"; shake(kind === "P" ? bP : bF);
-      fb.innerHTML = o.r > tgt + tol ? L(kind === "P" ? "Not yet — the planet is still farther from the Sun than its closest point. Wait for the line to the Sun to be at its SHORTEST, then try again (no penalty)." : "Too early — the planet is closer than its farthest point. Wait for the line to the Sun to be at its LONGEST (no penalty).", kind === "P" ? "Todavía no — el planeta sigue más lejos del Sol que en su punto más cercano. Espera a que la línea al Sol sea la MÁS CORTA e inténtalo otra vez (sin penalización)." : "Demasiado pronto — el planeta está más cerca que en su punto más lejano. Espera a que la línea al Sol sea la MÁS LARGA (sin penalización).")
-        : L("Not quite — that's too close to mark as the farthest. Wait for the longest line, then try again (no penalty).", "Casi — está demasiado cerca para ser el más lejano. Espera la línea más larga e inténtalo otra vez (sin penalización).");
+      fb.innerHTML = o.r > tgt + tol ? L(kind === "P" ? "Not yet — the planet is still farther from the Sun than its closest point. Wait for the line to the Sun to be at its SHORTEST, then try again as many times as you like." : "Too early — the planet is closer than its farthest point. Wait for the line to the Sun to be at its LONGEST, then try again.", kind === "P" ? "Todavía no — el planeta sigue más lejos del Sol que en su punto más cercano. Espera a que la línea al Sol sea la MÁS CORTA e inténtalo otra vez, todas las veces que quieras." : "Demasiado pronto — el planeta está más cerca que en su punto más lejano. Espera a que la línea al Sol sea la MÁS LARGA e inténtalo otra vez.")
+        : L("Not quite — that's too close to mark as the farthest. Wait for the longest line, then try again as many times as you like.", "Casi — está demasiado cerca para ser el más lejano. Espera la línea más larga e inténtalo otra vez, todas las veces que quieras.");
     }
   }
   function hudXY() { if (!gl) return [60, 60]; const v = planet.position.clone().project(camera), w = stage.clientWidth, h = stage.clientHeight; return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h]; }
@@ -345,7 +345,7 @@ export function mountSunDive(host, ctx) {
   bCheck.addEventListener("click", () => {
     if (S.sunRound >= 6) return; const want = SUN_LAYERS[order[S.sunRound]], now = layerNow();
     if (now.id === want.id) { game.dataset.t = "ok"; game.innerHTML = L(`<b>Correct!</b> That is the ${want.en}. ${want.fEn}`, `<b>¡Correcto!</b> Esa es la ${want.es}. ${want.fEs}`); S.sunRound++; sim.saveState(); addXP(10, L("layer found", "capa encontrada")); burst(stage, stage.clientWidth / 2, stage.clientHeight / 2, "#9fd0ff", 22); upd(true); setTimeout(() => { if (document.body.contains(game)) drawGame(); }, 2600); if (S.sunRound >= 6) { sim.mark("sun_layers_all_found", true); addXP(25, L("Sun explorer", "explorador solar")); } }
-    else { game.dataset.t = "no"; shake(bCheck); game.innerHTML = L(`Not yet — your probe is in the <b>${now.en}</b>, not where you need to be. ${want.clueEn} Slide the probe and try again (no penalty).`, `Todavía no — tu sonda está en la <b>${now.es}</b>. ${want.clueEs} Mueve la sonda e inténtalo otra vez (sin penalización).`); }
+    else { game.dataset.t = "no"; shake(bCheck); game.innerHTML = L(`Not yet — your probe is in the <b>${now.en}</b>, not where you need to be. ${want.clueEn} Slide the probe and try again as many times as you like.`, `Todavía no — tu sonda está en la <b>${now.es}</b>. ${want.clueEs} Mueve la sonda e inténtalo otra vez, todas las veces que quieras.`); }
   });
   bLog.addEventListener("click", () => {
     const Ly = layerNow(), T = tempNow();
