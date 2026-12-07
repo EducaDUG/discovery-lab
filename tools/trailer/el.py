@@ -7,10 +7,10 @@ def key():
     return k
 VOICES = {"en": "ZafywTmbasA7EILfXk7R", "es": "6nTBU1DOjvtJ5OIe9W4l"}
 def clean(out):
-    """Remove microphone puffs/breath pops (low rumble) and soften the first instant (Diego, 2026-12-07)."""
+    """Raise pitch 1 semitone (clone sounds deeper than Diego, chosen +1 on 2026-12-07); remove microphone puffs/breath pops (low rumble) and soften the first instant (Diego, 2026-12-07)."""
     tmp = out + ".raw.mp3"; shutil.move(out, tmp)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af",
-                    "highpass=f=120:poles=2,highpass=f=120:poles=2,afade=t=in:d=0.04,alimiter=limit=0.9",
+                    "asetrate=44100*1.0595,aresample=44100,atempo=1/1.0595,highpass=f=120:poles=2,highpass=f=120:poles=2,afade=t=in:d=0.04,alimiter=limit=0.9",
                     "-b:a", "192k", out], check=True)
     os.remove(tmp)
 
