@@ -34,3 +34,6 @@
 - v4: varied camera moves (high/top-down, Power view, close lounge, low kitchen); cold open uses different footage than main shots; end card ~2 s with "by Diego Urrutia Guevara".
 
 - v5: narration in Diego's own cloned voice via ElevenLabs (`el.py`; key read from the Windows user env var ELEVENLABS_API_KEY, never stored in the repo; voice IDs en ZafywTmbasA7EILfXk7R, es 6nTBU1DOjvtJ5OIe9W4l). Set TRAILER_VOICE=edge to fall back to the free Microsoft voices.
+
+- Budget (2026-12-07): keep each language's narration (all SEG voice lines + end card) at most ~350 characters, ~700 per
+  EN+ES pair, so ~43 trailers/month fit ElevenLabs Starter (40k credits). Count before generating; reuse unchanged audio.

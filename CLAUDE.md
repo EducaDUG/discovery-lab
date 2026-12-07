@@ -2187,7 +2187,7 @@ close, top-down), never the same angle twice, cold-open footage different from m
 speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
 the action); headline per clip labelled with the scientific-method step, sliding in; xfade transitions + whooshes;
 music ducked under the voice; quiz shown being scrolled/answered; elegant scroll through the real generated PDF;
-end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-55 s; premium and exciting. Then:
+end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Credit budget (2026-12-07): narration at most ~350 characters per language (~700 per EN+ES pair)** so ~43 trailers a month fit the ElevenLabs Starter plan (40,000 credits); check with len() before calling ElevenLabs, and never regenerate audio that has not changed. ElevenLabs is for trailers only; in-sim read-aloud stays on the free Piper voices (CLAUDE.md 22). Then:
 MP4s in the activity folder, Trailer button (`config.trailer`), YouTube upload, short link in the description.
 **LinkedIn draft (2026-12-07, part of the same package):** every new sim also gets a LinkedIn post draft,
 `docs/linkedin/<sim>.md`, written to `docs/linkedin/STYLE.md`, pasted to Diego in chat (he posts it himself).
