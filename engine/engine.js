@@ -34,8 +34,8 @@ import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
 import { showUnlock } from "./unlock.js?v=3";
-import { addTrailerButton } from "./trailer.js?v=1";
-import { addAskButton } from "./ask-guevara.js?v=1";
+import { addTrailerButton } from "./trailer.js?v=2";
+import { addAskButton } from "./ask-guevara.js?v=2";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 const SCHEMA = 3;                                   // bump discards incompatible saves

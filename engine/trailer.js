@@ -5,11 +5,11 @@
 import { getLang } from "./i18n.js?v=10";
 
 const CSS = `
-.dl-trailer-btn{display:inline-flex;align-items:center;gap:.55em;margin-top:.9rem;padding:.6em 1.15em;border:0;border-radius:999px;
-  background:linear-gradient(135deg,#f2b224,#e8743b);color:#1d1407;font-weight:700;font-size:1rem;cursor:pointer;
-  box-shadow:0 6px 18px rgba(232,116,59,.35);transition:transform .15s}
-.dl-trailer-btn:hover,.dl-trailer-btn:focus-visible{transform:translateY(-2px)}
-.dl-trailer-btn svg{width:1.2em;height:1.2em}
+.dl-trailer-btn{display:inline-flex;align-items:center;gap:.6em;margin-top:.9rem;padding:.62em 1.2em;border:1px solid var(--line-strong,#23282D3D);border-radius:999px;
+  background:var(--surface,#fff);color:var(--ink,#23282D);font-weight:600;font-size:.95rem;letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .15s,border-color .15s}
+.dl-trailer-btn:hover,.dl-trailer-btn:focus-visible{transform:translateY(-1px);border-color:var(--ink,#23282D)}
+.dl-trailer-btn svg{width:1.15em;height:1.15em;color:#D9A440}
 .dl-trailer{position:fixed;inset:0;z-index:9999;background:rgba(6,8,16,.88);display:flex;align-items:center;justify-content:center;padding:4vw}
 .dl-trailer__box{width:min(1100px,100%);display:flex;flex-direction:column;gap:.7rem}
 .dl-trailer video{width:100%;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
