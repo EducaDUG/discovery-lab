@@ -31,7 +31,7 @@ def clean(out, lang="en"):
                     "-b:a", "192k", out], check=True)
     os.remove(tmp)
 
-def tts(text, lang, out, model="eleven_multilingual_v2"):
+def tts(text, lang, out, model="eleven_v4"):
     model = "eleven_v4"  # both languages: Eleven v4, no accent tag (Diego chose this 2026-12-07; most like his real voice)
     _tts(text, lang, out, model); clean(out, lang)
 
