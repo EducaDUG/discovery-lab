@@ -2178,7 +2178,7 @@ plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHu
 uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single line
 `powershell -ExecutionPolicy Bypass -File tools\trailer\upload-<sim>.ps1` to run in Windows PowerShell from the repo;
 (4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
-works. Uploads arrive Private (unverified Google app); Diego sets them Public in Studio. Sign-in may need redoing
+works. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
 **Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
 narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs), never the free voices unless ElevenLabs

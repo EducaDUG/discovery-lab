@@ -42,7 +42,7 @@ def service():
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("video", nargs="?"); a.add_argument("--title"); a.add_argument("--desc-file")
-    a.add_argument("--tags", default=""); a.add_argument("--lang", default="en"); a.add_argument("--privacy", default="private")
+    a.add_argument("--tags", default=""); a.add_argument("--lang", default="en"); a.add_argument("--privacy", default="public")
     a.add_argument("--whoami", action="store_true"); a.add_argument("--update", help="video id: replace its description with --desc-file")
     o = a.parse_args()
     yt = service()
