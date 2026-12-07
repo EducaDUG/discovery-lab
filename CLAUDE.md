@@ -2170,6 +2170,15 @@ with the scientific-method step (Observe, Question, Experiment, Hypothesis & tes
 end card "<Sim name> · Discovery Lab". Tone: warm, competent educator, soft-selling; mention skills, fun learning, the
 PDF evidence for any LMS/families, English and Spanish. Files `trailer-en.mp4`/`trailer-es.mp4` in the activity folder
 plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHuman Ed channel, title
-"<Sim name> - Discovery Lab"): Diego uploads until he connects the account; then fill `youtube_en`/`youtube_es`.
+"<Sim name> - Discovery Lab"): connected 2026-12-07 via `tools/trailer/youtube_upload.py` (OAuth token in
+%APPDATA%\discovery-lab, outside the repo; Claude's sandbox cannot read it, so Diego runs one line).
+**Standing rule (Diego, 2026-12-07): every new Discovery Lab ships as ONE package, without being asked:**
+(1) the sim; (2) EN+ES trailers in the activity folder, sent to Diego with SendUserFile to download; (3)
+`tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, private
+uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single line
+`powershell -ExecutionPolicy Bypass -File tools\trailer\upload-<sim>.ps1` to run in Windows PowerShell from the repo;
+(4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
+works. Uploads arrive Private (unverified Google app); Diego sets them Public in Studio. Sign-in may need redoing
+about every 7 days (app in Testing mode).
 Not yet wired into `engine/engine.js` (full Discovery Labs): add `addTrailerButton` there the first time a full lab needs it.
 Roadmap: `docs/roadmap-2026-12.md`.
