@@ -2180,6 +2180,8 @@ uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single lin
 (4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
 works. Uploads arrive Private (unverified Google app); Diego sets them Public in Studio. Sign-in may need redoing
 about every 7 days (app in Testing mode).
+**LinkedIn draft (2026-12-07, part of the same package):** every new sim also gets a LinkedIn post draft,
+`docs/linkedin/<sim>.md`, written to `docs/linkedin/STYLE.md`, pasted to Diego in chat (he posts it himself).
 **Short links (2026-12-07):** YouTube shows only ~42 characters of a link, so descriptions use
 `https://morehumaned.com/dl/<slug>` (slug max 14 chars). Run `python tools/make-short-links.py` after adding a sim: it
 assigns a stable slug in `data/short-links.json` (rename an unclear one by hand before sharing; never after) and writes
