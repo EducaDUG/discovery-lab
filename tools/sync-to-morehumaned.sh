@@ -10,13 +10,16 @@ if [ ! -d "$DEST/.git" ]; then (cd /c && gh repo clone EducaDUG/morehumaned-site
 cd "$DEST"
 git config core.longpaths true; git config core.autocrlf false
 git checkout -q main; git pull -q --ff-only
-git rm -r -q --ignore-unmatch discovery-lab
+git rm -r -q --ignore-unmatch discovery-lab dl
+rm -rf dl
 mkdir -p discovery-lab
 (cd "$SRC" && git archive HEAD) | tar -x -C discovery-lab
 ( cd discovery-lab
   git rm -r -q --cached --ignore-unmatch .claude docs/policy robots.txt sitemap.xml .nojekyll 2>/dev/null || true
   rm -rf .claude docs/policy; rm -f robots.txt sitemap.xml .nojekyll
   grep -rlI "educadug.github.io/discovery-lab" . | xargs -r sed -i 's#educadug.github.io/discovery-lab#morehumaned.com/discovery-lab#g' )
+# Short links live at the site root as /dl/<slug> (Diego approved this one folder, 2026-12-07; tools/make-short-links.py)
+if [ -d discovery-lab/dl ]; then mv discovery-lab/dl dl; fi
 git add -A 2>&1 | grep -v '^warning' || true
 if git diff --cached --quiet; then echo "morehumaned.com already up to date"; exit 0; fi
 SHA=$(cd "$SRC" && git rev-parse --short HEAD)

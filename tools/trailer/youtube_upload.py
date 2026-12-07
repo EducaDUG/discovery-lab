@@ -6,7 +6,9 @@ Secrets live OUTSIDE the repo, in %APPDATA%\\discovery-lab\\:
 
 usage:
   python youtube_upload.py <video.mp4> --title "..." --desc-file desc.txt [--tags a,b] [--lang en|es] [--privacy private|unlisted|public]
-Prints the video URL. Note: until Google audits the project, API uploads stay private; Diego switches them to Public in Studio.
+Prints the video URL.
+  python youtube_upload.py --update <videoId> --desc-file desc.txt   (rewrite an existing video's description)
+ Note: until Google audits the project, API uploads stay private; Diego switches them to Public in Studio.
 """
 import argparse, os, sys, json
 from google.oauth2.credentials import Credentials
@@ -15,7 +17,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.readonly"]
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"]
 DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "discovery-lab")
 SECRET = os.path.join(DIR, "youtube_client_secret.json")
 TOKEN = os.path.join(DIR, "youtube_token.json")
@@ -37,12 +39,18 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("video", nargs="?"); a.add_argument("--title"); a.add_argument("--desc-file")
     a.add_argument("--tags", default=""); a.add_argument("--lang", default="en"); a.add_argument("--privacy", default="private")
-    a.add_argument("--whoami", action="store_true")
+    a.add_argument("--whoami", action="store_true"); a.add_argument("--update", help="video id: replace its description with --desc-file")
     o = a.parse_args()
     yt = service()
     if o.whoami:
         ch = yt.channels().list(part="snippet", mine=True).execute()
         print([c["snippet"]["title"] for c in ch.get("items", [])]); return
+    if o.update:
+        v = yt.videos().list(part="snippet", id=o.update).execute()["items"][0]
+        sn = v["snippet"]; sn["description"] = open(o.desc_file, encoding="utf8").read()
+        if o.title: sn["title"] = o.title[:100]
+        yt.videos().update(part="snippet", body={"id": o.update, "snippet": sn}).execute()
+        print(f"updated https://www.youtube.com/watch?v={o.update}"); return
     body = {
         "snippet": {"title": o.title[:100], "description": open(o.desc_file, encoding="utf8").read() if o.desc_file else "",
                     "tags": [t.strip() for t in o.tags.split(",") if t.strip()], "categoryId": "27",
