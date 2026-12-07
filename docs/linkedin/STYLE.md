@@ -2,10 +2,13 @@
 
 Every new simulation ships with a LinkedIn draft (CLAUDE.md §25), saved as `docs/linkedin/<sim>.md` and pasted to Diego.
 
+- **Master framework: `C:\Users\dugue\.claude\linkedin-post-style.md` (global, all projects). Read it first.**
+- **Every post must subtly say Diego created it independently, in his own time** (Diego confirmed 2026-12-07 for all
+  Discovery Lab sims), e.g. "In my spare time...", "As part of MoreHuman Ed, my independent initiative...". Never CGA.
 - 100-180 words, British/NZ English, short paragraphs. Warm, down to earth, curious, humble. Educator, not seller.
 - Always open with a catchy hook: a question, challenge or real-world situation.
 - Independent origin: "As part of my independent educational initiative, MoreHuman Ed..." (rotate phrasings; only factual
-  ones; never "built for my son" or "in my spare time" unless Diego confirms it for that sim). Never imply CGA commissioned,
+  ones; never "built for my son" unless Diego confirms it for that sim). Never imply CGA commissioned,
   owns or endorsed it; avoid mentioning CGA. Not defensive about IP.
 - The sim is the vehicle: say what learners experience and develop, and WHY a feature was designed.
 - Show how the subject connects to other subjects, and how it serves personal, academic and professional futures.
