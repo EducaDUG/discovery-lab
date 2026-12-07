@@ -2180,11 +2180,11 @@ plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHu
 %APPDATA%\discovery-lab, outside the repo; Claude's sandbox cannot read it, so Diego runs one line).
 **Standing rule (Diego, 2026-12-07): every new Discovery Lab ships as ONE package, without being asked:**
 (1) the sim; (2) EN+ES trailers in the activity folder, sent to Diego with SendUserFile to download; (3)
-`tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, private
-uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single line
-`powershell -ExecutionPolicy Bypass -File tools\trailer\upload-<sim>.ps1` to run in Windows PowerShell from the repo;
-(4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
-works. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
+`tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, starts
+with `Set-Location` to the repo so it runs from any folder; pattern: `upload-circuit-workshop.ps1`); (4) **Claude runs the
+upload itself** (PowerShell tool, sandbox disabled, which can read the saved token; Diego 2026-12-07: no manual step), fills
+`youtube_en`/`youtube_es` in config, pushes, syncs and gives Diego the YouTube links; (5) Diego posts the LinkedIn draft
+himself with the MP4 attached (Claude does not post to LinkedIn). Ask Diego only if the Google sign-in has expired. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
 **Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
 narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, "fuller" settings + microphone-puff filter, chosen 2026-12-07), never the free voices unless ElevenLabs
