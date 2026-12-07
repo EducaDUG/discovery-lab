@@ -1,6 +1,6 @@
 The lights just went out. The house is old. And you're the electrician. 💡
 
-In my spare time, as part of MoreHuman Ed, my independent education initiative, I've been building free 3D simulations. This one is for young physicists.
+In my spare time, I've been building free 3D simulations. This one is for young physicists.
 
 🔍 Spot real circuit symbols hidden around the house.
 🛋️ Wire the lounge and the kitchen, in series and in parallel.
