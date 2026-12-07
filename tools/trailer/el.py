@@ -13,6 +13,7 @@ def clean(out):
                     "highpass=f=120:poles=2,highpass=f=120:poles=2,afade=t=in:d=0.04,alimiter=limit=0.9",
                     "-b:a", "192k", out], check=True)
     os.remove(tmp)
+    import debreath; debreath.process(out)  # breaths/mic blows + harsh 's' (student feedback 2026-12-07)
 
 def tts(text, lang, out, model="eleven_multilingual_v2"):
     _tts(text, lang, out, model); clean(out)
