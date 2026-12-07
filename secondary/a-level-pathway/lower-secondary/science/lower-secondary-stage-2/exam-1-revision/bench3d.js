@@ -3,7 +3,7 @@
    Purely a visual layer: the bins stay real <button>s. A right answer makes that station hop and
    glow; a wrong one wobbles the chosen station and lights the right one. Any failure (no WebGL,
    model load error) just removes the bench, so the game still works without it. */
-import { loadThree, loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=24";
+import { loadThree, loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=25";
 
 const LAB = new URL("../../../../../../engine/game/models/milkandbanana-lab/", import.meta.url).href;
 const STATIONS = { // bin id -> [model file, x offset, y, z, scale, rotY]

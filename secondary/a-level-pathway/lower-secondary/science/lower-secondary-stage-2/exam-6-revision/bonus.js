@@ -4,10 +4,10 @@
    - Quiz-in-the-action: tap the animal in the scene. Wrong picks show the right answer and a hook; nothing ever ends the round.
    - Game state runs on setInterval wall-clock time. requestAnimationFrame only draws.
    - Real <button>s and keys 1-3 also answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
-import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
-import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=25";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=25";
 import { T, L, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=19";
-import { loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=24";
+import { loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=25";
 const ANIM = new URL("../../../../../../engine/game/models/animals/", import.meta.url).href;
 const REAL = {}; let mixers = [];
 function preloadAnimals() { return Promise.all(["fox", "frog", "lizard"].map(n => loadModel(ANIM + n + ".glb").then(m => { REAL[n] = m; }).catch(() => {}))); }

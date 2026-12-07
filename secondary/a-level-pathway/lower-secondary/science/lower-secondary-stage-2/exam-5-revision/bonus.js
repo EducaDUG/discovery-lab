@@ -4,8 +4,8 @@
    - Quiz-in-the-action: wrong answers never stop the game: they show the right answer and a hook, and the same part is asked again.
    - Game state runs on setInterval wall-clock time. requestAnimationFrame only draws.
    - Real <button>s and keys 1-3 answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
-import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
-import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=25";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=25";
 import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=17";
 
 const TOTAL_MS = 120000;

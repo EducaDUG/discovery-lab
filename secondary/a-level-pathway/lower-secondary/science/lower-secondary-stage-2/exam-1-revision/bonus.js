@@ -3,9 +3,9 @@
    - The 2-minute round is time-boxed on setInterval wall-clock time; requestAnimationFrame only draws the belt.
    - No lives and no fail state: a wrong or late answer resets the streak and names the right method plus a memory hook.
    - Bins are real <button>s (keys 1-6 mirror them). Reduced-motion aware. Has its own always-visible mute button. */
-import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=24";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=25";
 import { mountBench } from "./bench3d.js?v=3";
-import { createJuice } from "../../../../../../engine/game/juice.js?v=24";
+import { createJuice } from "../../../../../../engine/game/juice.js?v=25";
 import { T } from "../../../../../../engine/revision-kit.js?v=12";
 
 const BINS = [
