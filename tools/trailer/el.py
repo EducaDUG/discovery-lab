@@ -22,23 +22,22 @@ def depuff(path):
     tmp = path + ".f32"; (x * g).astype(np.float32).tofile(tmp); return tmp
 
 def clean(out, lang="en"):
-    """English: +1 semitone (Diego chose +1). Spanish: no pitch change and no bass cut (keeps Diego's own tone).
+    """Both languages: no pitch change and no bass cut (keeps Diego's own tone).
     Then mic-blow removal, highpass, short fade-in, limiter."""
     tmp = depuff(out)
-    pitch = "asetrate=44100*1.0595,aresample=44100,atempo=1/1.0595," if lang == "en" else ""
+    pitch = ""  # no pitch change: v4 already sounds like Diego
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", tmp, "-af",
-                    pitch + ("" if lang == "es" else "highpass=f=120:poles=2,highpass=f=120:poles=2,") + "afade=t=in:d=0.04,alimiter=limit=0.9",
+                    pitch + "afade=t=in:d=0.04,alimiter=limit=0.9",
                     "-b:a", "192k", out], check=True)
     os.remove(tmp)
 
 def tts(text, lang, out, model="eleven_multilingual_v2"):
-    if lang == "es":  # new Spanish voice "Diego - Spanish 2" (Peninsular) + Eleven v4, no accent tag: Diego chose this 2026-12-07
-        model = "eleven_v4"
+    model = "eleven_v4"  # both languages: Eleven v4, no accent tag (Diego chose this 2026-12-07; most like his real voice)
     _tts(text, lang, out, model); clean(out, lang)
 
 def _tts(text, lang, out, model="eleven_multilingual_v2"):
     body = json.dumps({"text": text, "model_id": model, "language_code": lang,
-                       "voice_settings": ({"stability": 0.5, "similarity_boost": 1.0, "style": 0.0, "use_speaker_boost": True} if lang == "es" else {"stability": 0.50, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": False})}).encode()
+                       "voice_settings": {"stability": 0.5, "similarity_boost": 1.0, "style": 0.0, "use_speaker_boost": True}}).encode()
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICES[lang]}?output_format=mp3_44100_128",
                                  data=body, headers={"xi-api-key": key(), "Content-Type": "application/json"})
     try:
