@@ -1,13 +1,18 @@
-What would you check first if the lights went out in an old house?
+The lights just went out. The house is old. And you're the electrician. 💡
 
-As part of MoreHuman Ed, my independent educational initiative, I've built a new Discovery Lab simulation around that very question. Learners walk through a 3D house, read real circuit symbols, wire the lounge and kitchen in series and in parallel, and track down the fault themselves.
+That's the starting point of my newest free 3D simulation, built for lower secondary physics.
 
-I designed it so that physics doesn't stay inside physics. Reading a circuit diagram is reading a map. Finding a fault uses the same patient reasoning as a doctor, a mechanic or a project manager: observe, question, test, conclude.
+🔍 Read real circuit symbols hidden around the house.
+🛋️ Wire the lounge and the kitchen, in series and in parallel.
+⚡ Find the fault and bring the power back.
 
-That matters for exams, of course. It also matters at home, the day a fuse trips, and at work, whenever something stops working and nobody yet knows why.
+I love that tracking down a fault is the same thinking a doctor, a mechanic or a project manager uses: observe, test, conclude. Physics, yes. But also a habit of mind for life.
 
-At the end, learners download a PDF lab report, so the marking largely takes care of itself and the teacher has more time for the conversations that really count.
+An auto-marked quiz produces a PDF record of learning, ready for any LMS or to share with families. In English and Spanish, on any device.
 
-Let technology do what it does well, so we have more time for what humans do best.
+Grab a torch and give it a go:
+https://morehumaned.com/dl/circuits
 
-Try it, in English or Spanish: https://morehumaned.com/dl/circuits
+Which room would you rewire first? 🔌
+
+#PhysicsEducation #EdTech #STEM #GameBasedLearning #InteractiveLearning

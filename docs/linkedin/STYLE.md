@@ -15,3 +15,17 @@ Every new simulation ships with a LinkedIn draft (CLAUDE.md §25), saved as `doc
 - Close with a friendly invitation + the short link https://morehumaned.com/dl/<slug>. Mention English and Spanish.
 - Never: advertise consultancy/workshops, invent outcomes or feedback, name students/families, "look how impressive".
 - Vary the structure so posts never feel formulaic. Calibrate tone against Diego's real past posts (still to be collected).
+
+## Calibrated on Diego's real posts (Cold-Blooded Rangers, Solar Forge, Clone Command)
+- His recurring pieces: hook question + one emoji; "free 3D simulation"; 3-4 emoji-led lines, one per challenge/mission
+  (concrete verbs: build, grow, recreate, fulfil, move); the bonus game in one playful line; what he loves about it
+  ("how naturally physics, engineering... come together"; "real-world problems rarely fit neatly into one school subject");
+  free + auto-marked quiz/PDF for any LMS and families + English and Spanish (+ devices); short call ("Give it a go!",
+  "Fancy giving it a go?"); link; a closing question to the reader; 4-6 hashtags.
+- Origin is stated factually, e.g. "built in my own time for my son and some friends' children" (Cold-Blooded Rangers),
+  "for the Renewable Energy course I teach" (Solar Forge). Use only what Diego confirms is true for the sim; else neutral.
+- **Length: never longer than these (about 170 words max), preferably shorter (~110-140). Always exciting.**
+- **Every post must look different (Diego, 2026-12-07).** His last three all opened "What if..." - do NOT reuse that.
+  Rotate hook types (a bold statement, a scene, a surprising fact, a direct challenge, a one-word line, a question to
+  parents), rotate the body shape (bullets vs. a mini story vs. 2 punchy paragraphs), rotate closing questions and
+  sign-offs. Before writing, read the last 3 drafts in docs/linkedin/ and change the hook, shape and closing.

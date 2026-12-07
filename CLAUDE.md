@@ -2180,6 +2180,15 @@ uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single lin
 (4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
 works. Uploads arrive Private (unverified Google app); Diego sets them Public in Studio. Sign-in may need redoing
 about every 7 days (app in Testing mode).
+**Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
+narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs), never the free voices unless ElevenLabs
+fails; cold open of rapid 3D cuts, no static title/home shot; the 3D scene full-screen from VARIED angles (high, low,
+close, top-down), never the same angle twice, cold-open footage different from main shots; smooth (GPU recording,
+speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
+the action); headline per clip labelled with the scientific-method step, sliding in; xfade transitions + whooshes;
+music ducked under the voice; quiz shown being scrolled/answered; elegant scroll through the real generated PDF;
+end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-55 s; premium and exciting. Then:
+MP4s in the activity folder, Trailer button (`config.trailer`), YouTube upload, short link in the description.
 **LinkedIn draft (2026-12-07, part of the same package):** every new sim also gets a LinkedIn post draft,
 `docs/linkedin/<sim>.md`, written to `docs/linkedin/STYLE.md`, pasted to Diego in chat (he posts it himself).
 **Short links (2026-12-07):** YouTube shows only ~42 characters of a link, so descriptions use
