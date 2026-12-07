@@ -4,7 +4,7 @@
    mouse / finger, or arrow keys, and fire with click / tap / Space; number keys 1-4 pop that balloon
    directly. Wrong: soft bonk + right balloon pulses + hook. No fail state. Bonus only, no marks.
    Usage: await mountBalloonShoot(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountBalloonShoot(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Sharp shooter!", es: "¡Tirador certero!" } });
@@ -62,7 +62,7 @@ export async function mountBalloonShoot(host, opts) {
   sh.ui("position:absolute;left:12px;bottom:12px;z-index:20;font-size:12px;" + sh.chip, L("Aim: mouse / finger / arrows · Fire: click, Space · or press 1-4", "Apunta: ratón / dedo / flechas · Dispara: clic, Espacio · o pulsa 1-4"));
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); hero.update(dt);
-    balloons.forEach((b) => { if (b.popped) return; b.g.position.x = b.bx + Math.sin(clock * b.sp + b.ph) * 1.3; b.g.position.y = b.y0 + Math.sin(clock * b.sp * 0.8 + b.ph) * 1.1; b.g.rotation.z = Math.sin(clock * b.sp + b.ph) * 0.12; if (b.glow > 0) { b.glow -= dt; b.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * 0.25); } const dc = camera.position.distanceTo(b.g.position), k = Math.max(0.5, Math.min(1.1, dc / 16)); b.lab.scale.set(b.lab.userData.base[0] * k, b.lab.userData.base[1] * k, 1); });
+    balloons.forEach((b) => { if (b.popped) return; b.g.position.x = b.bx + Math.sin(clock * b.sp + b.ph) * 1.3; b.g.position.y = b.y0 + Math.sin(clock * b.sp * 0.8 + b.ph) * 1.1; b.g.rotation.z = Math.sin(clock * b.sp + b.ph) * 0.12; if (b.glow > 0) { b.glow -= dt; b.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * 0.25); } const dc = camera.position.distanceTo(b.g.position), k = Math.max(1, Math.min(1.6, dc / 16)); b.lab.scale.set(b.lab.userData.base[0] * k, b.lab.userData.base[1] * k, 1); });
     st.sun.position.set(12, 26, 10); st.sun.target.position.set(0, 0, -6); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

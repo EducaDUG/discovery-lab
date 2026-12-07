@@ -4,7 +4,7 @@
    the prize beneath it. Sweep speed is generous (Slow toggle for a calmer pace). If the claw closes
    on nothing it is simply "missed - try again" (unlimited, no penalty). Bonus only, no marks.
    Usage: await mountClawQuiz(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountClawQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Prizes won!", es: "¡Premios ganados!" } });
@@ -60,7 +60,7 @@ export async function mountClawQuiz(host, opts) {
     else if (state === "up" || state === "hold") { claw.position.y = Math.min(RESTY, claw.position.y + dt * 8); setCable(claw.position.y); if (state === "up" && claw.position.y >= RESTY) { state = "sweep"; } }
     prongs.forEach((p, i) => { p.children[0] && null; p.rotation.x = 0; const close = (state === "up" || state === "hold") && grabbed ? 0.5 : 0.0; p.userData.arm.rotation.z = 0; p.rotation.z = close; });
     if (grabbed && (state === "hold" || state === "up")) { grabbed.g.position.set(claw.position.x, claw.position.y - 1.8, claw.position.z); }
-    prizes.forEach((p) => { if (p.glow > 0) { p.glow -= dt; p.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (p.good ? 0.35 : 0.1)); } const dc = camera.position.distanceTo(p.lab.position), k = Math.max(0.5, Math.min(1, dc / 18)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
+    prizes.forEach((p) => { if (p.glow > 0) { p.glow -= dt; p.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (p.good ? 0.35 : 0.1)); } const dc = camera.position.distanceTo(p.lab.position), k = Math.max(1, Math.min(1.6, dc / 18)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
     st.sun.position.set(10, 26, 12); st.sun.target.position.set(0, 2, -6); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

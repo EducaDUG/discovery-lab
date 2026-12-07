@@ -4,9 +4,9 @@
    the glowing goal ring and let it settle there. Crates that fall off the edge simply respawn. A wrong
    crate shows the right answer + memory hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountCratePush(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
-import { createController } from "./controller.js?v=24";
-import { createPhysics } from "./physics.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
+import { createController } from "./controller.js?v=25";
+import { createPhysics } from "./physics.js?v=25";
 
 export async function mountCratePush(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "All crates delivered!", es: "¡Todas las cajas entregadas!" } });
@@ -58,7 +58,7 @@ export async function mountCratePush(host, opts) {
     pusher.position.set(ctl.pos.x, ctl.pos.y + 0.8, ctl.pos.z); pusher.velocity.set(ctl.vel.x, 0, ctl.vel.z);
     crates.forEach((c) => { const v = c.body.velocity, m = Math.hypot(v.x, v.z); if (m > 4.5) { v.x *= 4.5 / m; v.z *= 4.5 / m; } c.body.position.y = Math.max(c.body.position.y, 1.0); });
     phys.step(dt); ring.material.emissiveIntensity = 0.7 + Math.abs(Math.sin(clock * 3)) * 0.6;
-    crates.forEach((c) => { c.lab.position.set(c.g.position.x, c.g.position.y + 2.7, c.g.position.z); c.lab.visible = Math.hypot(ctl.pos.x - c.g.position.x, ctl.pos.z - c.g.position.z) < 16 || locked; const dc = camera.position.distanceTo(c.lab.position), k = Math.max(0.45, Math.min(1, dc / 12)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); if (c.glow > 0) { c.glow -= dt; c.g.children[0].scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (c.good ? 0.12 : 0.03)); } });
+    crates.forEach((c) => { c.lab.position.set(c.g.position.x, c.g.position.y + 2.7, c.g.position.z); c.lab.visible = Math.hypot(ctl.pos.x - c.g.position.x, ctl.pos.z - c.g.position.z) < 16 || locked; const dc = camera.position.distanceTo(c.lab.position), k = Math.max(1, Math.min(1.6, dc / 12)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); if (c.glow > 0) { c.glow -= dt; c.g.children[0].scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (c.good ? 0.12 : 0.03)); } });
     st.sun.position.set(ctl.pos.x + 12, 26, ctl.pos.z + 10); st.sun.target.position.copy(ctl.pos); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

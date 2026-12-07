@@ -5,7 +5,7 @@
    it into the hopper; every crate also has a "Drop A/B/C" button. Wrong: soft bonk + right crate pulses +
    hook. No timer, no fail state. Bonus only, no marks.
    Usage: await mountHopperDrop(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=25";
 
 export async function mountHopperDrop(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Machine fed!", es: "¡Máquina alimentada!" } });
@@ -57,7 +57,7 @@ export async function mountHopperDrop(host, opts) {
       if (c.fall) { c.fall.t += dt; c.g.position.x += (HOP.x - c.g.position.x) * Math.min(1, dt * 8); c.g.position.z += (HOP.z - c.g.position.z) * Math.min(1, dt * 8); c.g.position.y = Math.max(-1.5, 2.6 - c.fall.t * c.fall.t * 18); c.g.scale.setScalar(Math.max(0.2, 1 - c.fall.t * 0.5)); }
       else if (c.ret || (!drag || drag !== c)) { if (drag !== c) { c.g.position.lerp(c.home, Math.min(1, dt * 7)); if (c.g.position.distanceTo(c.home) < 0.05) c.ret = false; } }
       if (!c.fall) { if (c.glow > 0) { c.glow -= dt; c.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (c.good ? 0.2 : 0.05)); } else if (i === sel && drag !== c) c.g.rotation.y = Math.sin(clock * 4) * 0.2; }
-      c.lab.position.set(c.g.position.x, c.g.position.y + 2.5, c.g.position.z); const dc = camera.position.distanceTo(c.lab.position), k = Math.max(0.5, Math.min(1, dc / 13)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1);
+      c.lab.position.set(c.g.position.x, c.g.position.y + 2.5, c.g.position.z); const dc = camera.position.distanceTo(c.lab.position), k = Math.max(1, Math.min(1.6, dc / 13)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1);
     });
     st.sun.position.set(8, 24, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }

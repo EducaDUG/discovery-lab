@@ -5,9 +5,9 @@
    is safe and the boss loses a chunk of its bar. Cost time, never health: no lives, no fail state.
    Unanswered = counted as missed with the answer shown. Bonus only, no marks.
    Usage: await mountBossQuiz(hostEl, { lang, questions, theme, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
-import { createController } from "./controller.js?v=24";
-import { tint } from "./interact.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
+import { createController } from "./controller.js?v=25";
+import { tint } from "./interact.js?v=25";
 
 export async function mountBossQuiz(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Boss defeated!", es: "¡Jefe derrotado!" } });
@@ -69,7 +69,7 @@ export async function mountBossQuiz(host, opts) {
     boss.root.rotation.y += (Math.atan2(ctl.pos.x, ctl.pos.z + 10) - boss.root.rotation.y) * Math.min(1, dt * 3);
     if (phase === "ask") boss.root.position.y = Math.abs(Math.sin(clock * 2)) * 0.25; else boss.root.position.y = 0;
     pads.forEach((p) => { if (p.flash > 0) { p.flash -= dt; const c = p.good ? 0x7bd88f : 0xff5a5f; p.ring.material.color.setHex(c); p.ring.material.emissive.setHex(c); p.ring.material.emissiveIntensity = 0.5 + Math.abs(Math.sin(clock * 9)) * 1.4; p.lab.visible = true; } });
-    pads.forEach((p) => { p.lab.visible = Math.hypot(ctl.pos.x - p.x, ctl.pos.z - p.z) < 14; const dc = camera.position.distanceTo(p.lab.position), k = Math.max(0.4, Math.min(1, dc / 10)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
+    pads.forEach((p) => { p.lab.visible = Math.hypot(ctl.pos.x - p.x, ctl.pos.z - p.z) < 14; const dc = camera.position.distanceTo(p.lab.position), k = Math.max(1, Math.min(1.6, dc / 10)); p.lab.scale.set(p.lab.userData.base[0] * k, p.lab.userData.base[1] * k, 1); });
     st.sun.position.set(ctl.pos.x + 14, 26, ctl.pos.z + 10); st.sun.target.position.copy(ctl.pos); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

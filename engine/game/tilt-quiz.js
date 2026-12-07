@@ -5,8 +5,8 @@
    choose; the marble settling in a pocket is your answer. "Reset marble" is free and unlimited, no
    timer, no fail state. Bonus only, no marks.
    Usage: await mountTiltMarble(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
-import { createPhysics } from "./physics.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=25";
+import { createPhysics } from "./physics.js?v=25";
 
 export async function mountTiltMarble(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Marble master!", es: "¡Maestro de la canica!" } });
@@ -65,7 +65,7 @@ export async function mountTiltMarble(host, opts) {
     phys.step(dt); ballMesh.position.copy(ball.position); ballMesh.quaternion.copy(ball.quaternion);
     if (ball.position.y < -3 || Math.abs(ball.position.x) > W) resetBall();
     if (!locked) { const p = pockets.find((o) => ball.position.x > o.x0 && ball.position.x < o.x1); if (p && ball.position.z < PZ + 1.2 && ball.velocity.length() < 2.2) { inPocket += dt; if (inPocket > 0.7) settle(p); } else inPocket = 0; }
-    labels.forEach((l) => { const dc = camera.position.distanceTo(l.getWorldPosition(new THREE.Vector3())), k = Math.max(0.5, Math.min(1, dc / 22)); l.scale.set(l.userData.base[0] * k, l.userData.base[1] * k, 1); });
+    labels.forEach((l) => { const dc = camera.position.distanceTo(l.getWorldPosition(new THREE.Vector3())), k = Math.max(1, Math.min(1.6, dc / 22)); l.scale.set(l.userData.base[0] * k, l.userData.base[1] * k, 1); });
     st.sun.position.set(10, 28, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

@@ -5,8 +5,8 @@
    Keyboard/switch route: Left/Right choose a block, number keys 1-9 drop it into that slot, Enter checks.
    Questions: [{ type:"order", topic?, items:[...in the CORRECT order...], hook }]  (a `q` with {pos} is ignored here).
    Usage: await mountSortLine(hostEl, { lang, questions, onFinish, world, twist }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=24";
-import { makeBadge } from "./interact.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=25";
+import { makeBadge } from "./interact.js?v=25";
 
 export async function mountSortLine(host, opts) {
   const all = (opts.questions || []).filter((q) => q.type === "order" && q.items && q.items.length >= 3).slice(0, 4);
@@ -73,7 +73,7 @@ export async function mountSortLine(host, opts) {
   const fitCam = () => { const k = Math.max(1, 1.4 / (camera.aspect || 1.78)); camera.position.set(0, 12.5 * k, 12 * k); camera.lookAt(0, 0, 0.5); }; fitCam(); addEventListener("resize", fitCam);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs);
-    blocks.forEach((b, i) => { if (drag !== b) { const tgt = b.slot >= 0 ? new THREE.Vector3(slots[b.slot].x, 1.1, SLOT_Z) : b.home; b.g.position.lerp(tgt, Math.min(1, dt * 9)); } b.g.rotation.y = i === sel && drag !== b && !locked ? Math.sin(clock * 4) * 0.25 : 0; b.lab.position.set(b.g.position.x, b.g.position.y + 2.5, b.g.position.z); const dc = camera.position.distanceTo(b.lab.position), k = Math.max(0.5, Math.min(1, dc / 15)); b.lab.scale.set(b.lab.userData.base[0] * k, b.lab.userData.base[1] * k, 1); });
+    blocks.forEach((b, i) => { if (drag !== b) { const tgt = b.slot >= 0 ? new THREE.Vector3(slots[b.slot].x, 1.1, SLOT_Z) : b.home; b.g.position.lerp(tgt, Math.min(1, dt * 9)); } b.g.rotation.y = i === sel && drag !== b && !locked ? Math.sin(clock * 4) * 0.25 : 0; b.lab.position.set(b.g.position.x, b.g.position.y + 2.5, b.g.position.z); const dc = camera.position.distanceTo(b.lab.position), k = Math.max(1, Math.min(1.6, dc / 15)); b.lab.scale.set(b.lab.userData.base[0] * k, b.lab.userData.base[1] * k, 1); });
     st.sun.position.set(8, 24, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

@@ -5,7 +5,7 @@
    lanes between gates. S / Down / the Slow button slows the run (pace is the student's, never a
    penalty). Wrong door: soft bonk + right door pulses + memory hook, the run never stops.
    Usage: await mountDoorRunner(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountDoorRunner(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Finish line!", es: "¡Meta alcanzada!" } });
@@ -60,7 +60,7 @@ export async function mountDoorRunner(host, opts) {
     st.sun.position.set(x + 14, 26, z + 10); st.sun.target.position.set(x, 0, z);
     if (qNext < qs.length && gates[qNext].z + 38 > z) setQ(qNext);
     for (const g of gates) {
-      g.doors.forEach((d) => { d.lab.visible = !g.done && Math.abs(g.z - z) < 40; const dc = camera.position.distanceTo(d.lab.position), k = Math.max(0.45, Math.min(1, dc / 14)); d.lab.scale.set(d.lab.userData.base[0] * k, d.lab.userData.base[1] * k, 1); if (d.pulse > 0) { d.pulse -= dt; d.m.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * 1.2; } });
+      g.doors.forEach((d) => { d.lab.visible = !g.done && Math.abs(g.z - z) < 40; const dc = camera.position.distanceTo(d.lab.position), k = Math.max(1, Math.min(1.6, dc / 14)); d.lab.scale.set(d.lab.userData.base[0] * k, d.lab.userData.base[1] * k, 1); if (d.pulse > 0) { d.pulse -= dt; d.m.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * 1.2; } });
       if (!g.done && z < g.z + 0.4) {
         g.done = true; let best = g.doors[0]; g.doors.forEach((d) => { if (Math.abs(d.x - x) < Math.abs(best.x - x)) best = d; });
         const res = sh.grade(g.i, best.k, L("Great door!", "¡Buena puerta!")); qNext = g.i + 1; sfx.play(res.right ? "pickup" : "wrong");

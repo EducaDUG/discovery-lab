@@ -5,7 +5,7 @@
    "Hold them up" toggle keeps every crate raised for students who prefer no timing at all.
    Wrong: soft bonk + hook, right crate pulses. No fail state. Bonus only, no marks.
    Usage: await mountPopUpGarden(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=25";
 
 export async function mountPopUpGarden(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Garden cleared!", es: "¡Jardín despejado!" } });
@@ -59,7 +59,7 @@ export async function mountPopUpGarden(host, opts) {
       const want = locked ? 0.9 : (hold || now < o.upUntil) ? 0.9 : -2.4; o.y += (want - o.y) * Math.min(1, dt * 10); o.g.position.y = o.y;
       o.lab.visible = o.y > -0.5; o.lab.position.set(o.h.x, o.y + 3.3, o.h.z);
       if (o.squash > 0) { o.squash -= dt; o.g.scale.set(1 + o.squash, 1 - o.squash, 1 + o.squash); } else if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.3 : 0.08)); } else o.g.scale.setScalar(1);
-      const dc = camera.position.distanceTo(o.lab.position), k = Math.max(0.5, Math.min(1, dc / 16)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1);
+      const dc = camera.position.distanceTo(o.lab.position), k = Math.max(1, Math.min(1.6, dc / 16)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1);
     });
     st.sun.position.set(12, 26, 10); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }

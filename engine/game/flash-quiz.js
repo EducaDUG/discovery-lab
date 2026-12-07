@@ -5,7 +5,7 @@
    N jumps the beam to the next coin (keyboard route). Wrong: soft bonk + right coin lights up + hook.
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountFlashlightNight(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=25";
 
 export async function mountFlashlightNight(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Night search complete!", es: "¡Búsqueda nocturna completa!" } });
@@ -57,7 +57,7 @@ export async function mountFlashlightNight(host, opts) {
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); aim.lerp(target, Math.min(1, dt * 8));
     spot.position.set(aim.x * 0.6, 14, aim.z * 0.6 + 8); spot.target.position.copy(aim);
-    items.forEach((o) => { o.g.rotation.y += dt * 1.2; o.g.position.y = 1.1 + Math.sin(clock * 2 + o.k) * 0.15; o.lab.visible = locked || lit(o); if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } const dc = camera.position.distanceTo(o.lab.position), k = Math.max(0.5, Math.min(1, dc / 20)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
+    items.forEach((o) => { o.g.rotation.y += dt * 1.2; o.g.position.y = 1.1 + Math.sin(clock * 2 + o.k) * 0.15; o.lab.visible = locked || lit(o); if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } const dc = camera.position.distanceTo(o.lab.position), k = Math.max(1, Math.min(1.6, dc / 20)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
     st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

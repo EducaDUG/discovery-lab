@@ -8,12 +8,12 @@
    When every quest is done a beacon rises and a recap shows. Bonus only, no marks.
    Usage: const g = await mountVillageQuest(hostEl, { lang, questions:[{q,options,answer,hook}], onFinish });
    Falls back to a calm button quiz without WebGL. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=24";
-import { sfx, muteButton } from "./audio.js?v=24";
-import { createJuice } from "./juice.js?v=24";
-import { createQuality } from "./quality.js?v=24";
-import { createController } from "./controller.js?v=24";
-import { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=24";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=25";
+import { sfx, muteButton } from "./audio.js?v=25";
+import { createJuice } from "./juice.js?v=25";
+import { createQuality } from "./quality.js?v=25";
+import { createController } from "./controller.js?v=25";
+import { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=25";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
@@ -90,11 +90,11 @@ export async function mountVillageQuest(host, opts) {
     const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d");
     g.fillStyle = "rgba(10,20,40,.85)"; g.beginPath(); g.roundRect ? g.roundRect(8, 8, 496, 240, 28) : g.rect(8, 8, 496, 240); g.fill(); g.lineWidth = 6; g.strokeStyle = color; g.stroke();
     g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill(); g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
-    g.fillStyle = "#fff"; g.font = "700 34px system-ui"; g.textAlign = "left";
+    g.fillStyle = "#fff"; g.font = "800 50px system-ui"; g.textAlign = "left";
     const words = text.split(" "), lines = []; let cur = ""; for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 380 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
-    const ls = lines.slice(0, 3), y0 = 128 - (ls.length - 1) * 21; ls.forEach((ln, i) => g.fillText(ln, 122, y0 + i * 42));
+    const ls = lines.slice(0, 3), y0 = 128 - (ls.length - 1) * 30; ls.forEach((ln, i) => g.fillText(ln, 122, y0 + i * 60));
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(2.8, 1.4, 1); sp.userData.base = [2.8, 1.4]; sp.renderOrder = 10; return sp;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(3.8, 1.9, 1); sp.userData.base = [3.8, 1.9]; sp.renderOrder = 10; return sp;
   }
 
   const island = fit(mIsland, 30); scene.add(island);
@@ -183,7 +183,7 @@ export async function mountVillageQuest(host, opts) {
       n.badge.position.y = 3.3 + Math.sin(clock * 3 + n.i) * 0.15;
       for (const it of n.items) {
         if (!it.taken) {
-          it.lab.visible = Math.hypot(ctl.pos.x - it.hx, ctl.pos.z - it.hz) < 9; { const dc = camera.position.distanceTo(it.lab.position), k = Math.max(0.35, Math.min(1, dc / 9)); it.lab.scale.set(it.lab.userData.base[0] * k, it.lab.userData.base[1] * k, 1); }
+          it.lab.visible = Math.hypot(ctl.pos.x - it.hx, ctl.pos.z - it.hz) < 12; { const dc = camera.position.distanceTo(it.lab.position), k = Math.max(1, Math.min(1.6, dc / 9)); it.lab.scale.set(it.lab.userData.base[0] * k, it.lab.userData.base[1] * k, 1); }
           it.o.position.y = 0.75 + Math.sin(clock * 2 + it.k) * 0.12; it.o.rotation.y += dt * 0.8; it.lab.position.y = 2.5 + Math.sin(clock * 2 + it.k) * 0.12;
           if (it.glow > 0) { it.glow -= dt; it.o.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * 0.25); } else it.o.scale.setScalar(1);
           if (cool <= 0 && pickCool <= 0 && carry !== it && Math.hypot(ctl.pos.x - it.hx, ctl.pos.z - it.hz) < 1.2) { if (carry) { carry.taken = false; carry.o.position.set(carry.hx, 0.75, carry.hz); carry.lab.visible = true; } carry = it; pickCool = 0.8; it.taken = true; sfx.play("pickup"); juice.pop(L("Picked up! (touch another block to swap)", "¡Recogido! (toca otro bloque para cambiar)"), wrap.clientWidth / 2, wrap.clientHeight * 0.45, "#ffd23f"); if (near) showQuest(near); }

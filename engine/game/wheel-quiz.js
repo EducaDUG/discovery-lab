@@ -4,7 +4,7 @@
    The wheel is slow on purpose (Slow toggle makes it slower still) so a student who reads first can
    aim the stop. Wrong: soft bonk + right sector lights + hook. No fail state. Bonus only, no marks.
    Usage: await mountPrizeWheel(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, sfx } from "./common.js?v=25";
 
 export async function mountPrizeWheel(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Lucky spins!", es: "¡Giros afortunados!" } });

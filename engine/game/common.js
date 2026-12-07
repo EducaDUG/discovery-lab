@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=24";
-import { sfx, muteButton } from "./audio.js?v=24";
-import { createJuice } from "./juice.js?v=24";
-import { createQuality } from "./quality.js?v=24";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=25";
+import { sfx, muteButton } from "./audio.js?v=25";
+import { createJuice } from "./juice.js?v=25";
+import { createQuality } from "./quality.js?v=25";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -246,9 +246,9 @@ export function labelSprite(THREE, letter, text, color, scale = [3.6, 1.8]) {
   if (LABEL_STYLE === "sign") { g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 2; for (let y = 40; y < 240; y += 34) { g.beginPath(); g.moveTo(24, y); g.lineTo(488, y + 4); g.stroke(); } }
   g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#10203a"; g.stroke(); g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
   g.fillStyle = S.text; g.textAlign = "left"; if (S.glow) { g.shadowColor = color; g.shadowBlur = 10; }
-  const fam = LABEL_STYLE === "parchment" ? "Georgia, serif" : "system-ui"; let fs = 52, lines = [];
-  for (; fs >= 28; fs -= 3) { g.font = "800 " + fs + "px " + fam; lines = []; let cur = ""; for (const w of text.split(" ")) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 365 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); if (lines.length * fs * 1.12 <= 215) break; }
+  const fam = LABEL_STYLE === "parchment" ? "Georgia, serif" : "system-ui"; let fs = 62, lines = [];
+  for (; fs >= 34; fs -= 3) { g.font = "800 " + fs + "px " + fam; lines = []; let cur = ""; for (const w of text.split(" ")) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 365 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); if (lines.length * fs * 1.12 <= 215) break; }
   const lh = fs * 1.12, y0 = 128 - (lines.length - 1) * lh / 2; lines.forEach((ln, i) => g.fillText(ln, 122, y0 + i * lh));
   const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(scale[0], scale[1], 1); sp.userData.base = scale; sp.renderOrder = 10; return sp;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); const LS = 1.35, sc = [scale[0] * LS, scale[1] * LS]; sp.scale.set(sc[0], sc[1], 1); sp.userData.base = sc; sp.renderOrder = 10; return sp;
 }

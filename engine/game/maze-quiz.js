@@ -6,7 +6,7 @@
    coin lights + hook. View: wheel/pinch/+/- zoom, drag or Q/E turn, R/F tilt. No timer, no fail state.
    Bonus only, no marks.
    Usage: await mountMazeWalk(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountMazeWalk(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Maze solved!", es: "¡Laberinto resuelto!" } });
@@ -43,7 +43,7 @@ export async function mountMazeWalk(host, opts) {
     const ends = picks.map(([a, b]) => [cx(a), cz(b)]);
     open.forEach((c) => { const [x, z] = c.split(",").map(Number), t = new THREE.Mesh(new THREE.BoxGeometry(CS, 0.1, CS), floorM); t.position.set(x * CS, 0.03, z * CS); t.receiveShadow = true; world.add(t);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz]) => { if (!isOpen(x + dx, z + dz)) { const w = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.7 : CS + 0.7, 2.4, dz ? 0.7 : CS + 0.7), hedge); w.position.set(x * CS + dx * CS / 2, 1.2, z * CS + dz * CS / 2); w.castShadow = true; w.receiveShadow = true; world.add(w); } }); });
-    q.options.forEach((txt, k) => { const [ex, ez] = ends[k], g = fitModel(THREE, mCoin, 1.5, true); g.position.set(ex * CS, 1.2, ez * CS); world.add(g); const lab = labelSprite(THREE, LETTERS[k], txt, COLORS[k], [5.6, 2.8]); lab.position.set(ex * CS, 4.2, ez * CS); world.add(lab); items.push({ g, lab, k, cx: ex, cz: ez, glow: 0 }); });
+    q.options.forEach((txt, k) => { const [ex, ez] = ends[k], g = fitModel(THREE, mCoin, 1.5, true); g.position.set(ex * CS, 1.2, ez * CS); world.add(g); const lab = labelSprite(THREE, LETTERS[k], txt, COLORS[k], [4.4, 2.2]); lab.position.set(ex * CS, 4.2, ez * CS); world.add(lab); items.push({ g, lab, k, cx: ex, cz: ez, glow: 0 }); });
     pos = [0, 0]; tgt = null; hero.root.position.set(0, 0, 0);
     sh.qbox.textContent = `${i + 1}/${qs.length}  ${q.q}`; sh.say(L("Explore the maze to find the coin with the right answer!", "¡Explora el laberinto y encuentra la moneda con la respuesta correcta!"), "#fff", 3600);
   }
@@ -89,7 +89,7 @@ export async function mountMazeWalk(host, opts) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); hero.update(dt);
     if (tgt) { const wx = tgt[0] * CS, wz = tgt[1] * CS, p = hero.root.position, dx = wx - p.x, dz = wz - p.z, d = Math.hypot(dx, dz), sp = 9 * dt; hero.play("walk"); if (d <= sp) { p.x = wx; p.z = wz; pos = tgt; tgt = null; const it = items.find((x) => x.cx === pos[0] && x.cz === pos[1]); if (it) choose(it); } else { p.x += (dx / d) * sp; p.z += (dz / d) * sp; } }
     else { hero.play("idle"); if (keys.d) { rep += dt; if (rep > 0.12) { rep = 0; step(keys.d[0], keys.d[1]); } } else rep = 0; }
-    items.forEach((o) => { o.g.rotation.y += dt * 1.4; if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } o.lab.visible = locked || Math.hypot(hero.root.position.x - o.g.position.x, hero.root.position.z - o.g.position.z) < 24; const dc = camera.position.distanceTo(o.lab.getWorldPosition(new THREE.Vector3())), k = Math.max(1, Math.min(1.9, dc / 13)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
+    items.forEach((o) => { o.g.rotation.y += dt * 1.4; if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } o.lab.visible = locked || Math.hypot(hero.root.position.x - o.g.position.x, hero.root.position.z - o.g.position.z) < 24; const dc = camera.position.distanceTo(o.lab.getWorldPosition(new THREE.Vector3())), k = Math.max(1, Math.min(1.6, dc / 13)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
     const hp = hero.root.position, ks = 1 - Math.pow(0.003, dt); cam.yaw += (camT.yaw - cam.yaw) * ks; cam.pitch += (camT.pitch - cam.pitch) * ks; cam.dist += (camT.dist - cam.dist) * ks;
     const cp = Math.cos(cam.pitch); camera.position.lerp(new THREE.Vector3(hp.x + Math.sin(cam.yaw) * cp * cam.dist, hp.y + Math.sin(cam.pitch) * cam.dist, hp.z + Math.cos(cam.yaw) * cp * cam.dist), ks); camera.lookAt(hp.x - Math.sin(cam.yaw) * 3, 0, hp.z - Math.cos(cam.yaw) * 3);
     st.sun.position.set(hp.x + 12, 26, hp.z + 10); st.sun.target.position.copy(hp); st.tickDecor(dt, clock);

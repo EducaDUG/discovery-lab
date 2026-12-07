@@ -4,7 +4,7 @@
    labelled ring they choose. Slow button / S eases the pace (pace is the student's, never a penalty).
    Wrong ring: soft bonk + right ring pulses + hook; the flight never stops. Bonus only, no marks.
    Usage: await mountSkyGlider(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountSkyGlider(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Smooth landing!", es: "¡Aterrizaje perfecto!" } });
@@ -52,7 +52,7 @@ export async function mountSkyGlider(host, opts) {
     camera.position.lerp(new THREE.Vector3(gx * 0.6, gy * 0.6 + 3.2, z + 11), 1 - Math.pow(0.004, dt)); camera.lookAt(gx * 0.5, gy * 0.5 + 0.5, z - 14);
     if (qNext < N && gates[qNext].z + 55 > z) setQ(qNext);
     for (const g of gates) {
-      g.rings.forEach((r) => { r.m.rotation.z += dt * 0.6; r.lab.visible = !g.done && Math.abs(g.z - z) < 60; const dc = camera.position.distanceTo(r.lab.position), k = Math.max(0.45, Math.min(1, dc / 16)); r.lab.scale.set(r.lab.userData.base[0] * k, r.lab.userData.base[1] * k, 1); if (r.pulse > 0) { r.pulse -= dt; r.m.material.emissiveIntensity = 0.5 + Math.abs(Math.sin(clock * 8)) * 1.3; } });
+      g.rings.forEach((r) => { r.m.rotation.z += dt * 0.6; r.lab.visible = !g.done && Math.abs(g.z - z) < 60; const dc = camera.position.distanceTo(r.lab.position), k = Math.max(1, Math.min(1.6, dc / 16)); r.lab.scale.set(r.lab.userData.base[0] * k, r.lab.userData.base[1] * k, 1); if (r.pulse > 0) { r.pulse -= dt; r.m.material.emissiveIntensity = 0.5 + Math.abs(Math.sin(clock * 8)) * 1.3; } });
       if (!g.done && z < g.z + 0.3) {
         g.done = true; let best = g.rings[0], bd = 1e9; g.rings.forEach((r) => { const d = Math.hypot(r.x - gx, r.y - gy); if (d < bd) { bd = d; best = r; } });
         const res = sh.grade(g.i, best.k, L("Through the ring!", "¡Por el aro!")); qNext = g.i + 1; sfx.play(res.right ? "pickup" : "wrong");

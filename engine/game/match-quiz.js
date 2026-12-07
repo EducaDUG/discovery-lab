@@ -5,8 +5,8 @@
    Keyboard route: press the left crate's letter (A-E) then the right crate's number (1-5).
    Questions: [{ type:"match", topic?, pairs:[[a,b],...], hook }]  (the {a} prompt is ignored here).
    Usage: await mountMatchBoard(hostEl, { lang, questions, onFinish, world, twist }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=24";
-import { makeBadge } from "./interact.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, MODELS, loadModel, sfx } from "./common.js?v=25";
+import { makeBadge } from "./interact.js?v=25";
 
 export async function mountMatchBoard(host, opts) {
   const all = (opts.questions || []).filter((q) => q.type === "match" && q.pairs && q.pairs.length >= 3).slice(0, 4);
@@ -57,7 +57,7 @@ export async function mountMatchBoard(host, opts) {
   const fitCam = () => { const k = Math.max(1, 1.4 / (camera.aspect || 1.78)); camera.position.set(0, 11 * k, 13 * k); camera.lookAt(0, 1, 0); }; fitCam(); addEventListener("resize", fitCam);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs);
-    [...L_, ...R_].forEach((c) => { c.g.scale.setScalar(c.glow > 0 ? 1 + Math.abs(Math.sin(clock * 6)) * 0.15 : 1); if (c.glow > 0 && c.glow < 90) c.glow -= dt; c.g.position.y = 1.0 + (c.done ? 0.25 : 0); const dc = camera.position.distanceTo(c.lab.position), k = Math.max(0.5, Math.min(1, dc / 16)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); });
+    [...L_, ...R_].forEach((c) => { c.g.scale.setScalar(c.glow > 0 ? 1 + Math.abs(Math.sin(clock * 6)) * 0.15 : 1); if (c.glow > 0 && c.glow < 90) c.glow -= dt; c.g.position.y = 1.0 + (c.done ? 0.25 : 0); const dc = camera.position.distanceTo(c.lab.position), k = Math.max(1, Math.min(1.6, dc / 16)); c.lab.scale.set(c.lab.userData.base[0] * k, c.lab.userData.base[1] * k, 1); });
     st.sun.position.set(8, 24, 12); st.sun.target.position.set(0, 0, 0); st.tickDecor(dt, clock);
   }
   function frame(now) { if (!alive) return; const d = now - last; last = now; tick(d * sh.pace()); st.render(d); raf = requestAnimationFrame(frame); }

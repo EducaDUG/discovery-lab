@@ -6,7 +6,7 @@
    Enter chooses. Picking uses the native click event with a travel threshold (CLAUDE.md 4).
    No timer, no fail state. Bonus only, no marks.
    Usage: await mountTreasureHunt(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountTreasureHunt(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Treasure found!", es: "¡Tesoro encontrado!" } });
@@ -75,7 +75,7 @@ export async function mountTreasureHunt(host, opts) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs);
     camera.position.set(Math.sin(camA) * camR, camH, Math.cos(camA) * camR); camera.lookAt(0, 1.2, 0);
     st.sun.position.set(14, 26, 10); st.sun.target.position.set(0, 0, 0);
-    items.forEach((o) => { o.g.rotation.y += dt * 1.2; o.g.position.y = 1.1 + Math.sin(clock * 2 + o.k) * 0.15; if (o.pop > 0) { o.pop -= dt; o.g.scale.setScalar(1 + o.pop * 0.8); } else o.g.scale.setScalar(1); if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } const dc = camera.position.distanceTo(o.lab.position), k = Math.max(0.5, Math.min(1, dc / 16)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
+    items.forEach((o) => { o.g.rotation.y += dt * 1.2; o.g.position.y = 1.1 + Math.sin(clock * 2 + o.k) * 0.15; if (o.pop > 0) { o.pop -= dt; o.g.scale.setScalar(1 + o.pop * 0.8); } else o.g.scale.setScalar(1); if (o.glow > 0) { o.glow -= dt; o.g.scale.setScalar(1 + Math.abs(Math.sin(clock * 8)) * (o.good ? 0.5 : 0.1)); } const dc = camera.position.distanceTo(o.lab.position), k = Math.max(1, Math.min(1.6, dc / 16)); o.lab.scale.set(o.lab.userData.base[0] * k, o.lab.userData.base[1] * k, 1); });
     decoys.forEach((d) => { if (d.wob > 0) { d.wob -= dt; d.g.rotation.z = Math.sin(clock * 30) * d.wob * 0.3; } else d.g.rotation.z = 0; });
     st.tickDecor(dt, clock);
   }

@@ -5,7 +5,7 @@
    the current floor - that is your answer. Wrong: soft bonk + right floor lights + hook. No timer, no
    fail state. Bonus only, no marks.
    Usage: await mountElevatorExpress(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=24";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
 
 export async function mountElevatorExpress(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Top floor reached!", es: "¡Piso más alto alcanzado!" } });
@@ -49,7 +49,7 @@ export async function mountElevatorExpress(host, opts) {
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); hero.update(dt);
     y += (ty - y) * Math.min(1, dt * 4); car.position.set(0, y, 0);
-    floors.forEach((f) => { const dc = camera.position.distanceTo(f.lab.position), k = Math.max(0.5, Math.min(1, dc / 24)); f.lab.scale.set(f.lab.userData.base[0] * k, f.lab.userData.base[1] * k, 1); if (f.glow > 0) { f.glow -= dt; f.door.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * (f.good ? 1.6 : 0.2); } if (f.out !== undefined) { f.out += dt; hero.root.position.x = Math.min(6.2, f.out * 3); } });
+    floors.forEach((f) => { const dc = camera.position.distanceTo(f.lab.position), k = Math.max(1, Math.min(1.6, dc / 24)); f.lab.scale.set(f.lab.userData.base[0] * k, f.lab.userData.base[1] * k, 1); if (f.glow > 0) { f.glow -= dt; f.door.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * (f.good ? 1.6 : 0.2); } if (f.out !== undefined) { f.out += dt; hero.root.position.x = Math.min(6.2, f.out * 3); } });
     if (!locked) hero.root.position.x = 0;
     floors.forEach((f) => { if (f === floors[cur]) f.door.position.z = -1.6 + Math.sin(clock * 3) * 0.05; });
     st.sun.position.set(10, 28 + n * 4, 16); st.sun.target.position.set(0, n * 2.5, 0); st.tickDecor(dt, clock);
