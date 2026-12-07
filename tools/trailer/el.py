@@ -15,6 +15,8 @@ def clean(out):
     os.remove(tmp)
 
 def tts(text, lang, out, model="eleven_multilingual_v2"):
+    if lang == "es":  # Spain "c/z": v3 + accent tag (Diego chose ES-4, 2026-12-07); the tag is not spoken
+        text = "[Castilian Spanish accent from Spain] " + text; model = "eleven_v3"
     _tts(text, lang, out, model); clean(out)
 
 def _tts(text, lang, out, model="eleven_multilingual_v2"):

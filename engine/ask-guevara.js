@@ -109,7 +109,7 @@ export function addAskButton(host, config, type, opts = {}) {
         stopSpeaking();
         qs.querySelectorAll(".dl-ask__q").forEach(x => x.setAttribute("aria-pressed", "false"));
         b.setAttribute("aria-pressed", "true");
-        audio.src = new URL(`./ask/${id}-${lang}.mp3?v=4`, import.meta.url).href; audio.hidden = false;
+        audio.src = new URL(`./ask/${id}-${lang}.mp3?v=5`, import.meta.url).href; audio.hidden = false;
         sub.textContent = data[id][lang];
         audio.play().catch(() => {});
         b.after(player);
