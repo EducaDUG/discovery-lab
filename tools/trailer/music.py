@@ -1,7 +1,8 @@
 """Trailer music library: different high-energy styles, synthesised (no licence issues, no files).
 
 Rule (Diego, 2026-12-08): never the same music in every trailer. Each trailer gets a style that
-matches what the simulation is about, and never one used by the last 3 trailers (music-log.json).
+matches what the simulation is about and has NEVER been used before (music-log.json),
+unless Diego asks to repeat a specific one (pass style=...).
 
 usage from a build script:
     import music
@@ -36,14 +37,17 @@ def _log():
     except Exception: return []
 
 
-def pick(sim, prefer, recent=3):
+def pick(sim, prefer):
+    """Every new video gets music never used before (Diego, 2026-12-08). Reuse only when Diego asks:
+    then pass style="<name>" to render(). Rebuilding the same sim keeps its own style."""
     log = _log()
-    for e in log:                       # rebuilding the same sim keeps its own style
+    for e in log:
         if e["sim"] == sim: return e["style"]
-    used = [e["style"] for e in log[-recent:]]
+    used = {e["style"] for e in log}
     for s in list(prefer) + list(STYLES):
         if s in STYLES and s not in used: return s
-    return prefer[0]
+    raise SystemExit("music.py: every style has been used. Add a NEW style to STYLES/_style() for this video "
+                     "(never repeat one unless Diego asks for that specific music).")
 
 
 def _remember(sim, style):
