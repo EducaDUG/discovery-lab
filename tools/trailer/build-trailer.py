@@ -265,7 +265,6 @@ for i, (k, *_ ) in enumerate(SEG):
 vfc.append("".join(vl) + f"amix=inputs={len(vl)}:normalize=0,apad,atrim=duration={total:.2f}[v]")
 run(["ffmpeg", "-y"] + vin + ["-filter_complex", ";".join(vfc), "-map", "[v]", f"{W}/voice.wav"])
 
-import debreath; debreath.process(f"{W}/voice.wav")  # quieten breaths/mic blows (student feedback 2026-12-07)
 SLOW = 0.95  # whole trailer at 0.95x speed, voice kept in sync (student feedback 2026-12-07: cuts felt too fast)
 run(["ffmpeg", "-y", "-i", f"{W}/cut.mp4", "-i", f"{W}/voice.wav", "-i", f"{W}/music.wav", "-filter_complex",
      f"[0:v]setpts=PTS/{SLOW}[vs];[1:a]atempo={SLOW}[vo];[2:a]atempo={SLOW}[mu];"
