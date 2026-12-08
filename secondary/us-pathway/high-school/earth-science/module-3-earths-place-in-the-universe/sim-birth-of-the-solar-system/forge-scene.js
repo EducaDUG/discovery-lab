@@ -48,27 +48,41 @@ export async function initForge(host) {
   const ctl = orbitControls(canvas, camera, target, { th: 0.7, ph: 1.05, r: 30 }, { rmin: 2.5, rmax: 60 });
   fitRenderer(renderer, camera, host);
   starField(scene, 2200, 90, 170);
+  const skyTex = canvasTex(1024, 512, (u, v) => {
+    const band = Math.exp(-Math.pow((v - 0.5 - 0.12 * Math.sin(u * 6.283)) / 0.09, 2));
+    const n = fbm(u * 9, v * 6, 41, 4), m = fbm(u * 4 + 3, v * 3, 57, 3), d = fbm(u * 22, v * 14, 13, 3);
+    const dust = Math.max(0, d - 0.55) * 2.2 * band;
+    const k = Math.max(0, band * (0.35 + n) - dust);
+    const neb = Math.pow(Math.max(0, m - 0.5) * 2, 2);
+    return [Math.min(255, 2 + k * 55 + neb * 70), Math.min(255, 3 + k * 45 + neb * 14), Math.min(255, 8 + k * 65 + neb * 75)];
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, toneMapped: false, depthWrite: false, fog: false }));
+  sky.rotation.z = 0.5; scene.add(sky);
   scene.add(new THREE.AmbientLight(0x404a66, 0.35));
   const sunLight = new THREE.PointLight(0xfff1d6, 2.4, 0, 1.2); scene.add(sunLight);
 
   /* ================= NEBULA ================= */
   const neb = new THREE.Group(); scene.add(neb);
   const N = 7000, sph = new Float32Array(N * 3), dsk = new Float32Array(N * 4), ph = new Float32Array(N), alive = new Uint8Array(N).fill(1);
-  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), base = new Float32Array(N * 3);
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), base = new Float32Array(N * 3), nc = new Float32Array(N * 3);
+  const NPAL = [[1, 0.3, 0.55], [0.35, 0.5, 1], [1, 0.5, 0.2], [0.6, 0.35, 1]];
   for (let i = 0; i < N; i++) {
     const r = 9 + Math.random() * 11, th = Math.random() * 6.2832, p = Math.acos(2 * Math.random() - 1);
     sph[i * 3] = r * Math.sin(p) * Math.cos(th); sph[i * 3 + 1] = r * Math.cos(p) * 0.8; sph[i * 3 + 2] = r * Math.sin(p) * Math.sin(th);
     const rd = 1.4 + 18 * Math.pow(Math.random(), 0.85), a = Math.random() * 6.2832, g = (Math.random() + Math.random() + Math.random() - 1.5);
     dsk[i * 4] = rd; dsk[i * 4 + 1] = a; dsk[i * 4 + 2] = g * 0.12 * (1 + rd * 0.06); ph[i] = 0;
+    const pk = NPAL[Math.floor(fbm(sph[i * 3] * 0.08 + 5, sph[i * 3 + 2] * 0.08 + sph[i * 3 + 1] * 0.05, 3, 2) * 4.99) % 4]; nc[i * 3] = pk[0]; nc[i * 3 + 1] = pk[1]; nc[i * 3 + 2] = pk[2];
     const k = Math.random(); const hot = Math.max(0, 1 - rd / 9);
     base[i * 3] = 0.75 + 0.25 * k; base[i * 3 + 1] = 0.28 + 0.45 * hot + 0.15 * k; base[i * 3 + 2] = 0.12 + 0.35 * hot * k + (rd > FROST_R ? 0.25 : 0);
   }
   const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.BufferAttribute(pos, 3)); ng.setAttribute("color", new THREE.BufferAttribute(col, 3));
   const nPts = new THREE.Points(ng, new THREE.PointsMaterial({ size: 0.42, map: TEX.star(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   neb.add(nPts);
+  const dPts = new THREE.Points(ng, new THREE.PointsMaterial({ size: 1.6, map: TEX.star(), vertexColors: true, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending }));
+  neb.add(dPts);
   /* soft volumetric haze: a few big tinted sprites */
   const haze = [];
-  for (let i = 0; i < 14; i++) { const s = glow([0x7a2a5a, 0x9a3a1a, 0x3a3a8a][i % 3], 12 + Math.random() * 10); s.material.opacity = 0.35; s.position.set((Math.random() - .5) * 20, (Math.random() - .5) * 10, (Math.random() - .5) * 20); neb.add(s); haze.push(s); }
+  for (let i = 0; i < 22; i++) { const s = glow([0xb0306a, 0xd0601a, 0x4a4ac0, 0x2a8a9a][i % 4], 9 + Math.random() * 8); s.material.opacity = 0.4; const ha = Math.random() * 6.283, hr = 4 + Math.random() * 9; s.position.set(Math.cos(ha) * hr, (Math.random() - .5) * 8, Math.sin(ha) * hr); neb.add(s); haze.push(s); }
   const proto = glow(0xffc46b, 1); neb.add(proto); const proto2 = glow(0xff7a2a, 1); neb.add(proto2);
   const nebSun = sunMesh(1.1); nebSun.scale.setScalar(0.001); neb.add(nebSun);
   const frost = ellipse(FROST_R, 0, 0x8fd3ff, 0.0, true); neb.add(frost);
@@ -104,20 +118,28 @@ export async function initForge(host) {
   const convTex = canvasTex(256, 128, (u, v) => { const n = fbm(u * 18, v * 9, 7, 4); const k = Math.min(1, n * 1.3); return [255, 120 + 100 * k, 30 + 60 * k]; });
   convTex.wrapS = convTex.wrapT = THREE.RepeatWrapping;
   const photoTex = TEX.sun();
+  const coreTex = canvasTex(256, 128, (u, v) => { const n = fbm(u * 10, v * 6, 3, 4); return [255, 245, 200 + 55 * n]; });
+  const radTex = canvasTex(256, 128, (u, v) => { const n = fbm(u * 30, v * 4, 5, 4); return [255, 190 + 50 * n, 70 + 60 * n]; });
+  const chrTex = canvasTex(256, 128, (u, v) => { const n = fbm(u * 26, v * 26, 9, 4); return [255, 70 + 80 * n, 110 + 60 * n]; });
+  const LTEX = [coreTex, radTex, convTex, photoTex, chrTex, null];
+  const LCOL = ["#ffffff", "#ffe2a0", "#ffb070", "#ffffff", "#ff7090", "#bcd4ff"];
   const layers = LAY.map((l, i) => {
-    const geo = new THREE.SphereGeometry(R * l.r, 64, 48, 0.0, Math.PI * 1.5);
-    const mat = new THREE.MeshStandardMaterial({ color: C(l.c), emissive: C(l.c), emissiveIntensity: i >= 4 ? 0.5 : 0.55, roughness: 0.6, side: THREE.DoubleSide,
-      transparent: i >= 4, opacity: i === 4 ? 0.22 : i === 5 ? 0.1 : 1, depthWrite: i < 4, map: i === 2 ? convTex : i === 3 ? photoTex : null, emissiveMap: i === 2 ? convTex : i === 3 ? photoTex : null });
-    const m = new THREE.Mesh(geo, mat); m.userData = { id: l.id, i, base: mat.emissiveIntensity }; sunG.add(m); return m;
+    const geo = new THREE.SphereGeometry(R * l.r, 72, 54, 0.0, Math.PI * 1.5);
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(LCOL[i]), map: LTEX[i], side: THREE.DoubleSide, toneMapped: false,
+      transparent: i >= 4, opacity: i === 4 ? 0.28 : i === 5 ? 0.035 : 1, depthWrite: i < 4, blending: i >= 4 ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const m = new THREE.Mesh(geo, mat); m.userData = { id: l.id, i, col: mat.color.clone() }; sunG.add(m); return m;
   });
-  const coronaGlow = glow(0xbcd4ff, R * 5); coronaGlow.material.opacity = 0.18; sunG.add(coronaGlow);
+  const coreGlow = glow(0xfff4c0, R * 0.9); sunG.add(coreGlow);
+  const rim = glow(0xff8a3a, R * 3.0); rim.material.opacity = 0.5; sunG.add(rim);
+  const coronaGlow = glow(0xbcd4ff, R * 5); coronaGlow.material.opacity = 0.12; sunG.add(coronaGlow);
   
   /* solar activity features on the solid side */
   const onSurf = (lat, lon, rr = R * 1.002) => new THREE.Vector3(rr * Math.cos(lat) * Math.cos(lon), rr * Math.sin(lat), rr * Math.cos(lat) * Math.sin(lon));
   const feat = {};
   { const g = new THREE.Group(); [[0.25, 2.2, 0.16], [0.3, 2.35, 0.1], [0.18, 2.32, 0.07]].forEach(([la, lo, s]) => { const d = new THREE.Mesh(new THREE.CircleGeometry(s, 24), new THREE.MeshBasicMaterial({ color: 0x2a0a00 })); const p = onSurf(la, lo); d.position.copy(p); d.lookAt(p.clone().multiplyScalar(2)); g.add(d); }); sunG.add(g); feat.sunspot = { obj: g, dir: onSurf(0.25, 2.25) }; }
   { const t = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 12, 48, Math.PI), new THREE.MeshBasicMaterial({ color: C("#ff4a6a"), transparent: true, opacity: 0.9 }));
-    const p = onSurf(-0.35, 3.3); t.position.copy(p); t.lookAt(p.clone().multiplyScalar(2)); t.rotateX(Math.PI / 2); t.add(glow(0xff4a6a, 1.6)); sunG.add(t); feat.prominence = { obj: t, dir: p }; }
+    const p = onSurf(-0.35, 3.3); t.position.copy(p); t.lookAt(p.clone().multiplyScalar(2)); t.rotateX(Math.PI / 2); t.add(glow(0xff4a6a, 1.6)); sunG.add(t); feat.prominence = { obj: t, dir: p };
+    [[0.5, 1.9, 0.4], [-0.1, 2.6, 0.3], [0.9, 3.6, 0.35]].forEach(([la, lo, rr]) => { const x = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.035, 10, 40, Math.PI), t.material); const q2 = onSurf(la, lo); x.position.copy(q2); x.lookAt(q2.clone().multiplyScalar(2)); x.rotateX(Math.PI / 2); sunG.add(x); }); }
   { const f = glow(0xffffff, 1.2); const p = onSurf(0.7, 2.8, R * 1.05); f.position.copy(p); sunG.add(f); feat.flare = { obj: f, dir: p }; }
   const WN = 500, wp = new Float32Array(WN * 3), wd = new Float32Array(WN * 4);
   for (let i = 0; i < WN; i++) { const th = 1.9 + Math.random() * 1.8, la = (Math.random() - .5) * 1.6; wd[i * 4] = th; wd[i * 4 + 1] = la; wd[i * 4 + 2] = R * (1.1 + Math.random() * 3); wd[i * 4 + 3] = 0.6 + Math.random(); }
@@ -131,12 +153,13 @@ export async function initForge(host) {
   /* ================= FUSION core close-up ================= */
   const fus = new THREE.Group(); scene.add(fus); fus.visible = false;
   const plasmaTex = canvasTex(256, 128, (u, v) => { const n = fbm(Math.cos(u * 6.283) * 3 + 5, v * 6 + Math.sin(u * 6.283) * 3, 21, 5); return [255, 90 + 130 * n, 20 + 60 * n * n]; });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(40, 48, 32), new THREE.MeshBasicMaterial({ map: plasmaTex, side: THREE.BackSide, transparent: true, opacity: 0.55 })); fus.add(dome);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(40, 48, 32), new THREE.MeshBasicMaterial({ map: plasmaTex, side: THREE.BackSide, transparent: true, opacity: 0.55, toneMapped: false })); fus.add(dome);
   const SW = 700, swp = new Float32Array(SW * 3), swv = new Float32Array(SW * 3);
   for (let i = 0; i < SW * 3; i++) { swp[i] = (Math.random() - .5) * 14; swv[i] = (Math.random() - .5); }
   const swg = new THREE.BufferGeometry(); swg.setAttribute("position", new THREE.BufferAttribute(swp, 3));
   const swarm = new THREE.Points(swg, new THREE.PointsMaterial({ color: 0xffd0a0, size: 0.16, map: TEX.star(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fus.add(swarm);
-  const nucMat = { p: new THREE.MeshPhysicalMaterial({ color: C("#ff4a3a"), emissive: C("#5a0a00"), roughness: 0.3, clearcoat: 1 }), n: new THREE.MeshPhysicalMaterial({ color: C("#c9d2e0"), emissive: C("#1a1f2a"), roughness: 0.3, clearcoat: 1 }) };
+  const nucMat = { p: new THREE.MeshPhysicalMaterial({ color: C("#ff4a3a"), emissive: C("#c02010"), emissiveIntensity: 0.6, roughness: 0.25, clearcoat: 1 }), n: new THREE.MeshPhysicalMaterial({ color: C("#c9d2e0"), emissive: C("#4a5a7a"), emissiveIntensity: 0.5, roughness: 0.25, clearcoat: 1 }) };
+  const fusLight = new THREE.PointLight(0xffd0a0, 2.2, 30); fusLight.position.set(3, 4, 5); fus.add(fusLight); fus.add(new THREE.HemisphereLight(0xffc080, 0x401000, 0.8));
   function nucleus(p, n) {
     const g = new THREE.Group(); const k = p + n, s = 0.42;
     for (let i = 0; i < k; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 24, 18), i < p ? nucMat.p : nucMat.n);
@@ -153,7 +176,7 @@ export async function initForge(host) {
   const CAM = { nebula: { th: 0.7, ph: 1.05, r: 30 }, system: { th: 0.9, ph: 1.0, r: 34 }, sun: { th: -2.2, ph: 1.15, r: 11 }, fusion: { th: 0.3, ph: 1.3, r: 8 } };
   function setMode(m) {
     mode = m; neb.visible = m === "nebula"; sys.visible = m === "system"; sunG.visible = m === "sun"; fus.visible = m === "fusion";
-    sunLight.intensity = m === "fusion" ? 0 : 2.4; ctl.set({ ...CAM[m], auto: true }); target.set(0, 0, 0); scene.fog = m === "fusion" ? new THREE.FogExp2(0x5a1a05, 0.05) : null; ctl.apply();
+    sunLight.intensity = m === "fusion" ? 0 : 2.4; sky.visible = m !== "fusion"; ctl.set({ ...CAM[m], auto: true }); target.set(0, 0, 0); scene.fog = m === "fusion" ? new THREE.FogExp2(0x7a2a08, 0.028) : null; ctl.apply();
   }
   /* tap picking (only taps, not drags) */
   let down = null; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let onPick = null;
@@ -180,10 +203,10 @@ export async function initForge(host) {
         const x = sph[i * 3] + (dx - sph[i * 3]) * e, y = sph[i * 3 + 1] + (dy - sph[i * 3 + 1]) * e, z = sph[i * 3 + 2] + (dz - sph[i * 3 + 2]) * e;
         const cs = Math.cos(ph[i]), sn = Math.sin(ph[i]);
         pos[i * 3] = x * cs - z * sn; pos[i * 3 + 1] = y; pos[i * 3 + 2] = x * sn + z * cs;
-        const b = alive[i] ? 0.55 + 0.45 * e : 0; col[i * 3] = base[i * 3] * b; col[i * 3 + 1] = base[i * 3 + 1] * b; col[i * 3 + 2] = base[i * 3 + 2] * b;
+        const b = alive[i] ? 0.32 + 0.6 * e : 0; for (let j = 0; j < 3; j++) col[i * 3 + j] = (nc[i * 3 + j] + (base[i * 3 + j] - nc[i * 3 + j]) * e) * b;
       }
       ng.attributes.position.needsUpdate = true; ng.attributes.color.needsUpdate = true;
-      haze.forEach((s, i) => { s.material.opacity = 0.3 * (1 - e) + 0.04; s.position.y *= 1 - dt * c * 0.5; });
+      haze.forEach((s, i) => { s.material.opacity = 0.3 * (1 - e) + 0.03; s.position.y *= 1 - dt * c * 0.5; });
       proto.scale.setScalar(0.5 + 7 * c * c + Math.sin(t * 2) * 0.15 * c); proto2.scale.setScalar(1 + 12 * c * c);
       proto.material.opacity = proto2.material.opacity = 0.35 + 0.65 * c;
       nebState.ignite += ((nebState.ignited ? 1 : 0) - nebState.ignite) * Math.min(1, dt * 2);
@@ -198,7 +221,8 @@ export async function initForge(host) {
         m.userData.M += dt * spin * 1.2 / Math.pow(p.au, 1.5) * 0.6 + dt * 0.02; const E = m.userData.M; m.position.set(Math.cos(E) * a - a * e, 0, Math.sin(E) * b); m.rotation.y += dt * 0.6; });
     } else if (mode === "sun") {
       convTex.offset.y = (tt * 0.03) % 1; photoTex.offset.x = (tt * 0.004) % 1; layers[0].rotation.y = 0;
-      layers.forEach(m => { const on = hiLayer && m.userData.id === hiLayer; const base0 = m.userData.base ?? 1; if (m.material.emissiveIntensity !== undefined) m.material.emissiveIntensity = on ? base0 + 0.6 + 0.4 * Math.sin(t * 4) : base0; });
+      layers.forEach(m => { const on = hiLayer && m.userData.id === hiLayer; m.material.color.copy(m.userData.col); if (on) m.material.color.lerp(new THREE.Color(0x7dfcff), 0.35 + 0.25 * Math.sin(t * 4)); });
+      radTex.offset.x = (tt * 0.01) % 1; chrTex.offset.x = (-tt * 0.006) % 1; coreGlow.scale.setScalar(R * (0.9 + 0.06 * Math.sin(t * 2)));
       for (let i = 0; i < WN; i++) { wd[i * 4 + 2] += dt * wd[i * 4 + 3] * 1.4 * spin; if (wd[i * 4 + 2] > R * 4.5) wd[i * 4 + 2] = R * 1.05; const r = wd[i * 4 + 2];
         wp[i * 3] = r * Math.cos(wd[i * 4 + 1]) * Math.cos(wd[i * 4]); wp[i * 3 + 1] = r * Math.sin(wd[i * 4 + 1]); wp[i * 3 + 2] = r * Math.cos(wd[i * 4 + 1]) * Math.sin(wd[i * 4]); }
       wg.attributes.position.needsUpdate = true;
@@ -208,7 +232,7 @@ export async function initForge(host) {
       const v = (0.4 + temp * 0.28) * spin;
       for (let i = 0; i < SW * 3; i++) { swp[i] += swv[i] * v * dt * 4 + (Math.random() - .5) * v * dt; if (swp[i] > 7 || swp[i] < -7) swv[i] *= -1; }
       swg.attributes.position.needsUpdate = true;
-      dome.material.opacity = 0.25 + temp / 40; dome.rotation.y += dt * 0.02;
+      dome.material.opacity = 0.45 + temp / 45; dome.rotation.y += dt * 0.02;
       if (fusAnim) { const a = fusAnim; a.t += dt / (rm ? 0.5 : 1);
         const k = Math.min(1, a.t); const gap = a.fuse ? 3 * (1 - ease(k)) : 3 * (k < 0.5 ? 1 - ease(k * 2) * 0.7 : 0.3 + ease((k - 0.5) * 2) * 0.9);
         if (fusA) { fusA.position.set(-gap, 0, 0); fusA.rotation.y += dt * 3; } if (fusB) { fusB.position.set(gap, 0, 0); fusB.rotation.y -= dt * 3; }

@@ -4,7 +4,7 @@
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
-import { initForge, PLANETS } from "./forge-scene.js?v=1";
+import { initForge, PLANETS } from "./forge-scene.js?v=5";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on";
