@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Earth Science · Module 3: Earth's Place in the Universe · Solar System Command. Content lives here + config.json only. -->
-<html lang="en" data-theme="physics" data-age-band="secondary" data-tint="paper" data-text-size="m">
+<html lang="en" data-unit-convert data-theme="physics" data-age-band="secondary" data-tint="paper" data-text-size="m">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,6 +87,7 @@ import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { STATION_CSS, mountOrbitLab, mountEclipseStudio, mountSunDive } from "./stations.js?v=4";
 import { mountFormation } from "./formation.js?v=2";
 import { mountSling } from "./sling.js?v=2";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 const L = (en, es) => getLang() === "es" ? es : en;
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 { const s = document.createElement("style"); s.textContent = STATION_CSS; document.head.append(s); }
@@ -181,6 +182,18 @@ function investigate(host, sim) {
   const launch = el("div", "ssc-launch", `<div style="flex:1 1 260px"><h3>🪐 ${L("Bonus round: Planet Sling", "Ronda extra: Honda planetaria")}</h3><p>${L("Fire probes from Earth, let the Sun's gravity bend their path, and hit the planet in each clue. About 2 minutes — optional and not marked.", "Dispara sondas desde la Tierra, deja que la gravedad del Sol curve su trayectoria y acierta el planeta de cada pista. Unos 2 minutos — opcional y no puntúa.")}</p></div>`);
   const bPlay = el("button", "btn btn--signal", L("▶ Play", "▶ Jugar")), bSkip = el("button", "btn btn--ghost", L("Skip", "Omitir")); bPlay.type = bSkip.type = "button"; launch.append(bPlay, bSkip); bonus.append(launch);
   const gameHost = el("div"); bonus.append(gameHost); root.append(bonus);
+
+  // ---- Mystery bonus game (CLAUDE.md 24): own questions, never the Knowledge Check ----
+  bonus.after(mysteryCard({ lang: getLang(), questions: [
+    { q: L("Where is a planet moving fastest in its orbit?","¿Dónde se mueve más rápido un planeta en su órbita?"), options: [L("At its closest point to the Sun","En su punto más cercano al Sol"),L("At its farthest point from the Sun","En su punto más lejano del Sol"),L("At the same speed all the way round","A la misma velocidad en toda la órbita")], answer: 0, hook: L("Kepler's 2nd law: closer to the Sun means faster.","2.ª ley de Kepler: más cerca del Sol, más rápido.") },
+    { q: L("Which Moon phase can give a solar eclipse?","¿Qué fase lunar puede dar un eclipse solar?"), options: [L("New Moon, between Sun and Earth","Luna nueva, entre el Sol y la Tierra"),L("Full Moon, behind the Earth","Luna llena, detrás de la Tierra"),L("First quarter, at right angles","Cuarto creciente, en ángulo recto")], answer: 0, hook: L("The Moon must sit between the Sun and Earth to cast its shadow on us.","La Luna debe estar entre el Sol y la Tierra para darnos sombra.") },
+    { q: L("Why is there not an eclipse every month?","¿Por qué no hay un eclipse cada mes?"), options: [L("The Moon's orbit is tilted about 5°","La órbita lunar está inclinada unos 5°"),L("The Moon stops moving for months","La Luna deja de moverse durante meses"),L("The Sun is too far away most months","El Sol está demasiado lejos casi todos los meses")], answer: 0, hook: L("The tilt makes the Moon pass above or below the Earth-Sun line.","La inclinación hace que la Luna pase por encima o por debajo de la línea Tierra-Sol.") },
+    { q: L("Where is the Sun's energy made by fusion?","¿Dónde produce el Sol su energía por fusión?"), options: [L("In the core","En el núcleo"),L("In the photosphere","En la fotosfera"),L("In the corona","En la corona")], answer: 0, hook: L("Only the core is hot and dense enough to fuse hydrogen.","Solo el núcleo es lo bastante caliente y denso para fusionar hidrógeno.") },
+    { q: L("What does an orbit with eccentricity 0 look like?","¿Cómo es una órbita con excentricidad 0?"), options: [L("A perfect circle","Un círculo perfecto"),L("A very long, thin oval","Un óvalo muy largo y estrecho"),L("A straight line to the Sun","Una línea recta hacia el Sol")], answer: 0, hook: L("Eccentricity measures how stretched the ellipse is; 0 means not stretched.","La excentricidad mide cuánto se estira la elipse; 0 significa nada.") },
+    { q: L("What makes a total rather than annular solar eclipse?","¿Qué produce un eclipse solar total y no anular?"), options: [L("The Moon is near its closest to Earth","La Luna está cerca de su punto más próximo a la Tierra"),L("The Moon is near its farthest from Earth","La Luna está cerca de su punto más lejano de la Tierra"),L("The Earth is at its farthest from the Sun","La Tierra está en su punto más lejano del Sol")], answer: 0, hook: L("A closer Moon looks bigger, so it can cover the whole Sun.","Una Luna más cercana se ve más grande y puede tapar todo el Sol.") },
+    { type: "order", topic: L("Sun layers, inside to outside","Capas del Sol, de dentro afuera"), q: L("Which comes {pos}?","¿Cuál es el {pos}?"), pos: "first", items: [L("Core","Núcleo"),L("Radiative zone","Zona radiativa"),L("Convective zone","Zona convectiva"),L("Photosphere","Fotosfera")], hook: L("Energy travels out from the core through radiation, then convection, to the visible surface.","La energía sale del núcleo por radiación, luego convección, hasta la superficie visible.") },
+    { type: "match", topic: L("Kepler's laws","Leyes de Kepler"), q: L("Which idea matches {a}?","¿Qué idea corresponde a {a}?"), pairs: [[L("1st law","1.ª ley"),L("Orbits are ellipses","Las órbitas son elipses")],[L("2nd law","2.ª ley"),L("Faster when closer","Más rápido cuando está más cerca")],[L("3rd law","3.ª ley"),L("Farther planets take longer","Los planetas lejanos tardan más")]], hook: L("Shape, speed, period: Kepler's three laws in order.","Forma, velocidad, periodo: las tres leyes de Kepler en orden.") }
+  ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } }));
   if (S.sling) launch.innerHTML = `<div><h3>🪐 ${L("Planet Sling — best so far", "Honda planetaria — mejor marca")}</h3><p>${L(`${S.sling.hits} hits · best streak ${S.sling.best} · score ${S.sling.score}`, `${S.sling.hits} aciertos · mejor racha ${S.sling.best} · puntos ${S.sling.score}`)}</p></div>`, launch.append(bPlay), bPlay.textContent = L("↻ Play again", "↻ Jugar otra vez");
   bPlay.addEventListener("click", () => { launch.style.display = "none"; mountSling(gameHost, { L, onFinish: res => {
     S.sling = (!S.sling || res.score >= S.sling.score) ? res : S.sling; sim.setResult("bonus_planet_sling", res); sim.mark("bonus_hits", res.hits); sim.saveState(); if (res.hits >= 4) xp.add(15, L("sling master", "maestro de la honda"));
