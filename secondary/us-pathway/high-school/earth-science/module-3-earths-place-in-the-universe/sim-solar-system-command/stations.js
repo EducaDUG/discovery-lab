@@ -1,7 +1,7 @@
 /* Solar System Command - the three Experiment stations (Orbit Lab, Eclipse Studio, Sun Dive).
    Each is an interactive real-time 3D scene (vendored Three.js). Game state lives in sim.state and is saved;
    scene code only READS state. Timing that matters (none here is scored by frame-rate) never depends on rAF. */
-import { makeRenderer, TEX, starField, glow, sunMesh, planetMesh, orbitControls, fitRenderer, loop, burst, popText, reduced, webgl, C } from "./space3d.js?v=1";
+import { makeRenderer, TEX, SUNTEX, starField, glow, sunMesh, planetMesh, orbitControls, fitRenderer, loop, burst, popText, reduced, webgl, C } from "./space3d.js?v=2";
 import { orbitAt, perihelion, aphelion, speedAt, eclipseState, ECLIPSE_LABEL, EC, SUN_LAYERS, layerAtRadius } from "./solar-data.js?v=1";
 const THREE = window.THREE;
 
@@ -14,8 +14,8 @@ export const STATION_CSS = `
 .ssc-hud b{color:#ffd9a1}
 .ssc-banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#05061199;border:1px solid #6a74c0;border-radius:999px;padding:.3rem 1rem;font:700 .9rem var(--font-data,monospace);color:#fff;z-index:3;text-align:center;max-width:70%;pointer-events:none;transition:background .3s,border-color .3s}
 .ssc-banner[data-hit="true"]{background:#1d6b3acc;border-color:#6ee7a1}
-.ssc-inset{position:absolute;right:10px;bottom:10px;width:150px;border:1px solid #6a74c0;border-radius:10px;background:#000;z-index:3;overflow:hidden}
-.ssc-inset canvas{width:150px;height:110px;cursor:default}.ssc-inset p{margin:0;padding:2px 6px;background:#0a0c1ecc;color:#cfd8ff;font:600 .66rem var(--font-data,monospace);text-align:center}
+.ssc-inset{position:absolute;right:10px;bottom:10px;width:clamp(150px,34%,320px);transition:box-shadow .4s;border:1px solid #6a74c0;border-radius:10px;background:#000;z-index:3;overflow:hidden}
+.ssc-inset canvas{width:100%;height:auto;aspect-ratio:15/11;display:block;cursor:default}.ssc-inset[data-hit=true]{box-shadow:0 0 0 2px #ffd27a,0 0 26px #ffb34788}.ssc-inset p{margin:0;padding:2px 6px;background:#0a0c1ecc;color:#cfd8ff;font:600 .66rem var(--font-data,monospace);text-align:center}
 .ssc-ctl{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:10px}
 .ssc-ctl .ssc-grow{flex:1 1 240px;display:flex;align-items:center;gap:.6rem;min-width:200px}
 .ssc-ctl input[type=range]{flex:1;accent-color:var(--accent)}
@@ -179,7 +179,7 @@ export function mountEclipseStudio(host, ctx) {
   host.innerHTML = "";
   const { stage, canvas, gl } = mkStage(L, L("Eclipse Studio: Sun, Earth and Moon", "Estudio de eclipses: Sol, Tierra y Luna"));
   const banner = el("div", "ssc-banner"); banner.setAttribute("aria-live", "polite"); stage.append(banner);
-  const inset = el("div", "ssc-inset"); const ic = el("canvas"); ic.width = 150; ic.height = 110; const ip = el("p"); inset.append(ic, ip); stage.append(inset);
+  const inset = el("div", "ssc-inset"); const ic = el("canvas"); ic.width = 450; ic.height = 330; const ip = el("p"); inset.append(ic, ip); stage.append(inset);
   host.append(stage);
   const missions = el("div", "ssc-ctl"); host.append(missions);
   const chips = {}; ECLIPSE_TYPES.forEach(id => { const c = el("span", "ssc-chip", ""); c.style.cursor = "default"; c.textContent = L(ECLIPSE_LABEL[id][0], ECLIPSE_LABEL[id][1]); c.dataset.done = S.eclipseDone[id] ? "true" : "false"; chips[id] = c; missions.append(c); });
@@ -246,19 +246,20 @@ export function mountEclipseStudio(host, ctx) {
     if (st.type === "none" || sol) { moonMat.color.setHex(0xffffff); moonMat.emissive.setHex(0); }
   }
   function drawInset() {
-    const g = ic.getContext("2d"); g.clearRect(0, 0, 150, 110); g.fillStyle = "#02030a"; g.fillRect(0, 0, 150, 110);
+    const g = ic.getContext("2d"); g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, 150, 110); inset.dataset.hit = st.type !== "none"; g.fillStyle = "#02030a"; g.fillRect(0, 0, 150, 110);
     for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255," + (0.2 + ((i * 37) % 10) / 14) + ")"; g.fillRect((i * 53) % 150, (i * 29) % 110, 1.2, 1.2); }
     const t = st.type, cx = 75, cy = 52;
     if (t.startsWith("solar") || (t === "none" && st.x > 0)) {
       const sr = 28, mr = near ? 31 : 24; g.fillStyle = "#fff1bf"; g.shadowColor = "#ffb347"; g.shadowBlur = 18; g.beginPath(); g.arc(cx, cy, sr, 0, 6.28); g.fill(); g.shadowBlur = 0;
       let off = 0; if (t === "solar-partial") off = Math.min(70, (st.d - EC.RE) / EC.PEN_SOL * 60 + 14); else if (t === "none") off = 110;
-      if (t === "solar-total") { g.strokeStyle = "rgba(255,240,210,.55)"; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, mr + 5, 0, 6.28); g.stroke(); }
+      if (t === "solar-total") { g.fillStyle = "#01020a"; g.fillRect(0, 0, 150, 110); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + Math.sin(i * 9.1) * 0.07, len = 14 + Math.abs(Math.sin(i * 5.7)) * 26; const lg = g.createLinearGradient(cx, cy, cx + Math.cos(a) * (mr + len), cy + Math.sin(a) * (mr + len)); lg.addColorStop(0.55, "rgba(255,240,215,.55)"); lg.addColorStop(1, "rgba(170,195,255,0)"); g.strokeStyle = lg; g.lineWidth = 1 + Math.abs(Math.sin(i * 2.3)) * 2.2; g.beginPath(); g.moveTo(cx + Math.cos(a) * mr, cy + Math.sin(a) * mr); g.lineTo(cx + Math.cos(a) * (mr + len), cy + Math.sin(a) * (mr + len)); g.stroke(); } const cg = g.createRadialGradient(cx, cy, mr, cx, cy, mr + 16); cg.addColorStop(0, "rgba(255,245,225,.95)"); cg.addColorStop(1, "rgba(200,215,255,0)"); g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, mr + 16, 0, 6.28); g.fill(); g.fillStyle = "#ff3b5c"; for (let i = 0; i < 3; i++) { const a = 2.2 + i * 1.7; g.beginPath(); g.ellipse(cx + Math.cos(a) * (mr + 1.5), cy + Math.sin(a) * (mr + 1.5), 2.6, 1.3, a, 0, 6.28); g.fill(); } const da = -0.75, dg = g.createRadialGradient(cx + Math.cos(da) * mr, cy + Math.sin(da) * mr, 0, cx + Math.cos(da) * mr, cy + Math.sin(da) * mr, 11); dg.addColorStop(0, "rgba(255,255,255,1)"); dg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = dg; g.beginPath(); g.arc(cx + Math.cos(da) * mr, cy + Math.sin(da) * mr, 11, 0, 6.28); g.fill(); g.globalCompositeOperation = "source-over"; }
+      if (t === "solar-annular") { g.strokeStyle = "rgba(255,200,120,.9)"; g.lineWidth = 1.5; g.shadowColor = "#ffb347"; g.shadowBlur = 14; g.beginPath(); g.arc(cx, cy, sr, 0, 6.28); g.stroke(); g.shadowBlur = 0; }
       g.fillStyle = "#06060a"; g.beginPath(); g.arc(cx + off, cy - off * 0.25, mr, 0, 6.28); g.fill();
       ip.textContent = L("what you'd see looking up", "lo que verías mirando al cielo");
     } else {
       const mr = 30; const dx = st.d / EC.RM * mr * 0.5; g.save(); g.beginPath(); g.arc(cx, cy, mr, 0, 6.28); g.clip(); g.fillStyle = "#cfc8bd"; g.fillRect(0, 0, 150, 110);
       if (t !== "none") { const ur = EC.RU_MOON / EC.RM * mr * 0.9; g.fillStyle = t === "lunar-penumbral" ? "rgba(40,30,25,.35)" : "rgba(95,25,12,.92)"; g.beginPath(); g.arc(cx - dx * (t === "lunar-penumbral" ? 0.3 : 1), cy + dx * 0.1, t === "lunar-penumbral" ? ur * 2.3 : ur, 0, 6.28); g.fill(); }
-      g.restore(); ip.textContent = L("the Moon as seen from Earth", "la Luna vista desde la Tierra");
+      g.restore(); if (t === "lunar-total") { const rg = g.createRadialGradient(cx, cy, mr * 0.6, cx, cy, mr * 1.7); rg.addColorStop(0, "rgba(255,80,40,0)"); rg.addColorStop(0.45, "rgba(255,90,40,.45)"); rg.addColorStop(1, "rgba(255,60,30,0)"); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, mr * 1.7, 0, 6.28); g.fill(); const sh = g.createRadialGradient(cx - 9, cy - 9, 2, cx, cy, mr); sh.addColorStop(0, "rgba(255,140,90,.35)"); sh.addColorStop(1, "rgba(60,8,4,.35)"); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, mr, 0, 6.28); g.fill(); } ip.textContent = L("the Moon as seen from Earth", "la Luna vista desde la Tierra");
     }
   }
   function set(v, quiet) { th = ((v % 360) + 360) % 360; S.eclPhase = th; ph.r.value = th; place(); upd(); if (!quiet) sim.saveState(); }
@@ -313,11 +314,20 @@ export function mountSunDive(host, ctx) {
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
     const planes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0)];
     const mk = (r, tex, col, op = 1, add = false) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r * RS, 64, 48), new THREE.MeshBasicMaterial({ map: tex, color: col, side: THREE.DoubleSide, clippingPlanes: planes, clipIntersection: true, transparent: op < 1, opacity: op, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !add })); scene.add(m); shells.push(m); return m; };
-    const ph = mk(1.0, TEX.sun(), 0xffffff); mk(1.07, null, 0xff3b5c, 0.3, true);
+    const ph = mk(1.0, SUNTEX.surface(), 0xffffff);
     const cor = new THREE.Mesh(new THREE.SphereGeometry(2.2 * RS, 48, 32), new THREE.MeshBasicMaterial({ color: 0xaac8ff, transparent: true, opacity: 0.04, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, clippingPlanes: planes, clipIntersection: true })); scene.add(cor);
     // flat cut faces: nested half-discs (outermost first) on both exposed planes = the classic cutaway
-    [...SUN_LAYERS].reverse().forEach((Ly, i) => { [0, 1].forEach(pl => { const m = new THREE.Mesh(new THREE.CircleGeometry(Ly.r1 * RS, 64, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ color: Ly.color, transparent: Ly.id === "corona", opacity: Ly.id === "corona" ? 0.05 : 1, depthWrite: Ly.id !== "corona", side: THREE.DoubleSide })); m.position.z = pl === 0 ? i * 0.004 : 0; if (pl === 1) { m.rotation.y = -Math.PI / 2; m.position.x = i * 0.004; } scene.add(m); }); });
-    const coreGlow = glow(0xfff0b0, RS * 1.6); scene.add(coreGlow);
+    // cut faces (upgrade 2026-12-08): chromosphere/corona as tinted half-discs, the inner Sun as one detailed painted face + animated shimmer
+    const outer = SUN_LAYERS.filter(Ly => Ly.id === "corona" || Ly.id === "chromosphere").sort((a, b) => b.r1 - a.r1);
+    const faceTex = SUNTEX.cutFace(), shimTex = SUNTEX.shimmer(); shimTex.center.set(0.5, 0.5); scene.userData.shim = shimTex;
+    [0, 1].forEach(pl => {
+      const put = (m, k) => { if (pl === 0) m.position.z = k * 0.004; else { m.rotation.y = -Math.PI / 2; m.position.x = k * 0.004; } scene.add(m); };
+      outer.forEach((Ly, i) => put(new THREE.Mesh(new THREE.CircleGeometry(Ly.r1 * RS, 64, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ color: Ly.color, transparent: true, opacity: Ly.id === "corona" ? 0.05 : 0.85, depthWrite: Ly.id !== "corona", side: THREE.DoubleSide })), i));
+      put(new THREE.Mesh(new THREE.CircleGeometry(RS, 96, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: faceTex, side: THREE.DoubleSide })), 3);
+      put(new THREE.Mesh(new THREE.CircleGeometry(RS, 96, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: shimTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })), 4);
+    });
+    const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: SUNTEX.corona(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5, color: 0xffc896 })); corona.scale.set(RS * 5.6, RS * 5.6, 1); scene.add(corona); scene.userData.corona = corona;
+    const coreGlow = glow(0xffc070, RS * 1.25); coreGlow.material.opacity = 0.55; coreGlow.position.set(-0.35, 0, -0.35); scene.add(coreGlow); scene.userData.coreGlow = coreGlow;
     // boundary arcs on both cut planes
     SUN_LAYERS.slice(0, 5).forEach(Ly => { const r = Ly.r1 * RS * 1.002, ptsA = [], ptsB = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * 3.14159; ptsA.push(new THREE.Vector3(r * Math.cos(a * 0.5), r * Math.sin(a), 0)); ptsB.push(new THREE.Vector3(0, r * Math.sin(a), r * Math.cos(a * 0.5))); }
       [ptsA, ptsB].forEach(p => scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: Ly.color, transparent: true, opacity: 0.9 })))); });
@@ -363,7 +373,7 @@ export function mountSunDive(host, ctx) {
   upd(true); drawGame();
   if (gl) loop(stage, (dt, t) => {
     probe.position.copy(probePos()); probe.children[2].rotation.x = t * 2; probe.children[2].rotation.y = t * 1.3;
-    shells[0].rotation.y += dt * 0.03;
+    shells[0].rotation.y += dt * 0.03; if (!reduced()) { scene.userData.shim.rotation += dt * 0.06; scene.userData.corona.material.rotation -= dt * 0.01; const pz = 1 + Math.sin(t * 1.7) * 0.06; scene.userData.coreGlow.scale.set(RS * 1.25 * pz, RS * 1.25 * pz, 1); }
     if (flareT >= 0) { flareT += dt; const n = flareVel.length / 3; for (let i = 0; i < n; i++) { flarePos[i * 3] += flareVel[i * 3] * dt * 3; flarePos[i * 3 + 1] += flareVel[i * 3 + 1] * dt * 3; flarePos[i * 3 + 2] += flareVel[i * 3 + 2] * dt * 3; } flareG.geometry.attributes.position.needsUpdate = true; arcs.scale.setScalar(0.2 + Math.min(flareT, 1.5) * 1.1); flareMat.opacity = Math.max(0, 1 - flareT / 3.2); arcs.material.opacity = Math.max(0, 0.95 - flareT / 2.2); if (flareT > 3.3) { flareT = -1; flareMat.opacity = 0; arcs.material.opacity = 0; } }
     if (cam.auto && !reduced()) cam.th = 0.785 + Math.sin(t * 0.3) * 0.75; cam.apply(); renderer.render(scene, camera);
   });

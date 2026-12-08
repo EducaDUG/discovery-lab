@@ -24,7 +24,7 @@ async def click(pg, text, wait=1500, nth=0):
 async def cinema(pg, on):
     await pg.evaluate(r"""(on)=>{
       if(!document.getElementById('trc')){const st=document.createElement('style');st.id='trc';
-        st.textContent='.tr-full{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important}.tr-full .ssc-inset{display:none!important}body.tr-cine .dl-ask-btn,body.tr-cine .dl-toast-host,body.tr-cine [class*=toast]{visibility:hidden!important}';
+        st.textContent='.tr-full{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important}.tr-full .ssc-inset{width:30%!important}body.tr-cine .dl-ask-btn,body.tr-cine .dl-toast-host,body.tr-cine [class*=toast]{visibility:hidden!important}';
         document.head.append(st);}
       if(on){const c=[...document.querySelectorAll('.ssc-stage')].filter(e=>e.offsetParent).sort((a,b)=>Math.abs(a.getBoundingClientRect().top+a.offsetHeight/2-innerHeight/2)-Math.abs(b.getBoundingClientRect().top+b.offsetHeight/2-innerHeight/2))[0];
         if(!c)return; const ph=document.createElement('div');ph.id='trph';c.before(ph);document.body.append(c);c.classList.add('tr-full');document.body.classList.add('tr-cine');window.__trs=c;}
@@ -75,15 +75,17 @@ async def main():
         # eclipse studio
         await pg.evaluate("()=>{const b=[...document.querySelectorAll('.ssc-tab')][1];b&&b.click()}"); await pg.wait_for_timeout(1500)
         await stage_view(pg); await cinema(pg, True)
+        await pg.evaluate("()=>{const r=[...document.querySelectorAll('input[type=range]')].find(e=>e.offsetParent&&e.closest('.ssc-ctl'));window.__r=r}")
+        await pg.evaluate("(v)=>{const r=window.__r;r.value=330;r.dispatchEvent(new Event('input'))}", 0); await pg.wait_for_timeout(300)
         await flash(); mark("eclipse")
-        await pg.evaluate("()=>{const r=document.querySelector('.ssc-stage').parentElement.querySelector('input[type=range]');window.__r=r}")
-        for v in range(120, 181, 2):
-            await pg.evaluate("(v)=>{const r=window.__r;if(r){r.value=v;r.dispatchEvent(new Event('input'))}}", v); await pg.wait_for_timeout(110)
-        await orbit(pg, 220, -60, 3000)
-        await flash(); mark("lunar")
         for v in range(330, 361, 2):
-            await pg.evaluate("(v)=>{const r=window.__r;if(r){r.value=v%360;r.dispatchEvent(new Event('input'))}}", v); await pg.wait_for_timeout(110)
-        await orbit(pg, -260, 80, 3000)
+            await pg.evaluate("(v)=>{const r=window.__r;if(r){r.value=v%360;r.dispatchEvent(new Event('input'))}}", v); await pg.wait_for_timeout(90)
+        await orbit(pg, 160, -40, 3200)
+        await pg.evaluate("(v)=>{const r=window.__r;r.value=150;r.dispatchEvent(new Event('input'))}", 0); await pg.wait_for_timeout(300)
+        await flash(); mark("lunar")
+        for v in range(150, 181, 2):
+            await pg.evaluate("(v)=>{const r=window.__r;if(r){r.value=v;r.dispatchEvent(new Event('input'))}}", v); await pg.wait_for_timeout(90)
+        await orbit(pg, -180, 50, 3200)
         await cinema(pg, False)
         # sun dive
         await pg.evaluate("()=>{const b=[...document.querySelectorAll('.ssc-tab')][2];b&&b.click()}"); await pg.wait_for_timeout(1500)

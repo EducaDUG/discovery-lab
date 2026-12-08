@@ -55,6 +55,49 @@ export const TEX = {
   star() { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 };
 
+/* ---- hi-res Sun textures (upgrade 2026-12-08) ---- */
+const clamp255 = c => [Math.max(0, Math.min(255, c[0])), Math.max(0, Math.min(255, c[1])), Math.max(0, Math.min(255, c[2]))];
+export const SUNTEX = {
+  /* granulated photosphere with sunspots and bright faculae */
+  surface() { return canvasTex(1024, 512, (u, v) => {
+      const big = wrapN(u, v, 4, 3, 4), gr = wrapN(u, v, 46, 9, 3), fine = wrapN(u, v, 110, 21, 2);
+      let t = Math.min(1, big * 0.6 + gr * 0.5 + fine * 0.12);
+      let col = mix([150, 36, 2], [255, 176, 52], t);
+      const sp = wrapN(u, v, 9, 41, 3), lat = Math.abs(v - 0.5);
+      if (sp > 0.71 && lat > 0.08 && lat < 0.32) { const k = Math.min(1, (sp - 0.71) * 14); col = mix(col, k > 0.6 ? [40, 10, 2] : [120, 40, 6], k); }
+      else if (sp > 0.64 && lat < 0.34) col = mix(col, [255, 214, 120], (sp - 0.64) * 3);
+      return clamp255(col); }); },
+  /* the flat cut face: core, radiative zone, convective rolls, photosphere rim */
+  cutFace() { return canvasTex(768, 768, (u, v) => {
+      const x = u * 2 - 1, y = v * 2 - 1, rho = Math.sqrt(x * x + y * y), a = Math.atan2(y, x), ca = Math.cos(a), sa = Math.sin(a);
+      if (rho > 1) return [0, 0, 0];
+      let col;
+      if (rho < 0.25) {
+        const t = rho / 0.25, n = fbm(x * 9 + 3, y * 9, 5, 4);
+        col = mix([255, 255, 236], [255, 208, 96], Math.pow(t, 1.4)); col = mix(col, [255, 255, 255], Math.max(0, n - 0.55) * 1.4);
+      } else if (rho < 0.70) {
+        const f = (rho - 0.25) / 0.45, streak = fbm(ca * 18 + 7, sa * 18 + rho * 2.5, 13, 4), walk = fbm(x * 30, y * 30, 17, 2);
+        col = mix([255, 196, 84], [232, 112, 26], f); const k = 0.72 + streak * 0.55; col = [col[0] * k, col[1] * k, col[2] * k];
+        if (walk > 0.72) col = mix(col, [255, 250, 210], (walk - 0.72) * 3);
+      } else if (rho < 0.985) {
+        const f = (rho - 0.70) / 0.285, warp = fbm(ca * 3 + 1, sa * 3 + rho * 4, 23, 4);
+        const roll = Math.sin(f * Math.PI) * (0.5 + 0.5 * Math.cos(a * 34 + warp * 7));
+        col = mix([140, 24, 6], [255, 160, 44], roll); const g = fbm(x * 40, y * 40, 29, 2); col = mix(col, [255, 210, 110], Math.max(0, g - 0.6) * 1.2);
+      } else col = [255, 236, 168];
+      for (const b of [0.25, 0.70, 0.985]) { const d = Math.abs(rho - b); if (d < 0.005) col = mix(col, [255, 255, 255], 0.55 * (1 - d / 0.005)); }
+      return clamp255(col); }); },
+  /* soft animated shimmer for the cut face (additive) */
+  shimmer() { return canvasTex(512, 512, (u, v) => { const x = u * 2 - 1, y = v * 2 - 1, r = Math.sqrt(x * x + y * y); if (r > 1) return [0, 0, 0]; const n = fbm(x * 6, y * 6, 51, 4); const q = Math.max(0, n - 0.45) * 2 * (1 - r * 0.6) * 255; return [q, q * 0.75, q * 0.35]; }); },
+  /* corona streamers billboard */
+  corona() { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+    const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.34, "rgba(0,0,0,0)"); gr.addColorStop(0.37, "rgba(255,225,180,.85)"); gr.addColorStop(0.6, "rgba(255,210,160,.25)"); gr.addColorStop(1, "rgba(160,190,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283 + Math.sin(i * 12.9) * 0.08, len = 70 + Math.abs(Math.sin(i * 7.3)) * 90, w = 3 + Math.abs(Math.sin(i * 3.1)) * 9;
+      const lg = g.createLinearGradient(256, 256, 256 + Math.cos(a) * (60 + len), 256 + Math.sin(a) * (60 + len)); lg.addColorStop(0, "rgba(255,235,200,.0)"); lg.addColorStop(0.25, "rgba(255,235,200,.35)"); lg.addColorStop(1, "rgba(180,200,255,0)");
+      g.strokeStyle = lg; g.lineWidth = w; g.beginPath(); g.moveTo(256 + Math.cos(a) * 94, 256 + Math.sin(a) * 94); g.quadraticCurveTo(256 + Math.cos(a + 0.08) * (94 + len * 0.5), 256 + Math.sin(a + 0.08) * (94 + len * 0.5), 256 + Math.cos(a) * (94 + len), 256 + Math.sin(a) * (94 + len)); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+};
+
 export function starField(scene, n = 1800, rmin = 60, rmax = 120) {
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
