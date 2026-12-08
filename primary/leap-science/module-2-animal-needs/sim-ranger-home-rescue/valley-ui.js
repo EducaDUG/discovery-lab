@@ -8,7 +8,8 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
-import { initScene, SPOTS } from "./valley-scene.js?v=1";
+import { initScene, SPOTS } from "./valley-scene.js?v=4";
+import { unitSystem } from "../../../../engine/locale.js?v=4";
 
 const L = (en, es) => (getLang() === "es" ? es : en);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -38,26 +39,52 @@ const WHERE = () => ({ high: ["⬆️", L("Up high", "En lo alto")], ground: ["�
 const RECIPE = () => [["twig", "🌲", L("Twigs", "Ramitas"), 4], ["grass", "🌾", L("Grass", "Hierba"), 3], ["mud", "🟤", L("Mud", "Barro"), 2], ["feather", "🕊️", L("Feathers", "Plumas"), 1]];
 const BAD = () => [["plastic", "🛍️", L("Plastic bag", "Bolsa de plástico"), L("Plastic can trap chicks and gets too hot. Birds use natural things.", "El plástico atrapa a los pollitos y se calienta. Las aves usan cosas naturales.")],
   ["glass", "🍾", L("Glass jar", "Tarro de cristal"), L("Glass is hard and can break. Not safe for eggs!", "El cristal es duro y se rompe. ¡No es seguro para los huevos!")]];
+/* ---- speed + units quiz: the only way (with missions) to refill the fuel tank ---- */
+const US = () => unitSystem() === "us";
+const UN = () => US() ? ["mph", L("miles", "millas"), L("miles per hour", "millas por hora")] : ["km/h", L("kilometres", "kilómetros"), L("kilometres per hour", "kilómetros por hora")];
+const pick = a => a[(Math.random() * a.length) | 0];
+function speedQ() {
+  const [u, dist, long] = UN(), du = US() ? "mi" : "km";
+  const road = (S, h) => `<div class="rv-road">🚚${Array.from({ length: h }, (_, i) => `<span><i>${L("hour", "hora")} ${i + 1}</i><b>${S} ${du}</b></span>`).join("")}🏁</div>`;
+  const T = pick(["one", "two", "three", "speed", "which", "faster", "units"]);
+  if (T === "one") { const S = pick([10, 20, 30, 40, 50]); return { q: L(`Your truck drives at <b>${S} ${u}</b>. How far does it go in <b>1 hour</b>?`, `Tu camión va a <b>${S} ${u}</b>. ¿Qué distancia recorre en <b>1 hora</b>?`),
+    opts: [`${S} ${du}`, `${S + 10} ${du}`, `1 ${du}`], clue: L(`${u} means "${long}": how many ${dist} you drive in ONE hour.`, `${u} significa "${long}": cuántos ${dist} recorres en UNA hora.`), pic: road(S, 1) }; }
+  if (T === "two") { const S = pick([10, 20, 30]); return { q: L(`At <b>${S} ${u}</b>, how far do you go in <b>2 hours</b>?`, `A <b>${S} ${u}</b>, ¿qué distancia recorres en <b>2 horas</b>?`),
+    opts: [`${2 * S} ${du}`, `${S} ${du}`, `${S + 2} ${du}`], clue: L(`Each hour you go ${S} ${du}. Two hours: ${S} + ${S}.`, `Cada hora recorres ${S} ${du}. Dos horas: ${S} + ${S}.`), pic: road(S, 2) }; }
+  if (T === "three") { const S = pick([10, 20]); return { q: L(`At <b>${S} ${u}</b>, how far do you go in <b>3 hours</b>?`, `A <b>${S} ${u}</b>, ¿qué distancia recorres en <b>3 horas</b>?`),
+    opts: [`${3 * S} ${du}`, `${2 * S} ${du}`, `${S + 3} ${du}`], clue: L(`Add one ${S} for every hour: ${S} + ${S} + ${S}.`, `Suma ${S} por cada hora: ${S} + ${S} + ${S}.`), pic: road(S, 3) }; }
+  if (T === "speed") { const D = pick([20, 30, 40, 60]); return { q: L(`You drove <b>${D} ${dist}</b> in <b>1 hour</b>. What was your speed?`, `Recorriste <b>${D} ${dist}</b> en <b>1 hora</b>. ¿Cuál fue tu velocidad?`),
+    opts: [`${D} ${u}`, `${D} ${du}`, `${D} ${L("hours", "horas")}`], clue: L(`A speed has two parts: distance AND time, like "${u}".`, `Una velocidad tiene dos partes: distancia Y tiempo, como "${u}".`), pic: road(D, 1) }; }
+  if (T === "which") { const n = pick([20, 30, 50]); return { q: L("Which one is a <b>speed</b>?", "¿Cuál es una <b>velocidad</b>?"), opts: [`${n} ${u}`, `${n} ${du}`, `${n} ${L("minutes", "minutos")}`],
+    clue: L(`A speed says how far you go in some time. Look for "per hour" (${u}).`, `Una velocidad dice cuánto recorres en un tiempo. Busca "por hora" (${u}).`) }; }
+  if (T === "faster") { const a = pick([20, 30, 40]), b = a + pick([10, 20]); return { q: L(`The bus goes <b>${a} ${u}</b>. The truck goes <b>${b} ${u}</b>. Which is faster?`, `El autobús va a <b>${a} ${u}</b>. El camión va a <b>${b} ${u}</b>. ¿Cuál es más rápido?`),
+    opts: [L("The truck 🚚", "El camión 🚚"), L("The bus 🚌", "El autobús 🚌"), L("They are the same", "Son iguales")], clue: L(`Faster means more ${dist} every hour. Which number is bigger?`, `Más rápido significa más ${dist} cada hora. ¿Qué número es mayor?`) }; }
+  return { q: L("Your speedometer shows a number and <b>" + u + "</b>. What does it tell you?", "Tu velocímetro muestra un número y <b>" + u + "</b>. ¿Qué te dice?"),
+    opts: [L("How fast the truck is going", "Lo rápido que va el camión"), L("How much fuel is left", "Cuánta gasolina queda"), L("How heavy the truck is", "Cuánto pesa el camión")], clue: L(`${u} = ${long}. It measures speed.`, `${u} = ${long}. Mide la velocidad.`) };
+}
 const RANKS = () => [[0, L("Junior Ranger", "Guardabosques junior")], [70, L("Valley Ranger", "Guardabosques del valle")], [170, L("Wild Helper", "Ayudante salvaje")], [300, L("Chief Ranger", "Guardabosques jefe")]];
 
 export function mkSim(host, api) {
   const st = api.state;
-  st.explored ??= {}; st.xp ??= 0; st.fed ??= {}; st.concl ??= false; st.homes ??= {}; st.cmp ??= false; st.nest ??= {}; st.nestDone ??= false; st.lab ??= null; st.rings ??= [];
+  st.explored ??= {}; st.fuel ??= 100; st.damage ??= 0; st.speedRight ??= 0; st.xp ??= 0; st.fed ??= {}; st.concl ??= false; st.homes ??= {}; st.cmp ??= false; st.nest ??= {}; st.nestDone ??= false; st.lab ??= null; st.rings ??= [];
   let job = null; /* current delivery {animal, loaded} (not saved: a delivery restarts after reload) */
   const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim(); return n.firstElementChild; };
   const root = $(`<div class="rv"></div>`);
   root.innerHTML = `
     <div class="rv-top"><div class="rv-rank"><div class="rv-av">🧢</div><div><div class="rv-rname" id="rname"></div><div class="rv-xpbar"><i id="xpbar"></i></div><div class="rv-xp" id="xp"></div></div></div>
-      <div class="rv-speedo" aria-hidden="true"><b id="kmh">0</b><span>km/h</span><i id="boost"></i></div>
+      <div class="rv-speedo" aria-hidden="true"><b id="kmh">0</b><span id="unit">${UN()[0]}</span><i id="boost"></i></div>
+      <div class="rv-gauges"><div class="rv-gauge" title="${L("Fuel", "Gasolina")}"><span>⛽</span><div><i id="fuelbar"></i></div><b id="fuelpc"></b></div>
+        <div class="rv-gauge dmg" title="${L("Damage", "Daños")}"><span>🔧</span><div><i id="dmgbar"></i></div><b id="dmgpc"></b></div></div>
       <div class="rv-miss" id="miss"></div></div>
     <div class="rv-game">
       <div class="rv-view" id="view"><div class="rv-keys" aria-hidden="true">⬆️ ${L("drive", "avanza")} · ⬇️ ${L("brake", "frena")} · ⬅️➡️ ${L("steer", "gira")} · <b>${L("Space", "Espacio")}</b> 🚀 ${L("turbo", "turbo")}</div>
-        <div class="rv-job" id="jobchip" hidden></div><div class="rv-fin" id="fin"></div></div>
+        <div class="rv-job" id="jobchip" hidden></div><div class="rv-fq" id="fq" hidden></div><div class="rv-fin" id="fin"></div></div>
       <div class="rv-side">
         <div class="rv-coach" id="coach" role="status" aria-live="polite"><span class="rv-bot">🦉</span><span id="say"></span></div>
         <div class="rv-go" role="group" aria-label="${L("Missions", "Misiones")}">
           <button type="button" data-go="needs">🚚 ${L("Supply Run", "Reparto")}</button><button type="button" data-go="homes">🏡 ${L("Home Spotter", "Casas")}</button>
-          <button type="button" data-go="build">🐣 ${L("Nest Builder", "Constructor")}</button><button type="button" data-go="lab">🔬 ${L("Woodlouse Lab", "Cochinillas")}</button></div>
+          <button type="button" data-go="build">🐣 ${L("Nest Builder", "Constructor")}</button><button type="button" data-go="lab">🔬 ${L("Woodlouse Lab", "Cochinillas")}</button>
+          <button type="button" data-go="fuel" class="sm">⛽ ${L("Fuel quiz", "Gasolina")}</button><button type="button" data-go="garage" class="sm">🔧 ${L("Garage", "Taller")}</button></div>
         <div class="rv-panel" id="panel"></div></div></div>
     <div id="bonus"></div><div class="rv-credit" id="credit"></div>`;
   const q = s => root.querySelector(s), view = q("#view"), panel = q("#panel"), coach = q("#coach");
@@ -81,9 +108,38 @@ export function mkSim(host, api) {
   const burst = (x, y, em = "🍂", n = 10) => { if (reduced()) n = 3; for (let i = 0; i < n; i++) { const b = document.createElement("div"); b.className = "rv-bit"; b.textContent = em; b.style.left = x + "px"; b.style.top = y + "px";
     const a = Math.random() * 6.28, d = 40 + Math.random() * 70; b.style.setProperty("--dx", Math.cos(a) * d + "px"); b.style.setProperty("--dy", Math.sin(a) * d - 30 + "px"); document.body.append(b); setTimeout(() => b.remove(), 1000); } };
   const atEl = el => { const r = (el || view).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  const gain = (n, el) => { const before = rankOf(); st.xp += n; const c = atEl(el); pop("+" + n + " XP", c.x, c.y); burst(c.x, c.y, "🍂", 8);
+  const gain = (n, el) => { const before = rankOf(); st.xp += n; if (scene) { scene.refuel(Math.min(25, n)); st.fuel = scene.state.fuel; } renderGauges(); const c = atEl(el); pop("+" + n + " XP", c.x, c.y); burst(c.x, c.y, "🍂", 8);
     if (rankOf() > before) setTimeout(() => say(L(`Promotion! You are now a ${RANKS()[rankOf()][1]}!`, `¡Ascenso! ¡Ahora eres ${RANKS()[rankOf()][1]}!`), "good"), 600);
     renderTop(); save(); checkFinish(); };
+  const renderGauges = () => { const f = scene ? scene.state.fuel : st.fuel, d = scene ? scene.state.damage : st.damage;
+    const fb = q("#fuelbar"); if (!fb) return; fb.style.width = f + "%"; fb.parentNode.parentNode.classList.toggle("low", f < 25); q("#fuelpc").textContent = Math.round(f) + "%";
+    q("#dmgbar").style.width = d + "%"; q("#dmgbar").parentNode.parentNode.classList.toggle("bad", d >= 60); q("#dmgpc").textContent = Math.round(d) + "%"; };
+  /* fuel quiz: big, visible over the 3D view; a wrong answer gives a clue, never a penalty */
+  let fqOpen = false;
+  function fuelQuiz(forced) {
+    const box = q("#fq"); fqOpen = true; mark("speed"); const Q = speedQ(), right = Q.opts[0];
+    box.hidden = false;
+    box.innerHTML = `<div class="rv-fqcard"><div class="rv-fqhead">⛽ ${forced ? L("Out of fuel! Answer to fill the tank", "¡Sin gasolina! Responde para llenar el depósito") : L("Fuel quiz: each right answer = +35% fuel", "Quiz de gasolina: cada acierto = +35% de gasolina")}</div>
+      <p class="rv-fqq">${Q.q}</p>${Q.pic || ""}<div class="rv-choices">${shuffle(Q.opts).map(o => `<button type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      <p class="rv-clue" id="clue" hidden></p>${forced ? "" : `<button type="button" class="rv-link" id="fqx">✖ ${L("Close", "Cerrar")}</button>`}</div>`;
+    say(L("Fuel quiz! Read the question and tap your answer.", "¡Quiz de gasolina! Lee la pregunta y toca tu respuesta."));
+    box.querySelectorAll(".rv-choices button").forEach(b => b.onclick = () => {
+      if (b.dataset.v !== right) { shake(b); b.disabled = true; const c = q("#clue"); c.hidden = false; c.innerHTML = "💡 " + Q.clue; say(Q.clue, "bad"); return; }
+      b.classList.add("yes"); st.speedRight++; mark("speedok"); if (scene) scene.refuel(35); gain(5, b);
+      say(L(`Correct! +35% fuel. Speed answers so far: ${st.speedRight}.`, `¡Correcto! +35% de gasolina. Aciertos de velocidad: ${st.speedRight}.`), "good");
+      setTimeout(() => { if ((scene ? scene.state.fuel : 100) < 30) fuelQuiz(true); else { box.hidden = true; fqOpen = false; } }, 900); });
+    const x = q("#fqx"); if (x) x.onclick = () => { box.hidden = true; fqOpen = false; };
+  }
+  let fixing = false;
+  function garage() {
+    if (fixing) return; mark("garage"); const d = scene ? scene.state.damage : 0;
+    if (d < 5) { say(L("Mechanic Mo: your truck is in great shape! Keep driving carefully.", "Mecánica Mo: ¡tu camión está perfecto! Sigue conduciendo con cuidado."), "good"); return; }
+    say(L("Mechanic Mo is fixing your truck. Careful driving keeps it safe!", "La mecánica Mo arregla tu camión. ¡Conducir con cuidado lo protege!"));
+    panel.innerHTML = `<h3>🔧 ${L("Garage", "Taller")}</h3><div class="rv-mech"><div class="rv-mechface">👩‍🔧</div><p class="rv-big">${L(`Damage: <b>${Math.round(d)}%</b>. Fixing the bumper, wheels and engine...`, `Daños: <b>${Math.round(d)}%</b>. Arreglando el parachoques, las ruedas y el motor...`)}</p>
+      <div class="rv-fix"><i id="fixbar"></i></div><p class="rv-small">${L("Tip: slow down before trees and turn early. Good drivers look ahead!", "Consejo: frena antes de los árboles y gira pronto. ¡Los buenos conductores miran lejos!")}</p></div>`;
+    fixing = true; setTimeout(() => { fixing = false; }, 6000); scene && scene.repair(); const t0 = Date.now(); const iv = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 4000); const fb = q("#fixbar"); if (fb) fb.style.width = k * 100 + "%"; if (k >= 1) clearInterval(iv); }, 100);
+  }
+  let crashMsgT = 0;
   const shake = el => { if (!el) return; el.classList.remove("rv-shake"); void el.offsetWidth; el.classList.add("rv-shake"); };
   const jobChip = () => { const c = q("#jobchip"); if (!job) { c.hidden = true; scene && scene.setCargo(null); return; } c.hidden = false;
     c.textContent = job.loaded ? L(`Deliver ${job.a.load} to the ${job.a.name} ${job.a.e}`, `Lleva ${job.a.load} al ${job.a.name} ${job.a.e}`) : L(`Drive to the ${NEED()[job.a.need][1]} depot ${NEED()[job.a.need][0]}`, `Conduce al depósito de ${NEED()[job.a.need][1]} ${NEED()[job.a.need][0]}`); };
@@ -271,11 +327,12 @@ export function mkSim(host, api) {
 
   /* ---------------- routing ---------------- */
   const DEP = { food: 1, water: 1, wood: 1 };
-  const open = id => { if (typingNum && !DEP[id]) return;
+  const open = id => { if (id === "fuel") return fuelQuiz(false); if (id === "garage") return garage(); if (typingNum && !DEP[id]) return;
     if (DEP[id]) return openDepot(id); if (ANIMALS().some(a => a.id === id)) return openAnimal(id); if (HOMES().some(h => h.id === id)) return openHome(id);
     if (id === "build") return buildHome(); if (id === "lab") return labHome(); };
   q(".rv-go").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; clearKeys(); const g = b.dataset.go;
-    if (g === "needs") needsHome(); if (g === "homes") homesHome(); if (g === "build") { scene && scene.teleport("build"); buildHome(); } if (g === "lab") { scene && scene.teleport("lab"); labHome(); } });
+    if (g === "needs") needsHome(); if (g === "homes") homesHome(); if (g === "build") { scene && scene.teleport("build"); buildHome(); } if (g === "lab") { scene && scene.teleport("lab"); labHome(); }
+    if (g === "fuel") fuelQuiz(false); if (g === "garage") { scene && scene.teleport("garage"); garage(); } });
 
   /* ---------------- mount ---------------- */
   host.append(root);
@@ -292,15 +349,25 @@ export function mkSim(host, api) {
   const bh = q("#bonus h3"); if (bh) bh.textContent = "🎮 " + L("Bonus video game: Mystery Game", "Videojuego extra: Juego sorpresa");
   renderTop(); needsHome();
   say(L("Hello Ranger! Animals in the valley need help. Drive your truck to the red rings!", "¡Hola, guardabosques! Los animales del valle necesitan ayuda. ¡Conduce hasta los anillos rojos!"));
-  initScene(view, { reduced, frozen: () => typingNum,
-    labels: { food: L("Food", "Comida"), water: L("Water", "Agua"), wood: L("Wood", "Madera"), build: L("Nest Builder", "Constructor"), lab: L("Woodlouse Lab", "Laboratorio") },
+  let lastSave = 0;
+  initScene(view, { reduced, frozen: () => typingNum || fqOpen, fuel: st.fuel, damage: st.damage,
+    onCrash: (what, hit, dmg) => { renderGauges(); if (Date.now() - crashMsgT < 2500) return; crashMsgT = Date.now(); mark("crash");
+      const thing = { tree: L("a tree", "un árbol"), rock: L("a rock", "una roca"), fence: L("the fence", "la valla"), wall: L("the garage wall", "la pared del taller") }[what] || what;
+      say(dmg >= 60 ? L(`Bump! The engine is smoking (${Math.round(dmg)}% damage). Drive slowly to the Garage 🔧.`, `¡Golpe! El motor echa humo (${Math.round(dmg)}% de daños). Ve despacio al Taller 🔧.`)
+        : L(`Ouch, you hit ${thing}! Slow down and steer around it. Damage ${Math.round(dmg)}%.`, `¡Ay, chocaste con ${thing}! Frena y esquívalo. Daños ${Math.round(dmg)}%.`), "bad"); },
+    onEmpty: () => { renderGauges(); fuelQuiz(true); },
+    onSplash: () => { mark("water"); },
+    onRepaired: () => { renderGauges(); gain(5, view); say(L("All fixed! Drive safely, Ranger.", "¡Arreglado! Conduce con cuidado, guardabosques."), "good"); },
+    labels: { garage: L("Garage", "Taller"), fuel: L("Fuel quiz", "Gasolina"), food: L("Food", "Comida"), water: L("Water", "Agua"), wood: L("Wood", "Madera"), build: L("Nest Builder", "Constructor"), lab: L("Woodlouse Lab", "Laboratorio") },
     onNear: id => open(id),
     onRing: i => { if (!st.rings.includes(i)) { st.rings.push(i); gain(5, view); say(L(`Turbo ring! ${st.rings.length} of 8.`, `¡Anillo turbo! ${st.rings.length} de 8.`), "good"); } },
-    onTick: s => { const k = Math.round(Math.abs(s.speed) * 3.6 * .8); const el = q("#kmh"); if (el && el.textContent !== String(k)) el.textContent = k; const bo = q("#boost"); if (bo) bo.style.width = (s.boost > 0 ? 100 : Math.max(0, (1.5 + s.boost) / 1.5 * 100)) + "%"; },
+    onTick: s => { if (Date.now() - lastSave > 3000) { lastSave = Date.now(); st.fuel = Math.round(s.fuel * 10) / 10; st.damage = Math.round(s.damage); renderGauges(); save();
+        if (s.fuel < 20 && !s.warned) { s.warned = true; say(L("Fuel is low! Answer a Fuel quiz ⛽ or finish a mission to fill up.", "¡Queda poca gasolina! Haz un quiz de gasolina ⛽ o termina una misión."), "bad"); } if (s.fuel > 30) s.warned = false; }
+      const k0 = Math.abs(s.speed) * 3.6 * .8, k = Math.round(US() ? k0 / 1.609 : k0); const el = q("#kmh"); if (el && el.textContent !== String(k)) el.textContent = k; const bo = q("#boost"); if (bo) bo.style.width = (s.boost > 0 ? 100 : Math.max(0, (1.5 + s.boost) / 1.5 * 100)) + "%"; },
   }).then(s => { scene = s;
     if (!s) { view.classList.add("rv-nogl"); view.insertAdjacentHTML("beforeend", `<div class="rv-nogl-msg">🚚 ${L("Use the mission buttons on the right to play.", "Usa los botones de misión de la derecha para jugar.")}</div>`); return; }
     s.restoreRings(st.rings); ANIMALS().forEach(a => st.fed[a.id] && s.setDone(a.id)); HOMES().forEach(h => st.homes[h.id] === 2 && s.setDone(h.id));
     Object.entries(st.nest).forEach(([k, n]) => { for (let i = 0; i < n; i++) s.addNestPart(k); }); if (st.nestDone) { s.showEggs(); s.setDone("build"); } if (done.lab()) s.setDone("lab");
-    window.__rv = { st, scene: s };
+    renderGauges(); if (s.state.fuel <= 0) fuelQuiz(true); window.__rv = { st, scene: s, fuelQuiz, garage };
   });
 }
