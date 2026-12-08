@@ -3,7 +3,7 @@
    Biuret rack (protein), emulsion rack (lipid). The scene only DISPLAYS state;
    every result is decided in activity.html (game state never depends on rAF). */
 /* global THREE */
-import { T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, steelTex, glowSprite, reduced, rng } from "./kit.js?v=1";
+import { T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, steelTex, glowSprite, glowTex as glowTexture, reduced, rng } from "./kit.js?v=1";
 
 export const ZONES = {
   starch: { theta: .05, phi: .78, dist: 3.2, target: [-3.2, .2, .1] },
@@ -93,8 +93,21 @@ export function mountBench(host) {
   /* ---------- zone B: electric water bath ---------- */
   const bath = new T.Group(); bath.position.set(-.9, 0, 0);
   const steel = std(0xc0c8cc, .3, .8, { map: steelTex() });
-  bath.add(mesh(new T.BoxGeometry(1.5, .5, 1), steel, 0, .25, 0));
-  bath.add(mesh(new T.BoxGeometry(1.36, .02, .86), new T.MeshPhysicalMaterial({ color: C(0x7fc6e6), transparent: true, opacity: .65, roughness: .05, clearcoat: 1 }), 0, .44, 0, false));
+  /* an OPEN-topped tank: floor + four walls + rolled rim, so the water is visible */
+  bath.add(mesh(new T.BoxGeometry(1.5, .06, 1), steel, 0, .03, 0));
+  bath.add(mesh(new T.BoxGeometry(1.5, .5, .05), steel, 0, .25, .475), mesh(new T.BoxGeometry(1.5, .5, .05), steel, 0, .25, -.475));
+  bath.add(mesh(new T.BoxGeometry(.05, .5, 1), steel, .725, .25, 0), mesh(new T.BoxGeometry(.05, .5, 1), steel, -.725, .25, 0));
+  const rimMat = std(0xe3e8ea, .25, .9);
+  [[0, .5, .475, 1.56, .04], [0, .5, -.475, 1.56, .04]].forEach(p => bath.add(mesh(new T.BoxGeometry(p[3], .03, .07), rimMat, p[0], p[1], p[2])));
+  [[.725, .5, 0], [-.725, .5, 0]].forEach(p => bath.add(mesh(new T.BoxGeometry(.07, .03, 1.02), rimMat, p[0], p[1], p[2])));
+  bath.add(mesh(new T.BoxGeometry(1.4, .34, .9), new T.MeshPhysicalMaterial({ color: C(0x3aa6d8), transparent: true, opacity: .35, roughness: .05, depthWrite: false }), 0, .23, 0, false));
+  const waterTop = mesh(new T.PlaneGeometry(1.4, .9, 24, 16), new T.MeshPhysicalMaterial({ color: C(0x8fd3f0), transparent: true, opacity: .75, roughness: .02, clearcoat: 1, side: T.DoubleSide }), 0, .4, 0, false);
+  waterTop.rotation.x = -Math.PI / 2; bath.add(waterTop);
+  /* wire tube holder across the tank */
+  bath.add(mesh(new T.BoxGeometry(1.3, .015, .02), rimMat, 0, .48, -.1), mesh(new T.BoxGeometry(1.3, .015, .02), rimMat, 0, .48, .1));
+  /* power knob + indicator lamp */
+  bath.add(mesh(new T.CylinderGeometry(.05, .05, .04, 20), std(0x222222, .4), .5, .25, .52).rotateX(Math.PI / 2));
+  const lamp = mesh(new T.SphereGeometry(.025, 12, 10), new T.MeshBasicMaterial({ color: 0x552222 }), .5, .38, .505, false); bath.add(lamp);
   let dispTemp = 20;
   const dispCanvas = document.createElement("canvas"); dispCanvas.width = 256; dispCanvas.height = 96;
   const dispTex = new T.CanvasTexture(dispCanvas); dispTex.encoding = T.sRGBEncoding;
@@ -110,7 +123,11 @@ export function mountBench(host) {
   for (let i = 0; i < NB; i++) { bPos[i * 3] = -.9 + (r() - .5) * 1.2; bPos[i * 3 + 1] = .05 + r() * .38; bPos[i * 3 + 2] = (r() - .5) * .75; }
   const bGeo = new T.BufferGeometry(); bGeo.setAttribute("position", new T.BufferAttribute(bPos, 3));
   const bubbles = new T.Points(bGeo, new T.PointsMaterial({ color: 0xffffff, size: .035, transparent: true, opacity: 0, depthWrite: false })); S.add(bubbles);
-  const steam = glowSprite(0xffffff, 1.2); steam.position.set(-.9, .75, 0); steam.material.opacity = 0; S.add(steam);
+  const NS = 70, sPos = new Float32Array(NS * 3), sSeed = [];
+  for (let i = 0; i < NS; i++) { sPos[i * 3] = -.9 + (r() - .5) * 1.2; sPos[i * 3 + 1] = .42 + r() * .9; sPos[i * 3 + 2] = (r() - .5) * .75; sSeed.push(r()); }
+  const sGeo = new T.BufferGeometry(); sGeo.setAttribute("position", new T.BufferAttribute(sPos, 3));
+  const steam = new T.Points(sGeo, new T.PointsMaterial({ color: 0xc9d6de, size: .45, map: glowTexture(), transparent: true, opacity: 0, depthWrite: false }));
+  steam.frustumCulled = false; S.add(steam);
 
   /* ---------- zone C: Biuret ---------- */
   S.add(rack(1.3, 0));
@@ -148,7 +165,7 @@ export function mountBench(host) {
   const mGeo = new T.BufferGeometry(); mGeo.setAttribute("position", new T.BufferAttribute(mPos, 3));
   S.add(new T.Points(mGeo, new T.PointsMaterial({ color: 0xfff3d6, size: .02, transparent: true, opacity: .5, depthWrite: false })));
 
-  const anim = { heat: 0, swirl: 0, shake: 0, sel: null };
+  const anim = { steam: 0, heat: 0, swirl: 0, shake: 0, sel: null };
   st.onFrame.push((dt, t) => {
     if (!reduced()) {
       for (let i = 0; i < NM; i++) { mPos[i * 3 + 1] += dt * .03; if (mPos[i * 3 + 1] > 2.6) mPos[i * 3 + 1] = 0; }
@@ -156,8 +173,12 @@ export function mountBench(host) {
     }
     const gl = dishes.mystery.userData.glow; gl.material.opacity = .35 + Math.sin(t * 2.2) * .2;
     /* heating bubbles + steam */
-    bubbles.material.opacity = anim.heat * .8; steam.material.opacity = anim.heat * .25;
-    if (anim.heat > 0 && !reduced()) { for (let i = 0; i < NB; i++) { bPos[i * 3 + 1] += dt * (.15 + (i % 5) * .05) * anim.heat; if (bPos[i * 3 + 1] > .43) bPos[i * 3 + 1] = .05; } bGeo.attributes.position.needsUpdate = true; steam.position.y = .75 + Math.sin(t) * .05; }
+    bubbles.material.opacity = anim.heat * .8;
+    steam.material.opacity += ((anim.steam * .65) - steam.material.opacity) * Math.min(1, dt * 6);
+    lamp.material.color.setHex(anim.heat > 0 || anim.steam > 0 ? 0xff5a3c : 0x552222);
+    if (anim.heat > 0 && !reduced()) { for (let i = 0; i < NB; i++) { bPos[i * 3 + 1] += dt * (.15 + (i % 5) * .05) * anim.heat; if (bPos[i * 3 + 1] > .39) bPos[i * 3 + 1] = .05; } bGeo.attributes.position.needsUpdate = true; }
+    if (steam.material.opacity > .005 && !reduced()) { for (let i = 0; i < NS; i++) { sPos[i * 3 + 1] += dt * (.18 + sSeed[i] * .25); sPos[i * 3] += Math.sin(t * .8 + i) * dt * .05; if (sPos[i * 3 + 1] > 1.5) { sPos[i * 3 + 1] = .42; sPos[i * 3] = -.9 + (sSeed[i] - .5) * 1.2; } } sGeo.attributes.position.needsUpdate = true; }
+    if (!reduced()) { const p = waterTop.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9 + t * (1.5 + anim.heat * 3)) * Math.cos(p.getY(i) * 7 + t) * (.004 + anim.heat * .01)); p.needsUpdate = true; }
     /* swirl + shake are cosmetic decays */
     if (anim.swirl > 0) { anim.swirl = Math.max(0, anim.swirl - dt); const k = anim.swirl; pTube.group.rotation.z = reduced() ? 0 : Math.sin(t * 18) * .12 * k; pTube.group.position.x = 1.3 + (reduced() ? 0 : Math.cos(t * 18) * .03 * k); }
     if (anim.shake > 0) { anim.shake = Math.max(0, anim.shake - dt * 1.6); const k = anim.shake; lTube.group.position.y = .45 + (reduced() ? 0 : Math.abs(Math.sin(t * 26)) * .14 * k); lTube.group.rotation.z = reduced() ? 0 : Math.sin(t * 26) * .25 * k; }
@@ -192,8 +213,9 @@ export function mountBench(host) {
     fade(which, colour, secs = 1.4) { const tb = this.tube(which), from = tb.liqMat.color.clone(), to = C(colour), o = { k: 0 }; st.tween(o, { k: 1 }, secs); st.onFrame.push(function f() { tb.liqMat.color.copy(from).lerp(to, o.k); if (o.k >= 1) st.onFrame.splice(st.onFrame.indexOf(f), 1); }); if (reduced()) tb.setColour(colour); },
     cloud(k) { const o = { k: lTube.cloud.material.opacity / .92 }; st.tween(o, { k }, 1.2); st.onFrame.push(function f() { lTube.setCloud(o.k); if (Math.abs(o.k - k) < 1e-3) st.onFrame.splice(st.onFrame.indexOf(f), 1); }); if (reduced()) lTube.setCloud(k); },
     resetTube(which) { const tb = this.tube(which); tb.setLevel(0); tb.setCloud(0); if (which === "glucose") st.tween(gTube.group.position, { x: -.9, y: .45, z: -.75 }, .5); },
-    intoBath(on) { st.tween(gTube.group.position, on ? { x: -.9, y: .2, z: 0 } : { x: -.9, y: .45, z: -.75 }, .8); },
+    intoBath(on) { st.tween(gTube.group.position, on ? { x: -.9, y: .12, z: 0 } : { x: -.9, y: .45, z: -.75 }, .8); },
     heat(k) { anim.heat = k; },
+    steam(k) { anim.steam = k; },
     display(t, timer) { if (Math.round(t) !== Math.round(dispTemp) || timer !== undefined) { dispTemp = t; drawDisp(t, timer); } },
     swirl() { anim.swirl = 1.4; st.burst(new T.Vector3(1.3, .95, 0), 0xb58cff, 10, .8, .04); },
     shake() { anim.shake = 1; },

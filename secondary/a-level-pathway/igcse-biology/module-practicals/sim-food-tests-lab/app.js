@@ -5,7 +5,7 @@ import { mountActivity } from "../../../../../engine/engine.js?v=33";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=26";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
-import { mountBench } from "./bench.js?v=4";
+import { mountBench } from "./bench.js?v=7";
 
 /* ------------------------------------------------------------------ data */
 /* g = reducing-sugar level 0-4 (Benedict's colour index), s/p/f = starch/protein/fat present */
@@ -53,7 +53,7 @@ const NOTICE = [
   { p: "benedict", x: .45, y: .6, t: () => L("Every tube holds about the same volume of liquid, so the colours can be compared fairly.", "Todos los tubos tienen más o menos el mismo volumen, así que los colores se pueden comparar de forma justa.") },
 ];
 
-let bench = null, heatTimer = null;
+let bench = null, heatTimer = null, bathTimer = null, bathT = 20;
 
 /* ======================================================================= */
 const simulation = {
@@ -164,7 +164,7 @@ const simulation = {
     const volRow = (id, label) => `<label class="cc-range">${label}: <b data-v="${id}">2.0</b> cm³<input type="range" min="0.5" max="4" step="0.5" value="2" data-r="${id}" aria-label="${label}"></label>`;
 
     function render() {
-      clearInterval(heatTimer); B.heat(0);
+      clearInterval(heatTimer); clearInterval(bathTimer); B.heat(0);
       if (st.tab === "mystery") return renderMystery();
       const t = st.tab, T = TESTS[t];
       B.zone(t);
@@ -181,7 +181,7 @@ const simulation = {
         lipid: L("Ethanol is highly flammable: no flames nearby, goggles on.", "El etanol es muy inflamable: nada de llamas cerca, gafas puestas."),
       }[t];
       panel.innerHTML = `<h3 class="cc-h">${T.tab()} · ${T.reagent()}</h3><p class="cc-sub">${intro}<small>⚠ ${hazard}</small></p>${foodChips(t)}<div class="ft-steps"></div>`;
-      panel.querySelectorAll("[data-food]").forEach(b => b.addEventListener("click", () => { clearInterval(heatTimer); B.heat(0); run = { food: b.dataset.food, t, step: 0, drops: 0, shakes: 0, vs: 2, vr: 2, temp: 40, mins: 0 }; B.select(run.food); sfx("pop"); if (t !== "starch") B.resetTube(t); render2(); panel.querySelectorAll("[data-food]").forEach(x => x.classList.toggle("is-on", x === b)); }));
+      panel.querySelectorAll("[data-food]").forEach(b => b.addEventListener("click", () => { clearInterval(heatTimer); B.heat(0); run = { food: b.dataset.food, t, step: 0, drops: 0, shakes: 0, vs: 2, vr: 2, temp: 20, mins: 0 }; B.select(run.food); sfx("pop"); if (t !== "starch") B.resetTube(t); render2(); panel.querySelectorAll("[data-food]").forEach(x => x.classList.toggle("is-on", x === b)); }));
       if (run && run.t === t) render2(); else run = null;
     }
 
@@ -201,10 +201,14 @@ const simulation = {
       else if (t === "glucose") {
         if (run.step === 0) body = volRow("vs", L("Sample volume", "Volumen de muestra")) + `<button type="button" class="cc-btn" data-act="pourS">${L("Pour sample into tube", "Verter la muestra en el tubo")}</button>`;
         else if (run.step === 1) body = volRow("vr", L("Benedict's volume", "Volumen de Benedict")) + `<button type="button" class="cc-btn" data-act="pourR">${L("Add Benedict's solution", "Añadir solución de Benedict")}</button>`;
-        else body = `<label class="cc-range">${L("Water bath temperature", "Temperatura del baño")}: <b data-v="temp">${run.temp}</b> °C<input type="range" min="30" max="100" step="5" value="${run.temp}" data-r="temp" aria-label="${L("Water bath temperature", "Temperatura del baño")}" ${run.heating ? "disabled" : ""}></label>
+        else { const ready = Math.abs(bathT - run.temp) < 1;
+          body = `<p class="cc-q">${L("Set the water bath temperature", "Ajusta la temperatura del baño")}</p><div class="cc-steps">${[40, 60, 80, 100].map(v => `<button type="button" class="cc-chip${run.temp === v ? " is-on" : ""}" data-tset="${v}" ${run.heating ? "disabled" : ""}>${v} °C</button>`).join("")}</div>
+          <label class="cc-range">${L("Fine adjust", "Ajuste fino")}: <b data-v="temp">${run.temp}</b> °C<input type="range" min="20" max="100" step="5" value="${run.temp}" data-r="temp" aria-label="${L("Water bath temperature", "Temperatura del baño")}" ${run.heating ? "disabled" : ""}></label>
+          <p class="cc-sub ft-bath" role="status">${L("Water in the bath now", "Agua del baño ahora")}: <b>${Math.round(bathT)} °C</b>${run.temp > 20 && !ready ? " · " + L("warming up…", "calentándose…") : ""}</p>
           <div class="cc-prog"><i style="width:${Math.min(100, run.mins / 5 * 100)}%"></i><span>${run.mins.toFixed(1)} / 5 min</span></div>
-          <div class="cc-row">${run.heating ? `<button type="button" class="cc-btn cc-btn--ghost" data-act="out">${L("Take tube out now", "Sacar el tubo ya")}</button>` : `<button type="button" class="cc-btn" data-act="heat">${L("Place tube in bath & start timer", "Poner el tubo en el baño e iniciar el reloj")}</button>`}</div>
-          <p class="cc-hint">${L("Timer runs fast: 1 lab minute every 2 seconds.", "El reloj va rápido: 1 minuto de laboratorio cada 2 segundos.")}</p>`;
+          <div class="cc-row">${run.heating ? `<button type="button" class="cc-btn cc-btn--ghost" data-act="out">${L("Take tube out now", "Sacar el tubo ya")}</button>` : `<button type="button" class="cc-btn" data-act="heat" ${ready && run.temp > 20 ? "" : "disabled"}>${ready && run.temp > 20 ? L("Place tube in bath & start timer", "Poner el tubo en el baño e iniciar el reloj") : L("Wait for the bath to reach the set temperature", "Espera a que el baño alcance la temperatura")}</button>`}</div>
+          `; }
+          if (run.step === 2) body += `<p class="cc-hint">${L("Timer runs fast: 1 lab minute every 2 seconds. Steam rises once the water is hot.", "El reloj va rápido: 1 minuto de laboratorio cada 2 segundos. Sale vapor cuando el agua está caliente.")}</p>`;
       } else if (t === "protein") {
         if (run.step === 0) body = volRow("vs", L("Sample volume", "Volumen de muestra")) + `<button type="button" class="cc-btn" data-act="pourS">${L("Pour sample into tube", "Verter la muestra en el tubo")}</button>`;
         else if (run.step === 1) body = volRow("vr", L("Biuret volume", "Volumen de Biuret")) + `<button type="button" class="cc-btn" data-act="pourR">${L("Add Biuret solution", "Añadir solución de Biuret")}</button>`;
@@ -215,8 +219,9 @@ const simulation = {
         else body = volRow("vr", L("Water volume", "Volumen de agua")) + `<button type="button" class="cc-btn" data-act="pourR">${L("Add water", "Añadir agua")}</button>`;
       }
       box.innerHTML = track + `<div class="ft-act">${body}</div><div class="cc-fb" role="status"></div>`;
-      box.querySelectorAll("[data-r]").forEach(r => r.addEventListener("input", () => { run[r.dataset.r] = +r.value; box.querySelector(`[data-v="${r.dataset.r}"]`).textContent = r.dataset.r === "temp" ? r.value : (+r.value).toFixed(1); if (r.dataset.r === "temp") B.display(+r.value); }));
-      if (t === "glucose" && run.step === 2) B.display(run.temp);
+      box.querySelectorAll("[data-r]").forEach(r => r.addEventListener("input", () => { run[r.dataset.r] = +r.value; box.querySelector(`[data-v="${r.dataset.r}"]`).textContent = r.dataset.r === "temp" ? r.value : (+r.value).toFixed(1); if (r.dataset.r === "temp") render2(); }));
+      box.querySelectorAll("[data-tset]").forEach(b => b.addEventListener("click", () => { run.temp = +b.dataset.tset; sfx("tick"); render2(); }));
+      if (t === "glucose") bathLoop(); else clearInterval(bathTimer);
       box.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => act(b.dataset.act, b)));
       box.querySelectorAll("[data-col]").forEach(b => b.addEventListener("click", () => { run.pick = +b.dataset.col; box.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("is-on", x === b)); sfx("tick"); }));
       box.querySelectorAll("[data-yn]").forEach(b => b.addEventListener("click", () => decide(b.dataset.yn === "1", b)));
@@ -289,6 +294,19 @@ const simulation = {
       }
       else if (a === "out") { finishHeat(false); return; }
       render2();
+    }
+    function bathLoop() {
+      clearInterval(bathTimer);
+      const tick = () => {
+        const target = run && run.t === "glucose" ? run.temp : 20, before = bathT;
+        bathT += Math.sign(target - bathT) * Math.min(Math.abs(target - bathT), 5);
+        B.display(bathT, run && run.heating ? `${run.mins.toFixed(1)}m` : undefined);
+        B.steam(bathT >= 75 ? Math.min(1, (bathT - 70) / 15) : 0);
+        if (!run || !run.heating) B.heat(bathT >= 60 ? .4 : 0);
+        const s = panel.querySelector(".ft-bath b"); if (s) s.textContent = Math.round(bathT) + " °C";
+        if (before !== bathT && Math.abs(bathT - target) < 1 && run && !run.heating) render2();
+      };
+      tick(); bathTimer = setInterval(tick, 400);
     }
     function finishHeat(full) {
       clearInterval(heatTimer); run.heating = false; B.heat(0); B.intoBath(false); B.display(run.temp, "");
