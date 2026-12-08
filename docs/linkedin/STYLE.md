@@ -7,7 +7,7 @@ Every new simulation ships with a LinkedIn draft (CLAUDE.md §25), saved as `doc
   Discovery Lab sims), only a light touch, e.g. "In my spare time..." / "I built in my own time". Never spell out "MoreHuman Ed, my
   independent initiative" (Diego: people can ask). Never CGA.
 - 100-180 words, British/NZ English, short paragraphs. Warm, down to earth, curious, humble. Educator, not seller.
-- Always open with a catchy hook: a question, challenge or real-world situation.
+- Open with a varied hook from the global framework's point 10 (never "What if...").
 - Independent origin: "As part of my independent educational initiative, MoreHuman Ed..." (rotate phrasings; only factual
   ones; never "built for my son" unless Diego confirms it for that sim). Never imply CGA commissioned,
   owns or endorsed it; avoid mentioning CGA. Not defensive about IP.
@@ -16,6 +16,8 @@ Every new simulation ships with a LinkedIn draft (CLAUDE.md §25), saved as `doc
 - Philosophy line, varied: leave to technology what technology does well, so humans have more time for what humans do best
   (e.g. auto-marked PDF evidence frees the teacher to listen and support).
 - Written so that any reader nods along: generous, comprehensive, adds value to as many people as possible.
+- Cover the five simulation elements (global point 11): challenge, experience, decisions, design reasoning, value.
+- Video: best interaction in the first 3-5 s, works without sound (global point 12).
 - Close with a friendly invitation + the short link https://morehumaned.com/dl/<slug>. Mention English and Spanish.
 - Never: advertise consultancy/workshops, invent outcomes or feedback, name students/families, "look how impressive".
 - Vary the structure so posts never feel formulaic. Calibrate tone against Diego's real past posts (still to be collected).
