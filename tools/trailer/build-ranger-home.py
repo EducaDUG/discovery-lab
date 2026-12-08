@@ -95,6 +95,17 @@ def clip(st, L, out, speed=1.0, ov=None, punch=False):
     else:
         run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", f"{W}/raw.webm", "-vf", f"{sp}fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30,trim=duration={L}", "-t", f"{L:.2f}"] + ENC + [out])
 
+C = sys.argv[4] if len(sys.argv) > 4 and not sys.argv[4].startswith("--") else W   # folder with smooth cine_*.mp4 shots
+def cclip(name, st, L, out, ov=None, punch=False):
+    src = f"{C}/cine_{name}.mp4"
+    zoom = "scale=1344:756,crop=1280:720:(in_w-1280)/2:(in_h-720)/2," if punch else ""
+    if ov:
+        fc = (f"[0:v]setpts=PTS-STARTPTS,fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30[b];[1:v]format=rgba,fade=t=in:st=0.12:d=0.3:alpha=1[o];"
+              f"[b][o]overlay=x='-220*pow(max(0\\,1-(t-0.12)/0.45)\\,3)':y=0,trim=duration={L}[v]")
+        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", src, "-loop", "1", "-i", ov, "-filter_complex", fc, "-map", "[v]", "-t", f"{L:.2f}"] + ENC + [out])
+    else:
+        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", src, "-vf", f"setpts=PTS-STARTPTS,fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30,trim=duration={L}", "-t", f"{L:.2f}"] + ENC + [out])
+
 def pdf_scroll(L, out, ov):
     doc = pymupdf.open(f"{W}/evidence.pdf")
     pw = 700; pages = []
@@ -177,12 +188,10 @@ for k, kick, head, _, mn in SEG:
     if k == "hook":
         # cold open: 5 rapid cuts of the most striking moments, big title
         cuts = []
-        picks = [("water", 0.55), ("ring", 0.35), ("crash", 0.2), ("world", 0.8), ("garage", 0.6)]
+        picks = [("ring", 0.6), ("hero", 0.8), ("drone", 4.2), ("track", 3.6), ("water", 3.4)]
         per = L / len(picks)
-        for j, (src, frac) in enumerate(picks):
-            a = marks[src]; b = nxt(src)
-            st = a + (b - a) * frac
-            cf = f"{W}/h{j}.mp4"; clip(st, per, cf, speed=1.6 if src in ("world", "garage") else 1.0, punch=True); cuts.append(cf)
+        for j, (src, st) in enumerate(picks):
+            cf = f"{W}/h{j}.mp4"; cclip(src, st, per, cf, punch=True); cuts.append(cf)
         with open(f"{W}/hl.txt", "w") as f:
             for c in cuts: f.write(f"file '{c}'\n")
         run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{W}/hl.txt", "-c", "copy", f"{W}/hook_raw.mp4"])
@@ -194,15 +203,25 @@ for k, kick, head, _, mn in SEG:
         overlay(kick, head, f"{W}/o_{k}.png"); pdf_scroll(L, out, f"{W}/o_{k}.png")
     elif k == "end":
         endcard(L, out)
+    elif k in ("world", "water", "crash"):
+        overlay(kick, head, f"{W}/o_{k}.png")
+        if k == "crash":
+            a, g = L * 0.4, L * 0.6
+            cclip("crash", 0.3, a, f"{W}/cc1.mp4"); cclip("garage", 0.4, g, f"{W}/cc2.mp4")
+            open(f"{W}/cc.txt", "w").write(f"file '{W}/cc1.mp4'\nfile '{W}/cc2.mp4'\n")
+            run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{W}/cc.txt", "-c", "copy", f"{C}/cine_crashgarage.mp4"])
+            cclip("crashgarage", 0, L, out, ov=f"{W}/o_{k}.png")
+        else:
+            cclip("drone" if k == "world" else "water", 0, L, out, ov=f"{W}/o_{k}.png")
     else:
         overlay(kick, head, f"{W}/o_{k}.png")
         st = marks[k] + 0.1; win = (marks[WIN[k]] if k in WIN else nxt(k)) - st
         speed = 1.0
         if k == "world": win = min(win, 16)
         if k in ("world", "crash", "lab"):
-            win -= 0.3; st += win * 0.12; win *= 0.88; speed = max(1.0, win / L)
+            win -= 0.3; st += win * 0.12; win *= 0.88; speed = min(1.6, max(1.0, win / L))
         elif k == "quiz":
-            speed = max(1.0, (win - 0.3) / L)  # fit the whole quiz scroll into the voice line
+            speed = min(2.0, max(1.0, (win - 0.3) / L))  # fit the whole quiz scroll into the voice line
         clip(st, L, out, speed=speed, ov=f"{W}/o_{k}.png")
         print(k, "speed", round(speed, 2))
     vids.append(out); lens.append(L)
@@ -223,7 +242,7 @@ run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", prev] 
 # ---- music: a style matched to this sim, never one of the last 3 trailers (tools/trailer/music.py) ----
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import music
-music.render("sim-ranger-home-rescue", ["drum-and-bass", "cinematic-epic", "funk-lab"], total, starts, f"{W}/music.wav")
+music.render("sim-ranger-home-rescue", ["kids-bounce"], total, starts, f"{W}/music.wav", style="kids-bounce")  # Diego 2026-12-09: music for young kids
 
 # ---- voice track placed on the timeline ----
 vin, vfc, vl = [], [], []

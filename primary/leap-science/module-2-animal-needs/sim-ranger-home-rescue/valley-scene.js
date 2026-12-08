@@ -213,7 +213,7 @@ export async function initScene(view, cb = {}) {
   const spray = (x, z, n, sp) => { for (let i = 0; i < n; i++) { const d2 = drops.find(o => o.t >= 1); if (!d2) return; d2.t = 0; d2.s.visible = true; d2.s.position.set(x + rnd(-1, 1), -.3, z + rnd(-1, 1)); d2.v.set(rnd(-2, 2), rnd(2, 4) + sp * .15, rnd(-2, 2)); } };
   /* fuel (litres in the tank, 0-100) and damage (0-100) live on st; the UI saves them */
   const st = { x: SPOTS.start[0], z: SPOTS.start[1], heading: Math.PI, speed: 0, boost: 0, fuel: cb.fuel ?? 100, damage: cb.damage ?? 0, lastHit: "", odo: 0 };
-  let repairing = 0, repairEnd = 0;
+  let repairing = 0, repairEnd = 0, camFn = null;
   const finishRepair = () => { if (!repairEnd) return; repairEnd = 0; repairing = 0; lift.position.y = .15; const gp = gar.position; st.x = gp.x; st.z = gp.z + 13; st.heading = 0; st.speed = 0; st.damage = 0; cb.onRepaired && cb.onRepaired(); };
   const keys = {};
   const kd = e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (/^Arrow/.test(e.code) || e.code === "Space") { if (cb.frozen && cb.frozen()) return; e.preventDefault(); } keys[e.code] = true;
@@ -290,6 +290,7 @@ export async function initScene(view, cb = {}) {
     camPos.lerp(want, 1 - Math.pow(.02, dt)); camera.position.copy(camPos);
     if (shake > 0 && !rd) { shake -= dt; camera.position.x += rnd(-.3, .3) * shake; camera.position.y += rnd(-.3, .3) * shake; }
     if (repairing > 0) camera.lookAt(car.position.x, car.position.y + 1, car.position.z); else camera.lookAt(st.x, y + 2.2, st.z);
+    if (camFn) camFn(camera, st, car.position, tm, THREE);
     const fov0 = camera.aspect < 1 ? 70 : 55; camera.fov += ((fov0 + (boosting && !rd ? 10 : 0) - punch * 6) - camera.fov) * Math.min(1, dt * 5); punch = Math.max(0, punch - dt); camera.updateProjectionMatrix();
     sun.position.set(st.x - 40, 30, st.z - 30); sun.target.position.set(st.x, 0, st.z);
     /* proximity */
@@ -316,7 +317,7 @@ export async function initScene(view, cb = {}) {
 
   return {
     get state() { return st; },
-    obstacles, repair() { repairEnd = performance.now() + 4000; repairing = 4; shake = 0; setTimeout(finishRepair, 4200); },
+    obstacles, setCam(f) { camFn = f; }, repair() { repairEnd = performance.now() + 4000; repairing = 4; shake = 0; const fb = () => { if (!repairEnd) return; if (performance.now() >= repairEnd) finishRepair(); else setTimeout(fb, 500); }; setTimeout(fb, 4200); },
     refuel(n) { st.fuel = Math.min(100, st.fuel + n); const fp = SPOTS.fuel; burst(st.x, car.position.y + 2.5, st.z, "⛽", 10); punch = .4; },
     setDone(id) { const m = marks[id]; if (m) { m.done = true; m.disc.material.emissiveIntensity = .1; m.ic.material.map = emojiTex("✅", "#2bb673"); } },
     flash(id) { const m = marks[id]; if (m) { m.pulse = 1; burst(m.x, m.g.position.y + 2, m.z, "✨", 16); punch = .6; } },

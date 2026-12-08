@@ -8,7 +8,7 @@
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
-import { initScene, SPOTS } from "./valley-scene.js?v=7";
+import { initScene, SPOTS } from "./valley-scene.js?v=9";
 import { unitSystem } from "../../../../engine/locale.js?v=4";
 
 const L = (en, es) => (getLang() === "es" ? es : en);

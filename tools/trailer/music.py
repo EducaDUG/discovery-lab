@@ -26,6 +26,7 @@ STYLES = {
     "jungle-adventure": "biology, animals, plants, habitats, nature (marimba ostinato, shakers, toms)",
     "funk-lab":         "chemistry, mixing, cooking, maths games, playful labs (105 bpm slap bass + clav)",
     "drum-and-bass":    "speed, races, forces, motion, vehicles, body systems in action (172 bpm breakbeat)",
+    "kids-bounce":      "young children, primary, animals, cheerful adventures (118 bpm major key, glockenspiel tune, ukulele strums, claps)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -96,6 +97,14 @@ class Mix:
     def pad(self, ch, d, bright=1.0):
         t = self.tt(d); env = np.minimum(1, t / 0.08) * np.minimum(1, (d - t) / 0.1)
         return env * sum(self.saw(hz(m), t, 3, 0.008) * 0.5 * bright + np.sin(2 * np.pi * hz(m) * t) for m in ch) / len(ch)
+    def glock(self, m, d=0.6):
+        t = self.tt(d); f = hz(m); return np.exp(-t * 6) * (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 18))
+    def uke(self, ch, d=0.3):
+        out = np.zeros(int(d * SR) + 2000)
+        for k, m in enumerate(ch):
+            t = self.tt(d); f = hz(m); w = np.exp(-t * 9) * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t) + 0.12 * np.sin(6 * np.pi * f * t))
+            a = int(k * 0.012 * SR); out[a:a + len(w)] += w
+        return out / len(ch)
     def riser(self, d=1.5):
         t = self.tt(d); n = self.rng.standard_normal(len(t)); n = np.convolve(n, np.ones(4) / 4, "same")
         return (t / d) ** 2 * n
@@ -209,6 +218,23 @@ def _style(name, M, total, key):
             for j in range(8): M.add(s + j * beat / 2, M.hat(), 0.05)
             if i % 2: [M.add(s + 3 * beat + k * beat / 8, M.hat(), 0.04) for k in range(8)]   # hat roll
             for j, iv in enumerate([0, 3, 7, 10, 7, 3]): M.add(s + (j * 0.5 + 0.25) * beat, M.pluck(ch[0] + 12 + iv, 0.15, 16, sq=True), 0.03)
+    elif name == "kids-bounce":
+        beat, bar, nb = bars(118); r = key + 12
+        P = [[r, r + 4, r + 7, r + 12], [r + 5, r + 9, r + 12, r + 17], [r + 7, r + 11, r + 14, r + 19], [r, r + 4, r + 7, r + 12]]
+        tune = [(0, 12), (.5, 16), (1, 19), (1.5, 16), (2, 21), (3, 19), (4, 17), (4.5, 16), (5, 14), (5.5, 12), (6, 14), (6.5, 16), (7, 12)]
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.25, 60, 70), 0.35 if j % 2 == 0 else 0.2)
+                if j % 2: M.add(b, M.clap(), 0.16)
+                M.add(b, M.bass(ch[0] - 24 + (7 if j == 2 else 0), beat * 0.45, 1.2), 0.2)
+                for h in (0, .5): M.add(b + h * beat, M.uke(ch, 0.28), 0.1 if h == 0 else 0.07)
+                M.add(b + .5 * beat, M.shaker(), 0.04)
+            if i >= 2:
+                for t0, n in tune:
+                    if (i % 2) == (t0 >= 4): M.add(s + (t0 % 4) * beat, M.glock(key + 24 + n), 0.1)
+            if i % 8 == 7: M.add(s + bar - 1.2, M.riser(1.2), 0.05)
     else:
         raise ValueError("unknown music style " + name)
 
