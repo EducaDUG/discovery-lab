@@ -49,7 +49,12 @@ export function mkSim(host, api) {
       <div class="em-fin" id="fin" hidden></div>
     </div>
     <div class="em-under"><span id="mute"></span><span class="em-tip">${L("Click the 3D view first, then use the arrow keys.", "Haz clic primero en la vista 3D y luego usa las flechas.")}</span></div>
-    <div id="bonus"></div>`;
+    <div id="bonus"></div>
+    <p class="em-credit">${L("Photos (Wikimedia Commons, CC BY-SA)", "Fotos (Wikimedia Commons, CC BY-SA)")}: <a href="https://commons.wikimedia.org/wiki/File:Happisburgh_coastal_erosion.jpg" target="_blank" rel="noopener">Solipsist</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Riverbank_Erosion_-_geograph.org.uk_-_2840657.jpg" target="_blank" rel="noopener">Tony Atkin</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Gully_erosion_in_Gombe_03.jpg" target="_blank" rel="noopener">Abdulazeez Taufeeq</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Eroded_footpath_-_geograph.org.uk_-_6754126.jpg" target="_blank" rel="noopener">Alan Hughes</a> ·
+      <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">4.0</a></p>`;
   host.append(root);
   const q = s => root.querySelector(s), view = q("#view"), panel = q("#panel");
   q("#mute").append(muteButton(getLang()));
@@ -163,8 +168,7 @@ export function mkSim(host, api) {
             if (i === 3) { say(L("Look! The canyon is deep and the house on the edge fell in. Erosion is SLOW: it takes many, many years.", "¡Mira! El cañón es profundo y la casa del borde se cayó. La erosión es LENTA: tarda muchísimos años."));
               add(document.createRange().createContextualFragment(`<p class="em-fact">🐢 ${L("Slow change: years to millions of years", "Cambio lento: de años a millones de años")}</p><p class="em-line">${L("Which number has more zeros?", "¿Qué número tiene más ceros?")}</p>`));
               add(choice([{ html: "1,000,000", ok: true }, { html: "1,000", hook: L("1,000 has 3 zeros. Count the other one!", "1.000 tiene 3 ceros. ¡Cuenta el otro!") }], b2 => { xp(10, b2);
-                say(L("Erosion happens near you too: a muddy stream, a worn path, sand washed off a beach.", "La erosión también pasa cerca de ti: un arroyo con barro, un camino gastado, arena que se lleva el mar."));
-                finishMission("river"); })); } };
+                spotErosion(() => finishMission("river")); })); } };
           w.append(b); });
         show(); if (st.years) { st.years = 0; scene && scene.setCanyon(0); show(); }
       }));
@@ -196,6 +200,38 @@ export function mkSim(host, api) {
       show();
     }
     panel.querySelector("h3").after(speakerButton(() => panel.querySelector(".em-line")?.textContent || ""));
+  }
+
+  /* Real photos of erosion people can find near home: the student decides what wore each place away. */
+  function spotErosion(done) {
+    const CAUSES = [["waves", "🌊", L("Sea waves", "Las olas del mar")], ["river", "🏞️", L("River water", "El agua del río")], ["rain", "🌧️", L("Rain", "La lluvia")], ["feet", "👟", L("People walking", "La gente caminando")]];
+    const PH = [
+      { id: "coast", ans: "waves", alt: L("A cliff by the sea with houses on top. The cliff edge is broken.", "Un acantilado junto al mar con casas encima. El borde está roto."),
+        why: L("Waves hit the cliff every day. Bit by bit, the land falls into the sea.", "Las olas golpean el acantilado cada día. Poco a poco, la tierra cae al mar.") },
+      { id: "river", ans: "river", alt: L("A stream in a wood. The bank above it has a bare, brown scar.", "Un arroyo en un bosque. La orilla tiene una herida marrón sin plantas."),
+        why: L("The flowing water washes soil from the bank, so the bank slips.", "El agua que corre se lleva tierra de la orilla y la orilla se desliza.") },
+      { id: "gully", ans: "rain", alt: L("A deep ditch cut into bare soil next to houses.", "Una zanja profunda en la tierra desnuda, al lado de casas."),
+        why: L("Heavy rain runs down bare soil and carves deep ditches called gullies.", "La lluvia fuerte corre por la tierra desnuda y talla zanjas llamadas cárcavas.") },
+      { id: "path", ans: "feet", alt: L("A footpath worn into a deep hole with loose stones.", "Un camino gastado con un agujero hondo y piedras sueltas."),
+        why: L("Many feet loosen the ground, then rain washes it away. Stay on paths!", "Muchos pies aflojan el suelo y luego la lluvia se lo lleva. ¡Camina por los senderos!") },
+    ];
+    let i = 0;
+    const box = document.createElement("div"); box.className = "em-spot"; panel.append(box);
+    say(L("Erosion is near you too! Look at each real photo. What wore the land away?", "¡La erosión también está cerca de ti! Mira cada foto real. ¿Qué desgastó la tierra?"));
+    const show = () => {
+      const p = PH[i];
+      box.innerHTML = `<p class="em-line">📷 ${L("Spot the erosion", "Encuentra la erosión")} ${i + 1} / ${PH.length}</p>
+        <img src="photos/${p.id}.jpg" alt="${p.alt}" class="em-photo">
+        <p class="em-line"><b>${L("What wore this land away?", "¿Qué desgastó esta tierra?")}</b></p>`;
+      box.append(choice(CAUSES.map(([id, e, n]) => ({ html: e + " " + n, ok: id === p.ans,
+        hook: L("Look again: ", "Mira otra vez: ") + p.alt })), b => {
+        xp(5, b); say(p.why); sfx.play("pickup");
+        const nx = document.createElement("button"); nx.type = "button"; nx.className = "btn btn--signal"; nx.style.width = "100%";
+        nx.textContent = i + 1 < PH.length ? L("Next photo ▶", "Siguiente foto ▶") : L("Done! ✓", "¡Hecho! ✓");
+        nx.onclick = () => { i++; if (i < PH.length) show(); else { box.innerHTML = `<p class="em-fact">📷 ${L("You found 4 kinds of erosion!", "¡Encontraste 4 tipos de erosión!")}</p>`; done(); } };
+        box.append(nx); nx.focus(); }));
+    };
+    show();
   }
 
   function showFinish() {
