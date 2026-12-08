@@ -108,7 +108,7 @@ export function fitRenderer(renderer, camera, host) {
 /* Runs fn(dt) every frame while the element is visible & on screen; stops when removed. Rendering only: never game-state timing. */
 export function loop(host, fn) {
   let last = performance.now(), alive = true;
-  const step = now => { if (!alive) return; if (!document.body.contains(host)) { alive = false; return; } const dt = Math.min(0.05, (now - last) / 1000); last = now; if (host.offsetParent !== null && !document.hidden) fn(dt, now / 1000); requestAnimationFrame(step); };
+  const step = now => { if (!alive) return; if (!document.body.contains(host)) { alive = false; return; } const dt = Math.min(0.05, (now - last) / 1000); last = now; if (host.getClientRects().length && !document.hidden) fn(dt, now / 1000); requestAnimationFrame(step); };
   requestAnimationFrame(step); return () => { alive = false; };
 }
 
