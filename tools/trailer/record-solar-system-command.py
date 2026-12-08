@@ -22,6 +22,8 @@ async def click(pg, text, wait=1500, nth=0):
     await pg.wait_for_timeout(wait)
 
 async def cinema(pg, on):
+    if not on:
+        await flash(); mark(f"cut{NMARK[0]}")
     await pg.evaluate(r"""(on)=>{
       if(!document.getElementById('trc')){const st=document.createElement('style');st.id='trc';
         st.textContent='.tr-full{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;z-index:2147483000!important;margin:0!important;border-radius:0!important;border:0!important}.tr-full .ssc-inset{width:30%!important}body.tr-cine .dl-ask-btn,body.tr-cine .dl-toast-host,body.tr-cine [class*=toast]{visibility:hidden!important}';
