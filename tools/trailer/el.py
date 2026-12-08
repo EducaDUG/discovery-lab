@@ -5,7 +5,9 @@ def key():
     if not k:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as h: k = winreg.QueryValueEx(h, "ELEVENLABS_API_KEY")[0]
     return k
-VOICES = {"en": "ZafywTmbasA7EILfXk7R", "es": "mpOl78HfpOjaMe8SRX6a"}
+VOICES = {"en": "ZafywTmbasA7EILfXk7R", "es": "iWWKwH7fldhbNXDPnFjZ"}  # es = "Diego - Spanish 3" (2026-12-08)
+# Per-language model + similarity, measured against Diego's own recordings (2026-12-08).
+SETTINGS = {"en": ("eleven_v4", 1.0), "es": ("eleven_multilingual_v2", 0.75)}
 def depuff(path):
     """Mute pure low-frequency air bursts (mic blows): 20 ms frames with >85% of their energy below 300 Hz.
     Voice always has harmonics above 300 Hz, so speech is untouched. No de-esser (it made 's' lispy)."""
@@ -32,12 +34,12 @@ def clean(out, lang="en"):
     os.remove(tmp)
 
 def tts(text, lang, out, model="eleven_v4"):
-    model = "eleven_v4"  # both languages: Eleven v4, no accent tag (Diego chose this 2026-12-07; most like his real voice)
-    _tts(text, lang, out, model); clean(out, lang)
+    model, sim = SETTINGS[lang]
+    _tts(text, lang, out, model, sim); clean(out, lang)
 
-def _tts(text, lang, out, model="eleven_multilingual_v2"):
+def _tts(text, lang, out, model="eleven_multilingual_v2", sim=1.0):
     body = json.dumps({"text": text, "model_id": model, "language_code": lang,
-                       "voice_settings": {"stability": 0.5, "similarity_boost": 1.0, "style": 0.0, "use_speaker_boost": True}}).encode()
+                       "voice_settings": {"stability": 0.5, "similarity_boost": sim, "style": 0.0, "use_speaker_boost": True}}).encode()
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICES[lang]}?output_format=mp3_44100_128",
                                  data=body, headers={"xi-api-key": key(), "Content-Type": "application/json"})
     try:
