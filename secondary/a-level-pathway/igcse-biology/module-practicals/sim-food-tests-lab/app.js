@@ -48,9 +48,9 @@ const NOTICE = [
   { p: "jod", x: .17, y: .3, t: () => L("This well went blue-black. The iodine reacted: this food contains starch.", "Este pocillo se volvió negro azulado. El yodo reaccionó: este alimento contiene almidón.") },
   { p: "jod", x: .5, y: .71, t: () => L("Here the drop stayed orange-yellow: iodine's own colour. No starch in this food.", "Aquí la gota se quedó naranja amarillenta: el color del propio yodo. Este alimento no tiene almidón.") },
   { p: "jod", x: .5, y: .27, t: () => L("A spotting tile: small wells let you test several foods side by side with just a few drops.", "Una placa de toque: sus pocillos permiten probar varios alimentos a la vez con solo unas gotas.") },
-  { p: "benedict", x: .115, y: .82, t: () => L("This tube is green: only a little reducing sugar.", "Este tubo está verde: solo un poco de azúcar reductor.") },
-  { p: "benedict", x: .55, y: .82, t: () => L("These tubes are brick red: a lot of reducing sugar. The colour shows HOW MUCH, not just yes or no.", "Estos tubos están rojo ladrillo: mucho azúcar reductor. El color indica CUÁNTO, no solo sí o no.") },
-  { p: "benedict", x: .31, y: .6, t: () => L("Every tube holds about the same volume of liquid, so the colours can be compared fairly.", "Todos los tubos tienen más o menos el mismo volumen, así que los colores se pueden comparar de forma justa.") },
+  { p: "benedict", x: .225, y: .81, t: () => L("This tube is green: only a little reducing sugar.", "Este tubo está verde: solo un poco de azúcar reductor.") },
+  { p: "benedict", x: .66, y: .81, t: () => L("These tubes are brick red: a lot of reducing sugar. The colour shows HOW MUCH, not just yes or no.", "Estos tubos están rojo ladrillo: mucho azúcar reductor. El color indica CUÁNTO, no solo sí o no.") },
+  { p: "benedict", x: .45, y: .6, t: () => L("Every tube holds about the same volume of liquid, so the colours can be compared fairly.", "Todos los tubos tienen más o menos el mismo volumen, así que los colores se pueden comparar de forma justa.") },
 ];
 
 let bench = null, heatTimer = null;
