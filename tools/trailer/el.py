@@ -5,9 +5,9 @@ def key():
     if not k:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as h: k = winreg.QueryValueEx(h, "ELEVENLABS_API_KEY")[0]
     return k
-VOICES = {"en": "ZafywTmbasA7EILfXk7R", "es": "iWWKwH7fldhbNXDPnFjZ"}  # es = "Diego - Spanish 3" (2026-12-08)
+VOICES = {"en": "ZafywTmbasA7EILfXk7R", "es": "mpOl78HfpOjaMe8SRX6a"}  # es = "Diego - Spanish 2", chosen by Diego's wife in a blind A/B of 9 options (2026-12-08)
 # Per-language model + similarity, measured against Diego's own recordings (2026-12-08).
-SETTINGS = {"en": ("eleven_v4", 1.0), "es": ("eleven_multilingual_v2", 0.75)}
+SETTINGS = {"en": ("eleven_v4", 1.0), "es": ("eleven_v4", 1.0)}
 def depuff(path):
     """Mute pure low-frequency air bursts (mic blows): 20 ms frames with >85% of their energy below 300 Hz.
     Voice always has harmonics above 300 Hz, so speech is untouched. No de-esser (it made 's' lispy)."""
