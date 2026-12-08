@@ -214,7 +214,7 @@ export async function initScene(view, cb = {}) {
   /* fuel (litres in the tank, 0-100) and damage (0-100) live on st; the UI saves them */
   const st = { x: SPOTS.start[0], z: SPOTS.start[1], heading: Math.PI, speed: 0, boost: 0, fuel: cb.fuel ?? 100, damage: cb.damage ?? 0, lastHit: "", odo: 0 };
   let repairing = 0, repairEnd = 0;
-  const finishRepair = () => { if (!repairEnd) return; repairEnd = 0; repairing = 0; lift.position.y = .15; const gp = gar.position; st.x = gp.x; st.z = gp.z + 9; st.heading = 0; st.speed = 0; st.damage = 0; cb.onRepaired && cb.onRepaired(); };
+  const finishRepair = () => { if (!repairEnd) return; repairEnd = 0; repairing = 0; lift.position.y = .15; const gp = gar.position; st.x = gp.x; st.z = gp.z + 13; st.heading = 0; st.speed = 0; st.damage = 0; cb.onRepaired && cb.onRepaired(); };
   const keys = {};
   const kd = e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (/^Arrow/.test(e.code) || e.code === "Space") { if (cb.frozen && cb.frozen()) return; e.preventDefault(); } keys[e.code] = true;
     if (e.code === "Space" && st.boost <= 0 && !(cb.frozen && cb.frozen())) { st.boost = 1.2; cb.onBoost && cb.onBoost(); } };
@@ -277,7 +277,8 @@ export async function initScene(view, cb = {}) {
     smoke.forEach(o => { if (o.t < 1) { o.t += dt * .7; o.s.position.y += dt * 1.6; o.s.scale.setScalar(1 + o.t * 3); o.s.material.opacity = (1 - o.t) * .7; if (o.t >= 1) o.s.visible = false; } });
     /* garage: truck rises on the lift while the mechanic works, with sparks */
     if (repairEnd) repairing = Math.max(0, (repairEnd - performance.now()) / 1000);
-    if (repairing > 0) { const gp = gar.position; car.position.set(gp.x, gp.y + .3 + Math.min(1.6, (4 - repairing) * 1.5), gp.z); car.rotation.set(0, Math.PI, 0); lift.position.y = .15 + Math.min(1.6, (4 - repairing) * 1.5);
+    marks.garage.disc.visible = marks.garage.beam.visible = marks.garage.ic.visible = marks.garage.lab.visible = !(repairing > 0);
+    if (repairing > 0) { const gp = gar.position; car.position.set(gp.x, gp.y + .3 + Math.min(.9, (4 - repairing) * 1.2), gp.z); car.rotation.set(0, Math.PI, 0); lift.position.y = .15 + Math.min(.9, (4 - repairing) * 1.2);
       if (!rd && Math.random() < dt * 5) burst(gp.x + rnd(-1.2, 1.2), car.position.y + .3, gp.z + 1.5, "✨", 3);
       }
     if (repairEnd && repairing <= 0) finishRepair();
@@ -285,9 +286,10 @@ export async function initScene(view, cb = {}) {
     /* chase camera behind the truck (truck faces +Z, so "behind" = -heading direction) */
     const back = (repairing > 0 ? 18 : 13) + Math.abs(st.speed) * .2, want = new THREE.Vector3(st.x - Math.sin(st.heading) * back, y + 7 + (boosting ? -1 : 0), st.z - Math.cos(st.heading) * back);
     want.y = Math.max(want.y, heightAt(want.x, want.z) + 3);
+    if (repairing > 0) want.set(gar.position.x + 3.5, gar.position.y + 4.5, gar.position.z + 12.5);
     camPos.lerp(want, 1 - Math.pow(.02, dt)); camera.position.copy(camPos);
     if (shake > 0 && !rd) { shake -= dt; camera.position.x += rnd(-.3, .3) * shake; camera.position.y += rnd(-.3, .3) * shake; }
-    camera.lookAt(st.x, y + 2.2, st.z);
+    if (repairing > 0) camera.lookAt(car.position.x, car.position.y + 1, car.position.z); else camera.lookAt(st.x, y + 2.2, st.z);
     const fov0 = camera.aspect < 1 ? 70 : 55; camera.fov += ((fov0 + (boosting && !rd ? 10 : 0) - punch * 6) - camera.fov) * Math.min(1, dt * 5); punch = Math.max(0, punch - dt); camera.updateProjectionMatrix();
     sun.position.set(st.x - 40, 30, st.z - 30); sun.target.position.set(st.x, 0, st.z);
     /* proximity */
