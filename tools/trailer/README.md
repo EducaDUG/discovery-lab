@@ -37,3 +37,12 @@
 
 - Budget (2026-12-07): keep each language's narration (all SEG voice lines + end card) at most ~350 characters, ~700 per
   EN+ES pair, so ~43 trailers/month fit ElevenLabs Starter (40k credits). Count before generating; reuse unchanged audio.
+
+## Smooth footage: record on a virtual clock (2026-12-09)
+Playwright's screen recording freezes for several frames and then jumps whenever the page is busy, so the trailer looks laggy (Diego's feedback on the Food Tests Lab trailer).
+`record-food-tests.py` fixes this. It replaces the page's timers, `requestAnimationFrame` and clocks with a virtual clock. Each 1/30 s step it moves the clock forward and saves a screenshot, so frames are always evenly spaced.
+- Copy it for new trailers.
+- Write `tick(ms)` instead of `wait_for_timeout`.
+- Marks are exact frame times, so no `sync-markers.py` step is needed.
+- Keep speed-ups at 1.3x or below.
+- Never capture the real screen with gdigrab: it records whatever window is on top.
