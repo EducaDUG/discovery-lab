@@ -78,17 +78,19 @@ def overlay(kicker, head, path, big=False):
     d.text((76, y0 + 48), head, font=fh, fill=(255, 255, 255))
     im.save(path)
 
-def clip(st, L, out, speed=1.0, ov=None, punch=False):
+def clip(st, L, out, speed=1.0, ov=None, punch=False, smooth=False):
     """cut L seconds of raw footage starting at st, optionally sped up, with a sliding headline overlay"""
     sp = f"setpts=(PTS-STARTPTS)/{speed:.3f}," if speed > 1 else "setpts=PTS-STARTPTS,"
+    if smooth:  # drop the recorder's duplicate frames, then re-time with motion interpolation (no stutter)
+        sp = "mpdecimate=hi=64*6:lo=64*2:frac=0.33," + sp + f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
     zoom = "scale=1344:756,crop=1280:720:(in_w-1280)/2:(in_h-720)/2," if punch else ""
     if ov:
         fc = (f"[0:v]{sp}fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30[b];"
               f"[1:v]format=rgba,fade=t=in:st=0.12:d=0.3:alpha=1[o];"
               f"[b][o]overlay=x='-220*pow(max(0\\,1-(t-0.12)/0.45)\\,3)':y=0,trim=duration={L}[v]")
-        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", f"{W}/raw.webm", "-loop", "1", "-i", ov, "-filter_complex", fc, "-map", "[v]", "-t", f"{L:.2f}"] + ENC + [out])
+        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", f"{W}/raw.mp4", "-loop", "1", "-i", ov, "-filter_complex", fc, "-map", "[v]", "-t", f"{L:.2f}"] + ENC + [out])
     else:
-        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", f"{W}/raw.webm", "-vf", f"{sp}fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30,trim=duration={L}", "-t", f"{L:.2f}"] + ENC + [out])
+        run(["ffmpeg", "-y", "-ss", f"{st:.2f}", "-i", f"{W}/raw.mp4", "-vf", f"{sp}fps={FPS},{zoom}scale=1280:720,tpad=stop_mode=clone:stop_duration=30,trim=duration={L}", "-t", f"{L:.2f}"] + ENC + [out])
 
 def pdf_scroll(L, out, ov):
     doc = pymupdf.open(f"{W}/evidence.pdf")
@@ -195,8 +197,8 @@ for k, kick, head, _, mn in SEG:
         st = marks[src] + 0.1; win = nxt(src) - st
         speed = 1.0
         if k in ("starch", "heat", "brick", "biuret", "shake"):
-            win -= 0.3; speed = min(3.2, max(1.0, win / L))
-            if k == "brick": st += max(0, win - L * speed)
+            win -= 0.3; speed = min(1.3, max(1.0, win / L))
+            st += max(0, win - L * speed)
         elif k == "quiz":
             speed = min(4.0, max(1.0, (win - 0.3) / L))  # fit the whole quiz scroll into the voice line
         clip(st, L, out, speed=speed, ov=f"{W}/o_{k}.png")
