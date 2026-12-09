@@ -75,10 +75,23 @@ export function mountBench(host) {
   /* ---------- zone A: spotting tile ---------- */
   const tile = new T.Group(); tile.position.set(-3.2, 0, .1);
   tile.add(mesh(new T.BoxGeometry(1.7, .1, .9), std(0xf8f8f6, .22), 0, .05, 0));
+  /* the top face: 8 clearly shaded hollow wells (dark rim + shadowed bowl), drawn into a texture */
+  const wellTex = canvasTex(680, 360, (g, w, h) => {
+    g.fillStyle = "#f7f7f4"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) {
+      const cx = w / 2 + (-.6 + (i % 4) * .4) / 1.7 * w, cy = h / 2 + (i < 4 ? -.2 : .2) / .9 * h, r = .15 / 1.7 * w;
+      g.beginPath(); g.arc(cx + 3, cy + 4, r + 4, 0, 7); g.fillStyle = "rgba(0,0,0,.18)"; g.fill();
+      const gr = g.createRadialGradient(cx + r * .35, cy + r * .4, r * .1, cx, cy, r);
+      gr.addColorStop(0, "#eeeeea"); gr.addColorStop(.55, "#b4bab8"); gr.addColorStop(1, "#5f6765");
+      g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = gr; g.fill();
+      g.lineWidth = 7; g.strokeStyle = "#48504e"; g.stroke();
+    }
+  });
+  tile.add(mesh(new T.PlaneGeometry(1.7, .9).rotateX(-Math.PI / 2), std(0xffffff, .25, 0, { map: wellTex }), 0, .1015, 0, false));
   const wells = [];
   for (let i = 0; i < 8; i++) {
     const x = -.6 + (i % 4) * .4, z = i < 4 ? -.2 : .2;
-    tile.add(mesh(new T.CylinderGeometry(.15, .13, .02, 28), std(0xe6e6e2, .3), x, .1, z));
+    tile.add(mesh(new T.TorusGeometry(.15, .012, 8, 36).rotateX(-Math.PI / 2), std(0xd9dcda, .3), x, .102, z));
     const liq = mesh(new T.CylinderGeometry(.12, .12, .012, 28), new T.MeshPhysicalMaterial({ color: C(0xffffff), roughness: .1, clearcoat: 1 }), x, .108, z, false); liq.visible = false;
     tile.add(liq); wells.push({ liq, x, z });
   }
