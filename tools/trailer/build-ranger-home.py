@@ -203,6 +203,8 @@ for k, kick, head, _, mn in SEG:
         overlay(kick, head, f"{W}/o_{k}.png"); pdf_scroll(L, out, f"{W}/o_{k}.png")
     elif k == "end":
         endcard(L, out)
+    elif k == "deliver":
+        overlay(kick, head, f"{W}/o_{k}.png"); cclip("deliver", 0.2, L, out, ov=f"{W}/o_{k}.png")
     elif k in ("world", "water", "crash"):
         overlay(kick, head, f"{W}/o_{k}.png")
         if k == "crash":

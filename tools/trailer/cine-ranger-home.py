@@ -20,6 +20,8 @@ SHOTS = [
    sc.setCam((cam,st,cp)=>{cam.position.set(cp.x+8,-.1+1.3,cp.z+6-3*k);cam.lookAt(cp.x-1,cp.y+.8,cp.z);});"""),
  ("crash", 75, "sc.setCam(null);const O=sc.obstacles,t=O.filter(o=>o[3]=='tree'&&!O.some(p=>p!==o&&Math.abs(p[0]-o[0])<5&&p[1]<o[1]&&p[1]>o[1]-18))[0];S.x=t[0];S.z=t[1]-14;S.heading=0;S.speed=13;S.damage=35;", ""),
  ("garage", 135, "window.__rv.garage();", ""),
+ ("deliver", 150, "sc.setCargo('🥕');", ROAD + """const a=4.1+f*0.0045,[x,z]=onRoad(a),[x2,z2]=onRoad(a+.01),h=Math.atan2(x2-x,z2-z),k=f/n;S.x=x;S.z=z;S.heading=h;S.speed=14;
+   sc.setCam((cam,st,cp)=>{const o=h+Math.PI-.7+.4*k;cam.position.set(cp.x+Math.sin(o)*10,cp.y+3.2,cp.z+Math.cos(o)*10);cam.lookAt(cp.x,cp.y+1.3,cp.z);});"""),
  ("hero", 150, "sc.setCam(null);S.x=30;S.z=-60;S.heading=2.2;S.speed=0;", """sc.setCam((cam,st,cp)=>{const o=f/n*1.3+.4;cam.position.set(cp.x+Math.sin(o)*9,cp.y+2.4+f/n*1.5,cp.z+Math.cos(o)*9);cam.lookAt(cp.x,cp.y+1.2,cp.z);});"""),
 ]
 async def main():
@@ -45,7 +47,9 @@ async def main():
         for i in range(60): await pg.evaluate("__step(33.33)"); await pg.wait_for_timeout(30)   # let models load and settle
         await pg.wait_for_timeout(3000)
         for i in range(30): await pg.evaluate("__step(33.33)")
+        ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
         for name, n, setup, per in SHOTS:
+            if ONLY and name not in ONLY: continue
             await pg.evaluate("()=>{const sc=window.__rv.scene,S=sc.state;" + setup + "}")
             keys = {"ring": ["ArrowUp"], "crash": ["ArrowUp"]}.get(name, [])
             for k in keys: await pg.keyboard.down(k)
