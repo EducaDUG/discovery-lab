@@ -59,7 +59,7 @@ SHELL = """<!DOCTYPE html>
       <span class="wordmark__text">Discovery&nbsp;Lab</span>
     </a>
     <a class="eyebrow" href="{root}about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
-    <a class="eyebrow" href="{root}about/" style="text-decoration:none" data-lang="es" hidden>Sobre el Sr.&nbsp;Guevara</a>
+    <a class="eyebrow" href="{root}about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
   </div>
 </header>
 <main id="main" class="shell">
