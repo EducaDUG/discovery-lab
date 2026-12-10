@@ -2229,3 +2229,9 @@ MoreHumanEd (https://morehumaned.com) explains the ideas behind human learning a
 - **Future-publication ideas** (title, capability, why, activities, diagram/dashboard idea, video idea) go in the brief's backlog section, for Diego's approval. Never publish articles automatically.
 - **Publication checklist, added to every new activity's §11 steps:** (1) name the skills/capabilities practised; (2) review the current MoreHumanEd site; (3) find contextual link opportunities; (4) write or update the brief; (5) note future-publication ideas; (6) update `morehumaned-links.json` and rerun the registry script; (7) verify the URLs; (8) report the connections briefly to Diego.
 - First full review: `docs/morehumaned/2026-12-08-connections-brief.md` (5 proposed links on the home page themes, 5 backlog ideas).
+
+### 25.1 Diego's trailer/post feedback, 2026-12-10 (standing rules)
+- **Never write "in English and Spanish" (or "bilingual") in LinkedIn drafts, YouTube descriptions, trailer voice lines or blurbs.** The site is bilingual by default; it is not a selling point to repeat. Spanish voice-over still gets its own trailer.
+- **Trailer music must be pleasant, never harsh.** drum-and-bass was rejected as ugly (CP4). Prefer jungle-adventure, space-arp, kids-bounce, cinematic-epic, funk-lab; avoid drum-and-bass and trap-hype unless asked. Pass `style=` explicitly when a build must differ from the logged style.
+- **Voice must sound less monotonous:** `el.py` now uses stability 0.32 and style 0.12 (was 0.5 / 0). Diego asked for this change; if mic puffs return, raise stability, not style.
+- **Every clickable tile needs a photo** (12.18b) including Practicals; **IGCSE Biology topics are grouped into Chapters 1-5** (chapter nodes use `url` overrides so existing folders and links stay put). Topic/sim `url` values are relative to the PAGE that lists them, not the node's own folder: verify clicking a tile, not just that the page loads.

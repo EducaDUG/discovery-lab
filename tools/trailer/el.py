@@ -39,7 +39,7 @@ def tts(text, lang, out, model="eleven_v4"):
 
 def _tts(text, lang, out, model="eleven_multilingual_v2", sim=1.0):
     body = json.dumps({"text": text, "model_id": model, "language_code": lang,
-                       "voice_settings": {"stability": 0.5, "similarity_boost": sim, "style": 0.0, "use_speaker_boost": True}}).encode()
+                       "voice_settings": {"stability": 0.32, "similarity_boost": sim, "style": 0.12, "use_speaker_boost": True}}).encode()
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICES[lang]}?output_format=mp3_44100_128",
                                  data=body, headers={"xi-api-key": key(), "Content-Type": "application/json"})
     try:

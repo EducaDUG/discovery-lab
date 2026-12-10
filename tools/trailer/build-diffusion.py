@@ -217,7 +217,7 @@ run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", prev] 
 # ---- music: a style matched to this sim, never one of the last 3 trailers (tools/trailer/music.py) ----
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import music
-music.render("sim-diffusion-osmosis-lab", ["space-arp", "jungle-adventure", "electro-pulse", "funk-lab"], total, starts, f"{W}/music.wav")
+music.render("sim-diffusion-osmosis-lab", ["jungle-adventure", "space-arp", "kids-bounce"], total, starts, f"{W}/music.wav", style="jungle-adventure")
 
 # ---- voice track placed on the timeline ----
 vin, vfc, vl = [], [], []
