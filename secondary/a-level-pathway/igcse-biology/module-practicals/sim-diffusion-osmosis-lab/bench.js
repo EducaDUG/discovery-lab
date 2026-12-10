@@ -1,6 +1,6 @@
 /* Diffusion and Osmosis Lab — the 3D practical bench (orbitable). Two stations:
    LEFT  agar cubes (1, 2, 3 cm) with phenolphthalein, a beaker of hydrochloric acid, tile and stopwatch;
-   RIGHT potato strips, five boiling tubes of sucrose solution, and a balance. Display only: results are decided in app.js. */
+   RIGHT potato strips, five boiling tubes of salt solution, and a balance. Display only: results are decided in app.js. */
 /* global THREE */
 import { T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, reduced, rng } from "./kit.js?v=1";
 
@@ -10,7 +10,7 @@ export const ZONES = {
   whole: { theta: 0, phi: .85, dist: 9.6, target: [0, .4, .1] },
 };
 export const SIZES = [1, 2, 3];
-const CONC = [0, .2, .4, .6, .8];
+const CONC = [0, .2, .4, .6, 1];
 const TX = [1.0, 1.55, 2.1, 2.65, 3.2];
 
 export function mountBench(host) {
