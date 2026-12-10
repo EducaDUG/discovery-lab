@@ -43,7 +43,7 @@ Q = {  # key (path suffix) -> photo search
     "module-7-fractions": "pizza slices", "sim-fraction-bakery": "cupcakes bakery display", "sim-fraction-training-camp": "chocolate bar squares",
     "sim-fraction-multiplication-lab": "graph paper grid pencil", "module-8-multiplying-fractions": "farmland fields aerial patchwork",
     "sim-fraction-groups-workshop": "eggs carton", "sim-perimeter-patrol": "running track stadium", "sim-potion-lab-shrink-grow": "glass bottles apothecary",
-    "sim-module8-sim4": "measuring cups kitchen", "module-9-dividing-fractions": "sliced cake pieces", "sim-orchard-market-fraction-review": "apples market stall",
+    "sim-module8-sim4": "measuring cups kitchen", "module-9-dividing-fractions": "sliced cake pieces", "module-10-measurement-and-volume": "measuring tape", "sim-orchard-market-fraction-review": "apples market stall",
     "sim-chocolate-slicer-workshop": "broken chocolate bar", "sim-timber-yard-dividing-unit-fractions": "timber planks lumber stack",
     "primary/computer-skills": "keyboard and mouse desk", "primary-1-computer-skills": "computer mouse keyboard", "primary-2-computer-skills": "computer motherboard",
     "sim-basic-computer-hardware": "desktop computer open case internal", "sim-cpu-memory-storage": "CPU processor chip close up",
