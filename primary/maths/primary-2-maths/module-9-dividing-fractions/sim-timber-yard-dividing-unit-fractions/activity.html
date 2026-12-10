@@ -183,19 +183,19 @@ async function buildSaw(host, sim, setD) {
     }
     function layout(spread) {
       if (!st.ok) return; pieces.forEach(p => st.scene.remove(p)); pieces = [];
-      const N = n * b, w = n * U / N, gap = spread ? Math.min(.22, 5 / N) : .035;
-      for (let i = 0; i < N; i++) { const p = kit.piece(w - .03, i); p.position.set(-n * U / 2 + (i + .5) * w + (i - (N - 1) / 2) * gap, .28, 0); st.scene.add(p); pieces.push(p); }
+      const N = n * b, w = n * U / N, gap = spread ? Math.min(.45, 9 / N) : 0;
+      for (let i = 0; i < N; i++) { const p = kit.piece(spread ? w - .03 : w + .005, i); p.position.set(-n * U / 2 + (i + .5) * w + (i - (N - 1) / 2) * gap, .28, 0); st.scene.add(p); pieces.push(p); }
     }
     layout(false);
     const hud = () => { $("#bv").textContent = b; };
-    function setB(nb) { if (cutDone) { shake($("#cut")); msgSet($("#msg"), L("Press Reset plank to change the piece size.", "Pulsa Reiniciar tablón para cambiar el tamaño de pieza."), "bad"); return; } b = Math.max(1, Math.min(8, nb)); hud(); layout(false); if (st.ok) st.punch(); }
+    function setB(nb) { if (solved) return; if (cutDone) { cutDone = false; $("#qa").innerHTML = ""; if (blade) blade.position.x = -n * U / 2 - 1.6; msgSet($("#msg"), L("Plank reset. Now press Cut the plank!", "Tablón reiniciado. Ahora pulsa ¡Cortar el tablón!")); } b = Math.max(1, Math.min(8, nb)); hud(); layout(false); if (st.ok) st.punch(); }
     $("#bm").addEventListener("click", () => setB(b - 1)); $("#bp").addEventListener("click", () => setB(b + 1));
     $("#reset").addEventListener("click", () => { if (solved) return; cutDone = false; $("#qa").innerHTML = ""; layout(false); if (blade) blade.position.x = -n * U / 2 - 1.6; msgSet($("#msg"), L("Plank reset. Choose a piece size and cut again.", "Tablón reiniciado. Elige un tamaño de pieza y corta otra vez.")); });
     $("#cut").addEventListener("click", ev => {
       if (cutDone || solved) return; cutDone = true; tries++;
       const N = n * b;
       if (st.ok) { st.tween(blade, new T.Vector3(n * U / 2 + 1.6, 1.1, 0), 900, { ease: "inout" }); setTimeout(() => { layout(true); st.burst(new T.Vector3(0, .8, 0), 0xf2d49a, 45); st.punch(); }, REDUCED() ? 0 : 950); }
-      if (b !== B) { shake($("#cut")); msgSet($("#msg"), L(`You cut ${n} m into pieces of 1/${b} m, but the order needs 1/${B} m pieces. Press Reset plank and try again.`, `Cortaste ${n} m en piezas de 1/${b} m, pero el pedido necesita piezas de 1/${B} m. Pulsa Reiniciar tablón e inténtalo otra vez.`), "bad"); return; }
+      if (b !== B) { shake($("#cut")); msgSet($("#msg"), L(`You cut ${n} m into pieces of 1/${b} m, but the order needs 1/${B} m pieces. Change the piece size (or press Reset plank) and cut again.`, `Cortaste ${n} m en piezas de 1/${b} m, pero el pedido necesita piezas de 1/${B} m. Cambia el tamaño de pieza (o pulsa Reiniciar tablón) y corta otra vez.`), "bad"); return; }
       msgSet($("#msg"), L(`Cut! Now count the pieces. How many ${uf(B)} m pieces did you make?`, `¡Cortado! Ahora cuenta las piezas. ¿Cuántas piezas de ${uf(B)} m hiciste?`), "good");
       const right = N, opts = shuffle([...new Set([right, n + B, right - B > 0 ? right - B : right + B])]); while (opts.length < 3) opts.push(right + opts.length + 1);
       $("#qa").innerHTML = `<p style="font-weight:700;margin:10px 0 0">${L(`How many pieces make ${n} ÷ ${uf(B)} ?`, `¿Cuántas piezas son ${n} ÷ ${uf(B)} ?`)}</p><div class="ty-ans">${opts.map(o => `<button type="button" class="btn" data-o="${o}">${o}</button>`).join("")}</div>`;
