@@ -23,6 +23,7 @@ BAD_TITLE = re.compile(r"diagram|map|logo|icon|\.svg|chart|illustration|drawing|
                        r"\bAI\b|midjourney|stable diffusion|dall-?e|generated|render|scheme|infographic|engraving|stamp|flag", re.I)
 
 Q = {  # key (path suffix) -> photo search
+    "primary/leap-one": "seedling in soil", "primary/leap-two": "butterfly caterpillar leaf", "primary/primary-one": "microscope slide laboratory", "primary/primary-two": "planets solar system telescope",
     "leap-one/semester-a": "autumn forest path leaves", "leap-one/semester-b": "volcano erupting lava",
     "module-1-learning-about-the-world": "camping tent forest campfire", "module-2-animal-needs": "bird nest eggs",
     "module-19-compared-anatomy": "frog on leaf macro", "module-19-quick-and-slow-changes": "sea cliff erosion waves",
