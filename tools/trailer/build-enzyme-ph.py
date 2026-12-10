@@ -18,7 +18,7 @@ XF = 0.35  # transition length
 
 # key, kicker, headline, voice line, min seconds
 SEG = [
- ("hook", "DISCOVERY LAB", "PRÁCTICA IGCSE 3 · PAPER 2" if ES else "IGCSE CORE PRACTICAL 3 · PAPER 2",
+ ("hook", "DISCOVERY LAB · PAPER 2", "PRÁCTICA IGCSE 3" if ES else "IGCSE PRACTICAL 3",
   "¿Cómo cambia el pH a una enzima? Cuenta las burbujas." if ES else "How does pH change an enzyme? Count the bubbles.", 0),
  ("buffers", "EXPERIMENTA" if ES else "EXPERIMENT", "CINCO TAMPONES" if ES else "FIVE pH BUFFERS",
   "Elige un tampón de pH y añade el extracto de patata," if ES else "Pick a pH buffer and add the potato extract,", 3.6),

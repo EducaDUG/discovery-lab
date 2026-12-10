@@ -115,8 +115,9 @@ async def main():
         await js("document.querySelector('[data-cam=trough]').click()"); await tick(2500)
         await orbit(160, 20, 3000)
         s = await CDP.send("Page.captureScreenshot", {"format": "jpeg", "quality": 92}); open(OUT + "/thumb.jpg", "wb").write(base64.b64decode(s["data"]))
+        mark("count")
         await until("!!document.querySelector('.cc-next')", 200, 900)
-        mark("count"); await tick(800)
+        await tick(800)
         await cinema(False); CAP[0] = False
         for pp in (2, 4, 10, 12):
             await js("()=>{const n=document.querySelector('.cc-next');n&&n.click()}"); await tick(300)
