@@ -5,7 +5,7 @@ import { mountActivity } from "../../../../../engine/engine.js?v=33";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=26";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
-import { mountBench } from "./bench.js?v=8";
+import { mountBench } from "./bench.js?v=9";
 
 /* ------------------------------------------------------------------ data */
 /* g = reducing-sugar level 0-4 (Benedict's colour index), s/p/f = starch/protein/fat present */

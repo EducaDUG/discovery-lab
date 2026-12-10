@@ -208,13 +208,15 @@ export function mountBench(host) {
     sample(i, foodKey) { const w = wells[i]; w.liq.visible = true; w.liq.material.color.copy(C(FOOD_COLOURS[foodKey])); },
     clearWells() { wells.forEach(w => { w.liq.visible = false; }); },
     drop(i, colourAfter, done) {
-      const w = wells[i], tx = -3.2 + w.x, tz = .1 + w.z;
+      const w = wells[i], tx = -3.2 + w.x, tz = .1 + w.z, tok = (this._tok = (this._tok || 0) + 1);
+      /* safety net on the wall clock: a second drop cancelling the first one's tweens must never leave the well the wrong colour */
+      setTimeout(() => { w.liq.material.color.copy(C(colourAfter)); w.final = colourAfter; }, 2600);
       st.tween(dropper.position, { x: tx, y: .55, z: tz }, .55, { done: () => {
         dropBall.visible = true; dropBall.position.set(tx, .52, tz);
         st.tween(dropBall.position, { y: .12 }, .38, { ease: k => k * k, done: () => {
           dropBall.visible = false; st.burst(new T.Vector3(tx, .14, tz), 0x8a4a12, 14, 1.1, .05);
           const from = w.liq.material.color.clone(), to = C(colourAfter), o = { k: 0 };
-          st.tween(o, { k: 1 }, 1.2, { done: () => { done && done(); st.tween(dropper.position, { x: -2.1, y: .36, z: -.6 }, .6); } });
+          st.tween(o, { k: 1 }, 1.2, { done: () => { done && done(); if (this._tok === tok) st.tween(dropper.position, { x: -2.1, y: .36, z: -.6 }, .6); } });
           st.onFrame.push(function f() { w.liq.material.color.copy(from).lerp(to, o.k); if (o.k >= 1) st.onFrame.splice(st.onFrame.indexOf(f), 1); });
         } });
       } });
