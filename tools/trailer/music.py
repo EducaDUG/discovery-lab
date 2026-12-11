@@ -27,6 +27,8 @@ STYLES = {
     "funk-lab":         "chemistry, mixing, cooking, maths games, playful labs (105 bpm slap bass + clav)",
     "drum-and-bass":    "speed, races, forces, motion, vehicles, body systems in action (172 bpm breakbeat)",
     "kids-bounce":      "young children, primary, animals, cheerful adventures (118 bpm major key, glockenspiel tune, ukulele strums, claps)",
+    "playful-pop":      "internet, search, digital skills, curious detective games (112 bpm bright major pop: soft claps, round bass, pluck arps, bell hook)",
+    "sunny-groove":     "maths, measuring, everyday life, friendly games, sports day (100 bpm sunny reggae-pop: offbeat ukulele skank, round walking bass, marimba hook, shaker)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -234,6 +236,40 @@ def _style(name, M, total, key):
             if i >= 2:
                 for t0, n in tune:
                     if (i % 2) == (t0 >= 4): M.add(s + (t0 % 4) * beat, M.glock(key + 24 + n), 0.1)
+            if i % 8 == 7: M.add(s + bar - 1.2, M.riser(1.2), 0.05)
+    elif name == "playful-pop":
+        beat, bar, nb = bars(112); r = key + 12
+        P = [[r, r + 4, r + 7, r + 11], [r + 9, r + 12, r + 16, r + 19], [r + 5, r + 9, r + 12, r + 16], [r + 7, r + 11, r + 14, r + 17]]
+        hook = [(0, 0), (.5, 4), (1, 7), (1.5, 4), (2, 9), (3, 7)]
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad(ch, bar, 0.35), 0.05)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.25, 55, 70), 0.34)
+                if j % 2: M.add(b, M.clap(), 0.12)
+                M.add(b + beat / 2, M.bass(ch[0] - 24, beat * 0.4, 1.1), 0.17)
+                M.add(b, M.hat(), 0.04); M.add(b + beat / 2, M.hat(), 0.05)
+            for j in range(8): M.add(s + j * beat / 2, M.pluck(ch[[0, 1, 2, 3, 2, 1, 2, 3][j]] + 12, 0.16, 16), 0.05)
+            if i >= 2 and i % 2 == 0:
+                for t0, iv in hook: M.add(s + t0 * beat, M.glock(ch[0] + 24 + iv), 0.09)
+    elif name == "sunny-groove":
+        beat, bar, nb = bars(100); r = key + 12
+        P = [[r, r + 4, r + 7], [r + 9, r + 12, r + 16], [r + 5, r + 9, r + 12], [r + 7, r + 11, r + 14]]
+        ta = [(0, 0), (.5, 2), (1, 4), (2, 7), (2.5, 4), (3, 2)]; tb = [(0, 4), (.5, 7), (1, 9), (2, 7), (3, 4), (3.5, 2)]
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad(ch, bar, 0.25), 0.04)
+            for j in range(4):
+                b = s + j * beat
+                if j % 2 == 0: M.add(b, M.kick(0.28, 52, 60), 0.3)
+                M.add(b + beat / 2, M.uke(ch, 0.22), 0.12)                    # offbeat skank
+                M.add(b, M.hat(), 0.035); M.add(b + beat / 2, M.hat(), 0.045)
+                for q in (0.25, 0.75): M.add(b + q * beat, M.shaker(), 0.04)
+            M.add(s + 2 * beat, M.snare(0.12, 300), 0.1)
+            for t0, n in ((0, 0), (1.5, 7), (2.5, 12), (3.5, 7)): M.add(s + t0 * beat, M.bass(ch[0] - 24 + n, beat * 0.45, 1.1), 0.2)
+            if i >= 1:
+                for t0, iv in (ta if i % 2 else tb): M.add(s + t0 * beat, M.marimba(ch[0] + 24 + iv, 0.4), 0.11)
             if i % 8 == 7: M.add(s + bar - 1.2, M.riser(1.2), 0.05)
     else:
         raise ValueError("unknown music style " + name)
