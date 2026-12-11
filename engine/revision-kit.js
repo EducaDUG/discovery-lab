@@ -35,7 +35,7 @@ window.__dlKeys = window.__dlKeys || new Set();
 let VALS = new Set(); let quiet = false;
 export function setDict(d) { DICT = d || {}; VALS = new Set(Object.values(DICT).map(v => v.replace(/\s+/g, " ").trim())); window.__dlMissing.clear(); }
 /* initLang: in Spanish mode load the shared dictionary (engine/revision-es.js, built by tools/build-es.py) before anything renders */
-export async function initLang() { if (getLang() === "es") { try { const m = await import("./revision-es.js?v=11"); setDict(m.ES); } catch (e) { console.warn("Spanish dictionary missing", e); } } }
+export async function initLang() { if (getLang() === "es") { try { const m = await import("./revision-es.js?v=12"); setDict(m.ES); } catch (e) { console.warn("Spanish dictionary missing", e); } } }
 /* T: translate one English string (exact match). English mode returns the input untouched. */
 export function T(s) {
   if (s == null || s === "") return s;
@@ -52,7 +52,7 @@ const norm = s => s.replace(/\s+/g, " ").trim();
 const INLINE = new Set(["B", "EM", "I", "A", "SPAN", "SUP", "SUB", "KBD", "BR", "SMALL", "CODE", "STRONG", "U", "ABBR", "IMG"]);
 const SKIP = new Set(["SCRIPT", "STYLE", "SVG", "CANVAS", "NOSCRIPT", "SELECT"]);
 /* parts of the page built by JS (already translated through T) or by other engine modules (own dictionaries) are skipped by the DOM pass */
-const SKIP_SEL = ".sorter,.pmatch,.order,.ans,.hz,.phscale,.mrs,.a11y,.a11y-panel,[id^=a11y],.lang-switch,#pBadges,#pHow,.stage3d,.hs__marks,.codes,.lab__hud,.hs__q,.hs__fb,.gx-credit,.quiz__opts,#qText,#qFb,.gg,.bz,.rn,.chips,.s3dbar,.sp__bar,.ohmx";
+const SKIP_SEL = ".sorter,.pmatch,.order,.ans,.hz,.phscale,.mrs,.a11y,.a11y-panel,[id^=a11y],.lang-switch,#pBadges,#pHow,.stage3d,.hs__marks,.codes,.lab__hud,.hs__q,.hs__fb,.gx-credit,.quiz__opts,#qText,#qFb,.gg,.bz,.rn,.chips,.s3dbar,.sp__bar,.ohmx,.frx";
 const SPLIT_SEL = ".gx-cta,.gx-nav,.gx-links,.crumbs__list,.site-foot__inner,.gx-progress__top,.site-head__inner,.gx-row,.gx-two,.lab__btns";
 function isBlock(n) { return !n.matches(SPLIT_SEL) && [...n.children].every(c => INLINE.has(c.tagName)) && !!n.textContent.trim(); }
 function textNodes(n, deep = true, out = []) { n.childNodes.forEach(c => { if (c.nodeType === 3) out.push(c); else if (deep && c.nodeType === 1 && !SKIP.has(c.tagName) && !c.matches(SKIP_SEL)) textNodes(c, true, out); }); return out; }

@@ -4,6 +4,9 @@
    Written fresh for revision: same ideas as Exam 6, never a repeat of an exam question. */
 export const BANK = [
 /* ---------- Lesson 29: Force and Mass (and springs) ---------- */
+[29,"In F = k × e, what does the letter e stand for?","Extension: how much longer the spring gets","Energy stored inside the spring","The elastic limit of the spring","The electric charge on the spring","e is the extension, the new length minus the original length."],
+[29,"A 2 kg bag is on the Moon, where g = 1.6 N/kg. What is its weight?","3.2 N","20 N","1.25 N","2 N","W = m × g = 2 × 1.6 = 3.2 N."],
+[29,"A spring has k = 100 N/m. What force stretches it by 0.05 m?","5 N","2000 N","0.5 N","50 N","F = k × e = 100 × 0.05 = 5 N."],
 [29,"What is a force?","A push or a pull acting on an object","The amount of matter in an object","How fast something moves","The surface an object rests on","A force is a push or pull."],
 [29,"Which unit is used to measure force?","Newton (N)","Kilogram (kg)","Pascal (Pa)","Metre (m)","Force is measured in newtons."],
 [29,"Which instrument measures force?","A newton meter (spring balance)","A thermometer","A ruler","A stopwatch","A newton meter has a spring that stretches."],
@@ -75,6 +78,9 @@ export const BANK = [
 [30,"Which word means the speed is going up?","Acceleration","Deceleration","Constant speed","Friction","Acceleration is a rise in speed."],
 [30,"Which word means the speed is going down?","Deceleration","Acceleration","Constant speed","Tension","Deceleration is a fall in speed."],
 /* ---------- Lesson 31: Pressure ---------- */
+[31,"A force of 50 N acts on an area of 0.25 m². What is the pressure?","200 Pa","12.5 Pa","0.005 Pa","75 Pa","P = F ÷ A = 50 ÷ 0.25 = 200 Pa."],
+[31,"What does a pressure of 1 pascal (1 Pa) mean?","One newton of force on one square metre","One kilogram of mass on one metre","One newton of force along one metre","One joule of energy in one second","1 Pa = 1 N/m²."],
+[31,"Which change would DOUBLE the pressure on the ground?","Doubling the force while the area stays the same","Doubling the area while the force stays the same","Halving the force and halving the area together","Doubling the force and doubling the area together","P = F ÷ A: double F with the same A and P doubles."],
 [31,"What is pressure?","Force acting over an area","The mass of an object","The speed of an object","The weight of the air only","Pressure = force ÷ area."],
 [31,"What is the unit of pressure?","Pascal (Pa)","Newton (N)","Kilogram (kg)","Metre (m)","Pressure is measured in pascals."],
 [31,"What is the formula for pressure?","Pressure = force ÷ area","Pressure = force × area","Pressure = area ÷ force","Pressure = mass ÷ area","Divide the force by the area."],

@@ -6,7 +6,7 @@
    - Real <button>s and keys 1-3 also answer; own mute button; reduced motion respected; button-only fallback without WebGL. */
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=25";
 import { createJuice } from "../../../../../../engine/game/juice.js?v=25";
-import { T, L, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=19";
+import { T, L, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=20";
 import { loadModel, cloneModel } from "../../../../../../engine/game/assets.js?v=25";
 const ANIM = new URL("../../../../../../engine/game/models/animals/", import.meta.url).href;
 const REAL = {}; let mixers = [];

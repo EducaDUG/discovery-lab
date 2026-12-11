@@ -1,10 +1,11 @@
 /* Exam 6 Revision Website: lessons 29-33 (Force and Mass, Friction and Sport, Pressure, Variation in Animals, Adaptations and Environmental Effects).
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
-import { BANK } from "./quiz-data.js?v=1";
+import { BANK } from "./quiz-data.js?v=2";
+import { buildForceIntro, buildPressureIntro } from "./force.js?v=2";
 import { mountSafari } from "./bonus.js?v=7";
 import { buildHero, buildSpring, buildFriction, buildPressure, buildSelection } from "./labs.js?v=5";
-import { isES, $, $$, T, shuffle, popIt, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=19";
+import { isES, $, $$, T, shuffle, popIt, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=20";
 
 await initLang();
 
@@ -21,6 +22,8 @@ const P = initProgress({
   badges: prog => [
     ...[29, 30, 31, 32, 33].map(n => ["Lesson " + n, () => prog.lessons[n], "Press “Mark lesson complete” on Lesson " + n]),
     ...Object.keys(LAB_NAMES).map(k => [LAB_NAMES[k], () => prog.labs[k], LAB_NAMES[k] + ": " + LAB_HOW[k]]),
+    ["Force Explorer", () => prog.labs.forcex, "Force, mass and weight and springs: try all three explorers, then answer the quick check"],
+    ["Pressure Explorer", () => prog.labs.presx, "Try three footwear options and change the force"],
     ["Photo hunter", () => prog.labs.photos, "Real photos: find every part on all four photos"],
     ["Calculator", () => prog.labs.calc, "Answer 5 calculation questions correctly in a row"],
     ["Camouflage Safari", () => prog.labs.bonus, "Finish a Camouflage Safari round"],
@@ -171,7 +174,7 @@ initHotspots({
 }, "springscale", award);
 
 /* ---------------------------------------------------------------- 3D hero and labs */
-buildHero(); buildSpring(award); buildFriction(award); buildPressure(award); buildSelection(award);
+buildHero(); buildForceIntro(award); buildPressureIntro(award); buildSpring(award); buildFriction(award); buildPressure(award); buildSelection(award);
 
 /* ---------------------------------------------------------------- practice exam */
 initQuiz({ BANK, labels: ["Force and mass", "Friction and sport", "Pressure", "Variation in animals", "Adaptations and environment"], first: 29, award, P });

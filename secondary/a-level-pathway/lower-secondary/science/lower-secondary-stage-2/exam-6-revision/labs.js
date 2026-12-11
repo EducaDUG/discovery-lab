@@ -1,7 +1,7 @@
 /* Exam 6 revision: the hyper-real 3D hero and four live labs (Spring Lab, Friction Lab, Pressure Lab, Natural Selection Lab).
    Plain ES modules on engine/revision-kit.js (make3D with real:true = ACES tone mapping, soft shadows, studio environment).
    Rule: never write to the DOM every frame without a change check (see setText/setHTML): in Spanish mode observeDom() re-translates on each mutation. */
-import { $, $$, el, rnd, clamp, popIt, burstOn, T, isES, make3D, glowTexture, labelSprite, reduced } from "../../../../../../engine/revision-kit.js?v=19";
+import { $, $$, el, rnd, clamp, popIt, burstOn, T, isES, make3D, glowTexture, labelSprite, reduced } from "../../../../../../engine/revision-kit.js?v=20";
 
 const setText = (e, v) => { if (e.textContent !== v) e.textContent = v; };
 const setHTML = (e, v) => { if (e.dataset.h !== v) { e.dataset.h = v; e.innerHTML = v; } };
