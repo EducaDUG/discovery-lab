@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="computing" data-age-band="primary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result Inspector — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../engine/style.css?v=38">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='14' width='36' height='36' rx='6' fill='%232b7de9'/><rect x='24' y='24' width='16' height='16' rx='3' fill='%23fff'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+/* ---- Tech Core Arena: dark glass HUD over a real-time 3D motherboard ---- */
+.simonly{--cpu:#35d0ff;--ram:#ff9a3c;--sto:#a97bff;--ok:#2bf0a0;--bad:#ff5468;
+  padding:0 !important;overflow:hidden;border-radius:22px;border:1px solid #22304d;background:#070b14;color:#e8f0ff;
+  box-shadow:0 20px 60px -20px rgba(20,60,160,.55);}
+.simonly *{box-sizing:border-box;}
+.ar-top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;
+  background:linear-gradient(180deg,#0f1830,#0a1122);border-bottom:1px solid #1d2a47;}
+.ar-rank{display:flex;align-items:center;gap:12px;min-width:15rem;}
+.ar-rank__badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#06101f;
+  background:linear-gradient(135deg,#35d0ff,#a97bff);box-shadow:0 0 18px rgba(80,160,255,.55);}
+.ar-rank__name{font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:#9fb6e6;}
+.ar-xpbar{height:9px;width:11rem;border-radius:9px;background:#18233d;overflow:hidden;margin-top:5px;}
+.ar-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35d0ff,#2bf0a0);transition:width .5s;}
+.ar-xp{font-family:var(--font-data);font-size:.8rem;color:#c7d8ff;font-weight:700;}
+.ar-miss{display:flex;gap:7px;flex-wrap:wrap;}
+.ar-m{display:inline-flex;align-items:center;gap:.45em;padding:.38em .85em;border-radius:999px;font-size:.76rem;font-weight:800;
+  background:#121d36;color:#7f95c4;border:1px solid #243457;}
+.ar-m::before{content:"";width:.8em;height:.8em;border-radius:50%;border:2px solid #4a5f8f;}
+.ar-m.done{background:rgba(43,240,160,.12);color:var(--ok);border-color:rgba(43,240,160,.5);}
+.ar-m.done::before{background:var(--ok);border-color:var(--ok);}
+.ar-view{position:relative;height:clamp(300px,52vh,520px);background:radial-gradient(ellipse at 50% 30%,#13203d,#070b14 70%);}
+.ar-view canvas{display:block;touch-action:pan-y;cursor:grab;}
+.ar-nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#9fb6e6;font-weight:700;}
+.ar-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:.7em 1em;border-radius:14px;font-weight:800;font-size:.92rem;
+  background:rgba(8,14,30,.78);border:1px solid #2a3b60;backdrop-filter:blur(8px);color:#dce8ff;pointer-events:none;}
+.ar-msg.good{border-color:rgba(43,240,160,.6);color:var(--ok);} .ar-msg.bad{border-color:rgba(255,84,104,.7);color:#ff8d9c;}
+.ar-hint{position:absolute;right:12px;top:10px;font-size:.7rem;font-weight:700;color:#6f86b8;pointer-events:none;}
+.ar-pop{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:1.5rem;color:var(--ok);text-shadow:0 0 14px rgba(43,240,160,.8);
+  pointer-events:none;animation:arpop 1.1s ease-out forwards;}
+@keyframes arpop{0%{opacity:0;transform:translate(-50%,10px);}15%{opacity:1;}100%{opacity:0;transform:translate(-50%,-50px);}}
+.ar-banner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,9,20,.72);backdrop-filter:blur(3px);z-index:3;}
+.ar-banner div{text-align:center;padding:1.4rem 2rem;border-radius:22px;border:1px solid var(--ok);background:#0a1426;box-shadow:0 0 40px rgba(43,240,160,.35);}
+.ar-banner h3{margin:0 0 .3em;font-size:1.6rem;color:var(--ok);} .ar-banner p{margin:0 0 .9em;color:#c7d8ff;font-weight:700;}
+.ar-stations{display:flex;gap:8px;padding:10px 12px;background:#0a1122;flex-wrap:wrap;}
+.ar-st{flex:1 1 9rem;display:flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:.5em .8em;border-radius:14px;border:1px solid #243457;
+  background:#101a31;color:#a9bde6;font:inherit;font-weight:900;font-size:.9rem;cursor:pointer;touch-action:manipulation;transition:all .15s;}
+.ar-st svg{width:1.4em;height:1.4em;}
+.ar-st[aria-selected=true]{color:#fff;border-color:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 28%,#101a31),#101a31);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);}
+.ar-dock{padding:6px 14px 16px;background:#0a1122;}
+.ar-dock[hidden],.ar-panel[hidden]{display:none;}
+.ar-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;}
+@media(max-width:760px){.ar-panel{grid-template-columns:1fr;}}
+.ar-card{border-radius:16px;border:1px solid #243457;background:linear-gradient(180deg,#111c35,#0d1630);padding:12px 14px;}
+.ar-card h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#8fa7d8;}
+.ar-big{font-family:var(--font-data);font-weight:900;font-size:2.2rem;line-height:1;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent);}
+.ar-seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;}
+.ar-seg button{flex:1 1 3.4rem;min-height:44px;border-radius:12px;border:1px solid #2c3f68;background:#14213f;color:#bcd0ff;font:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;}
+.ar-seg button[aria-pressed=true]{background:var(--c);color:#06101f;border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);}
+.ar-go{width:100%;min-height:50px;border:none;border-radius:14px;font:inherit;font-weight:900;font-size:1rem;color:#06101f;cursor:pointer;
+  background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 22px color-mix(in srgb,var(--c) 40%,transparent);touch-action:manipulation;}
+.ar-go:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000);} .ar-go:disabled{opacity:.5;}
+.ar-go--ghost{background:#14213f;color:#dce8ff;box-shadow:0 4px 0 #0a1226;border:1px solid #2c3f68;margin-top:8px;}
+.ar-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr));gap:8px;}
+.ar-chip{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 10px 6px 6px;border-radius:14px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;text-align:left;touch-action:manipulation;}
+.ar-chip svg{width:2.2rem;height:2.2rem;flex:none;} .ar-chip small{display:block;color:#8fa7d8;font-weight:700;}
+.ar-chip[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,#14213f);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 50%,transparent);}
+.ar-bars{display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.ar-bar{display:grid;grid-template-columns:3.6rem 1fr 3.2rem;gap:8px;align-items:center;font-size:.8rem;font-weight:800;color:#c7d8ff;}
+.ar-bar i{display:block;height:.9rem;border-radius:6px;background:linear-gradient(90deg,var(--cpu),#2bf0a0);transition:width .4s;}
+.ar-bar.e{color:#5d7199;} .ar-bar.e i{background:#1b2846;width:6%;}
+.ar-meter{height:14px;border-radius:8px;background:#18233d;overflow:hidden;margin:8px 0;border:1px solid #2c3f68;}
+.ar-meter i{display:block;height:100%;transition:width .3s,background .3s;}
+.ar-add{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px dashed #3a5086;background:#0c1630;}
+.ar-add h3{margin:0 0 8px;}
+.ar-add__row{display:flex;gap:8px;} .ar-add__row input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:700;padding:0 .9em;}
+.ar-add__row .ar-go{width:auto;padding:0 1.3em;}
+.ar-fact{margin:12px 14px 14px;padding:10px 14px;border-radius:14px;background:#17130a;border:1px dashed #d9a21b;display:flex;gap:12px;align-items:center;}
+.ar-fact button{font:inherit;font-weight:900;background:#d9a21b;color:#1c1400;border:none;border-radius:10px;padding:.6em 1em;cursor:pointer;min-height:44px;}
+.ar-fact p{margin:0;font-weight:700;color:#ffdf8a;font-size:.9rem;}
+[data-reduced-motion=on] .ar-pop{animation:none;}
+.sr-p{margin:0 0 10px;font-weight:700;color:#cfdcff;font-size:.92rem;line-height:1.5;}
+.sr-fact{padding:8px 12px;border-radius:12px;border:1px dashed #d9a21b;background:#17130a;color:#ffdf8a;}
+.sr-labels{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;} .sr-labels span{padding:.3em .8em;border-radius:999px;background:#2a1a08;border:1px solid #ff9a3c;color:#ffb866;font-weight:900;font-size:.78rem;}
+.sr-bar{display:flex;align-items:center;gap:8px;padding:.5em .9em;border-radius:999px;background:#0b1226;border:1px solid #2c3f68;color:#e8f0ff;font-weight:800;margin-bottom:8px;}
+.sr-bar i{width:.9em;height:.9em;border-radius:50%;border:2px solid #8fa7d8;flex:none;}
+.sr-res{display:block;width:100%;text-align:left;font:inherit;color:#e8f0ff;background:#14213f;border:1px solid #2c3f68;border-radius:12px;padding:8px 12px;margin-bottom:7px;cursor:pointer;touch-action:manipulation;min-height:44px;}
+.sr-res b{display:block;color:#8fc0ff;font-size:.95rem;} .sr-res small{display:block;color:#9fb6e6;font-weight:600;} .sr-u{display:block;font-size:.75rem;color:#7f95c4;font-weight:700;}
+.sr-u em{font-style:normal;font-weight:900;color:#1c1000;background:#ffb866;border-radius:5px;padding:0 .4em;}
+.sr-res[data-state=ok],.sr-opt[data-state=ok],.sr-sent[data-state=ok]{border-color:var(--ok);background:rgba(43,240,160,.14);box-shadow:0 0 14px rgba(43,240,160,.35);}
+.sr-res[data-state=bad],.sr-opt[data-state=bad]{border-color:var(--bad);background:rgba(255,84,104,.14);}
+.sr-fb{min-height:2.6em;margin-top:8px;padding:.55em .8em;border-radius:12px;background:#0b1226;border:1px solid #243457;color:#c7d8ff;font-weight:800;font-size:.88rem;}
+.sr-fb.good{border-color:rgba(43,240,160,.6);color:var(--ok);} .sr-fb.bad{border-color:rgba(255,84,104,.7);color:#ff8d9c;}
+.sr-shake{animation:srshake .4s;} @keyframes srshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+[data-reduced-motion=on] .sr-shake{animation:none;}
+.sr-addr{display:flex;align-items:center;gap:8px;padding:.7em 1em;border-radius:999px;background:#0b1226;border:1px solid #2c3f68;font-family:var(--font-data);font-weight:700;color:#9fb6e6;overflow-wrap:anywhere;margin-bottom:10px;transition:border-color .3s,box-shadow .3s;}
+.sr-addr mark{background:#ffd36b;color:#1c1400;border-radius:5px;padding:0 .25em;font-weight:900;} .sr-addr.open{border-color:var(--ok);box-shadow:0 0 16px rgba(43,240,160,.4);}
+.sr-lock{width:.8em;height:.8em;border-radius:3px;background:#2bf0a0;flex:none;}
+.sr-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr));gap:8px;} .sr-opts--col{grid-template-columns:1fr;}
+.sr-opt{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:14px;border:1px solid #2c3f68;background:#14213f;color:#e8f0ff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;text-align:left;touch-action:manipulation;}
+.sr-opt--t{justify-content:center;text-align:center;} .sr-opt:disabled{opacity:.6;cursor:default;}
+.sr-cheat{display:grid;gap:6px;margin-top:8px;} .sr-cheat div{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;color:#c7d8ff;}
+.sr-src{display:grid;gap:6px;transition:opacity .2s;} .sr-src div{padding:7px 10px;border-radius:12px;border:1px solid #243457;background:#0d1630;color:#9fb6e6;font-size:.84rem;font-weight:600;line-height:1.4;}
+.sr-src b{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#a97bff;} .sr-src .hit{border-color:var(--ok);background:rgba(43,240,160,.14);color:#e8f0ff;box-shadow:0 0 12px rgba(43,240,160,.35);}
+.sr-ai{display:grid;gap:7px;margin-bottom:10px;}
+.sr-sent{display:block;width:100%;text-align:left;font:inherit;font-weight:700;color:#e8f0ff;background:#14213f;border:1px solid #2c3f68;border-radius:12px;padding:8px 12px;cursor:pointer;min-height:44px;touch-action:manipulation;}
+.sr-sent.sel{border-color:#a97bff;box-shadow:0 0 14px rgba(169,123,255,.5);} .sr-sent i{display:block;font-style:normal;font-size:.7rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);} .sr-sent i:empty{display:none;}
+.sr-verd{display:flex;gap:8px;flex-wrap:wrap;} .sr-verd[hidden]{display:none;} .sr-verd .sr-opt{flex:1 1 7rem;}
+.sr-list{margin:0;padding-left:1.1em;color:#c7d8ff;font-weight:700;font-size:.88rem;line-height:1.7;}
+.sr-art{border-radius:14px;border:1px solid #2c3f68;background:#fffdf6;color:#1b2237;padding:10px 14px;margin-bottom:10px;} .sr-art h4{margin:.2em 0;font-size:1.05rem;} .sr-art p{margin:.3em 0 0;font-size:.88rem;font-weight:600;}
+.sr-ask{font-size:.78rem;color:#6b4a00;background:#fff0c4;border-radius:8px;padding:.3em .6em;font-weight:700;} .sr-meta{font-size:.75rem;color:#6a7390;font-weight:700;}
+.sr-head{padding:14px 16px;border-radius:14px;background:#fffdf6;color:#1b2237;font-weight:900;font-size:1.05rem;line-height:1.35;margin-bottom:10px;border-left:6px solid #ff5468;}
+.sr-done{margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--ok);background:rgba(43,240,160,.1);color:#bdf7de;font-weight:800;}
+.sr-done b{display:block;margin-bottom:6px;}
+</style>
+<meta name="description" content="Students step into the Result Inspector HQ and practise judging search results: spotting sponsored adverts, reading what a link will open from its ending (.pdf, .pptx, .xlsx), testing AI summaries against reliable sources, asking five reliability questions and using the common-sense test on strange headlines.">
+<link rel="canonical" href="https://educadug.github.io/discovery-lab/primary/computer-skills/primary-2-computer-skills/term-2/chapter-7-search-engines/sim-result-inspector/activity.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Discovery Lab">
+<meta property="og:title" content="Result Inspector | Discovery Lab">
+<meta property="og:description" content="Students step into the Result Inspector HQ and practise judging search results: spotting sponsored adverts, reading what a link will open from its ending (.pdf, .pptx, .xlsx), testing AI summaries against reliable sources, asking five reliability questions and using the common-sense test on strange headlines.">
+<meta property="og:url" content="https://educadug.github.io/discovery-lab/primary/computer-skills/primary-2-computer-skills/term-2/chapter-7-search-engines/sim-result-inspector/activity.html">
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=11";
+import { getLang } from "../../../../../../engine/i18n.js?v=10";
+const L = (en, es) => getLang() === "es" ? es : en;
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
+  (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+/* ---------------------------------------------------------------- content */
+const RANKS = [[0, L("Search Rookie","Novato buscador")], [40, L("Link Checker","Revisor de enlaces")], [100, L("Source Sleuth","Sabueso de fuentes")], [180, L("Fact Detective","Detective de datos")], [260, L("Chief Inspector","Inspector jefe")]];
+const STN = [
+  { id:"ads",      c:"#ff9a3c", n:L("Ad Spotter","Cazaanuncios") },
+  { id:"links",    c:"#35d0ff", n:L("Link Lab","Lab de enlaces") },
+  { id:"ai",       c:"#a97bff", n:L("AI Check","Revisa la IA") },
+  { id:"reliable", c:"#2bf0a0", n:L("Reliability Radar","Radar de fiabilidad") },
+  { id:"common",   c:"#ff5468", n:L("Common-Sense Test","Prueba de sentido común") },
+];
+const TABICO = {
+  ads: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor"/><path d="M7 15l2.500-6 2.500 6M7.800 13h2.400" stroke="#06101f" stroke-width="1.600" fill="none"/><rect x="14" y="9" width="4" height="1.800" fill="#06101f"/><rect x="14" y="12.500" width="4" height="1.800" fill="#06101f"/></svg>`,
+  links: `<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z" fill="currentColor"/><path d="M14 3v5h5" fill="#06101f" opacity=".35"/><rect x="8.500" y="12" width="8" height="2" fill="#06101f"/><rect x="8.500" y="16" width="5" height="2" fill="#06101f"/></svg>`,
+  ai: `<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3.500" fill="currentColor"/><rect x="11" y="3" width="2" height="4" fill="currentColor"/><circle cx="9" cy="12.500" r="1.800" fill="#06101f"/><circle cx="15" cy="12.500" r="1.800" fill="#06101f"/><rect x="9" y="15.500" width="6" height="1.500" fill="#06101f"/></svg>`,
+  reliable: `<svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" fill="currentColor"/><path d="M7.500 10.500l2.200 2.400 4-4.600" stroke="#06101f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.500 15.500L21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
+  common: `<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.700V18h8v-3.300A7 7 0 0 0 12 2z" fill="currentColor"/><rect x="9" y="19.500" width="6" height="2.500" rx="1" fill="currentColor"/><path d="M10 9.500c0-2 4-2 4 0 0 1.500-2 1.500-2 3.200M12 14.500v.5" stroke="#06101f" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>`,
+};
+
+/* Ad Spotter: 3 mock results pages. lab = the label a real engine shows. */
+const SP = L("Sponsored","Patrocinado"), AD = L("Ad","Anuncio"), ADV = L("Advertisement","Publicidad");
+const ADS = [
+  { q: L("best running shoes","mejores zapatillas de correr"), res: [
+    { t: L("Zoom Sprint Trainers - 30% off today","Zapatillas Zoom Sprint - 30 % hoy"), u:"fastfeetshop.example", s: L("Buy now with free delivery on every order.","Compra ya con envío gratis en todos los pedidos."), lab:SP },
+    { t: L("How to choose running shoes - Sports Health Guide","Cómo elegir zapatillas de correr - Guía de salud deportiva"), u:"sportshealth.example", s: L("A simple guide to fit, cushioning and surface.","Una guía sencilla sobre ajuste, amortiguación y terreno.") },
+    { t: L("Running shoes tested and ranked","Zapatillas de correr probadas y clasificadas"), u:"runnersclub.example", s: L("Our testers ran 200 km in every pair.","Nuestros probadores corrieron 200 km con cada par.") },
+    { t: L("Cloud Stride shoes - Official store","Zapatillas Cloud Stride - Tienda oficial"), u:"cloudstride.example", s: L("New season colours. Order today.","Colores de nueva temporada. Pide hoy."), lab:AD },
+    { t: L("Shoe sizes explained for children","Tallas de zapatos infantiles explicadas"), u:"kidsfeet.example", s: L("How to measure your foot at home.","Cómo medir tu pie en casa.") } ] },
+  { q: L("cheap holiday flights","vuelos baratos de vacaciones"), res: [
+    { t: L("Skyline Holidays - Flights from $49","Skyline Vacaciones - Vuelos desde 49 $"), u:"skylineholidays.example", s: L("Book in minutes. Limited seats!","Reserva en minutos. ¡Plazas limitadas!"), lab:ADV },
+    { t: L("How airlines set their prices","Cómo fijan los precios las aerolíneas"), u:"travelfacts.example", s: L("Why the same seat can cost different amounts.","Por qué el mismo asiento puede costar distinto.") },
+    { t: L("WingIt Flights - Compare 500 airlines","WingIt Vuelos - Compara 500 aerolíneas"), u:"wingit.example", s: L("Find the lowest fare in seconds.","Encuentra la tarifa más baja en segundos."), lab:SP },
+    { t: L("Tips for travelling with children","Consejos para viajar con niños"), u:"familytrips.example", s: L("Packing lists and ways to stay calm on long flights.","Listas de equipaje y formas de mantener la calma en vuelos largos.") },
+    { t: L("Airport words you should know","Palabras de aeropuerto que debes conocer"), u:"flyguide.example", s: L("Boarding pass, gate, check-in and more.","Tarjeta de embarque, puerta, facturación y más.") } ] },
+  { q: L("pizza near me","pizzería cerca de mí"), res: [
+    { t: L("Pizza history: where did it start?","Historia de la pizza: ¿dónde empezó?"), u:"foodstories.example", s: L("From flat breads to the Margherita.","De los panes planos a la Margarita.") },
+    { t: L("Tony's Pizza - Two for one tonight","Pizzería Tony - Dos por uno esta noche"), u:"tonyspizza.example", s: L("Hot, fresh and at your door in 30 minutes.","Caliente, fresca y en tu puerta en 30 minutos."), lab:AD },
+    { t: L("Make pizza dough at home","Haz masa de pizza en casa"), u:"kidscooking.example", s: L("Four ingredients and no special tools.","Cuatro ingredientes y sin herramientas especiales.") },
+    { t: L("Local pizza places on the map","Pizzerías locales en el mapa"), u:"townmap.example", s: L("Opening times, reviews and directions.","Horarios, opiniones e indicaciones.") } ] },
+];
+/* Link Lab */
+const TY = { web: L("Webpage","Página web"), pdf: L("PDF document","Documento PDF"), ppt: L("Presentation","Presentación"), xls: L("Spreadsheet","Hoja de cálculo"), doc: L("Word document","Documento de Word") };
+const TYC = { web:"#35d0ff", pdf:"#ff5468", ppt:"#ff9a3c", xls:"#2bf0a0", doc:"#6b9bff" };
+const LINKS = [
+  { u:"school-trip.example/", e:"info.html", x:".html", t:"web" },
+  { u:"canteen.example/", e:"menu.pdf", x:".pdf", t:"pdf" },
+  { u:"club.example/", e:"talk.pptx", x:".pptx", t:"ppt" },
+  { u:"scores.example/", e:"results.xlsx", x:".xlsx", t:"xls" },
+  { u:"library.example/", e:"rules.docx", x:".docx", t:"doc" },
+  { u:"museum.example/", e:"visit.htm", x:".htm", t:"web" },
+  { u:"zoo.example/", e:"map.pdf", x:".pdf", t:"pdf" },
+  { u:"cinema.example/", e:"times.xlsx", x:".xlsx", t:"xls" },
+];
+const FILEICO = (t, big) => { const c = TYC[t], w = big ? 64 : 34;
+  const g = { web:`<circle cx="24" cy="24" r="12" fill="none" stroke="#fff" stroke-width="2.400"/><ellipse cx="24" cy="24" rx="5" ry="12" fill="none" stroke="#fff" stroke-width="2.400"/><path d="M12 24h24" stroke="#fff" stroke-width="2.400"/>`,
+    pdf:`<path d="M13 8h16l8 8v24H13z" fill="#fff"/><text x="25" y="34" font-size="9" font-weight="900" text-anchor="middle" fill="${c}" font-family="Arial">PDF</text>`,
+    ppt:`<rect x="9" y="11" width="30" height="20" rx="3" fill="#fff"/><rect x="22" y="31" width="4" height="7" fill="#fff"/><rect x="15" y="37" width="18" height="3" rx="1.500" fill="#fff"/><rect x="14" y="16" width="12" height="3" fill="${c}"/><rect x="14" y="22" width="18" height="3" fill="${c}" opacity=".5"/>`,
+    xls:`<rect x="9" y="9" width="30" height="30" rx="3" fill="#fff"/><path d="M9 19h30M9 29h30M19 9v30M29 9v30" stroke="${c}" stroke-width="2.200"/>`,
+    doc:`<path d="M13 8h16l8 8v24H13z" fill="#fff"/><path d="M18 22h14M18 27h14M18 32h9" stroke="${c}" stroke-width="2.600" stroke-linecap="round"/>` }[t];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${w}" height="${w}"><rect width="48" height="48" rx="11" fill="${c}"/>${g}</svg>`; };
+/* AI Check */
+const SRC = [
+  { id:"a1", s: L("Education Guide","Guía de Educación"), t: L("Short, regular homework helps students aged 11 and over practise what they learned.","Los deberes cortos y regulares ayudan a los estudiantes de 11 años en adelante a practicar lo aprendido.") },
+  { id:"a2", s: L("Education Guide","Guía de Educación"), t: L("Too much homework can leave students tired and with less time to sleep and play.","Demasiados deberes pueden dejar a los estudiantes cansados y con menos tiempo para dormir y jugar.") },
+  { id:"b1", s: L("University Review","Revisión universitaria"), t: L("Studies link small amounts of homework with better results for older students.","Los estudios relacionan pocos deberes con mejores resultados en estudiantes mayores.") },
+  { id:"b2", s: L("University Review","Revisión universitaria"), t: L("For younger children the results are mixed.","En los niños más pequeños los resultados son variados.") },
+];
+const AIS = [
+  { id:1, t: L("A small amount of homework helps older students learn.","Pocos deberes ayudan a aprender a los estudiantes mayores."), src:["a1","b1"], v:"ok",
+    hook: L("Both reliable sources say this, so it is accurate.","Las dos fuentes fiables lo dicen, así que es exacto.") },
+  { id:2, t: L("Homework always makes children happier and healthier.","Los deberes siempre hacen a los niños más felices y sanos."), src:[], v:"check",
+    hook: L("Neither source says this, and 'always' is a big word. It needs checking.","Ninguna fuente lo dice y 'siempre' es una palabra muy fuerte. Hay que comprobarlo.") },
+  { id:3, t: L("Everyone agrees that homework is a waste of time.","Todo el mundo está de acuerdo en que los deberes son una pérdida de tiempo."), src:[], v:"bias",
+    hook: L("'Everyone' and 'waste of time' are one-sided words, and the sources disagree. That is possible bias.","'Todo el mundo' y 'pérdida de tiempo' son palabras parciales, y las fuentes no coinciden. Es posible sesgo.") },
+  { id:4, t: L("Too much homework can leave students tired.","Demasiados deberes pueden dejar cansados a los estudiantes."), src:["a2"], v:"ok",
+    hook: L("The Education Guide says this, and it is fairly worded. Accurate.","La Guía de Educación lo dice y está bien expresado. Exacto.") },
+  { id:5, t: L("One new study in a single town proves homework should be banned.","Un estudio nuevo en una sola ciudad demuestra que hay que prohibir los deberes."), src:[], v:"check",
+    hook: L("Only one study, and no other source mentions it. 'Proves' is too strong. Check it against more sources.","Solo un estudio y ninguna otra fuente lo menciona. 'Demuestra' es demasiado fuerte. Compruébalo con más fuentes.") },
+];
+const VERD = [["ok", L("Accurate","Exacto")], ["check", L("Needs checking","Hay que comprobar")], ["bias", L("Possible bias","Posible sesgo")]];
+/* Reliability Radar */
+const TESTS = [["acc", L("Is it accurate?","¿Es exacta?")], ["rel", L("Is it relevant to my question?","¿Es relevante para mi pregunta?")], ["rec", L("Is it recent enough?","¿Es lo bastante reciente?")], ["evi", L("Does it include evidence?","¿Incluye pruebas?")], ["agr", L("Does another reliable source agree?","¿Otra fuente fiable coincide?")]];
+const ARTS = [
+  { q: L("Why do polar bears live in the Arctic?","¿Por qué viven los osos polares en el Ártico?"), h: L("10 Amazing Facts About Penguins","10 datos asombrosos sobre los pingüinos"), m: L("Published 2 months ago · Wildlife Weekly","Publicado hace 2 meses · Semanal de la Naturaleza"), b: L("Penguins live in the south, huddle to stay warm and can dive for many minutes. Every fact is checked and sourced.","Los pingüinos viven en el sur, se juntan para abrigarse y pueden bucear muchos minutos. Cada dato está comprobado y con fuente."), a:"rel",
+    hook: L("A true article can still be about the wrong thing. It is not relevant to polar bears.","Un artículo verdadero puede tratar de otra cosa. No es relevante para los osos polares.") },
+  { q: L("Which phone should I save up for?","¿Qué móvil debería ahorrar para comprar?"), h: L("The Best Phones You Can Buy","Los mejores móviles que puedes comprar"), m: L("Published 2011 · Gadget Page","Publicado en 2011 · Página de Gadgets"), b: L("The newest model has a 3.5 inch screen and a 5 megapixel camera. Our top pick this year!","¡El modelo más nuevo tiene pantalla de 3,5 pulgadas y cámara de 5 megapíxeles. Nuestra elección de este año!"), a:"rec",
+    hook: L("The date is 2011. Phones change fast, so it is far too old to help you today.","La fecha es 2011. Los móviles cambian rápido, así que es demasiado viejo para ayudarte hoy.") },
+  { q: L("Can a drink cure every illness?","¿Puede una bebida curar todas las enfermedades?"), h: L("Miracle Juice Cures Everything!","¡El zumo milagroso lo cura todo!"), m: L("Published last week · No author listed","Publicado la semana pasada · Sin autor"), b: L("Just trust me: one glass a day and you will never be ill again. No studies needed!","Confía en mí: un vaso al día y nunca volverás a enfermar. ¡No hacen falta estudios!"), a:"evi",
+    hook: L("It gives no proof at all: no studies, no sources, no named author. Claims need evidence.","No da ninguna prueba: ni estudios, ni fuentes, ni autor. Las afirmaciones necesitan pruebas.") },
+  { q: L("How much of our brain do we use?","¿Cuánto de nuestro cerebro usamos?"), h: L("We Only Use 10% of Our Brains","Solo usamos el 10 % del cerebro"), m: L("Published this year · A personal blog","Publicado este año · Un blog personal"), b: L("The encyclopedia and the science museum both say we use all of our brain. This blog says otherwise.","La enciclopedia y el museo de ciencias dicen que usamos todo el cerebro. Este blog dice lo contrario."), a:"agr",
+    hook: L("Two reliable sources say the opposite. When no other reliable source agrees, be careful.","Dos fuentes fiables dicen lo contrario. Si ninguna otra fuente fiable coincide, ten cuidado.") },
+];
+/* Common-Sense Test */
+const FLAGS = [["fine", L("Looks fine","Parece normal")], ["good", L("Too good to be true","Demasiado bueno para ser verdad")], ["wow", L("Extremely surprising","Muy sorprendente")], ["scare", L("Made to anger or scare","Hecho para enfadar o asustar")], ["miss", L("Missing details","Faltan detalles")]];
+const HEADS = [
+  { t: L("Eat chocolate all day and lose 10 kg in one week!","¡Come chocolate todo el día y pierde 10 kg en una semana!"), a:"good", hook: L("Too good to be true. Real health changes take time.","Demasiado bueno para ser verdad. Los cambios de salud reales llevan tiempo.") },
+  { t: L("The school library is open 9 am to 4 pm on weekdays","La biblioteca del colegio abre de 9 a 16 h entre semana"), a:"fine", hook: L("Calm, ordinary and specific. Nothing here sets off an alarm.","Tranquilo, normal y concreto. Nada hace saltar la alarma.") },
+  { t: L("SHOCKING: what teachers are hiding will make you furious!!!","¡IMPACTANTE: lo que esconden los profesores te hará enfurecer!"), a:"scare", hook: L("Designed to make you angry so you click and share without thinking.","Pensado para enfadarte y que hagas clic y compartas sin pensar.") },
+  { t: L("Scientists say the Moon will crash into Earth next Tuesday","Los científicos dicen que la Luna chocará con la Tierra el martes"), a:"wow", hook: L("Extremely surprising, so check it with other reliable sources before believing it.","Muy sorprendente: compruébalo con otras fuentes fiables antes de creerlo.") },
+  { t: L("Swimming lessons for ages 7 to 11 start on 12 March at the town pool","Las clases de natación para 7 a 11 años empiezan el 12 de marzo en la piscina municipal"), a:"fine", hook: L("Clear who, what, when and where. That is a good sign.","Dice claramente quién, qué, cuándo y dónde. Es buena señal.") },
+  { t: L("A scientist found a secret that doctors do not want you to know","Un científico descubrió un secreto que los médicos no quieren que sepas"), a:"miss", hook: L("Which scientist? What secret? Important details are missing, so be careful.","¿Qué científico? ¿Qué secreto? Faltan detalles importantes, así que ten cuidado.") },
+];
+
+/* ---------------------------------------------------------------- 3D scene (reads state only) */
+function loadThree() {
+  if (window.THREE) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script");
+    s.src = "../../../../../../engine/vendor/three.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); });
+}
+async function initScene(view, st) {
+  try { await loadThree(); } catch (e) { return null; }
+  const THREE = window.THREE; let gl = null;
+  try { const c = document.createElement("canvas"); gl = c.getContext("webgl2") || c.getContext("webgl"); } catch (e) {}
+  if (!gl) return null;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  view.prepend(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070b14); scene.fog = new THREE.FogExp2(0x070b14, 0.03);
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
+  const C = h => new THREE.Color(h).convertSRGBToLinear();
+  scene.add(new THREE.HemisphereLight(0x8fb0ff, 0x10172b, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left:-10, right:10, top:8, bottom:-8, near:1, far:30 }); scene.add(sun);
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ color: C("#0c1426"), roughness: .3, metalness: .65 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(32, 32, 0x1d3a78, 0x14264d); grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = .45; scene.add(grid);
+
+  /* screens: a mock page drawn on a canvas for each station */
+  const makeTex = (id, color) => {
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 320; const x = cv.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, "#14213f"); g.addColorStop(1, "#0a1226"); x.fillStyle = g; x.fillRect(0, 0, 512, 320);
+    x.fillStyle = color; x.fillRect(0, 0, 512, 14);
+    const bar = (y, w, a) => { x.globalAlpha = a || .35; x.fillStyle = "#cfe0ff"; x.fillRect(28, y, w, 12); x.globalAlpha = 1; };
+    x.textAlign = "center"; x.fillStyle = color;
+    if (id === "ads") { x.font = "900 30px Arial"; x.fillText(SP, 256, 64); x.fillStyle = color; x.globalAlpha = .25; x.fillRect(28, 90, 456, 52); x.globalAlpha = 1; bar(100, 300, .8); bar(120, 200); bar(168, 380); bar(188, 260); bar(228, 340); bar(248, 220); }
+    if (id === "links") { x.font = "900 66px Arial"; x.fillText(".pdf", 256, 120); x.fillStyle = "#ffffff"; x.globalAlpha = .75; x.font = "900 46px Arial"; x.fillText(".pptx  .xlsx", 256, 200); x.globalAlpha = .5; x.fillText(".docx  .html", 256, 262); x.globalAlpha = 1; }
+    if (id === "ai") { x.fillStyle = color; x.fillRect(176, 40, 160, 120); x.fillStyle = "#0a1226"; x.beginPath(); x.arc(220, 92, 16, 0, 7); x.arc(292, 92, 16, 0, 7); x.fill(); x.fillRect(214, 124, 84, 10); x.fillStyle = color; x.fillRect(250, 14, 12, 28); x.font = "900 34px Arial"; x.fillText("AI summary", 256, 214); bar(236, 400, .5); bar(262, 300, .3); }
+    if (id === "reliable") { x.lineWidth = 34; x.strokeStyle = color; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(150, 170); x.lineTo(228, 244); x.lineTo(370, 90); x.stroke(); }
+    if (id === "common") { x.font = "900 170px Arial"; x.fillText("?!", 256, 220); }
+    x.strokeStyle = color; x.lineWidth = 6; x.strokeRect(3, 3, 506, 314);
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+
+  const pods = STN.map((s, i) => {
+    const grp = new THREE.Group(); const k = i - 2; grp.position.set(k * 3.6, 0, -Math.abs(k) * 0.9 - 1); grp.rotation.y = -k * 0.16; scene.add(grp);
+    const col = C(s.c);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, .3, 40), new THREE.MeshStandardMaterial({ color: C("#16213d"), roughness: .3, metalness: .8 })); base.position.y = .15; base.castShadow = base.receiveShadow = true; grp.add(base);
+    const ringMat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .8, roughness: .3 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .06, 12, 60), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = .32; grp.add(ring);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 1.2, 12), new THREE.MeshStandardMaterial({ color: C("#33415f"), roughness: .35, metalness: .85 })); stand.position.y = .85; stand.castShadow = true; grp.add(stand);
+    const screen = new THREE.Group(); screen.position.y = 2.1; grp.add(screen);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.82, .16), new THREE.MeshStandardMaterial({ color: C("#1b2547"), roughness: .25, metalness: .9 })); frame.castShadow = true; screen.add(frame);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.62), new THREE.MeshBasicMaterial({ map: makeTex(s.id, s.c) })); face.position.z = .09; screen.add(face);
+    const light = new THREE.PointLight(col, .9, 7); light.position.set(0, 2.2, 1.5); grp.add(light);
+    const tick = new THREE.Mesh(new THREE.TorusKnotGeometry(.2, .06, 60, 8), new THREE.MeshStandardMaterial({ color: C("#2bf0a0"), emissive: C("#2bf0a0"), emissiveIntensity: .9 })); tick.position.y = 3.5; tick.visible = false; grp.add(tick);
+    return { grp, screen, ring, ringMat, tick, light, shake: 0, phase: i * 1.3, s };
+  });
+
+  /* the magnifying glass that patrols the screens */
+  const mag = new THREE.Group();
+  const lens = new THREE.Mesh(new THREE.TorusGeometry(.5, .08, 16, 40), new THREE.MeshStandardMaterial({ color: C("#ffd36b"), metalness: .9, roughness: .25 }));
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), new THREE.MeshPhysicalMaterial({ color: 0xaad4ff, transparent: true, opacity: .22, roughness: .05, metalness: 0 }));
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, .85, 12), new THREE.MeshStandardMaterial({ color: C("#7a4b1e"), roughness: .6 })); handle.position.set(.45, -.62, 0); handle.rotation.z = .6;
+  mag.add(lens, glass, handle); mag.position.set(0, 3.3, 1.5); scene.add(mag);
+
+  /* floating data bits */
+  const N = 260, pp = new Float32Array(N * 3), pc = new Float32Array(N * 3), sp = new Float32Array(N);
+  for (let i = 0; i < N; i++) { pp[i*3] = (Math.random() - .5) * 22; pp[i*3+1] = Math.random() * 7; pp[i*3+2] = (Math.random() - .7) * 14; sp[i] = .1 + Math.random() * .35;
+    const c = new THREE.Color(STN[i % 5].c); pc[i*3] = c.r; pc[i*3+1] = c.g; pc[i*3+2] = c.b; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pg.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+  scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ size: .07, vertexColors: true, transparent: true, opacity: .8, depthWrite: false })));
+
+  const bursts = [];
+  function burst(id, hex, n = 40) {
+    const pod = pods.find(p => p.s.id === id); if (!pod) return; const wp = new THREE.Vector3(); pod.screen.getWorldPosition(wp);
+    const pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { pos.set([wp.x, wp.y, wp.z + .3], i * 3); vel.push(new THREE.Vector3((Math.random() - .5) * 4, Math.random() * 3.5, (Math.random() - .2) * 3)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .16, color: hex, transparent: true, opacity: 1, depthWrite: false })); scene.add(pts); bursts.push({ pts, vel, age: 0 }); }
+
+  let cur = 0, yaw = 0, dragging = false, lastX = 0, travel = 0;
+  const camPos = new THREE.Vector3(0, 3, 9), camLook = new THREE.Vector3(0, 2, -1);
+  const tgtPos = camPos.clone(), tgtLook = camLook.clone();
+  function goto(id) { cur = Math.max(0, STN.findIndex(s => s.id === id)); const p = pods[cur].grp.position; tgtPos.set(p.x * .55, 3.2, p.z + 7.2); tgtLook.set(p.x, 2, p.z); }
+  goto(st.tab);
+  const el = renderer.domElement; el.style.touchAction = "pan-y";
+  el.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; travel = 0; });
+  addEventListener("pointerup", () => { dragging = false; });
+  el.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; travel += Math.abs(dx); yaw = Math.max(-.7, Math.min(.7, yaw + dx * .005)); });
+  function size() { const w = view.clientWidth || 600, h = view.clientHeight || 360; renderer.setSize(w, h, false); el.style.width = "100%"; el.style.height = "100%"; camera.aspect = w / h; camera.fov = w / h < 1 ? 62 : 46; camera.updateProjectionMatrix(); }
+  size(); new ResizeObserver(size).observe(view);
+
+  const clock = new THREE.Clock();
+  function frame() {
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, still = reduced();
+    pods.forEach((p, i) => { const done = !!st.explored[p.s.id], act = i === cur;
+      p.screen.position.y = 2.1 + (still ? 0 : Math.sin(t * 1.2 + p.phase) * .06);
+      p.ringMat.emissiveIntensity = (act ? 1.5 : .5) + (still ? 0 : Math.sin(t * 2 + p.phase) * .2);
+      p.ringMat.color.set(done ? C("#2bf0a0") : C(p.s.c)); p.ringMat.emissive.set(done ? C("#2bf0a0") : C(p.s.c));
+      p.tick.visible = done; if (done && !still) p.tick.rotation.y += dt * 1.5;
+      if (p.shake > 0) { p.shake -= dt; p.grp.position.x += Math.sin(t * 90) * .02; } });
+    if (!still) { mag.position.x = Math.sin(t * .45) * 6.5; mag.position.y = 3.3 + Math.sin(t * 1.1) * .25; mag.rotation.z = Math.sin(t * .9) * .25; }
+    const pa = pg.attributes.position; for (let i = 0; i < N; i++) { let y = pa.getY(i) + (still ? 0 : sp[i] * dt); if (y > 7) y = 0; pa.setY(i, y); } pa.needsUpdate = true;
+    for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.age += dt; const a = b.pts.geometry.attributes.position;
+      b.vel.forEach((v, j) => { v.y -= 6 * dt; a.setXYZ(j, a.getX(j) + v.x * dt, a.getY(j) + v.y * dt, a.getZ(j) + v.z * dt); }); a.needsUpdate = true; b.pts.material.opacity = Math.max(0, 1 - b.age / 1.2);
+      if (b.age > 1.2) { scene.remove(b.pts); b.pts.geometry.dispose(); bursts.splice(i, 1); } }
+    camPos.lerp(tgtPos, Math.min(1, dt * 2.6)); camLook.lerp(tgtLook, Math.min(1, dt * 2.6));
+    camera.position.set(camPos.x + Math.sin(yaw) * 3, camPos.y, camPos.z - (1 - Math.cos(yaw)) * 2); camera.lookAt(camLook);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  frame();
+  return { goto, burst, shake: id => { const p = pods.find(x => x.s.id === id); if (p && !reduced()) p.shake = .4; } };
+}
+
+/* ---------------------------------------------------------------- game logic + HUD */
+function mkSim(host, api) {
+  const st = api.state;
+  st.tab ??= "ads"; st.explored ??= {}; st.xp ??= 0;
+  st.ads ??= { r: 0, found: [] }; st.links ??= { i: 0 }; st.ai ??= { done: {}, sel: 0 }; st.rel ??= { i: 0 }; st.com ??= { i: 0 };
+  const $ = h => { const n = document.createElement("div"); n.innerHTML = h.trim(); return n.firstElementChild; };
+  const root = $(`<div></div>`);
+  const labels = Object.fromEntries(STN.map(s => [s.id, s.n]));
+  const top = $(`<div class="ar-top"><div class="ar-rank"><div class="ar-rank__badge">1</div><div><div class="ar-rank__name"></div><div class="ar-xpbar"><i></i></div><div class="ar-xp"></div></div></div><div class="ar-miss" aria-live="polite"></div></div>`);
+  const view = $(`<div class="ar-view"><div class="ar-hint">${L("Drag to look around · pick a station below","Arrastra para mirar · elige una estación abajo")}</div><div class="ar-msg" role="status"></div></div>`);
+  const msgEl = view.querySelector(".ar-msg");
+  const stationsEl = $(`<div class="ar-stations" role="tablist"></div>`); const dock = $(`<div class="ar-dock"></div>`);
+  root.append(top, view, stationsEl, dock);
+  let scene3d = null;
+  const say = (t, k = "") => { msgEl.className = "ar-msg " + k; msgEl.textContent = t; };
+  const pop = text => { const p = $(`<div class="ar-pop">${text}</div>`); view.append(p); setTimeout(() => p.remove(), 1150); };
+  const rankOf = xp => { let r = 0; RANKS.forEach((x, i) => { if (xp >= x[0]) r = i; }); return r; };
+  function renderTop() {
+    const r = rankOf(st.xp), lo = RANKS[r][0], hi = RANKS[r+1] ? RANKS[r+1][0] : lo + 60;
+    top.querySelector(".ar-rank__badge").textContent = r + 1; top.querySelector(".ar-rank__name").textContent = RANKS[r][1];
+    top.querySelector(".ar-xpbar i").style.width = Math.min(100, (st.xp - lo) / (hi - lo) * 100) + "%";
+    top.querySelector(".ar-xp").textContent = `${st.xp} XP` + (RANKS[r+1] ? ` · ${L("next rank at","siguiente rango en")} ${hi}` : ` · ${L("MAX RANK","RANGO MÁXIMO")}`);
+    top.querySelector(".ar-miss").innerHTML = STN.map(s => `<span class="ar-m ${st.explored[s.id] ? "done" : ""}">${s.n}</span>`).join(""); }
+  function gain(n, id, hex) { const before = rankOf(st.xp); st.xp += n; pop(`+${n} XP`); renderTop(); api.save(); if (id) scene3d?.burst(id, hex || 0x2bf0a0, 36);
+    if (rankOf(st.xp) > before) setTimeout(() => pop(`${L("RANK UP","SUBES DE RANGO")}: ${RANKS[rankOf(st.xp)][1]}!`), 500); }
+  function mark(k) { if (st.explored[k]) return; st.explored[k] = true; gain(30, k); renderTop();
+    if (STN.every(s => st.explored[s.id]) && !view.querySelector(".ar-banner")) {
+      const b = $(`<div class="ar-banner"><div><h3>${L("MISSION COMPLETE!","¡MISIÓN CUMPLIDA!")}</h3><p>${L("You can spot adverts, read links, test AI summaries and judge sources. Now prove it in the quiz!","Sabes detectar anuncios, leer enlaces, comprobar resúmenes de IA y juzgar fuentes. ¡Ahora demuéstralo en la prueba!")}</p><button class="ar-go" style="--c:var(--ok)">${L("Go to the quiz","Ir a la prueba")}</button></div></div>`);
+      b.querySelector("button").addEventListener("click", () => { b.remove(); document.querySelector(".q")?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" }); });
+      view.append(b); STN.forEach(s => scene3d?.burst(s.id, 0x2bf0a0, 30)); } }
+
+  const panels = {}, fbs = {};
+  STN.forEach(s => { const b = $(`<button class="ar-st" role="tab" style="--c:${s.c}">${TABICO[s.id]}<span>${s.n}</span></button>`); b.dataset.id = s.id; b.addEventListener("click", () => select(s.id)); stationsEl.append(b);
+    const p = $(`<div class="ar-panel" role="tabpanel" style="--c:${s.c}"></div>`); panels[s.id] = p; dock.append(p); });
+  function select(id) { st.tab = id; api.save(); stationsEl.querySelectorAll(".ar-st").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+    Object.entries(panels).forEach(([k, p]) => p.hidden = k !== id); scene3d?.goto(id); }
+  /* immediate feedback right where the student tapped (and in the 3D view) */
+  const fb = (id, text, kind) => { const e = fbs[id]; if (e) { e.className = "sr-fb " + (kind || ""); e.textContent = text; } say(text, kind); };
+  const shake = el => { if (reduced()) return; el.classList.remove("sr-shake"); void el.offsetWidth; el.classList.add("sr-shake"); };
+  const shell = (id, info, extra = "") => { const p = panels[id];
+    p.innerHTML = `<div class="ar-card"><h3>${L("Your mission","Tu misión")}</h3>${info}</div><div class="ar-card"><h3 class="sr-q"></h3><div class="sr-play"></div><div class="sr-fb" role="status"></div>${extra}</div>`;
+    fbs[id] = p.querySelector(".sr-fb"); return { q: p.querySelector(".sr-q"), play: p.querySelector(".sr-play"), info: p.children[0] }; };
+  const done = (u, t) => `<div class="sr-done"><b>${t}</b><button class="ar-go ar-go--ghost" data-r>${L("Play this station again","Jugar esta estación otra vez")}</button></div>`;
+
+  /* ---------- 1. Ad Spotter ---------- */
+  {
+    const S = shell("ads", `<p class="sr-p">${L("Some results sit near the top because someone paid for them. Tap every result that is an advert.","Algunos resultados salen arriba porque alguien pagó. Toca cada resultado que sea un anuncio.")}</p><div class="sr-labels"><span>${SP}</span><span>${AD}</span><span>${ADV}</span></div><p class="sr-p sr-fact" hidden>${L("Search engines often earn money from targeted advertising.","Los buscadores suelen ganar dinero con la publicidad dirigida.")}</p>`);
+    const draw = () => {
+      const R = ADS[st.ads.r]; S.play.innerHTML = "";
+      if (!R) { S.q.textContent = L("All three searches checked!","¡Las tres búsquedas revisadas!"); S.play.innerHTML = done("ads", L("You can tell adverts from ordinary results by their label.","Distingues los anuncios de los resultados normales por su etiqueta.")); S.play.querySelector("[data-r]").addEventListener("click", () => { st.ads = { r: 0, found: [] }; api.save(); draw(); }); return; }
+      S.q.textContent = `${L("Search","Búsqueda")} ${st.ads.r + 1}/${ADS.length}: “${R.q}”`;
+      const serp = $(`<div class="sr-serp"><div class="sr-bar"><i></i>${esc(R.q)}</div></div>`);
+      R.res.forEach((x, i) => { const b = $(`<button class="sr-res"><span class="sr-u">${x.lab ? `<em>${x.lab}</em> · ` : ""}${esc(x.u)}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`);
+        if (st.ads.found.includes(i)) b.dataset.state = "ok";
+        b.addEventListener("click", () => { if (st.ads.found.includes(i)) return;
+          if (x.lab) { st.ads.found.push(i); b.dataset.state = "ok"; gain(5, "ads", 0xff9a3c); fb("ads", L(`Spotted! The label “${x.lab}” means someone paid for this result.`, `¡Encontrado! La etiqueta “${x.lab}” significa que alguien pagó por este resultado.`), "good");
+            if (st.ads.found.length === R.res.filter(r => r.lab).length) { S.info.querySelector(".sr-fact").hidden = false; const last = st.ads.r + 1 >= ADS.length; setTimeout(() => { st.ads.r++; st.ads.found = []; api.save(); if (last) mark("ads"); draw(); }, 1400); } else api.save(); }
+          else { b.dataset.state = "bad"; shake(b); scene3d?.shake("ads"); fb("ads", L("No label on this one, so it is an ordinary result. Look for Sponsored, Ad or Advertisement.","Esta no tiene etiqueta, así que es un resultado normal. Busca Patrocinado, Anuncio o Publicidad."), "bad"); setTimeout(() => { if (b.dataset.state === "bad") delete b.dataset.state; }, 700); } });
+        serp.append(b); });
+      S.play.append(serp);
+    };
+    S.draw = draw; draw();
+  }
+
+  /* ---------- 2. Link Lab ---------- */
+  {
+    const S = shell("links", `<p class="sr-p">${L("Look at the very end of a link. The ending tells you what will open. What will each link open?","Mira el final de un enlace. La terminación te dice qué se abrirá. ¿Qué abrirá cada enlace?")}</p><div class="sr-cheat" hidden>${["web:.html .htm","pdf:.pdf","ppt:.pptx","xls:.xlsx","doc:.docx"].map(x => { const [t, e] = x.split(":"); return `<div>${FILEICO(t)}<span><b>${e}</b> = ${TY[t]}</span></div>`; }).join("")}</div>`);
+    const draw = () => { const k = LINKS[st.links.i]; S.play.innerHTML = "";
+      if (!k) { S.q.textContent = L("All links opened!","¡Todos los enlaces abiertos!"); S.play.innerHTML = done("links", L("You read the end of a link to know what it opens.","Lees el final del enlace para saber qué abre.")); S.play.querySelector("[data-r]").addEventListener("click", () => { st.links.i = 0; api.save(); draw(); }); return; }
+      S.q.textContent = `${L("Link","Enlace")} ${st.links.i + 1}/${LINKS.length}: ${L("what will it open?","¿qué abrirá?")}`;
+      const bar = $(`<div class="sr-addr"><span class="sr-lock"></span><span>https://${k.u}${esc(k.e.slice(0, k.e.lastIndexOf(".")))}<mark>${esc(k.x)}</mark></span></div>`);
+      const grid = $(`<div class="sr-opts"></div>`);
+      Object.keys(TY).forEach(t => { const b = $(`<button class="sr-opt">${FILEICO(t)}<span>${TY[t]}</span></button>`);
+        b.addEventListener("click", () => { if (t === k.t) { b.dataset.state = "ok"; bar.classList.add("open"); gain(4, "links", 0x35d0ff); fb("links", L(`Yes! ${k.x} opens a ${TY[t].toLowerCase()}.`, `¡Sí! ${k.x} abre: ${TY[t].toLowerCase()}.`), "good");
+            grid.querySelectorAll("button").forEach(x => x.disabled = true); setTimeout(() => { st.links.i++; api.save(); if (st.links.i >= LINKS.length) mark("links"); draw(); }, 1000); }
+          else { b.dataset.state = "bad"; shake(b); scene3d?.shake("links"); S.info.querySelector(".sr-cheat").hidden = false; fb("links", L(`Not quite. Look at the end of the link: ${k.x}. It is in the guide on the left.`, `Casi. Mira el final del enlace: ${k.x}. Está en la guía de la izquierda.`), "bad"); setTimeout(() => delete b.dataset.state, 700); } });
+        grid.append(b); });
+      S.play.append(bar, grid); };
+    draw();
+  }
+
+  /* ---------- 3. AI Check ---------- */
+  {
+    const S = shell("ai", `<p class="sr-p">${L("An AI summary can sound sure and still be wrong or one-sided. Tap a sentence to compare it with two reliable sources, then decide.","Un resumen de IA puede sonar seguro y aun así estar mal o ser parcial. Toca una frase para compararla con dos fuentes fiables y decide.")}</p><div class="sr-src">${SRC.map(s => `<div data-id="${s.id}"><b>${s.s}</b>${s.t}</div>`).join("")}</div>`);
+    const draw = () => { S.play.innerHTML = ""; const n = Object.keys(st.ai.done).length;
+      S.q.textContent = `${L("AI summary: homework","Resumen de IA: los deberes")} · ${n}/${AIS.length}`;
+      const list = $(`<div class="sr-ai"></div>`); const ver = $(`<div class="sr-verd"></div>`);
+      AIS.forEach(a => { const b = $(`<button class="sr-sent"><i></i>${esc(a.t)}</button>`); if (st.ai.done[a.id]) { b.dataset.state = "ok"; b.dataset.v = a.v; b.querySelector("i").textContent = VERD.find(v => v[0] === a.v)[1]; } if (st.ai.sel === a.id) b.classList.add("sel");
+        b.addEventListener("click", () => { st.ai.sel = a.id; S.info.querySelectorAll(".sr-src div").forEach(d => d.classList.toggle("hit", a.src.includes(d.dataset.id))); S.info.querySelector(".sr-src").classList.toggle("none", !a.src.length);
+          list.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); ver.hidden = !!st.ai.done[a.id]; api.save();
+          fb("ai", a.src.length ? L("The sources that match this sentence are lit up on the left.","Las fuentes que coinciden con esta frase se iluminan a la izquierda.") : L("No source on the left matches this sentence. What does that tell you?","Ninguna fuente de la izquierda coincide con esta frase. ¿Qué te dice eso?")); });
+        list.append(b); });
+      VERD.forEach(([v, name]) => { const b = $(`<button class="sr-opt sr-opt--t" data-v="${v}">${name}</button>`);
+        b.addEventListener("click", () => { const a = AIS.find(x => x.id === st.ai.sel); if (!a || st.ai.done[a.id]) { fb("ai", L("First tap a sentence in the summary.","Primero toca una frase del resumen."), "bad"); shake(list); return; }
+          if (a.v === v) { st.ai.done[a.id] = true; gain(6, "ai", 0xa97bff); fb("ai", a.hook, "good"); api.save(); if (Object.keys(st.ai.done).length >= AIS.length) { mark("ai"); } setTimeout(draw, 1300); }
+          else { shake(b); scene3d?.shake("ai"); fb("ai", L("Not that one. Compare the sentence with the sources and the words it uses, then try again.","Esa no. Compara la frase con las fuentes y con las palabras que usa, y prueba otra vez."), "bad"); } });
+        ver.append(b); });
+      ver.hidden = !st.ai.sel || !!st.ai.done[st.ai.sel];
+      S.play.append(list, ver);
+      if (n >= AIS.length) { S.play.append($(done("ai", L("An AI summary is a starting point. Always check it against reliable sources.","Un resumen de IA es un punto de partida. Compruébalo siempre con fuentes fiables.")))); S.play.querySelector("[data-r]").addEventListener("click", () => { st.ai = { done: {}, sel: 0 }; api.save(); draw(); }); } };
+    draw();
+  }
+
+  /* ---------- 4. Reliability Radar ---------- */
+  {
+    const S = shell("reliable", `<p class="sr-p">${L("Before you use a page, ask five questions. Each article below fails exactly one. Which one?","Antes de usar una página, hazte cinco preguntas. Cada artículo de abajo falla exactamente una. ¿Cuál?")}</p><ul class="sr-list">${TESTS.map(t => `<li>${t[1]}</li>`).join("")}</ul>`);
+    const draw = () => { const A = ARTS[st.rel.i]; S.play.innerHTML = "";
+      if (!A) { S.q.textContent = L("All articles inspected!","¡Todos los artículos inspeccionados!"); S.play.innerHTML = done("rel", L("A page must pass all five questions before you trust it.","Una página debe pasar las cinco preguntas antes de fiarte de ella.")); S.play.querySelector("[data-r]").addEventListener("click", () => { st.rel.i = 0; api.save(); draw(); }); return; }
+      S.q.textContent = `${L("Article","Artículo")} ${st.rel.i + 1}/${ARTS.length}`;
+      const card = $(`<div class="sr-art"><div class="sr-ask">${L("Your question","Tu pregunta")}: <b>${esc(A.q)}</b></div><h4>${esc(A.h)}</h4><div class="sr-meta">${esc(A.m)}</div><p>${esc(A.b)}</p></div>`);
+      const grid = $(`<div class="sr-opts sr-opts--col"></div>`);
+      TESTS.forEach(([id, name]) => { const b = $(`<button class="sr-opt sr-opt--t">${name}</button>`);
+        b.addEventListener("click", () => { if (id === A.a) { b.dataset.state = "ok"; gain(6, "reliable", 0x2bf0a0); fb("reliable", A.hook, "good"); grid.querySelectorAll("button").forEach(x => x.disabled = true); setTimeout(() => { st.rel.i++; api.save(); if (st.rel.i >= ARTS.length) mark("reliable"); draw(); }, 1700); }
+          else { b.dataset.state = "bad"; shake(b); scene3d?.shake("reliable"); fb("reliable", L("This article passes that question. Read the date, topic and evidence again.","Este artículo pasa esa pregunta. Vuelve a leer la fecha, el tema y las pruebas."), "bad"); setTimeout(() => delete b.dataset.state, 700); } });
+        grid.append(b); });
+      S.play.append(card, grid); };
+    draw();
+  }
+
+  /* ---------- 5. Common-Sense Test ---------- */
+  {
+    const S = shell("common", `<p class="sr-p">${L("Be careful when information seems too good to be true, extremely surprising, very emotional, designed to scare you, or missing details. Decide what each headline is.","Ten cuidado cuando la información parece demasiado buena para ser verdad, muy sorprendente, muy emotiva, hecha para asustarte o sin detalles. Decide qué es cada titular.")}</p><p class="sr-p sr-fact">${L("If a claim seems unbelievable, check it before accepting or sharing it.","Si una afirmación parece increíble, compruébala antes de aceptarla o compartirla.")}</p>`);
+    const draw = () => { const H = HEADS[st.com.i]; S.play.innerHTML = "";
+      if (!H) { S.q.textContent = L("All headlines tested!","¡Todos los titulares probados!"); S.play.innerHTML = done("com", L("Strange, strong or secret claims are a signal to stop and check.","Las afirmaciones raras, fuertes o secretas son una señal para parar y comprobar.")); S.play.querySelector("[data-r]").addEventListener("click", () => { st.com.i = 0; api.save(); draw(); }); return; }
+      S.q.textContent = `${L("Headline","Titular")} ${st.com.i + 1}/${HEADS.length}`;
+      const card = $(`<div class="sr-head">${esc(H.t)}</div>`); const grid = $(`<div class="sr-opts sr-opts--col"></div>`);
+      FLAGS.forEach(([id, name]) => { const b = $(`<button class="sr-opt sr-opt--t">${name}</button>`);
+        b.addEventListener("click", () => { if (id === H.a) { b.dataset.state = "ok"; gain(5, "common", 0xff5468); fb("common", H.hook, "good"); grid.querySelectorAll("button").forEach(x => x.disabled = true); setTimeout(() => { st.com.i++; api.save(); if (st.com.i >= HEADS.length) mark("common"); draw(); }, 1500); }
+          else { b.dataset.state = "bad"; shake(b); scene3d?.shake("common"); fb("common", L("Think again: which warning sign fits this headline best?","Piénsalo otra vez: ¿qué señal de aviso encaja mejor con este titular?"), "bad"); setTimeout(() => delete b.dataset.state, 700); } });
+        grid.append(b); });
+      S.play.append(card, grid); };
+    draw();
+  }
+
+  host.append(root); renderTop(); select(st.tab);
+  say(L("Welcome to the Result Inspector HQ. Pick a station below to start.","Bienvenido al cuartel del Inspector de resultados. Elige una estación abajo para empezar."));
+  initScene(view, st).then(s => { scene3d = s; if (s) s.goto(st.tab); else view.prepend($(`<div class="ar-nogl">${L("3D view is not available on this device, but every control below still works.","La vista 3D no está disponible en este dispositivo, pero todos los controles de abajo funcionan.")}</div>`)); })
+    .catch(e => console.error("3D scene failed", e));
+}
+
+mountExternalActivity({ simulation: mkSim }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
