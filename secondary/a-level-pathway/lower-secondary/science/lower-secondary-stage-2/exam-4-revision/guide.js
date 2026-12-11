@@ -3,8 +3,9 @@
 import { BANK } from "./quiz-data.js?v=1";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
 import { mountGallery } from "./bonus.js?v=4";
+import { buildOhmIntro } from "./ohm.js?v=2";
 import { buildHero, buildNeutral, buildCircuit, buildCurrent } from "./labs.js?v=9";
-import { isES, $, $$, el, rnd, shuffle, popIt, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=16";
+import { isES, $, $$, el, rnd, shuffle, popIt, T, initLang, translateDom, observeDom, initProgress, makeSorter, makeMatch, makeAnswer, makeOrder, initHotspots, loadCredits, initQuiz, wireBooklet } from "../../../../../../engine/revision-kit.js?v=17";
 
 await initLang();
 
@@ -22,6 +23,7 @@ const P = initProgress({
     ...Object.keys(LAB_NAMES).map(k => [LAB_NAMES[k], () => prog.labs[k], LAB_NAMES[k] + ": " + LAB_HOW[k]]),
     ["Photo hunter", () => prog.labs.photos, "Real photos: find every part on all four photos"],
     ["Symbol master", () => prog.labs.symbols, "Match all the circuit symbols correctly"],
+    ["Ohm Explorer", () => prog.labs.ohmx, "Try all three modes (find I, V and R) in the Ohm Explorer"],
     ["Ohm's law", () => prog.labs.ohm, "Answer 5 Ohm's law questions correctly in a row"],
     ["Reaction Range", () => prog.labs.bonus, "Finish a Reaction Range round"],
     ["Exam 80%", () => prog.quiz, "Score 80% or more on a 20-question practice exam"]
@@ -192,6 +194,7 @@ initHotspots({
 
 /* ---------------------------------------------------------------- 3D hero and labs */
 buildHero();
+buildOhmIntro(award);
 buildNeutral(award);
 buildCircuit(award);
 buildCurrent(award);
@@ -206,7 +209,7 @@ initQuiz({ BANK, labels: ["Acids and bases", "Electric circuits", "Series and pa
  "Parallel: every bulb gets the full cell voltage, so each is as bright as a single bulb. The cell supplies more current in total, and a blown bulb leaves the others on.",
  "Build a series circuit with 3 bulbs", "Build a parallel circuit with 3 bulbs", "Blow a bulb in a series circuit", "Blow a bulb in a parallel circuit", "Add a second cell", "Open the switch",
  "across", "through", "and", "What is the current?", "What is the voltage?", "What is the resistance?", "In a row", "Correct!", "Not quite.", "The answer is",
- "3D view is not available on this device. Everything else on the page still works.", "Neutralisation Lab", "Circuit Workshop", "Current Lab", "Photo hunter", "Symbol master", "Ohm's law", "Reaction Range", "Exam 80%",
+ "3D view is not available on this device. Everything else on the page still works.", "Neutralisation Lab", "Circuit Workshop", "Current Lab", "Photo hunter", "Symbol master", "Ohm Explorer", "Try all three modes (find I, V and R) in the Ohm Explorer", "Ohm's law", "Reaction Range", "Exam 80%",
  "Neutralise 3 different acid and base pairs, using at least 2 different acids", "Finish all six circuit tasks in the Circuit Workshop", "Hit 4 target currents in the Current Lab", "Real photos: find every part on all four photos", "Match all the circuit symbols correctly", "Answer 5 Ohm's law questions correctly in a row", "Finish a Reaction Range round", "Score 80% or more on a 20-question practice exam",
  "Lesson 17", "Lesson 18", "Lesson 19", "Lesson 20", "Press “Mark lesson complete” on Lesson 17", "Press “Mark lesson complete” on Lesson 18", "Press “Mark lesson complete” on Lesson 19", "Press “Mark lesson complete” on Lesson 20",
  "Cell", "Lamp", "Switch", "Resistor", "Ammeter", "Voltmeter", "Supplies energy to the circuit", "Lights up when current flows", "Opens or closes the circuit", "Limits the current", "Measures current (in series)", "Measures voltage (in parallel)"].forEach(T);

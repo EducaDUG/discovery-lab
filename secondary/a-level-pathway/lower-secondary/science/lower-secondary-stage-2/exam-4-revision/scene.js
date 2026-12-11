@@ -1,6 +1,6 @@
 /* Exam 4 revision: shared hyper-real 3D building blocks (glass beaker, liquid, bulb, cell, wires, bubbles).
    Everything is built from vendored Three.js primitives with physically based materials, so it needs no network. */
-import { glowTexture } from "../../../../../../engine/revision-kit.js?v=16";
+import { glowTexture } from "../../../../../../engine/revision-kit.js?v=17";
 
 export const PHCOL = ["#e53935", "#e53935", "#e53935", "#ef6c00", "#fb8c00", "#fdd835", "#c0ca33", "#43a047", "#26a69a", "#1e88e5", "#3949ab", "#5e35b1", "#7b1fa2", "#8e24aa", "#6a1b9a"];
 const lerp = (a, b, t) => a + (b - a) * t;

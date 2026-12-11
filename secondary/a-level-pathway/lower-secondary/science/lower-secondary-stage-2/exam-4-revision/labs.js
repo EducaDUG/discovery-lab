@@ -1,6 +1,6 @@
 /* Exam 4 revision: the hyper-real 3D hero and the three live labs (Neutralisation Lab, Circuit Workshop, Current Lab).
    Plain ES module on engine/revision-kit.js (make3D with real:true = ACES tone mapping, soft shadows, studio environment). */
-import { $, $$, el, rnd, clamp, popIt, burstOn, T, isES, rafLoop, make3D, glowTexture, labelSprite, reduced } from "../../../../../../engine/revision-kit.js?v=16";
+import { $, $$, el, rnd, clamp, popIt, burstOn, T, isES, rafLoop, make3D, glowTexture, labelSprite, reduced } from "../../../../../../engine/revision-kit.js?v=17";
 import { PHCOL, phColour, makeBeaker, makeBubbles, addBench, makeBulb, makeCell, wire, glassMat } from "./scene.js?v=4";
 
 const saltName = (b, a) => { const c = T(BASES[b][1]), an = T(ACIDS[a][1]); return isES() ? an.charAt(0).toUpperCase() + an.slice(1) + " de " + c.toLowerCase() : c + " " + an; };

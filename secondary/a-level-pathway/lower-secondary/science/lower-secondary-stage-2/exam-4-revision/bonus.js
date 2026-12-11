@@ -6,7 +6,7 @@
    - Real <button>s and the arrow keys aim, Space fires; always-visible mute button; reduced motion respected; button-only fallback without WebGL. */
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=25";
 import { createJuice } from "../../../../../../engine/game/juice.js?v=25";
-import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=16";
+import { T, reduced, shuffle } from "../../../../../../engine/revision-kit.js?v=17";
 
 const TOTAL_MS = 120000, G = 9.8, ANG = Math.PI / 4, R_BOARD = 2.7;
 /* [question, correct, wrong, wrong, hook] */
