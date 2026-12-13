@@ -1,5 +1,5 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
-import { svg, glyphFor } from "./glyphs.js?v=1";
+import { svg, glyphFor } from "./glyphs.js?v=2";
 
 const ROOT = new URL("../", location.href);
 const store = {
@@ -13,93 +13,165 @@ const name = (n) => (lang === "es" && n.name_es) || n.name;
 const field = (n, f) => (lang === "es" && n[f + "_es"]) || n[f] || "";
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-/* Worlds: the coloured families of icons. `match` is tested against the node's folder path. */
-const WORLDS = [
-  { id: "explorers", level: "primary", match: "primary/leap-science", g: "paw", c: ["#FFB347", "#FF5E62"], en: "Little Explorers", es: "Pequeños exploradores" },
-  { id: "psci", level: "primary", match: "primary/science", g: "planet", c: ["#43E97B", "#0BA360"], en: "Science", es: "Ciencias" },
-  { id: "maths", level: "primary", match: "primary/maths", g: "calculator", c: ["#FA709A", "#D6336C"], en: "Maths", es: "Matemáticas" },
-  { id: "comp", level: "primary", match: "primary/computer-skills", g: "chip", c: ["#4FACFE", "#2563EB"], en: "Computers", es: "Informática" },
-  { id: "challenge", level: "primary", match: "primary/primary-enrichment", g: "dice", c: ["#F9D423", "#F76B1C"], en: "Challenges", es: "Retos" },
-  { id: "life", level: "secondary", match: "junior-high", g: "dna", c: ["#38EF7D", "#11998E"], en: "Life Science", es: "Ciencias de la vida" },
-  { id: "space", level: "secondary", match: "earth-science", g: "rocket", c: ["#A18CD1", "#5B3CC4"], en: "Earth and Space", es: "Tierra y espacio" },
-  { id: "env", level: "secondary", match: "environmental-science", g: "earth", c: ["#96E6A1", "#2F8F5B"], en: "Environment", es: "Medio ambiente" },
-  { id: "sea", level: "secondary", match: "marine-science", g: "whale", c: ["#22D3EE", "#1D4ED8"], en: "Oceans", es: "Océanos" },
-  { id: "energy", level: "secondary", match: "renewable-energy", g: "bolt", c: ["#FDE047", "#EA8A00"], en: "Energy", es: "Energía" },
-  { id: "cam", level: "secondary", match: "a-level-pathway/lower-secondary", g: "flask", c: ["#C471F5", "#7C3AED"], en: "Stage 1 and 2 Science", es: "Ciencias Stage 1 y 2" },
-  { id: "preig", level: "secondary", match: "a-level-pathway/pre-ig/science", g: "microscope", c: ["#2DD4BF", "#0F766E"], en: "Pre-IG Biology", es: "Biología Pre-IG" },
-  { id: "spanish", level: "secondary", match: "pre-ig/spanish", g: "speech", c: ["#FF8A65", "#C62828"], en: "Spanish", es: "Español" },
-  { id: "igcse", level: "secondary", match: "igcse-biology", g: "cell", c: ["#F472B6", "#9D174D"], en: "IGCSE Biology", es: "Biología IGCSE" },
-];
+/* Brand colours from the website: yellow, red, green (plus its teal and slate). */
+const YELLOW = "y", RED = "r", GREEN = "g", TEAL = "t", SLATE = "s";
 
-let items = [];
-const dirOf = (u) => new URL("./", u);
-function walk(node, pageUrl, path, trail) {
+const SUBJECTS = [
+  { id: "bio", g: "leaf", k: GREEN, en: "Biology and Life Science", es: "Biología y ciencias de la vida" },
+  { id: "chem", g: "flask", k: RED, en: "Chemistry", es: "Química" },
+  { id: "phys", g: "bolt", k: YELLOW, en: "Physics", es: "Física" },
+  { id: "space", g: "rocket", k: SLATE, en: "Earth and Space", es: "Tierra y espacio" },
+  { id: "ocean", g: "whale", k: TEAL, en: "Oceans", es: "Océanos" },
+  { id: "env", g: "earth", k: GREEN, en: "Environment and Energy", es: "Medio ambiente y energía" },
+  { id: "maths", g: "calculator", k: RED, en: "Maths", es: "Matemáticas" },
+  { id: "comp", g: "chip", k: TEAL, en: "Computer Science", es: "Informática" },
+  { id: "lang", g: "speech", k: YELLOW, en: "Spanish and English", es: "Español e inglés" },
+  { id: "gen", g: "book", k: SLATE, en: "General Science", es: "Ciencias generales" },
+];
+function subjectOf(key, node) {
+  if (/spanish|enrichment\/english/.test(key)) return "lang";
+  if (/maths/.test(key)) return "maths";
+  if (/computer/.test(key)) return "comp";
+  if (/marine/.test(key)) return "ocean";
+  if (/renewable-energy|environmental/.test(key)) return "env";
+  if (/earth-science/.test(key) || node.theme === "earth") return "space";
+  if (/chemistry|acid|separation|sugar/.test(key)) return "chem";
+  if (/physics|circuit|renewable-resources/.test(key)) return "phys";
+  if (/lower-secondary-stage-2.*revision|year-7/.test(key)) return "gen";
+  return "bio";
+}
+
+/* Themes cut across subjects and ages; one experiment can sit in several. */
+const THEMES = [
+  { id: "sci", g: "microscope", k: GREEN, en: "Scientific skills", es: "Habilidades científicas",
+    has: (i) => /practicals|exam-skills|command|microscope|ph-lab|acid|separation|food-tests|enzyme|osmosis|circuit-workshop|cell-structure|gren|detective|dew-point|seed|dice|result-inspector/.test(i.key) },
+  { id: "math", g: "calculator", k: RED, en: "Maths skills", es: "Habilidades matemáticas", has: (i) => i.subject === "maths" || /dice|punnett|tycoon|reservoir|grid-commander|sun-seasons/.test(i.key) },
+  { id: "digi", g: "chip", k: TEAL, en: "Computer science and digital", es: "Informática y competencia digital", has: (i) => i.subject === "comp" },
+  { id: "body", g: "heart", k: RED, en: "Human body and health", es: "Cuerpo humano y salud", has: (i) => /nutrition|pentagon|body-detect|camp-sense|digestive|breath|lung|heart|circulation|cardio|respiratory|frame-and|command-centre|puberty|cycle-lab/.test(i.key) },
+  { id: "life", g: "paw", k: GREEN, en: "Living things and genetics", es: "Seres vivos y genética", has: (i) => i.subject === "bio" && /plant|cell|animal|ranger|cold|veggie|taxonomy|invertebrate|vertebrate|seed|gene|punnett|selection|moth|ecosystem|life|kingdom|breeding|clone|gren|food|greenhouse/.test(i.key) },
+  { id: "force", g: "bolt", k: YELLOW, en: "Energy, forces and matter", es: "Energía, fuerzas y materia", has: (i) => ["phys", "chem"].includes(i.subject) || /energy|solar|power|carbon|forge|gravity/.test(i.key) },
+  { id: "planet", g: "earth", k: TEAL, en: "Our planet and water", es: "Nuestro planeta y el agua", has: (i) => ["env", "ocean"].includes(i.subject) || /earth-in-motion|dig-crew|precipitation|dew-point|ecosystem/.test(i.key) },
+  { id: "space", g: "rocket", k: SLATE, en: "Space", es: "El espacio", has: (i) => /solar-system|orbit|space-rock|gravity|sun-seasons|stellar|birth-of/.test(i.key) },
+  { id: "talk", g: "speech", k: YELLOW, en: "Languages and thinking", es: "Idiomas y pensamiento", has: (i) => i.subject === "lang" },
+  { id: "exam", g: "book", k: SLATE, en: "Exam and revision", es: "Exámenes y repaso", has: (i) => i.revision || /exam|command-words|practicals/.test(i.key) },
+];
+const VIEWS = [["levels", "School level", "Nivel escolar"], ["subjects", "Subject", "Materia"], ["themes", "Theme and skills", "Temas y habilidades"]];
+
+let items = [], tree = [];
+const byFolder = new Map();
+function walk(node, pageUrl, path) {
   const here = path.concat(node.id);
+  const isSim = node.type === "simulation", isGuide = node.type === "guide";
   let url = node.url ? new URL(node.url, pageUrl) : new URL(node.id + "/", pageUrl);
-  const isSim = node.type === "simulation";
-  const isGuide = node.type === "guide";
   if (isSim && !node.url) url = new URL("activity.html", url);
-  const open = (isSim && node.status === "live") || isGuide;
-  if (open) {
-    const key = here.join("/");
-    const world = WORLDS.find((w) => key.includes(w.match));
-    if (world && !items.some((i) => i.url === url.href)) {
+  const folder = new URL("./", url).href;
+  node._folder = folder;
+  if ((node.children || []).length && !byFolder.has(folder)) byFolder.set(folder, node);
+  if ((isSim && node.status === "live") || isGuide) {
+    let it = items.find((i) => i.url === url.href);
+    if (!it) {
+      const key = here.join("/"), subject = subjectOf(key, node);
       const revision = isGuide || /revision/.test(node.id);
-      items.push({ id: node.id, key, node, url: url.href, world, revision, glyph: revision ? "book" : glyphFor(node.id), trail });
+      it = { id: node.id, key, node, url: url.href, subject, revision, level: here[0], colour: SUBJECTS.find((s) => s.id === subject).k, glyph: revision ? "book" : glyphFor(node.id) };
+      items.push(it);
     }
+    node._item = it;
   }
-  if (node.hidden && !node.children) return;
-  const base = node.url ? dirOf(url) : url;
-  for (const child of node.children || []) walk(child, base, here, trail.concat(node));
+  for (const child of node.children || []) walk(child, node.url ? new URL("./", url) : url, here);
+}
+/* A node that only links elsewhere (e.g. Year 2-3 modules) shows what lives at that address. */
+const kids = (n) => ((n.children || []).length ? n.children : byFolder.get(n._folder)?.children || []).filter((c) => !c.hidden);
+function below(n, seen = new Set()) {
+  if (n._item) seen.add(n._item);
+  else if (n.url && !(n.children || []).length) { const t = byFolder.get(n._folder); if (t && t !== n) below(t, seen); }
+  for (const c of n.children || []) if (!c.hidden) below(c, seen);
+  return [...seen];
 }
 
 /* ---------- state ---------- */
-const state = { level: store.get("dlapp-level", "all"), tab: "home", q: "" };
+const state = { view: store.get("dlapp-view", "levels"), age: store.get("dlapp-level", "all"), tab: "home", q: "", path: [] };
 let favs = store.get("dlapp-favs", []);
 let recent = store.get("dlapp-recent", []);
 const $ = (s) => document.querySelector(s);
 const byId = (k) => items.find((i) => i.key === k);
 const title = (i) => name(i.node).replace(/^.*?Sim \d+:\s*/i, "");
 
-function icon(i, extra = "") {
+function icon(i) {
   const badge = i.node.kind === "external" ? "↗" : favs.includes(i.key) ? "★" : "";
-  return `<button class="app ${extra}" data-key="${esc(i.key)}">
-    <span class="pic" style="--a:${i.world.c[0]};--b:${i.world.c[1]}">${svg(i.glyph)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
+  return `<button class="app" data-key="${esc(i.key)}">
+    <span class="pic ${i.colour}">${svg(i.glyph)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
     <span class="lab">${esc(title(i))}</span></button>`;
 }
-const section = (head, list, attrs = "") => list.length
-  ? `<section class="grp" ${attrs}><h2>${esc(head)} <small>${list.length}</small></h2><div class="grid">${list.map((i) => icon(i)).join("")}</div></section>` : "";
+function folder(id, label, glyph, colour, count) {
+  return `<button class="app" data-open="${esc(id)}"><span class="pic ring ${colour}">${svg(glyph)}<em class="badge">${count}</em></span><span class="lab">${esc(label)}</span></button>`;
+}
+const grid = (html, cls = "") => `<div class="grid ${cls}">${html}</div>`;
+const section = (head, list) => list.length ? `<h2>${esc(head)} <small>${list.length}</small></h2>${grid(list.map(icon).join(""))}` : "";
+
+const NODE_LOOK = { primary: ["sprout", YELLOW], secondary: ["microscope", RED], "us-pathway": ["star", GREEN], "a-level-pathway": ["book", RED] };
+function nodeFolder(n) {
+  const list = below(n);
+  if (!list.length) return "";
+  const tally = {};
+  list.forEach((i) => (tally[i.subject] = (tally[i.subject] || 0) + 1));
+  const main = SUBJECTS.find((s) => s.id === Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0]);
+  const look = NODE_LOOK[n.id] || [main.g, main.k];
+  return folder(n.id, name(n), look[0], look[1], list.length);
+}
+
+function browse() {
+  const pool = items.filter((i) => state.age === "all" || i.level === state.age);
+  const depth = state.path.length;
+  if (state.view === "levels") {
+    let list = tree, node = null;
+    const crumbs = [];
+    for (const id of state.path) { node = list.find((c) => c.id === id); if (!node) break; crumbs.push(name(node)); list = kids(node); }
+    const sims = list.filter((c) => c._item).map((c) => c._item);
+    const folders = list.filter((c) => !c._item).map(nodeFolder).join("");
+    return head(crumbs) + (folders ? grid(folders, depth ? "" : "big-grid") : "") + (sims.length ? grid(sims.map(icon).join("")) : "")
+      + (!folders && !sims.length ? `<p class="empty">${L("Coming soon.", "Muy pronto.")}</p>` : "");
+  }
+  const groups = state.view === "subjects" ? SUBJECTS : THEMES;
+  const inGroup = (g) => pool.filter((i) => (state.view === "subjects" ? i.subject === g.id : g.has(i)));
+  const chosen = groups.find((g) => g.id === state.path[0]);
+  if (!chosen) return grid(groups.map((g) => { const n = inGroup(g).length; return n ? folder(g.id, g[lang], g.g, g.k, n) : ""; }).join(""), "big-grid");
+  const list = inGroup(chosen);
+  return head([chosen[lang]]) + section(L("Primary", "Primaria"), list.filter((i) => i.level === "primary")) + section(L("Secondary", "Secundaria"), list.filter((i) => i.level === "secondary"));
+}
+/* One spare history entry while inside a folder, so the phone's Back button goes up one level. */
+const guard = () => { if (!history.state?.nav) history.pushState({ nav: 1 }, ""); };
+const up = () => { state.path = state.path.slice(0, -1); render(); };
+function head(crumbs) {
+  if (!crumbs.length) return "";
+  return `<div class="crumb"><button class="round" id="up" aria-label="${L("Back", "Atrás")}">‹</button><div><p>${esc([L("All", "Todo"), ...crumbs.slice(0, -1)].join(" › "))}</p><h2>${esc(crumbs[crumbs.length - 1])}</h2></div></div>`;
+}
 
 function render() {
-  const visible = items.filter((i) => state.level === "all" || i.world.level === state.level);
-  const h = new Date().getHours();
-  $("#hello").textContent = h < 12 ? L("Good morning, explorer", "Buenos días") : h < 19 ? L("Good afternoon, explorer", "Buenas tardes") : L("Good evening, explorer", "Buenas noches");
-  $("#date").textContent = new Date().toLocaleDateString(lang === "es" ? "es" : undefined, { weekday: "long", day: "numeric", month: "long" });
   $("#q").placeholder = L("Search experiments", "Buscar experimentos");
   $("#lang").textContent = lang === "es" ? "EN" : "ES";
   $("#lang").setAttribute("aria-label", L("Cambiar a español", "Switch to English"));
+  $("#surprise").textContent = L("Surprise me", "Sorpréndeme");
+  $("#motto").textContent = L("Learn it by doing it.", "Aprende haciendo.");
   document.documentElement.lang = lang;
   for (const b of document.querySelectorAll("[data-tab]")) {
     b.setAttribute("aria-current", b.dataset.tab === state.tab ? "page" : "false");
-    b.querySelector("span").textContent = { home: L("Labs", "Labs"), worlds: L("Worlds", "Mundos"), favs: L("Favourites", "Favoritos"), install: L("Install", "Instalar") }[b.dataset.tab];
+    b.querySelector("span").textContent = { home: L("Explore", "Explorar"), favs: L("Favourites", "Favoritos"), install: L("Install", "Instalar") }[b.dataset.tab];
   }
-  $("#levels").innerHTML = [["all", L("Everything", "Todo")], ["primary", L("Ages 7 to 11", "7 a 11 años")], ["secondary", L("Ages 11 to 18", "11 a 18 años")]]
-    .map(([v, t]) => `<button data-level="${v}" aria-pressed="${state.level === v}">${t}</button>`).join("");
-  $("#levels").hidden = state.tab === "install";
-  $("#hero").hidden = state.tab !== "home" || !!state.q;
+  const home = state.tab === "home" && !state.q;
+  $("#hero").hidden = !(home && !state.path.length);
+  $("#views").hidden = !home;
+  $("#views").innerHTML = `<p>${L("Browse by", "Explorar por")}</p><div>` + VIEWS.map(([v, en, es]) => `<button data-view="${v}" aria-pressed="${state.view === v}">${L(en, es)}</button>`).join("") + "</div>";
+  $("#ages").hidden = !home || state.view === "levels";
+  $("#ages").innerHTML = [["all", L("All ages", "Todas")], ["primary", L("Ages 7 to 11", "7 a 11 años")], ["secondary", L("Ages 11 to 18", "11 a 18 años")]]
+    .map(([v, t]) => `<button data-level="${v}" aria-pressed="${state.age === v}">${t}</button>`).join("");
 
-  const worlds = WORLDS.filter((w) => visible.some((i) => i.world === w));
   const view = $("#view");
   if (state.q) {
     const q = state.q.toLowerCase();
-    const hit = items.filter((i) => `${i.node.name} ${i.node.name_es || ""} ${i.node.blurb || ""} ${i.world.en} ${i.world.es}`.toLowerCase().includes(q));
+    const hit = items.filter((i) => { const s = SUBJECTS.find((x) => x.id === i.subject); return `${i.node.name} ${i.node.name_es || ""} ${i.node.blurb || ""} ${s.en} ${s.es}`.toLowerCase().includes(q); });
     view.innerHTML = section(L("Results", "Resultados"), hit) || `<p class="empty">${L("Nothing found. Try another word.", "No hay resultados. Prueba otra palabra.")}</p>`;
   } else if (state.tab === "home") {
-    view.innerHTML = section(L("Continue", "Continuar"), recent.map(byId).filter(Boolean).slice(0, 8))
-      + worlds.map((w) => section(w[lang], visible.filter((i) => i.world === w), `id="w-${w.id}"`)).join("");
-  } else if (state.tab === "worlds") {
-    view.innerHTML = `<div class="grid worlds">${worlds.map((w) => `<button class="app" data-world="${w.id}">
-      <span class="pic" style="--a:${w.c[0]};--b:${w.c[1]}">${svg(w.g)}</span><span class="lab">${esc(w[lang])}<br><small>${visible.filter((i) => i.world === w).length}</small></span></button>`).join("")}</div>`;
+    view.innerHTML = browse() + (state.path.length ? "" : section(L("Continue", "Continuar"), recent.map(byId).filter(Boolean).slice(0, 6)));
   } else if (state.tab === "favs") {
     view.innerHTML = section(L("Favourites", "Favoritos"), favs.map(byId).filter(Boolean))
       || `<p class="empty">${L("Open an experiment and tap the star to keep it here.", "Abre un experimento y toca la estrella para guardarlo aquí.")}</p>`;
@@ -125,8 +197,8 @@ function sheet(i) {
   current = i;
   const n = i.node;
   $("#sheet-body").innerHTML = `
-    <span class="pic" style="--a:${i.world.c[0]};--b:${i.world.c[1]}">${svg(i.glyph)}</span>
-    <p class="world">${esc(i.world[lang])}</p><h2 id="sheet-title">${esc(title(i))}</h2>
+    <span class="pic ${i.colour}">${svg(i.glyph)}</span>
+    <p class="world">${esc(SUBJECTS.find((s) => s.id === i.subject)[lang])}</p><h2 id="sheet-title">${esc(title(i))}</h2>
     <p>${esc(field(n, "blurb") || field(n, "subtitle"))}</p>
     <p class="meta">${[n.minutes && `${n.minutes} min`, n.questionCount && `${n.questionCount} ${L("questions", "preguntas")}`].filter(Boolean).join(" · ")}</p>
     <button class="big" id="play">${i.revision ? L("Open", "Abrir") : L("Play", "Jugar")}</button>
@@ -184,25 +256,31 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.key) sheet(byId(b.dataset.key));
-  else if (b.dataset.level) { state.level = b.dataset.level; store.set("dlapp-level", state.level); render(); }
-  else if (b.dataset.tab) { state.tab = b.dataset.tab; state.q = $("#q").value = ""; render(); scrollTo(0, 0); }
-  else if (b.dataset.world) { state.tab = "home"; render(); $("#w-" + b.dataset.world)?.scrollIntoView({ behavior: "smooth" }); }
+  else if (b.dataset.level) { state.age = b.dataset.level; store.set("dlapp-level", state.age); render(); }
+  else if (b.dataset.view) { state.view = b.dataset.view; state.path = []; store.set("dlapp-view", state.view); render(); }
+  else if (b.dataset.open) { state.path = state.path.concat(b.dataset.open); guard(); render(); scrollTo(0, 0); }
+  else if (b.id === "up") up();
+  else if (b.dataset.tab) { state.tab = b.dataset.tab; state.q = $("#q").value = ""; if (state.tab === "home") state.path = []; render(); scrollTo(0, 0); }
   else if (b.id === "play") play(current);
   else if (b.id === "fav") { favs = favs.includes(current.key) ? favs.filter((k) => k !== current.key) : [current.key, ...favs]; store.set("dlapp-favs", favs); sheet(current); render(); }
   else if (b.id === "close") $("#sheet").close();
   else if (b.id === "vback") { if (history.state?.play) history.back(); else closeViewer(); }
   else if (b.id === "lang") { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("dl-lang", lang); } catch {} render(); }
   else if (b.id === "surprise") {
-    const pool = items.filter((i) => !i.revision && (state.level === "all" || i.world.level === state.level));
+    const pool = items.filter((i) => !i.revision && (state.age === "all" || i.level === state.age));
     sheet(pool[Math.floor(Math.random() * pool.length)]);
   } else if (b.id === "doinstall" && deferred) { deferred.prompt(); deferred = null; render(); }
 });
 $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim(); if (state.tab === "install") state.tab = "home"; render(); });
-addEventListener("popstate", () => { if (!history.state?.play && !$("#viewer").hidden) closeViewer(); });
+addEventListener("popstate", () => {
+  if (history.state?.play) return;
+  if (!$("#viewer").hidden) return closeViewer();
+  if (state.path.length) { up(); if (state.path.length) guard(); }
+});
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; if (state.tab === "install") render(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 fetch(new URL("data/subjects.json", ROOT), { cache: "no-cache" })
   .then((r) => r.json())
-  .then((d) => { for (const n of d.tree) walk(n, ROOT, [], []); render(); })
+  .then((d) => { tree = d.tree; for (const n of tree) walk(n, ROOT, []); render(); })
   .catch(() => { $("#view").innerHTML = `<p class="empty">${L("No connection. Check the internet and open the app again.", "Sin conexión. Revisa internet y vuelve a abrir la app.")}</p>`; });

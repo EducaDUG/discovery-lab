@@ -4,38 +4,26 @@ S = 1024
 def art(full_bleed, circle=True, scale=1.0, bg=True):
     base = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     if bg:
-        g = Image.new("RGBA", (S, S))
-        d = ImageDraw.Draw(g)
-        stops = [(124, 58, 237), (219, 39, 119), (249, 115, 22)]
-        for y in range(S):
-            t = y / S * 2
-            i = min(int(t), 1); f = t - i
-            d.line([(0, y), (S, y)], fill=tuple(int(a + (b - a) * f) for a, b in zip(stops[i], stops[i + 1])) + (255,))
         m = Image.new("L", (S, S), 255 if full_bleed else 0)
         if not full_bleed: ImageDraw.Draw(m).ellipse((8, 8, S - 8, S - 8), fill=255)
-        base.paste(g, (0, 0), m)
+        base.paste(Image.new("RGBA", (S, S), (43, 48, 54, 255)), (0, 0), m)
     fg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(fg)
-    W = (255, 255, 255, 255)
-    def line(pts, w=44):
-        d.line(pts, fill=W, width=w, joint="curve")
-        for x, y in (pts[0], pts[-1]): d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=W)
-    d.polygon([(436, 500), (588, 500), (740, 760), (284, 760)], fill=(253, 224, 71, 255))
-    line([(436, 250), (436, 500), (284, 760), (300, 792), (724, 792), (740, 760), (588, 500), (588, 250)])
-    line([(390, 250), (634, 250)])
-    for x, y, r in ((470, 660, 34), (565, 700, 22), (530, 590, 18), (545, 160, 26), (480, 110, 16)):
-        d.ellipse((x - r, y - r, x + r, y + r), fill=W)
-    ring = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(ring).ellipse((110, 420, 914, 640), outline=(125, 240, 255, 255), width=30)
-    ring = ring.rotate(20, resample=Image.BICUBIC)
-    ImageDraw.Draw(ring).rectangle((300, 0, 724, 500), fill=(0, 0, 0, 0))
-    fg.alpha_composite(ring)
+    c = S / 2
+    def box(r): return (c - r, c - r, c + r, c + r)
+    def dot(x, y, r, col): d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+    d.ellipse(box(330), outline=(150, 156, 163, 255), width=26)
+    d.ellipse(box(225), outline=(110, 117, 124, 255), width=24)
+    for a0, b0, a1, b1 in ((0, -420, 0, -330), (0, 330, 0, 420), (-420, 0, -330, 0), (330, 0, 420, 0)):
+        d.line((c + a0, c + b0, c + a1, c + b1), fill=(220, 224, 228, 255), width=28)
+    d.arc(box(330), 180 + 90, 360 - 4, fill=(201, 69, 59, 255), width=54)
+    d.arc(box(330), -4, 62, fill=(58, 140, 138, 255), width=54)
+    dot(c + 176, c - 138, 78, (227, 178, 48, 255))
+    dot(c, c, 44, (255, 255, 255, 255))
+    d.line((c, c, c + 176, c - 138), fill=(227, 178, 48, 255), width=30)
     if scale != 1.0:
         n = int(S * scale); small = fg.resize((n, n), Image.LANCZOS)
         fg = Image.new("RGBA", (S, S), (0, 0, 0, 0)); fg.paste(small, ((S - n) // 2, (S - n) // 2))
-    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    shadow.paste((40, 0, 60, 110), (0, 18), fg.split()[3])
-    base.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(20)))
     base.alpha_composite(fg)
     return base
 def save(im, size, path):

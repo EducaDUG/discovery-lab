@@ -2242,9 +2242,11 @@ MoreHumanEd (https://morehumaned.com) explains the ideas behind human learning a
 ## 27. The Discovery Lab app (agreed 2026-12-14)
 
 `app/` is an installable app (PWA) for iPhone, Android, Windows and Mac: https://morehumaned.com/discovery-lab/app/.
-It builds its circular icons from `data/subjects.json`, so new simulations appear on their own. For each new
-simulation add a rule in `app/glyphs.js` (`RULES`) so it gets its own glyph, and a new course needs an entry in
-`WORLDS` in `app/app.js`. Bump the `?v=` on `app.js`/`app.css`/`glyphs.js` when they change.
+It builds its circular icons from `data/subjects.json`, so new simulations appear on their own. It must keep the website's
+look (Diego, 2026-12-14): paper background, slate banner, yellow/red/green-teal, Atkinson Hyperlegible, the target logo;
+never a dark neon theme. Three ways to browse: School level (the site tree), Subject (`SUBJECTS`/`subjectOf`) and Theme
+(`THEMES`) in `app/app.js`. For each new simulation add a glyph rule in `app/glyphs.js` and check its subject and themes.
+Bump the `?v=` on `app.js`/`app.css`/`glyphs.js` when they change.
 `app/DiscoveryLab.apk` is a WebView shell (`tools/android-app/`), so content updates need no new APK. Rebuild only for
 shell changes: raise `versionCode`, copy `keystore.properties` from `%USERPROFILE%\dev-tools\keys\discovery-lab\`
 (never commit it; updates must use the same key), `gradle assembleRelease`, copy the APK to `app/`.

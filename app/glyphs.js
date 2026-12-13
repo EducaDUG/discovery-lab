@@ -1,6 +1,6 @@
 /* Hand-drawn 48x48 line glyphs for the circular app icons (white stroke on a gradient disc). */
-const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}"${f ? ' fill="#fff"' : ""}/>`;
-const p = (d, f) => `<path d="${d}"${f ? ' fill="#fff"' : ""}/>`;
+const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}"${f ? ' fill="currentColor"' : ""}/>`;
+const p = (d, f) => `<path d="${d}"${f ? ' fill="currentColor"' : ""}/>`;
 
 export const G = {
   flask: p("M19 9h10M21 9v11L11 37q-2 4 3 4h20q5 0 3-4L27 20V9") + p("M16 31h16") + c(21, 36, 1.4, 1) + c(27, 34, 1, 1),
@@ -124,4 +124,4 @@ export const RULES = [
 ];
 export const glyphFor = (id) => (RULES.find(([k]) => id.includes(k)) || [0, "flask"])[1];
 export const svg = (name) =>
-  `<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[name] || G.flask}</svg>`;
+  `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[name] || G.flask}</svg>`;
