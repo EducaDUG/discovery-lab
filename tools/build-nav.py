@@ -124,8 +124,20 @@ def main():
     pages = []
     walk(data["tree"], [], pages)
 
-    written = []
+    # A node moved in the tree can keep its old folder through a "url" override (relative to the
+    # parent's page). That folder needs a shell too, pointing at the node's real place in the tree.
+    node_paths = {"/".join(p) for p, _ in pages}
+    targets = [(path, node, path) for path, node in pages]
     for path, node in pages:
+        if node.get("url"):
+            alias = REPO.joinpath(*path[:-1], node["url"]).resolve()
+            if alias.is_dir() and alias.is_relative_to(REPO):
+                folder_path = list(alias.relative_to(REPO).parts)
+                if "/".join(folder_path) not in node_paths:
+                    targets.append((folder_path, node, path))
+
+    written = []
+    for path, node, tree_path in targets:
         folder = REPO.joinpath(*path)
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / "index.html"
@@ -139,7 +151,7 @@ def main():
                 description=(node.get("blurb", "") or f"{node['name']} on Discovery Lab.").replace('"', "&quot;"),
                 canonical=SITE_URL + url_path + "/",
                 root="../" * len(path),
-                path=url_path,
+                path="/".join(tree_path),
                 owner=owner,
                 v=ASSET_VERSION,
                 sv=STYLE_VERSION,
