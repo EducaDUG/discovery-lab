@@ -1,4 +1,4 @@
-/* "Download our app": a header button on the website's navigation pages that offers the right
+/* "Download our app": a button in the home page's dark banner that offers the right
    route for the visitor's device. Android gets the APK; Windows, Mac and Chromebook install the
    web app; iPhone and iPad add it to the Home Screen (Apple allows no direct download). */
 import { getLang } from "./i18n.js?v=8";
@@ -77,8 +77,8 @@ function open() {
   dialog.showModal();
 }
 
-const head = document.querySelector(".site-head__inner");
-if (head && !installed) {
+const banner = document.querySelector(".hero__inner");
+if (banner && !installed) {
   // The manifest lets Chrome and Edge offer "install" straight from the website.
   if (!document.querySelector('link[rel="manifest"]')) {
     const m = document.createElement("link");
@@ -92,7 +92,10 @@ if (head && !installed) {
 .ga-btn{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.3rem 1rem .3rem .4rem;border:0;border-radius:999px;background:#E3B230;color:#23282D;font:700 .85rem var(--font-ui);cursor:pointer;white-space:nowrap}
 .ga-btn img{width:32px;height:32px;border-radius:50%}
 .ga-btn:hover{filter:brightness(1.06)}
-@media(max-width:700px){.site-head__inner{flex-wrap:wrap}.site-head__inner .eyebrow{flex:1 1 0;white-space:normal;text-align:right;line-height:1.2}.site-head__inner .eyebrow::before{display:none}.ga-btn{order:5;width:100%;justify-content:center}}
+.hero__inner{position:relative}
+.hero__inner .ga-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:56px;padding:.5rem 1.5rem .5rem .6rem;font-size:1rem}
+.hero__inner .ga-btn img{width:40px;height:40px}
+@media(max-width:1100px){.hero__inner .ga-btn{position:static;transform:none;flex-basis:100%;justify-content:center;margin-top:1rem;width:100%;max-width:22rem}.hero__inner{flex-wrap:wrap}}
 .ga-dialog{position:fixed;inset:0;margin:auto;height:fit-content;overflow:auto;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-top:6px solid #E3B230;border-radius:20px;padding:1.5rem;background:#fff;color:#23282D;text-align:center;font-family:var(--font-ui)}
 .ga-dialog::backdrop{background:#2B3036B3}
 .ga-dialog h2{margin:.5rem 0;font-family:var(--font-display);font-size:1.5rem}
@@ -110,5 +113,5 @@ if (head && !installed) {
   btn.setAttribute("aria-haspopup", "dialog");
   btn.innerHTML = `<img src="${APP}icon-192.png" alt=""><span>${L("Download our app", "Descarga nuestra app")}</span>`;
   btn.addEventListener("click", open);
-  head.querySelector(".wordmark").after(btn);
+  banner.append(btn);
 }
