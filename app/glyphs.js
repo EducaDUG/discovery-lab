@@ -110,7 +110,7 @@ export const RULES = [
   ["cause-and", "chain"], ["mirror", "mirror"], ["dice", "dice"], ["detective-academy", "detective"], ["taxonomy", "tree"],
   ["invertebrate", "snail"], ["vertebrate", "fish"], ["seed", "sprout"], ["highway", "leaf"], ["gene-quest", "dna"], ["punnett", "grid"],
   ["natural-selection", "duck"], ["peppered", "moth"], ["ecosystem", "forest"], ["digestive", "stomach"], ["breath-and", "lungs"],
-  ["frame-and", "shield"], ["command-centre", "brain"], ["stellar", "star"], ["solar-system-command", "rocket"], ["birth-of", "comet"],
+  ["frame-and", "shield"], ["cyber", "shield"], ["command-centre", "brain"], ["stellar", "star"], ["solar-system-command", "rocket"], ["birth-of", "comet"],
   ["dew-point", "drop"], ["precipitation", "cloud"], ["marisma", "duck"], ["spaceship", "earth"], ["day-zero", "dam"],
   ["blue-planet", "wave"], ["power-grid-free", "tower"], ["power-grid", "bolt"], ["cuvier", "whale"], ["solar-power", "panel"],
   ["carbon", "forest"], ["grid-commander", "tower"], ["solar-forge", "anvil"], ["circulopolis", "heart"], ["lung-command", "lungs"],

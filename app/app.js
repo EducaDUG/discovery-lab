@@ -1,5 +1,5 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
-import { svg, glyphFor } from "./glyphs.js?v=2";
+import { svg, glyphFor } from "./glyphs.js?v=3";
 
 const ROOT = new URL("../", location.href);
 const store = {
