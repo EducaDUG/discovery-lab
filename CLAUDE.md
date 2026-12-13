@@ -2236,3 +2236,15 @@ MoreHumanEd (https://morehumaned.com) explains the ideas behind human learning a
 - **Voice must sound less monotonous:** `el.py` now uses stability 0.32 and style 0.12 (was 0.5 / 0). Diego asked for this change; if mic puffs return, raise stability, not style.
 - **Every clickable tile needs a photo** (12.18b) including Practicals; **IGCSE Biology topics are grouped into Chapters 1-5** (chapter nodes use `url` overrides so existing folders and links stay put). Topic/sim `url` values are relative to the PAGE that lists them, not the node's own folder: verify clicking a tile, not just that the page loads.
 - **No spoken "Discovery Lab" at the end of trailers (Diego, 2026-12-10).** New trailers end with no closing voice line: drop the final `("end", ..., "Discovery Lab.", ...)` narration segment (keep the silent end card and music tail) and never say "in English and Spanish" aloud. Existing trailers stay as they are. When copying a build script, delete that segment's voice text first.
+
+---
+
+## 27. The Discovery Lab app (agreed 2026-12-14)
+
+`app/` is an installable app (PWA) for iPhone, Android, Windows and Mac: https://morehumaned.com/discovery-lab/app/.
+It builds its circular icons from `data/subjects.json`, so new simulations appear on their own. For each new
+simulation add a rule in `app/glyphs.js` (`RULES`) so it gets its own glyph, and a new course needs an entry in
+`WORLDS` in `app/app.js`. Bump the `?v=` on `app.js`/`app.css`/`glyphs.js` when they change.
+`app/DiscoveryLab.apk` is a WebView shell (`tools/android-app/`), so content updates need no new APK. Rebuild only for
+shell changes: raise `versionCode`, copy `keystore.properties` from `%USERPROFILE%\dev-tools\keys\discovery-lab\`
+(never commit it; updates must use the same key), `gradle assembleRelease`, copy the APK to `app/`.
