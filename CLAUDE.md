@@ -2269,3 +2269,18 @@ button, check what is already there; prefer folding it into an existing one. No 
 
 Update (2026-12-14): "First time here?" is the ONLY help button; "Ask Mr Guevara" is its second tab.
 Every new simulation also needs its own, different logo in `engine/logos.js` (used by the app and beside the page title).
+
+---
+
+## 29. Every new Discovery Lab ships with its own badge logo (Diego, 2026-12-14, standing default)
+
+Generate it without being asked, as part of building any new simulation of any type.
+
+- Add one entry to `LOGOS` in `engine/logos.js`, keyed by the folder name without `sim-`/`ext-`:
+  `[shape, colour1, colour2, art]`, art drawn on a 200x200 canvas.
+- Quality bar: a full-colour illustrated badge that shows what the student DOES in that simulation, with layered
+  shapes and shading, like the existing ones. Never a single-colour line icon, never a reused picture.
+- Vary the badge shape and palette from the other simulations in the same course.
+- It appears automatically in the app and beside the page title. Bump the `?v=` on `logos.js` in
+  `engine/sim-logo.js` and `app/app.js` (and the importers above them) when it changes.
+- Before publishing: `node tools/check-logos.mjs` must pass, and look at a rendered picture of the new logo.
