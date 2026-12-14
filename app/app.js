@@ -91,6 +91,7 @@ function below(n, seen = new Set()) {
 
 /* ---------- state ---------- */
 const state = { view: store.get("dlapp-view", "levels"), age: store.get("dlapp-level", "all"), tab: "home", q: "", path: [] };
+try { state.path = JSON.parse(sessionStorage.getItem("dlapp-path")) || []; sessionStorage.removeItem("dlapp-path"); } catch {}
 let favs = store.get("dlapp-favs", []);
 let recent = store.get("dlapp-recent", []);
 const $ = (s) => document.querySelector(s);
@@ -287,12 +288,49 @@ fetch(new URL("data/subjects.json", ROOT), { cache: "no-cache" })
   .then((d) => { tree = d.tree; for (const n of tree) walk(n, ROOT, []); render(); })
   .catch(() => { $("#view").innerHTML = `<p class="empty">${L("No connection. Check the internet and open the app again.", "Sin conexión. Revisa internet y vuelve a abrir la app.")}</p>`; });
 
-/* Installed apps stay in memory for days: reload when a newer version has been published. */
+/* Updating: swipe down at the top (or up at the very end) to refresh. Coming back to the app
+   also refreshes it when a newer version or a new experiment has been published. */
+const refresh = () => {
+  try { sessionStorage.setItem("dlapp-path", JSON.stringify(state.path)); } catch {}
+  location.reload();
+};
+const pill = document.body.appendChild(document.createElement("div"));
+pill.className = "pull";
+pill.setAttribute("role", "status");
+let from = null, way = 0, dist = 0;
+const reset = () => { from = null; way = dist = 0; pill.style.transform = ""; pill.classList.remove("show", "ready"); };
+addEventListener("touchstart", (e) => {
+  reset();
+  if (e.touches.length !== 1 || document.body.classList.contains("playing")) return;
+  const top = scrollY <= 0, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  if (top || end) from = { x: e.touches[0].clientX, y: e.touches[0].clientY, top, end };
+}, { passive: true });
+addEventListener("touchmove", (e) => {
+  if (!from) return;
+  const dy = e.touches[0].clientY - from.y, dx = e.touches[0].clientX - from.x;
+  way = dy > 0 && from.top ? 1 : dy < 0 && from.end ? -1 : 0;
+  dist = way && Math.abs(dy) > Math.abs(dx) ? Math.abs(dy) : 0;
+  const ready = dist > 110;
+  pill.classList.toggle("show", dist > 30);
+  pill.classList.toggle("ready", ready);
+  pill.classList.toggle("low", way < 0);
+  pill.textContent = ready ? L("Release to update", "Suelta para actualizar")
+    : way < 0 ? L("Swipe up to update", "Desliza hacia arriba para actualizar") : L("Swipe down to update", "Desliza hacia abajo para actualizar");
+}, { passive: true });
+addEventListener("touchend", () => {
+  if (dist > 110) { pill.textContent = L("Updating…", "Actualizando…"); from = null; refresh(); }
+  else reset();
+});
+addEventListener("touchcancel", reset);
+
+let seen = null;
+const catalogue = async () => (await fetch(new URL("data/subjects.json", ROOT), { cache: "no-store" })).text();
+catalogue().then((t) => (seen = t)).catch(() => {});
 document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible" || document.body.classList.contains("playing")) return;
   try {
     const html = await (await fetch("index.html", { cache: "no-store" })).text();
     const next = html.match(/app\.js\?v=\d+/)?.[0];
-    if (next && !import.meta.url.endsWith(next)) location.reload();
+    if ((next && !import.meta.url.endsWith(next)) || (seen && (await catalogue()) !== seen)) refresh();
   } catch {}
 });
