@@ -2284,3 +2284,13 @@ Generate it without being asked, as part of building any new simulation of any t
 - It appears automatically in the app and beside the page title. Bump the `?v=` on `logos.js` in
   `engine/sim-logo.js` and `app/app.js` (and the importers above them) when it changes.
 - Before publishing: `node tools/check-logos.mjs` must pass, and look at a rendered picture of the new logo.
+
+---
+
+## 30. No "Module N" naming (Diego, 2026-12-14, standing rule)
+
+To move away from the school's course architecture (IP risk), never write "Module", "Módulo" or a module number in
+anything a visitor sees (web, app, simulations, PDFs, descriptions). Name a topic by its subject ("Ocean Zones and
+Habitats"), a revision hub "<Short topic name> Revision Hub", and use "topic"/"tema" in running text. Existing folder
+names and internal keys (`module-1-…`, `"type": "module"`, `config.module`) stay, so links and saved work keep working.
+This supersedes "module" wording elsewhere in this file.
