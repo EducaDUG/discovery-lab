@@ -15,7 +15,8 @@ function place() {
   const s = document.createElement("style");
   s.textContent = `.dl-logo{float:right;width:clamp(68px,13vw,132px);aspect-ratio:1;margin:0 0 .6rem 1rem;border-radius:50%;display:grid;place-items:center;
     color:#fff;background:radial-gradient(circle at 30% 25%,#ffffff55,transparent 55%),${colour};box-shadow:0 12px 26px -10px #2B303699,inset 0 0 0 5px #ffffff2e}
-    .dl-logo svg{width:66%;height:66%}`;
+    .dl-logo svg{width:66%;height:66%}
+    @media(max-width:600px){.dl-logo~h1{clear:right}}`;
   document.head.append(s);
   const badge = document.createElement("span");
   badge.className = "dl-logo"; badge.innerHTML = art;
