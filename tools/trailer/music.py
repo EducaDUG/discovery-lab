@@ -29,6 +29,8 @@ STYLES = {
     "kids-bounce":      "young children, primary, animals, cheerful adventures (118 bpm major key, glockenspiel tune, ukulele strums, claps)",
     "playful-pop":      "internet, search, digital skills, curious detective games (112 bpm bright major pop: soft claps, round bass, pluck arps, bell hook)",
     "sunny-groove":     "maths, measuring, everyday life, friendly games, sports day (100 bpm sunny reggae-pop: offbeat ukulele skank, round walking bass, marimba hook, shaker)",
+    "cyber-pulse":      "cyber security, spies, digital defence (104 bpm, bright mysterious arps, soft kick, glock motif)",
+    "hero-quest":       "missions, headquarters, rescue, teamwork (116 bpm heroic major, toms, claps, marimba and glock theme)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -271,6 +273,37 @@ def _style(name, M, total, key):
             if i >= 1:
                 for t0, iv in (ta if i % 2 else tb): M.add(s + t0 * beat, M.marimba(ch[0] + 24 + iv, 0.4), 0.11)
             if i % 8 == 7: M.add(s + bar - 1.2, M.riser(1.2), 0.05)
+    elif name == "cyber-pulse":
+        beat, bar, nb = bars(104); P = _prog(key)
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad([x + 12 for x in ch], bar, 0.5), 0.06)
+            for j in range(16): M.add(s + j * beat / 4, M.pluck(ch[[0, 1, 2, 1, 3, 2, 1, 2][j % 8]] + 12, 0.14, 20), 0.045 if j % 4 else 0.065)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 48, 80), 0.36)
+                M.add(b + beat / 2, M.bass(ch[0] - 12, beat * 0.42, 1.4), 0.18)
+                M.add(b + beat / 2, M.hat(), 0.04)
+                if j % 2: M.add(b, M.clap(), 0.1)
+            if i >= 1 and i % 2:
+                for t0, iv in ((0, 12), (1.5, 15), (2.5, 19), (3, 14)): M.add(s + t0 * beat, M.glock(ch[0] + 12 + iv, 0.8), 0.08)
+            if i % 8 == 7: M.add(s + bar - 1.3, M.riser(1.3), 0.05)
+    elif name == "hero-quest":
+        beat, bar, nb = bars(116); r = key + 12
+        P = [[r, r + 4, r + 7], [r + 7, r + 11, r + 14], [r + 9, r + 12, r + 16], [r + 5, r + 9, r + 12]]
+        theme = [(0, 0), (.75, 0), (1, 7), (2, 4), (2.5, 7), (3, 12)]
+        for i in range(nb):
+            ch = P[i % 4]; s = i * bar
+            M.add(s, M.pad([x - 12 for x in ch] + ch, bar, 0.6), 0.06)
+            for j in range(8): M.add(s + j * beat / 2, M.marimba(ch[[0, 2, 1, 2][j % 4]] + 12, 0.25), 0.07)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 52, 80), 0.4); M.add(b, M.bass(ch[0] - 24, beat * 0.8, 1.2), 0.16)
+                if j % 2: M.add(b, M.clap(), 0.13)
+                M.add(b + beat / 2, M.shaker(), 0.05)
+            for t0, f in ((3.25, 130), (3.5, 110), (3.75, 90)): M.add(s + t0 * beat, M.tom(f, 0.35, 9), 0.16)
+            if i >= 1:
+                for t0, iv in theme: M.add(s + t0 * beat, M.glock(ch[0] + 12 + iv, 0.5), 0.09)
     else:
         raise ValueError("unknown music style " + name)
 
