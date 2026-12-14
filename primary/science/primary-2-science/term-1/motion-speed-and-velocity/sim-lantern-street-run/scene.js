@@ -113,7 +113,9 @@ export async function initScene(host, opts = {}) {
     g.applyMatrix4(m4.premultiply(frame));
     (bins[mat] || (bins[mat] = [])).push(g);
   }
-  const lanternSpots = [];
+  const lanternSpots = [], balconies = [];
+  let pseed = 11;
+  const prnd = () => (pseed = (pseed * 16807) % 2147483647) / 2147483647;
 
   /* ---------- one machiya house. Local frame: +x = into the street, z = along the street ---------- */
   function house(w) {
@@ -142,7 +144,8 @@ export async function initScene(host, opts = {}) {
       for (let k = -3; k <= 3; k++) add(G.box, "dark", -.38, h1 + 1.6, z + k * w / 19, .05, 1.35, .045);
     }
     for (const z of [-w / 2 + .1, 0, w / 2 - .1]) add(G.box, "dark", -.4, h1 + h2 / 2 + .2, z, .14, h2, .14);
-    if (rnd() < .65) {
+    if (rnd() < .8) {
+      if (prnd() < .75) balconies.push({ frame: frame.clone(), y: h1 + .75, z: (prnd() - .5) * (w - 2) });
       add(G.box, "dark", -.15, h1 + .7, 0, .65, .1, w - .4);
       add(G.box, "dark", .15, h1 + 1.45, 0, .08, .08, w - .4);
       for (let z = -w / 2 + .3; z < w / 2 - .2; z += .24) add(G.box, "dark", .15, h1 + 1.08, z, .05, .72, .05);
@@ -244,6 +247,55 @@ export async function initScene(host, opts = {}) {
   const moonLight = new THREE.DirectionalLight(C(0x9db4ff), .35); moonLight.position.set(-40, 80, -30); scene.add(moonLight);
   const pool = Array.from({ length: small ? 5 : 9 }, () => { const l = new THREE.PointLight(C(0xff8a2a), 1.6, 15, 1.7); scene.add(l); return l; });
 
+  /* ---------- neighbours on the balconies: they wave and say hello as the van goes by ---------- */
+  const solid = h => std({ color: C(h), roughness: .75, emissive: C(h).multiplyScalar(.22) });
+  const robes = [0xd9486b, 0x2e86c8, 0x8a5bd1, 0x2f9e6f, 0xe0912a, 0xc8432f].map(solid);
+  const skins = [0xf1c9a0, 0xc98e62, 0x8d5a3b, 0xf6d7b8].map(solid);
+  const hairs = [0x1a1210, 0x3b2412, 0xb9b4ae, 0x8a3b12].map(h => std({ color: C(h), roughness: .6 }));
+  const eyeMat = new THREE.MeshBasicMaterial({ color: C(0x140c08) });
+  const robeGeo = new THREE.CylinderGeometry(.19, .34, .86, 10), ball = G.ball;
+  const hello = (opts.hello || ["Hello!"]).map(text => tex(256, 128, g => {
+    g.fillStyle = "#fff8e8"; g.beginPath(); g.moveTo(20, 16); g.arcTo(244, 16, 244, 92, 24); g.arcTo(244, 92, 12, 92, 24); g.lineTo(140, 92); g.lineTo(112, 122); g.lineTo(104, 92); g.arcTo(12, 92, 12, 16, 24); g.arcTo(12, 16, 244, 16, 24); g.fill();
+    g.fillStyle = "#3a1c0a"; g.font = `bold ${text.length > 11 ? 30 : 42}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 55);
+  }));
+  const people = balconies.map((b, i) => {
+    const root = new THREE.Group(); root.matrixAutoUpdate = false; root.matrix.copy(b.frame); scene.add(root);
+    const g = new THREE.Group(); g.position.set(-.05, b.y, b.z); g.scale.setScalar(1.3); root.add(g);
+    const robe = robes[i % robes.length], skin = skins[(i * 3) % skins.length], hair = hairs[(i * 5) % hairs.length];
+    const mk = (geo, mat, x, y, z, sx, sy, sz, to = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); to.add(m); return m; };
+    mk(robeGeo, robe, 0, .46, 0, 1, 1, 1);
+    mk(ball, skin, 0, 1.1, 0, .36, .38, .36); mk(ball, hair, -.04, 1.19, 0, .39, .31, .4);
+    for (const z of [-.07, .07]) mk(ball, eyeMat, .17, 1.11, z, .045, .06, .045);
+    const arms = [-1, 1].map(side => {
+      const a = new THREE.Group(); a.position.set(.02, .8, side * .23); g.add(a);
+      mk(G.cyl, robe, 0, -.2, 0, .13, .42, .13, a); mk(ball, skin, 0, -.45, 0, .14, .14, .14, a);
+      a.rotation.x = -side * .25; return a;
+    });
+    const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: hello[i % hello.length], transparent: true, depthWrite: false }));
+    bubble.position.set(.3, 1.72, 0); bubble.scale.set(2.3, 1.15, 1); bubble.visible = false; g.add(bubble);
+    root.updateMatrixWorld(true);
+    return { root, g, arms, bubble, at: g.getWorldPosition(new THREE.Vector3()), met: false, honk: 0, phase: i * 1.7 };
+  });
+
+  /* ---------- lantern coins to collect (drive-ui decides when one is picked up) ---------- */
+  const coinMat = new THREE.MeshStandardMaterial({ color: C(0xffc93a), metalness: .85, roughness: .25, emissive: C(0x7a4a00) });
+  const coinGeo = new THREE.CylinderGeometry(.42, .42, .09, 24);
+  let coins = [];
+
+  /* ---------- blossom petals and celebration fireworks ---------- */
+  const PN = 170, petals = new Float32Array(PN * 3);
+  for (let i = 0; i < PN; i++) petals.set([(prnd() - .5) * 14, prnd() * 7, (prnd() - .5) * 44], i * 3);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(petals, 3));
+  const blossom = new THREE.Points(pg, new THREE.PointsMaterial({ color: C(0xff9fc0), size: .13, transparent: true, opacity: .85, depthWrite: false })); scene.add(blossom);
+  const fireworks = [];
+  function firework(x, z, colour) {
+    const n = 90, pos = new Float32Array(n * 3), vel = [];
+    for (let i = 0; i < n; i++) { const a = prnd() * 6.283, c = prnd() * 2 - 1, r = Math.sqrt(1 - c * c), sp = 3 + prnd() * 3; vel.push([Math.cos(a) * r * sp, c * sp, Math.sin(a) * r * sp]); pos.set([x, 7, z], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ color: C(colour), size: .24, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    scene.add(p); fireworks.push({ p, vel, t: 0 });
+  }
+
   /* ---------- the delivery van ---------- */
   const van = new THREE.Group(); scene.add(van);
   const body = new THREE.Group(); van.add(body);
@@ -306,7 +358,9 @@ export async function initScene(host, opts = {}) {
   new ResizeObserver(resize).observe(host); resize();
 
   /* ---------- state pushed in by the UI, drawn here ---------- */
-  const car = { x: 0, z: 0, yaw: 0, speed: 0, braking: false };
+  const car = { x: 0, z: 0, yaw: 0, yawRate: 0, speed: 0, braking: false, accel: 0, steer: 0, pivot: false };
+  const trail = [];      // where the van has been: the chase camera follows this path, so it takes corners like a car
+  let camYaw = 0, roll = 0, dive = 0, steerNow = 0;
   let view = "chase", orbit = 0, pitch = 0, drag = null, shown = { x: 0, z: 0, yaw: 0 }, first = true;
   cvs.addEventListener("pointerdown", ev => { drag = [ev.clientX, ev.clientY]; cvs.setPointerCapture(ev.pointerId); cvs.focus({ preventScroll: true }); });
   cvs.addEventListener("pointermove", ev => { if (!drag) return; orbit -= (ev.clientX - drag[0]) * .006; pitch = Math.max(-.15, Math.min(.5, pitch + (ev.clientY - drag[1]) * .003)); drag = [ev.clientX, ev.clientY]; });
@@ -319,12 +373,18 @@ export async function initScene(host, opts = {}) {
     requestAnimationFrame(tick);
     if (!cvs.isConnected) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    const k = 1 - Math.exp(-dt * 12);
+    const k = 1 - Math.exp(-dt * 16);
     shown.x += (car.x - shown.x) * k; shown.z += (car.z - shown.z) * k;
-    shown.yaw += Math.atan2(Math.sin(car.yaw - shown.yaw), Math.cos(car.yaw - shown.yaw)) * (1 - Math.exp(-dt * 7));
+    shown.yaw += Math.atan2(Math.sin(car.yaw - shown.yaw), Math.cos(car.yaw - shown.yaw)) * (1 - Math.exp(-dt * 14));
+    camYaw += Math.atan2(Math.sin(shown.yaw - camYaw), Math.cos(shown.yaw - camYaw)) * (1 - Math.exp(-dt * 4));
     van.position.set(shown.x, 0, shown.z); van.rotation.y = shown.yaw;
     body.position.y = reduced() ? 0 : Math.sin(now / 90) * .008 * Math.min(1, car.speed / 4) + Math.sin(now / 600) * .006;
-    wheels.forEach(w => w.rotation.x -= car.speed * dt / .41);
+    const ease = 1 - Math.exp(-dt * 6), calm = reduced() ? 0 : 1;
+    roll += (-car.yawRate * Math.min(12, car.speed) * .007 * calm - roll) * ease;
+    dive += (Math.max(-1, Math.min(1, car.accel / 5)) * .035 * calm - dive) * ease;
+    body.rotation.set(dive, 0, Math.max(-.11, Math.min(.11, roll)));
+    steerNow += (car.steer * .42 - steerNow) * (1 - Math.exp(-dt * 10));
+    wheels.forEach((w, i) => { w.rotation.order = "YXZ"; w.rotation.x -= car.speed * dt / .41; w.rotation.y = i % 2 === 0 ? steerNow : 0; });
     tailMat.color.setRGB(car.braking ? 3 : .5, .01, .01);
 
     const fx = -Math.sin(shown.yaw), fz = -Math.cos(shown.yaw);
@@ -333,12 +393,26 @@ export async function initScene(host, opts = {}) {
     arrow.position.set(shown.x, 2.95, shown.z); arrow.rotation.y = shown.yaw;
     shaft.scale.set(.16, .08, len); shaft.position.z = -len / 2; tip.position.z = -len - .4;
 
-    const a = shown.yaw + orbit;
+    const a = camYaw + orbit;
+    if (car.pivot) trail.length = 0;
+    else if (!trail.length || Math.hypot(shown.x - trail[0].x, shown.z - trail[0].z) > .4) { trail.unshift({ x: shown.x, z: shown.z }); if (trail.length > 60) trail.pop(); }
     const bx = Math.sin(a), bz = Math.cos(a);
     if (view === "drone") { wantPos.set(shown.x + bx * 9, 42 + pitch * 30, shown.z + bz * 9); wantAt.set(shown.x, 0, shown.z - 2 * (shown.yaw === 0 ? 1 : 0)); }
     else if (view === "driver") { wantPos.set(shown.x + fx * .3, 2.35, shown.z + fz * .3); wantAt.set(shown.x - bx * 14, 2 - pitch * 8, shown.z - bz * 14); }
-    else { const far = camera.aspect < 1 ? 10.5 : 8.4; wantPos.set(shown.x + bx * far, 5 + pitch * 7, shown.z + bz * far); wantAt.set(shown.x - bx * 7, -.3, shown.z - bz * 7); }
-    wantPos.x = view === "chase" && Math.abs(wantPos.z + 100) > W ? Math.max(-5.2, Math.min(5.2, wantPos.x)) : wantPos.x;
+    else {
+      const far = camera.aspect < 1 ? 10.5 : 8.4;
+      let px = shown.x, pz = shown.z, left = far, found = false;
+      if (!orbit) for (const p of trail) {
+        const d = Math.hypot(p.x - px, p.z - pz);
+        if (d >= left) { px += (p.x - px) * left / d; pz += (p.z - pz) * left / d; found = true; break; }
+        left -= d; px = p.x; pz = p.z;
+      }
+      if (!found) { px = shown.x + bx * far; pz = shown.z + bz * far; if (Math.abs(pz + 100) > W) px = Math.max(-5.2, Math.min(5.2, px)); }
+      // stay mostly behind the van sideways too, so it never slides off a narrow screen
+      const tall = camera.aspect < 1, mix = tall ? .65 : .3;
+      px += (shown.x + bx * far - px) * mix; pz += (shown.z + bz * far - pz) * mix;
+      wantPos.set(px, 5 + pitch * 7, pz); wantAt.set(shown.x - bx * 5, tall ? -1.8 : 1.1, shown.z - bz * 5);
+    }
     const ck = first ? 1 : 1 - Math.exp(-dt * (view === "driver" ? 20 : 5)); first = false;
     camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck);
     camera.position.copy(camPos); camera.lookAt(camAt);
@@ -351,6 +425,29 @@ export async function initScene(host, opts = {}) {
       const ahead = v.set(shown.x + fx * 12, 2.5, shown.z + fz * 12);
       lanternSpots.sort((p, r) => p.distanceToSquared(ahead) - r.distanceToSquared(ahead));
       pool.forEach((l, i) => { const p = lanternSpots[i]; if (p) l.position.set(p.x * (Math.abs(p.x) < 8 ? .9 : 1), p.y - .1, p.z); });
+    }
+    const still = reduced();
+    people.forEach(p => {
+      const d = Math.hypot(p.at.x - shown.x, p.at.z - shown.z);
+      p.root.visible = d < 75; p.honk = Math.max(0, p.honk - dt);
+      if (!p.root.visible) return;
+      const waving = d < 45 || p.honk > 0, t = now / 1000 + p.phase;
+      p.arms[1].rotation.x = waving ? -2.6 + (still ? 0 : Math.sin(t * (p.honk ? 14 : 8)) * .45) : -.25;
+      p.arms[0].rotation.x = p.honk ? 2.6 + (still ? 0 : Math.sin(t * 14) * .4) : .25;
+      p.g.position.y = p.g.userData.y ??= p.g.position.y;
+      if (p.honk && !still) p.g.position.y += Math.abs(Math.sin(t * 9)) * .16;
+      const ahead = (p.at.x - shown.x) * fx + (p.at.z - shown.z) * fz;
+      p.bubble.visible = p.honk > 0 || (d < 36 && ahead > 4);
+      if (!p.met && d < 17) { p.met = true; opts.onGreet?.(); }
+    });
+    coins.forEach((c, i) => { if (!still) { c.rotation.y = now / 420 + i; c.position.y = .95 + Math.sin(now / 380 + i) * .1; } });
+    if (!still) for (let i = 0; i < PN; i++) { petals[i * 3 + 1] -= dt * .55; petals[i * 3] += Math.sin(now / 900 + i) * dt * .35; if (petals[i * 3 + 1] < 0) petals[i * 3 + 1] = 7; }
+    pg.attributes.position.needsUpdate = true; blossom.position.set(shown.x, 0, shown.z);
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const f = fireworks[i], a = f.p.geometry.attributes.position; f.t += dt;
+      f.vel.forEach((u, j) => { u[1] -= dt * 2.6; a.setXYZ(j, a.getX(j) + u[0] * dt, a.getY(j) + u[1] * dt, a.getZ(j) + u[2] * dt); });
+      a.needsUpdate = true; f.p.material.opacity = Math.max(0, 1 - f.t / 1.8);
+      if (f.t > 1.8) { scene.remove(f.p); f.p.geometry.dispose(); f.p.material.dispose(); fireworks.splice(i, 1); }
     }
     if (beacon.visible && !reduced()) { ring.scale.setScalar(1 + Math.sin(now / 500) * .06); beam.rotation.y += dt * .5; }
     motes.position.set(shown.x, 0, shown.z);
@@ -368,8 +465,13 @@ export async function initScene(host, opts = {}) {
   return {
     canvas: cvs,
     set(state) { Object.assign(car, state); },
+    honk() { people.forEach(p => { if (Math.hypot(p.at.x - shown.x, p.at.z - shown.z) < 35) { p.honk = 3; if (!p.met) { p.met = true; opts.onGreet?.(); } } }); },
+    setCoins(list) { coins.forEach(c => scene.remove(c)); coins = list.map(([x, z]) => { const m = new THREE.Mesh(coinGeo, coinMat); m.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.add(m); g.position.set(x, .95, z); scene.add(g); return g; }); },
+    takeCoin(i) { if (coins[i]) coins[i].visible = false; },
+    showCoin(i) { if (coins[i]) coins[i].visible = true; },
+    celebrate() { if (reduced()) return; const fx = -Math.sin(shown.yaw), fz = -Math.cos(shown.yaw); [[0xff5a7a, -4, 16], [0x58e0ff, 4, 22], [0xffd23f, 0, 28]].forEach(([col, side, far], i) => setTimeout(() => firework(shown.x + fx * far - fz * side, shown.z + fz * far + fx * side, col), i * 260)); },
     setView(n) { view = n; orbit = 0; pitch = 0; },
-    resetView() { first = true; shown = { x: car.x, z: car.z, yaw: car.yaw }; orbit = 0; },
+    resetView() { first = true; trail.length = 0; camYaw = car.yaw; shown = { x: car.x, z: car.z, yaw: car.yaw }; orbit = 0; },
     target(p) { beacon.visible = !!p; if (p) beacon.position.set(p.x, 0, p.z); },
   };
 }

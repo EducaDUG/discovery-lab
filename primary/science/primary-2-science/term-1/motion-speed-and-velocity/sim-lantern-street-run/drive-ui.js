@@ -1,6 +1,7 @@
 /* Lantern Street Run - driving physics, the four jobs and the HUD. The 3D scene only draws. */
-import { initScene } from "./scene.js?v=2";
+import { initScene } from "./scene.js?v=7";
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
+import { createMotor } from "../../../../../../engine/game/motor.js?v=22";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
 import { getLang } from "../../../../../../engine/i18n.js?v=1";
 
@@ -14,10 +15,11 @@ const fmt = n => (Math.round(n * 10) / 10).toLocaleString(getLang() === "es" ? "
 
 export function mkSim(host, api) {
   const st = api.state, save = api.save;
-  st.done ||= {}; st.explored ||= {}; st.parks ||= 0; st.runs ||= {}; st.orders ||= 0; st.xp ||= 0; st.graph ||= null; st.q ||= {};
+  st.done ||= {}; st.explored ||= {}; st.parks ||= 0; st.runs ||= {}; st.orders ||= 0; st.xp ||= 0; st.graph ||= null; st.q ||= {}; st.fuelRuns ||= {}; st.hellos ||= 0; st.coins ||= 0;
 
   host.innerHTML = `<div class="ls">
   <div class="ls-view">
+    <div class="ls-head">
     <div class="ls-top"><div class="ls-rank"><b></b><div class="ls-xp"><i></i></div></div><div class="ls-chips"></div></div>
     <div class="ls-tools">
       <button type="button" data-cam="chase" aria-pressed="true">🎥 <span>${L("Follow", "Seguir")}</span></button>
@@ -28,11 +30,14 @@ export function mkSim(host, api) {
     </div>
     <canvas class="ls-map" width="150" height="220" aria-label="${L("Map of the streets", "Mapa de las calles")}"></canvas>
     <div class="ls-say" role="status" aria-live="polite"></div>
+    </div>
+    <div class="ls-bottom">
     <div class="ls-dash">
       <div><small>${L("Speed", "Rapidez")}</small><b data-d="speed"></b></div>
       <div><small>${L("Velocity", "Velocidad")}</small><b data-d="vel"></b></div>
       <div><small>${L("Position from start", "Posición desde la salida")}</small><b data-d="pos"></b></div>
       <div><small>${L("Distance driven", "Distancia recorrida")}</small><b data-d="odo"></b></div>
+      <div class="ls-fuel"><small>⛽ ${L("Fuel used", "Combustible")}</small><b data-d="fuel"></b><em data-d="eco"></em></div>
     </div>
     <div class="ls-ctrl">
       <button type="button" data-k="l" aria-label="${L("Turn or move left", "Girar o moverse a la izquierda")}">◀</button>
@@ -41,16 +46,24 @@ export function mkSim(host, api) {
       <button type="button" data-k="up" class="go">+ ${L("Faster", "Más rápido")}</button>
       <button type="button" data-k="r" aria-label="${L("Turn or move right", "Girar o moverse a la derecha")}">▶</button>
       <button type="button" data-k="u">⟲ ${L("Turn around", "Dar la vuelta")}</button>
+      <button type="button" data-k="horn">📯 ${L("Horn", "Bocina")}</button>
       <button type="button" data-k="home">⌂ ${L("Back to start", "Volver a la salida")}</button>
+    </div>
     </div>
   </div>
   <div class="ls-panel"></div>
-  <p class="ls-keys">${L("Keys (click the street first): ↑ faster, ↓ slower, Space stop, ← → turn, U turn around. Drag to look around.", "Teclas (haz clic en la calle primero): ↑ más rápido, ↓ más lento, Espacio parar, ← → girar, U dar la vuelta. Arrastra para mirar.")}</p>
+  <p class="ls-keys">${L("Keys (click the street first): ↑ faster, ↓ slower, Space stop, hold ← → to steer (near the junction they turn), U turn around, H horn. Drag to look around.", "Teclas (haz clic en la calle primero): ↑ más rápido, ↓ más lento, Espacio parar, mantén ← → para dirigir (cerca del cruce, giran), U dar la vuelta, H bocina. Arrastra para mirar.")}</p>
   </div>`;
   const q = s => host.querySelector(s), view = q(".ls-view"), panel = q(".ls-panel");
   q(".ls-mute").append(muteButton());
 
-  const car = { x: 0, z: 0, dir: 0, v: 0, gear: 0, turn: 0, lane: 0, odo: 0, braking: false };
+  const motor = createMotor();
+  const car = { x: 0, z: 0, dir: 0, v: 0, gear: 0, turn: 0, lane: 0, lv: 0, steer: 0, arc: null, spin: null, odo: 0, braking: false, fuel: 0, idle: 9 };
+  /* fuel model (ml): the engine burns 1 ml every second it runs, air drag grows with speed², and speeding up costs extra */
+  const per100 = v => 100 * (1 / v + .002 * v * v);
+  let ecoDist = 0, streak = 0;
+  const COINS = [[1.8, -14], [-1.8, -30], [1.8, -52], [-1.8, -68], [0, -84], [1.8, -118], [-1.8, -134], [0, -152], [-1.8, -170], [-22, -98], [-44, -102], [-66, -98], [22, -102], [44, -98], [66, -102]];
+  const taken = COINS.map(() => 0);
   let scene = null, hold = 0, onMove = null;
   const say = t => { q(".ls-say").textContent = t; };
   const pos = () => -car.z;
@@ -62,60 +75,121 @@ export function mkSim(host, api) {
   };
   const pop = (text, good = true) => { const d = document.createElement("div"); d.className = "ls-pop" + (good ? "" : " bad"); d.textContent = text; view.append(d); setTimeout(() => d.remove(), 1500); };
 
-  /* ---------- controls ---------- */
+  /* ---------- controls ----------
+     ← → : near the junction they book a smooth curved turn; anywhere else, HOLD to steer across the street. */
+  const rightOf = d => (d + 1) % 4;
+  const ahead = () => car.dir % 2 ? -car.x * DX[car.dir] : (-100 - car.z) * DZ[car.dir];   // metres to the junction centre
+  const clearMoves = () => { car.arc = car.spin = null; car.turn = car.steer = car.lv = 0; };
   function press(k) {
     const i = GEARS.indexOf(car.gear);
-    if (k === "up" && i < GEARS.length - 1) { car.gear = GEARS[i + 1]; sfx.play("click"); }
+    if (k === "up" && i < GEARS.length - 1) { car.gear = GEARS[i + 1]; if (!i) motor.rev(); else sfx.play("click"); }
     if (k === "down" && i > 0) { car.gear = GEARS[i - 1]; sfx.play("click"); }
-    if (k === "stop") { car.gear = 0; sfx.play("tick"); }
-    if (k === "u") { car.dir = (car.dir + 2) % 4; car.v = 0; car.gear = 0; car.turn = 0; sfx.play("whoosh"); }
-    if (k === "home") { Object.assign(car, { x: 0, z: 0, dir: 0, v: 0, gear: 0, turn: 0, lane: 0 }); scene?.resetView(); sfx.play("whoosh"); }
-    if (k === "l" || k === "r") {
-      const s = k === "r" ? 1 : -1, away = car.dir % 2 ? Math.abs(car.x) : Math.abs(car.z + 100);
-      if (away < 4 && car.v < .1) { turnNow(s); }
-      else {
-        const ahead = car.dir % 2 ? -car.x * DX[car.dir] : (-100 - car.z) * DZ[car.dir];
-        if (ahead > 0 && ahead < 45) { car.turn = s; say(L(`Turning ${s > 0 ? "right" : "left"} at the junction.`, `Girando a la ${s > 0 ? "derecha" : "izquierda"} en el cruce.`)); }
-        else car.lane = Math.max(-2.4, Math.min(2.4, car.lane + s * 1.2));
-      }
-    }
+    if (k === "stop") { car.gear = 0; if (car.v > 4) motor.brake(); }
+    if (k === "horn") { motor.horn(); scene?.honk(); }
+    if (k === "u") { if (car.arc || car.spin) return; clearMoves(); car.v = 0; car.gear = 0; car.spin = { t: 0, time: 1.3, by: Math.PI, dir: (car.dir + 2) % 4 }; sfx.play("whoosh"); }
+    if (k === "home") { clearMoves(); Object.assign(car, { x: 0, z: 0, dir: 0, v: 0, gear: 0, lane: 0 }); scene?.resetView(); sfx.play("whoosh"); }
   }
-  function turnNow(s) { car.x = 0; car.z = -100; car.lane = 0; car.dir = (car.dir + (s > 0 ? 1 : 3)) % 4; car.turn = 0; sfx.play("whoosh"); }
-  host.querySelectorAll("[data-k]").forEach(b => b.onclick = () => press(b.dataset.k));
+  function side(s, down) {
+    if (!down) { if (car.steer === s) car.steer = 0; return; }
+    if (car.arc || car.spin) return;
+    const d = ahead();
+    if (Math.abs(d) < 4 && car.v < .1) {          // stopped in the junction: pivot smoothly
+      car.x = 0; car.z = -100; car.lane = 0; car.spin = { t: 0, time: 1, by: -s * Math.PI / 2, dir: (car.dir + (s > 0 ? 1 : 3)) % 4 }; sfx.play("whoosh");
+    } else if (d > 2 && d < 45) { car.turn = s; say(L(`Turning ${s > 0 ? "right" : "left"} at the junction.`, `Girando a la ${s > 0 ? "derecha" : "izquierda"} en el cruce.`)); }
+    else car.steer = s;
+  }
+  host.querySelectorAll("[data-k]").forEach(b => {
+    const k = b.dataset.k;
+    if (k !== "l" && k !== "r") { b.onclick = () => press(k); return; }
+    const s = k === "r" ? 1 : -1;
+    b.addEventListener("pointerdown", () => side(s, true));
+    ["pointerup", "pointerleave", "pointercancel"].forEach(n => b.addEventListener(n, () => side(s, false)));
+    b.onclick = e => { if (e.detail === 0) { side(s, true); setTimeout(() => side(s, false), 350); } };   // keyboard or switch
+  });
   host.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => { scene?.setView(b.dataset.cam); host.querySelectorAll("[data-cam]").forEach(o => o.setAttribute("aria-pressed", o === b)); });
   q("[data-full]").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else view.requestFullscreen?.(); };
+  const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", Space: "stop", KeyU: "u", KeyH: "horn" };
   view.addEventListener("keydown", e => {
-    const k = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", Space: "stop", KeyU: "u" }[e.code];
+    const k = KEYS[e.code];
     if (!k || (e.code === "Space" && e.target.tagName === "BUTTON")) return;
-    e.preventDefault(); if (!e.repeat) press(k);
+    e.preventDefault(); if (e.repeat) return;
+    if (k === "l" || k === "r") side(k === "r" ? 1 : -1, true); else press(k);
   });
+  addEventListener("keyup", e => { const k = KEYS[e.code]; if (k === "l" || k === "r") side(k === "r" ? 1 : -1, false); });
+  addEventListener("blur", () => { car.steer = 0; });
 
   /* ---------- physics: wall-clock setInterval ---------- */
   let last = performance.now();
   const timer = setInterval(() => {
-    if (!host.isConnected) return clearInterval(timer);
+    if (!host.isConnected) { motor.stop(); return clearInterval(timer); }
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
     const before = { x: car.x, z: car.z, v: car.v };
     car.braking = car.v > car.gear + .05;
-    car.v = car.braking ? Math.max(car.gear, car.v - 9 * dt) : Math.min(car.gear, car.v + 7 * dt);
-    const step = car.v * dt, along = car.dir % 2 ? "x" : "z", sign = car.dir % 2 ? DX[car.dir] : DZ[car.dir];
-    const centre = along === "x" ? 0 : -100, old = car[along];
-    car[along] += sign * step; car.odo += step;
-    if (car.turn && (old - centre) * (car[along] - centre) <= 0) turnNow(car.turn);
-    else {
-      const [lo, hi] = car.dir % 2 ? [-85, 85] : [-188, 26];
-      if (car[along] < lo || car[along] > hi) { car[along] = Math.max(lo, Math.min(hi, car[along])); car.v = car.gear = 0; say(L("End of the street. Press Turn around.", "Fin de la calle. Pulsa Dar la vuelta.")); }
-      // keep to the chosen lane (never affects the reading along the street)
-      if (car.dir % 2) car.z = -100 + car.lane * DX[car.dir]; else car.x = car.lane * -DZ[car.dir];
+    car.v = car.spin ? 0 : car.braking ? Math.max(car.gear, car.v - 9 * dt) : Math.min(car.gear, car.v + 7 * dt);
+    const step = car.v * dt;
+    car.odo += step;
+    let yaw = YAW[car.dir], yawRate = 0;
+    if (car.spin) {                                  // turn around / pivot on the spot
+      const p = car.spin; p.t += dt;
+      const f = Math.min(1, p.t / p.time), e = f * f * (3 - 2 * f);
+      yaw += p.by * e; yawRate = p.by * 6 * f * (1 - f) / p.time;
+      if (f >= 1) { car.dir = p.dir; yaw = YAW[car.dir]; car.spin = null; }
+    } else {
+      // start the curve 9 m before the middle of the junction
+      const d = ahead();
+      if (car.turn && !car.arc && d <= 9 + step && d > 0) {
+        const r = Math.max(4, Math.min(9, d));
+        car.arc = { s: car.turn, r, a: 0, lane: car.lane, x: 0 - DX[car.dir] * r, z: -100 - DZ[car.dir] * r };
+        car.turn = 0; motor.tyre(car.v);
+      }
+      if (car.arc) {
+        const c = car.arc, R = rightOf(car.dir);
+        c.a = Math.min(Math.PI / 2, c.a + step / c.r);
+        const fwd = c.r * Math.sin(c.a), across = c.r * (1 - Math.cos(c.a)) * c.s, keep = c.lane * (1 - c.a / (Math.PI / 2));
+        car.x = c.x + DX[car.dir] * fwd + DX[R] * (across + keep);
+        car.z = c.z + DZ[car.dir] * fwd + DZ[R] * (across + keep);
+        yaw -= c.s * c.a; yawRate = -c.s * car.v / c.r;
+        if (c.a >= Math.PI / 2) { car.dir = (car.dir + (c.s > 0 ? 1 : 3)) % 4; car.arc = null; car.lane = 0; yaw = YAW[car.dir]; }
+      } else {
+        const along = car.dir % 2 ? "x" : "z", sign = car.dir % 2 ? DX[car.dir] : DZ[car.dir];
+        const [lo, hi] = car.dir % 2 ? [-85, 85] : [-188, 26];
+        car[along] += sign * step;
+        if (car[along] < lo || car[along] > hi) { car[along] = Math.max(lo, Math.min(hi, car[along])); car.v = car.gear = 0; say(L("End of the street. Press Turn around.", "Fin de la calle. Pulsa Dar la vuelta.")); }
+        // steering has weight: it builds up and eases off, and only works while rolling
+        car.lv += (car.steer * Math.min(4, car.v * .8) - car.lv) * Math.min(1, dt * 7);
+        car.lane = Math.max(-2.8, Math.min(2.8, car.lane + car.lv * dt));
+        if (Math.abs(car.lane) >= 2.8) car.lv = 0;
+        yaw -= Math.atan2(car.lv, Math.max(car.v, 6));
+        if (car.dir % 2) car.z = -100 + car.lane * DX[car.dir]; else car.x = car.lane * -DZ[car.dir];
+      }
     }
-    const shownX = car.dir % 2 === 0 && Math.abs(car.x) < 2.5 ? 0 : car.x;
-    scene?.set({ x: car.x, z: car.z, yaw: YAW[car.dir], speed: car.v, braking: car.braking });
-    sfx.hum(car.v > .3, car.v / 15);
+    const moving = car.v > .05 || car.gear > 0;
+    car.idle = moving ? 0 : car.idle + dt;
+    if (car.idle < 6) car.fuel += (moving ? 1 : .5) * dt + .002 * car.v * car.v * step + .04 * Math.max(0, car.v * car.v - before.v * before.v);
+    if (car.v >= 4 && Math.abs(car.gear - car.v) < .1 && per100(car.v) <= 32) {
+      if ((ecoDist += step) >= 40) { ecoDist = 0; streak++; xp(2); sfx.play("pickup"); pop(`🍃 ${L("Eco streak", "Racha eco")} ×${streak}`); }
+    } else if (car.gear === 0 || car.gear === 15) { ecoDist = 0; streak = 0; }
+    COINS.forEach(([x, z], i) => {
+      if (taken[i] > 0) { if ((taken[i] -= dt) <= 0) scene?.showCoin(i); return; }
+      if (car.v > .5 && Math.hypot(car.x - x, car.z - z) < 1.9) { taken[i] = 45; st.coins++; scene?.takeCoin(i); sfx.play("pickup"); xp(2); }
+    });
+    scene?.set({ x: car.x, z: car.z, yaw, yawRate, speed: car.v, braking: car.braking, accel: car.gear - car.v, steer: car.arc ? -car.arc.s : -car.steer, pivot: !!car.spin });
+    motor.update(car.v, car.gear - car.v);
     const D = DIRS();
     q('[data-d="speed"]').textContent = `${fmt(car.v)} m/s`;
-    q('[data-d="vel"]').textContent = car.v > .05 ? `${fmt(car.v)} m/s ${D[car.dir]} ${ARROW[car.dir]}` : "0 m/s";
-    const keepX = car.x; car.x = car.dir % 2 ? car.x : shownX; q('[data-d="pos"]').textContent = posText(); car.x = keepX;
+    let head = `${D[car.dir]} ${ARROW[car.dir]}`;
+    if (car.arc) {
+      const i = ((Math.round(-yaw / (Math.PI / 4)) % 8) + 8) % 8;
+      head = [`${D[0]} ↑`, L("North-east ↗", "Noreste ↗"), `${D[1]} →`, L("South-east ↘", "Sureste ↘"), `${D[2]} ↓`, L("South-west ↙", "Suroeste ↙"), `${D[3]} ←`, L("North-west ↖", "Noroeste ↖")][i];
+    }
+    q('[data-d="vel"]').textContent = car.v > .05 ? `${fmt(car.v)} m/s ${head}` : "0 m/s";
+    { const keepX = car.x, keepZ = car.z; if (!car.arc && car.dir % 2 === 0) car.x = 0; if (!car.arc && car.dir % 2) car.z = -100; q('[data-d="pos"]').textContent = posText(); car.x = keepX; car.z = keepZ; }
     q('[data-d="odo"]').textContent = `${Math.round(car.odo)} m`;
+    q('[data-d="fuel"]').textContent = `${Math.round(car.fuel)} ml`;
+    { const e = q('[data-d="eco"]'), n = car.v > .5 ? Math.round(per100(car.v)) : 0, steady = Math.abs(car.gear - car.v) < .1;
+      e.className = !n ? "" : !steady && car.gear > car.v ? "mid" : n <= 32 ? "good" : n <= 45 ? "mid" : "bad";
+      e.textContent = !n ? (car.idle >= 6 ? L("Engine off: saving fuel", "Motor apagado: ahorras") : car.fuel ? L("Idling burns fuel", "Al ralentí se gasta") : L("Ready", "Listo"))
+        : !steady && car.gear > car.v ? L("Speeding up costs fuel", "Acelerar gasta más") : `${n} ml / 100 m`; }
     drawMap(); onMove?.(dt, before);
   }, 25);
 
@@ -132,22 +206,25 @@ export function mkSim(host, api) {
   }
   const beacon = p => { beaconAt = p; scene?.target(p); };
 
-  initScene(view, { label: L("3D lantern street. Use the arrow keys to drive.", "Calle de farolillos en 3D. Conduce con las flechas.") }).then(s => {
+  initScene(view, { label: L("3D lantern street. Use the arrow keys to drive.", "Calle de farolillos en 3D. Conduce con las flechas."),
+    hello: [L("Hello!", "¡Hola!"), L("Hi there!", "¡Buenas!"), L("Good evening!", "¡Buenas noches!"), L("Drive safely!", "¡Buen viaje!")],
+    onGreet: () => { st.hellos++; sfx.play("tick"); xp(1); } }).then(s => {
     if (!s) { view.classList.add("flat"); say(L("3D is not available on this device. Drive using the map.", "El 3D no está disponible. Conduce usando el mapa.")); return; }
-    scene = s; s.target(beaconAt);
+    scene = s; s.target(beaconAt); s.setCoins(COINS);
   }).catch(err => { console.error(err); view.classList.add("flat"); });
 
   /* ---------- jobs ---------- */
   const JOBS = [
     { id: "position", icon: "📍", name: L("Position", "Posición") },
     { id: "speed", icon: "⏱️", name: L("Speed", "Rapidez") },
+    { id: "fuel", icon: "⛽", name: L("Fuel", "Combustible") },
     { id: "velocity", icon: "🧭", name: L("Velocity", "Velocidad") },
     { id: "graph", icon: "📈", name: L("Graph", "Gráfica") },
   ];
   let job = JOBS.find(j => !st.done[j.id])?.id || "position";
   function top() {
     const ranks = [L("Learner driver", "Aprendiz"), L("Lantern courier", "Mensajero"), L("Street navigator", "Navegante"), L("Motion master", "Maestro del movimiento")];
-    q(".ls-rank b").textContent = `🏮 ${ranks[Math.min(3, Math.floor(st.xp / 60))]} · ${st.xp} XP`;
+    q(".ls-rank b").textContent = `🏮 ${ranks[Math.min(3, Math.floor(st.xp / 60))]} · ${st.xp} XP · 👋 ${st.hellos} · ⭐ ${st.coins}`;
     q(".ls-xp i").style.width = `${Math.min(100, st.xp / 2.4)}%`;
     const c = q(".ls-chips"); c.innerHTML = "";
     JOBS.forEach(j => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `${st.done[j.id] ? "✅" : j.icon} <span>${j.name}</span>`; b.setAttribute("aria-label", j.name); b.setAttribute("aria-current", j.id === job); b.onclick = () => open(j.id); c.append(b); });
@@ -165,11 +242,11 @@ export function mkSim(host, api) {
     if (st.q[key]) solved();
   }
   function finish(id) {
-    if (!st.done[id]) { st.done[id] = st.explored[id] = true; xp(20); sfx.play("win"); pop(L("Job done!", "¡Trabajo hecho!")); }
+    if (!st.done[id]) { st.done[id] = st.explored[id] = true; xp(20); sfx.play("win"); pop(L("Job done!", "¡Trabajo hecho!")); scene?.celebrate(); }
     save(); top();
     const next = JOBS.find(j => !st.done[j.id]);
     add(next ? `<button type="button" class="btn btn--signal">${L("Next job", "Siguiente trabajo")}: ${next.icon} ${next.name} ▶</button>`
-      : `<div class="ls-fin">🏆 ${L("All four jobs done! You can read position, speed, velocity and a distance-time graph. Now try the quiz below.", "¡Los cuatro trabajos hechos! Sabes leer posición, rapidez, velocidad y una gráfica distancia-tiempo. Ahora haz el cuestionario.")}</div>`);
+      : `<div class="ls-fin">🏆 ${L("All five jobs done! You can read position, speed, velocity and a distance-time graph, and drive to save fuel. Now try the quiz below.", "¡Los cinco trabajos hechos! Sabes leer posición, rapidez, velocidad y una gráfica distancia-tiempo, y conducir ahorrando combustible. Ahora haz el cuestionario.")}</div>`);
     if (next) panel.lastElementChild.onclick = () => open(next.id);
   }
 
@@ -234,6 +311,43 @@ export function mkSim(host, api) {
     };
     rows(); calc();
     say(L("Back to start, choose a speed, and drive through both signs.", "Vuelve a la salida, elige una rapidez y pasa por las dos señales."));
+  }
+
+  function fuelJob() {
+    add(`<p class="ls-line">${L("Fuel costs money and burning it adds carbon dioxide to the air. Which speed uses the least? Make a fair test: drive the same 80 m from the start line at 2, 5 and 15 m/s. Press Back to start before each run and do not slow down.", "El combustible cuesta dinero y al quemarlo se emite dióxido de carbono. ¿Con qué rapidez se gasta menos? Haz una prueba justa: recorre los mismos 80 m desde la salida a 2, 5 y 15 m/s. Pulsa Volver a la salida antes de cada vuelta y no frenes.")}</p>`);
+    const goal = add(`<p class="ls-goal"></p>`);
+    const table = add(`<table class="ls-tbl"><thead><tr><th>${L("Speed", "Rapidez")}</th><th>${L("Time", "Tiempo")}</th><th>${L("Fuel for 80 m", "Combustible en 80 m")}</th></tr></thead><tbody></tbody></table>`);
+    const rows = () => {
+      const R = st.fuelRuns, max = Math.max(1, ...Object.values(R).map(r => r.ml));
+      table.tBodies[0].innerHTML = [2, 5, 15].map(g => { const r = R[g]; return `<tr><td>${g} m/s</td><td>${r ? fmt(r.time) + " s" : "—"}</td><td>${r ? `<span class="ls-bar" style="width:${Math.round(r.ml / max * 60)}%"></span> ${r.ml} ml` : "—"}</td></tr>`; }).join("");
+    };
+    let asked = false;
+    const check = () => {
+      rows();
+      const left = [2, 5, 15].filter(g => !st.fuelRuns[g]);
+      goal.innerHTML = left.length ? `⛽ ${L("Still to test", "Falta probar")}: <b>${left.map(g => g + " m/s").join(", ")}</b>` : L("✅ Fair test complete. Read your table.", "✅ Prueba justa completa. Lee tu tabla.");
+      if (left.length || asked) return;
+      asked = true;
+      ask("f1", L("Which speed used the least fuel over 80 m?", "¿Con qué rapidez se gastó menos en 80 m?"), "5 m/s", ["2 m/s", "15 m/s", L("All the same", "Todas igual")], L("Compare the bars in your table.", "Compara las barras de tu tabla."),
+        () => ask("f2", L("Why did the very slow run waste fuel?", "¿Por qué la vuelta muy lenta desperdició combustible?"), L("The engine ran for longer", "El motor funcionó más tiempo"), [L("The road became longer", "La calle se hizo más larga"), L("The van became heavier", "La furgoneta pesaba más"), L("The wind pushed harder", "El viento empujaba más")], L("Look at the time column.", "Mira la columna del tiempo."),
+          () => ask("f3", L("Which driving habit saves the most fuel?", "¿Qué forma de conducir ahorra más combustible?"), L("Steady, moderate speed", "Rapidez media y constante"), [L("Fast starts and hard stops", "Arrancar y frenar de golpe"), L("Top speed to arrive early", "Ir a tope para llegar antes"), L("Engine on while parked", "Motor encendido aparcado")], L("Every extra burst of speed costs fuel.", "Cada acelerón gasta combustible."), () => finish("fuel"))));
+    };
+    let run = null;
+    beacon({ x: 0, z: -80 });
+    onMove = (dt, was) => {
+      if (car.v === 0 && car.gear === 0 && car.dir === 0 && Math.abs(car.z) < .5) { run = { f0: car.fuel, t: 0, top: 0 }; return; }
+      if (!run) return;
+      if (car.dir !== 0 || car.gear < run.top) { run = null; say(L("You slowed down or turned, so that run does not count. Back to start.", "Frenaste o giraste, así que esta vuelta no cuenta. Vuelve a la salida.")); return; }
+      run.top = car.gear; run.t += dt;
+      if (car.z <= -80) {
+        const g = run.top;
+        if ([2, 5, 15].includes(g)) { st.fuelRuns[g] = { time: Math.round(run.t * 10) / 10, ml: Math.round(car.fuel - run.f0) }; save(); sfx.play("levelup"); pop(`⛽ ${st.fuelRuns[g].ml} ml`); check(); }
+        else say(L("Test 2, 5 or 15 m/s.", "Prueba 2, 5 o 15 m/s."));
+        run = null;
+      }
+    };
+    check();
+    say(L("Back to start, choose 2, 5 or 15 m/s and drive to the blue light.", "Vuelve a la salida, elige 2, 5 o 15 m/s y conduce hasta la luz azul."));
   }
 
   function velocityJob() {
@@ -314,8 +428,8 @@ export function mkSim(host, api) {
     job = id; panel.innerHTML = ""; view.querySelector(".ls-graph")?.remove(); delete panel.dataset.asked; onMove = null; beacon(null);
     const j = JOBS.find(x => x.id === id);
     add(`<h3>${j.icon} ${j.name}</h3>`);
-    ({ position: positionJob, speed: speedJob, velocity: velocityJob, graph: graphJob })[id]();
-    if (st.done[id]) { const next = JOBS.find(x => !st.done[x.id]); if (!next) add(`<div class="ls-fin">🏆 ${L("All four jobs done! Try the quiz below.", "¡Los cuatro trabajos hechos! Haz el cuestionario.")}</div>`); }
+    ({ position: positionJob, speed: speedJob, fuel: fuelJob, velocity: velocityJob, graph: graphJob })[id]();
+    if (st.done[id]) { const next = JOBS.find(x => !st.done[x.id]); if (!next) add(`<div class="ls-fin">🏆 ${L("All five jobs done! Try the quiz below.", "¡Los cinco trabajos hechos! Haz el cuestionario.")}</div>`); }
     top();
   }
   open(job);
