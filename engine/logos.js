@@ -160,11 +160,31 @@ export const FLAGS = {
   "a-level-pathway": `<svg class="flag" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#012169"/><path d="M0 0l48 48M48 0L0 48" stroke="#fff" stroke-width="9"/><path d="M0 0l48 48M48 0L0 48" stroke="#C8102E" stroke-width="3.500"/><path d="M24 0v48M0 24h48" stroke="#fff" stroke-width="14"/><path d="M24 0v48M0 24h48" stroke="#C8102E" stroke-width="8"/></svg>`,
 };
 
+/* Folder tiles in the app (levels, subjects, themes), keyed by the icon name app.js asks for. */
+export const FOLDERS = {
+  sprout: ["leaf", "#FDE047", "#EA9A0C", hill(150, "#8A5232") + s("M100 150V86", F, 11) + leaf(100, 98, 1.15, 210) + leaf(100, 90, 1.15, 0, "#9BE65B", "#6CCB3F") + c(150, 54, 18, W)],
+  microscope: ["shield", "#FB7185", "#9F1239", r(48, 154, 104, 18, K, 8) + s("M128 154q34-58-18-90", S, 18) + r(72, 34, 30, 72, I, 8, -32) + r(56, 22, 26, 18, K, 4, -32) + r(56, 128, 72, 10, K, 4) + c(148, 58, 18, M) + c(148, 58, 7, V)],
+  star: ["circle", "#4ADE80", "#14532D", star(100, 102, 66, Y) + star(100, 102, 34, I) + c(46, 52, 7, W) + c(160, 146, 9, W)],
+  book: ["arch", "#94A3B8", "#1E293B", p("M34 62q34-16 66 6v96q-32-20-66-8Z", I) + p("M166 62q-34-16-66 6v96q32-20 66-8Z", W) + s("M48 84q20-6 38 4M48 106q20-6 38 4M114 88q18-10 38-4M114 110q18-10 38-4", S, 6) + p("M128 44h22v52l-11-9-11 9Z", R)],
+  leaf: ["blob", "#BEF264", "#15803D", leaf(50, 150, 1.95, -2, "#9BE65B", "#2F8F3E") + s("M52 150L150 74", I, 6) + c(62, 58, 13, Y) + c(150, 146, 9, W)],
+  flask: ["hex", "#FDA4AF", "#BE123C", p("M80 40h40v40l34 62q10 30-24 30H70q-34 0-24-30l34-62Z", I) + p("M62 116h76l16 28q8 20-18 20H64q-26 0-18-20Z", "#8B5CF6") + r(74, 32, 52, 14, K) + c(88, 140, 8, P) + c(116, 150, 5, P) + c(110, 104, 6, V)],
+  bolt: ["octagon", "#FDE047", "#F97316", c(100, 100, 62, "#fff5") + bolt(100, 100, 1.75)],
+  rocket: ["hex", "#6366F1", "#0F172A", sky() + `<g transform="rotate(38 96 108)">${p("M84 146q12 38 24 0Z", "#FFB020")}${p("M76 112l-22 32v10l24-10ZM116 112l22 32v10l-24-10Z", R)}${p("M96 36c28 22 30 68 20 110H76C66 104 68 58 96 36Z", I)}${p("M96 36c10 8 16 17 20 28H76c4-11 10-20 20-28Z", R)}${c(96, 90, 14, B)}${o(96, 90, 14, K, 6)}</g>` + c(154, 60, 16, O)],
+  whale: ["scallop", "#67E8F9", "#0E7490", waves(130, "#2563EB", "#1E3A8A") + p("M38 112q6-48 58-46t54 48l30-28-6 38 8 30-32-24q-22 34-62 30t-50-48Z", "#334155") + p("M40 118q38 16 100-2q-22 38-58 36t-42-34Z", S) + c(66, 100, 7, W) + s("M86 58q-4-20-20-24M86 58q4-20 22-22", W, 6)],
+  earth: ["circle", "#A7F3D0", "#0F766E", c(100, 102, 60, "#2563EB") + p("M62 76q28-20 40 2t-10 26-34 14-4-30 8-12ZM114 112q24-16 30 8t-22 34q-20-10-8-42Z", "#4ADE80") + leaf(122, 58, .8, -5)],
+  calculator: ["chip", "#FB7185", "#B91C1C", r(52, 34, 96, 136, K, 14) + r(64, 46, 72, 32, M, 6) + [[64, 90, I], [90, 90, I], [116, 90, Y], [64, 116, I], [90, 116, I], [116, 116, Y], [64, 142, I], [90, 142, I], [116, 142, O]].map(([x, y, f]) => r(x, y, 20, 19, f, 5)).join("")],
+  chip: ["chip", "#5EEAD4", "#115E59", [68, 95, 123].map((x) => r(x, 36, 9, 128, "#FFC93C", 4) + r(36, x, 128, 9, "#FFC93C", 4)).join("") + r(52, 52, 96, 96, K, 16) + r(68, 68, 64, 64, C, 10) + t(100, 113, "&lt;/&gt;", 34, K)],
+  speech: ["blob", "#FDE047", "#D97706", p("M36 46h86q12 0 12 12v44q0 12-12 12H78l-24 24v-24H36q-12 0-12-12V58q0-12 12-12Z", W) + p("M92 98h72q12 0 12 12v34q0 12-12 12h-8v22l-24-22H92q-12 0-12-12v-34q0-12 12-12Z", R) + t(78, 92, "¡Hola!", 30, K) + t(128, 137, "Hi!", 30)],
+  heart: ["shield", "#FBCFE8", "#BE185D", heart(100, 96, 1.6, "#EF4444") + e(70, 72, 8, 15, "#FCA5A5", 40) + s("M38 108h34l10-24 16 50 12-34 8 8h42", W, 8)],
+  paw: ["pentagon", "#86EFAC", "#166534", e(100, 130, 38, 30, I) + c(56, 100, 16, I) + c(80, 70, 17, I) + c(120, 70, 17, I) + c(144, 100, 16, I) + leaf(134, 160, .6, -10)],
+};
+
 let n = 0;
 export const logoKey = (id) => String(id).replace(/^(sim|ext)-/, "");
-export const logoSvg = (id) => {
-  const entry = LOGOS[logoKey(id)];
+const badge = (entry) => {
   if (!entry) return "";
   const [shape, c1, c2, art] = entry, d = SHAPES[shape], k = `dll${++n}`;
   return `<svg class="logo" viewBox="0 0 200 204" aria-hidden="true"><defs><linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="${k}c"><path d="${d}"/></clipPath></defs><path d="${d}" fill="#000" opacity=".2" transform="translate(0 6)"/><path d="${d}" fill="url(#${k}g)"/><g clip-path="url(#${k}c)"><circle cx="40" cy="20" r="90" fill="#fff" opacity=".14"/><circle cx="185" cy="190" r="80" fill="#000" opacity=".12"/>${art}</g><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>`;
 };
+export const logoSvg = (id) => badge(LOGOS[logoKey(id)]);
+export const folderSvg = (name) => badge(FOLDERS[name]);

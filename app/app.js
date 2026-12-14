@@ -1,6 +1,6 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
 import { svg, glyphFor } from "./glyphs.js?v=3";
-import { logoSvg, FLAGS } from "../engine/logos.js?v=2";
+import { logoSvg, folderSvg, FLAGS } from "../engine/logos.js?v=3";
 
 const ROOT = new URL("../", location.href);
 const store = {
@@ -105,7 +105,7 @@ function icon(i) {
     <span class="lab">${esc(title(i))}</span></button>`;
 }
 function folder(id, label, glyph, colour, count) {
-  return `<button class="app" data-open="${esc(id)}"><span class="pic ring ${colour}">${FLAGS[id] || svg(glyph)}<em class="badge">${count}</em></span><span class="lab">${esc(label)}</span></button>`;
+  return `<button class="app" data-open="${esc(id)}"><span class="pic ring ${colour}${!FLAGS[id] && folderSvg(glyph) ? " art" : ""}">${FLAGS[id] || folderSvg(glyph) || svg(glyph)}<em class="badge">${count}</em></span><span class="lab">${esc(label)}</span></button>`;
 }
 const grid = (html, cls = "") => `<div class="grid ${cls}">${html}</div>`;
 const section = (head, list) => list.length ? `<h2>${esc(head)} <small>${list.length}</small></h2>${grid(list.map(icon).join(""))}` : "";
@@ -286,3 +286,13 @@ fetch(new URL("data/subjects.json", ROOT), { cache: "no-cache" })
   .then((r) => r.json())
   .then((d) => { tree = d.tree; for (const n of tree) walk(n, ROOT, []); render(); })
   .catch(() => { $("#view").innerHTML = `<p class="empty">${L("No connection. Check the internet and open the app again.", "Sin conexión. Revisa internet y vuelve a abrir la app.")}</p>`; });
+
+/* Installed apps stay in memory for days: reload when a newer version has been published. */
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible") return;
+  try {
+    const html = await (await fetch("index.html", { cache: "no-store" })).text();
+    const next = html.match(/app\.js\?v=\d+/)?.[0];
+    if (next && !import.meta.url.endsWith(next)) location.reload();
+  } catch {}
+});
