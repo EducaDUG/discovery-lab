@@ -131,9 +131,9 @@ function buildNotesPDF(jsPDF) {
   setText(INK);
 
   /* ==========================================================================
-     MODULE 1
+     BASICS OF LIFE
      ========================================================================== */
-  h1("Module 1: The Basics of Life, Science, & Ecology");
+  h1("The Basics of Life, Science, & Ecology");
 
   h2("Tier 1: Foundation - Science, Life, & Evidence");
   bullets([
@@ -190,9 +190,9 @@ function buildNotesPDF(jsPDF) {
   para("Marine Biology Specialization: a scientist studying black spiny sea urchins in ocean reef ecosystems is a Marine Biologist or Marine Ecologist. Sea urchins are echinoderms that control algae growth on coral reefs.");
 
   /* ==========================================================================
-     MODULE 2
+     CLASSIFICATION
      ========================================================================== */
-  h1("Module 2: Classification of Living Things (Taxonomy)");
+  h1("Classification of Living Things (Taxonomy)");
 
   h2("Tier 1: Foundation - Linnaean Taxonomy");
   bullets([
@@ -228,9 +228,9 @@ function buildNotesPDF(jsPDF) {
   para("Advantage of Seed Plants Over Seedless Plants: seedless plants (mosses/ferns) rely on standing environmental water for sperm to swim to eggs. Seed plants do not require standing water for fertilization, and their seeds protect the embryo with a tough coat while supplying stored nutrients (endosperm) allowing survival through harsh dry periods.");
 
   /* ==========================================================================
-     MODULE 3
+     INVERTEBRATES
      ========================================================================== */
-  h1("Module 3: Invertebrates (Animals Without a Backbone)");
+  h1("Invertebrates (Animals Without a Backbone)");
   para("Over 97% of all animal species on Earth are invertebrates!", { style: "bold" });
 
   h2("1. Phylum Porifera (Sponges)");
@@ -278,9 +278,9 @@ function buildNotesPDF(jsPDF) {
   ]);
 
   /* ==========================================================================
-     MODULE 4
+     VERTEBRATES
      ========================================================================== */
-  h1("Module 4: Vertebrates (Phylum Chordata)");
+  h1("Vertebrates (Phylum Chordata)");
 
   h2("Tier 1: Core Chordate Traits");
   para("All chordates possess four traits at some point in development:");
@@ -306,9 +306,9 @@ function buildNotesPDF(jsPDF) {
   );
 
   /* ==========================================================================
-     MODULE 5
+     GREEN PLANT
      ========================================================================== */
-  h1("Module 5: Green Plants (Primary Producers)");
+  h1("Green Plants (Primary Producers)");
 
   h2("Tier 1: Seed Parts, Germination, & Dispersal");
   h3("Parts of a Seed");
@@ -368,9 +368,9 @@ function buildNotesPDF(jsPDF) {
   para("Pollinator Contact: when an insect feeds on nectar inside a flower, sticky pollen grains from the Anther stick to its body and are transferred to the sticky Stigma of the next flower.");
 
   /* ==========================================================================
-     MODULE 6
+     CELL BIOLOGY
      ========================================================================== */
-  h1("Module 6: Cell Biology, Organelles, & Mitosis");
+  h1("Cell Biology, Organelles, & Mitosis");
 
   h2("Tier 1: Cell Theory & Levels of Organization");
   bullets([
