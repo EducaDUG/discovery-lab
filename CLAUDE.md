@@ -2266,3 +2266,6 @@ Students of every age, ability and background must be able to start without help
 Engine pages get it through `ask-guevara.js`; a hand-built page calls `addFirstTimeButton(null, "lab")`.
 Keep the help buttons in ONE row under the title (First time here?, Ask Mr Guevara, trailer). Before adding any new
 button, check what is already there; prefer folding it into an existing one. No new floating buttons.
+
+Update (2026-12-14): "First time here?" is the ONLY help button; "Ask Mr Guevara" is its second tab.
+Every new simulation also needs its own, different logo in `engine/logos.js` (used by the app and beside the page title).

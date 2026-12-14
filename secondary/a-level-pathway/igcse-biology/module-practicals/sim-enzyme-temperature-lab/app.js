@@ -1,6 +1,6 @@
 /* Core Practical 2: Amylase Temperature Lab — activity logic (Pearson Edexcel IGCSE Biology 2.10-2.12).
    Results are decided here (pure rules); bench.js only displays them. Waits run on setInterval (wall clock), never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=35";
+import { mountActivity } from "../../../../../engine/engine.js?v=36";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=26";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

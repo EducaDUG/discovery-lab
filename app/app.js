@@ -1,5 +1,6 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
 import { svg, glyphFor } from "./glyphs.js?v=3";
+import { logoSvg, FLAGS } from "../engine/logos.js?v=1";
 
 const ROOT = new URL("../", location.href);
 const store = {
@@ -96,14 +97,15 @@ const $ = (s) => document.querySelector(s);
 const byId = (k) => items.find((i) => i.key === k);
 const title = (i) => name(i.node).replace(/^.*?Sim \d+:\s*/i, "");
 
+const art = (i) => logoSvg(i.node.id) || svg(i.glyph);
 function icon(i) {
   const badge = i.node.kind === "external" ? "↗" : favs.includes(i.key) ? "★" : "";
   return `<button class="app" data-key="${esc(i.key)}">
-    <span class="pic ${i.colour}">${svg(i.glyph)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
+    <span class="pic ${i.colour}">${art(i)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
     <span class="lab">${esc(title(i))}</span></button>`;
 }
 function folder(id, label, glyph, colour, count) {
-  return `<button class="app" data-open="${esc(id)}"><span class="pic ring ${colour}">${svg(glyph)}<em class="badge">${count}</em></span><span class="lab">${esc(label)}</span></button>`;
+  return `<button class="app" data-open="${esc(id)}"><span class="pic ring ${colour}">${FLAGS[id] || svg(glyph)}<em class="badge">${count}</em></span><span class="lab">${esc(label)}</span></button>`;
 }
 const grid = (html, cls = "") => `<div class="grid ${cls}">${html}</div>`;
 const section = (head, list) => list.length ? `<h2>${esc(head)} <small>${list.length}</small></h2>${grid(list.map(icon).join(""))}` : "";
@@ -197,7 +199,7 @@ function sheet(i) {
   current = i;
   const n = i.node;
   $("#sheet-body").innerHTML = `
-    <span class="pic ${i.colour}">${svg(i.glyph)}</span>
+    <span class="pic ${i.colour}">${art(i)}</span>
     <p class="world">${esc(SUBJECTS.find((s) => s.id === i.subject)[lang])}</p><h2 id="sheet-title">${esc(title(i))}</h2>
     <p>${esc(field(n, "blurb") || field(n, "subtitle"))}</p>
     <p class="meta">${[n.minutes && `${n.minutes} min`, n.questionCount && `${n.questionCount} ${L("questions", "preguntas")}`].filter(Boolean).join(" · ")}</p>

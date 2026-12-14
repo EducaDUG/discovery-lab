@@ -1,9 +1,10 @@
 /* "First time here?" (shared, built 2026-12-14; CLAUDE.md §28).
    One small button that opens a tutorial of at most five short steps, one at a time.
-   It sits in the same row as "Ask Mr Guevara", never floats, and never opens by itself.
+   It is the ONLY help button: it also holds "Ask Mr Guevara" (second tab). It never floats or opens by itself.
    Types: "full" | "simulation-only" | "external" | "lab" (hand-built pages). */
 import { getLang } from "./i18n.js?v=10";
 import { speak, stopSpeaking } from "./accessibility.js?v=21";
+import "./sim-logo.js?v=1";
 
 const CSS = `
 .dl-first-btn{display:inline-flex;align-items:center;gap:.55em;margin:.9rem .6rem 0 0;padding:.62em 1.2em;border-radius:999px;cursor:pointer;
@@ -25,7 +26,19 @@ const CSS = `
 .dl-first button.dl-first__b{font:inherit;font-weight:600;min-height:44px;padding:.5em .85em;white-space:nowrap;border-radius:999px;cursor:pointer;
   border:1px solid var(--line-strong,#0004);background:var(--surface,#fff);color:var(--ink,#23282D)}
 .dl-first button.dl-first__b--go{background:#2B3036;border-color:#2B3036;color:#fff}
-.dl-first button.dl-first__b:disabled{visibility:hidden}`;
+.dl-first button.dl-first__b:disabled{visibility:hidden}
+.dl-first__tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper,#F3F4F2);border-radius:999px;padding:4px;margin:.7rem 0 .2rem}
+.dl-first__tabs button{font:inherit;font-weight:600;font-size:.9rem;min-height:40px;border:0;border-radius:999px;background:none;color:var(--ink-2,#48515A);cursor:pointer}
+.dl-first__tabs button[aria-selected="true"]{background:#2B3036;color:#fff}
+.dl-first__ask{text-align:left;display:grid;gap:.5rem;max-height:60vh;overflow:auto;padding-top:.5rem}
+.dl-first__ask ol{margin:0;padding-left:1.3rem;line-height:1.45;display:grid;gap:.3rem}
+.dl-first__ask h3{margin:.4rem 0 0;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2,#48515A)}
+.dl-first__q{font:inherit;text-align:left;cursor:pointer;border-radius:12px;border:1px solid var(--line,#0002);background:var(--surface,#fff);color:var(--ink,#23282D);padding:.65em .9em}
+.dl-first__q[aria-pressed="true"]{background:#2B3036;color:#fff}
+.dl-first__ask audio{width:100%}
+.dl-first__sub{margin:0;font-size:.92rem;line-height:1.5;color:var(--ink-2,#48515A)}
+.dl-first [hidden]{display:none!important}
+.dl-ask-glow{outline:3px solid #D9A440!important;outline-offset:4px;border-radius:10px}`;
 
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -71,6 +84,19 @@ function stepsFor(type, hasObservation) {
     send];
 }
 
+let clipsPromise = null;
+const clips = () => clipsPromise || (clipsPromise = fetch(new URL("./ask/clips.json", import.meta.url)).then(r => r.json()).catch(() => ({})));
+
+/* Make an element glow briefly so the student sees exactly where to start. */
+export function glow(selector) {
+  const t = document.querySelector(selector);
+  if (!t) return;
+  t.scrollIntoView({ behavior: document.documentElement.dataset.reducedMotion === "on" ? "auto" : "smooth", block: "center" });
+  t.classList.add("dl-ask-glow");
+  setTimeout(() => t.classList.remove("dl-ask-glow"), 5200);
+  if (t.focus) setTimeout(() => t.focus({ preventScroll: true }), 400);
+}
+
 /* host: where the button goes (before the other help buttons). Pass null on hand-built pages:
    the button is then placed under the page title as soon as the title exists. */
 export function addFirstTimeButton(host, type, config) {
@@ -100,21 +126,56 @@ export function addFirstTimeButton(host, type, config) {
   const sibling = host.querySelector(":scope > .dl-ask-btn, :scope > .dl-trailer-btn");
   if (sibling) sibling.before(btn); else host.append(btn);
 
-  function open() {
+  async function open() {
+    const data = await clips();
+    const lang = es ? "es" : "en";
+    const sh = config?.startHere || {};
+    const own = sh.steps || config?.whatToDo || [];
+    const target = sh.target && document.querySelector(sh.target) ? sh.target : null;
     const steps = stepsFor(type, !!(config && config.question));
     let i = 0;
     const ov = document.createElement("div"); ov.className = "dl-first";
     ov.innerHTML = `<div class="dl-first__card" role="dialog" aria-modal="true" aria-labelledby="dl-first-title">
       <div class="dl-first__top"><span class="dl-first__n"></span><button type="button" class="dl-first__b" data-a="close">${L("Close", "Cerrar")}</button></div>
+      <div class="dl-first__tabs" role="tablist">
+        <button type="button" role="tab" data-a="tour" aria-selected="true">${L("Quick tour", "Recorrido")}</button>
+        <button type="button" role="tab" data-a="ask" aria-selected="false">${L("Ask Mr Guevara", "Pregunta al profe")}</button>
+      </div>
+      <div class="dl-first__ask" hidden></div>
+      <div class="dl-first__tour">
       <div aria-live="polite"><div class="dl-first__icon"></div><h2 id="dl-first-title"></h2><p class="dl-first__text"></p></div>
       <div class="dl-first__dots" aria-hidden="true">${steps.map(() => "<i></i>").join("")}</div>
       <div class="dl-first__row">
         <button type="button" class="dl-first__b" data-a="back">${L("Back", "Atrás")}</button>
         <button type="button" class="dl-first__b" data-a="read">${L("▶ Read to me", "▶ Léemelo")}</button>
         <button type="button" class="dl-first__b dl-first__b--go" data-a="next"></button>
-      </div></div>`;
+      </div></div></div>`;
     document.body.append(ov);
     const q = s => ov.querySelector(s);
+    const ask = q(".dl-first__ask");
+    const audio = document.createElement("audio"); audio.controls = true; audio.preload = "none";
+    const sub = document.createElement("p"); sub.className = "dl-first__sub"; sub.setAttribute("aria-live", "polite");
+    const add = (tag, cls, txt, parent = ask) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt) n.textContent = txt; parent.append(n); return n; };
+    if (own.length) {
+      add("h3", "", L("This activity", "Esta actividad"));
+      const ol = add("ol");
+      own.forEach(x => add("li", "", typeof x === "string" ? x : (x.text || ""), ol));
+      if (target) add("button", "dl-first__b", L("Show me where to start", "Muéstrame dónde empezar")).addEventListener("click", () => { done(); glow(target); });
+    }
+    add("h3", "", L("Hear my answers", "Escucha mis respuestas"));
+    [`overview-${type}`, "stuck", "pdf", "language"].filter(id => data[id]).forEach(id => {
+      const b = add("button", "dl-first__q", "▶ " + data[id].q[lang]);
+      b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        stopSpeaking();
+        ask.querySelectorAll(".dl-first__q").forEach(x => x.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        audio.src = new URL(`./ask/${id}-${lang}.mp3?v=8`, import.meta.url).href;
+        sub.textContent = data[id][lang];
+        b.after(audio, sub);
+        audio.play().catch(() => {});
+      });
+    });
     const text = () => { const s = steps[i]; return es ? [s[3], s[4]] : [s[1], s[2]]; };
     function paint() {
       const [h, p] = text();
@@ -125,13 +186,19 @@ export function addFirstTimeButton(host, type, config) {
       q('[data-a="back"]').disabled = i === 0;
       q('[data-a="next"]').textContent = i === steps.length - 1 ? L("Start", "Empezar") : L("Next", "Siguiente");
     }
-    function done() { stopSpeaking(); ov.remove(); document.removeEventListener("keydown", onKey); btn.focus(); }
+    function done() { audio.pause(); stopSpeaking(); ov.remove(); document.removeEventListener("keydown", onKey); btn.focus(); }
     function onKey(e) { if (e.key === "Escape") done(); }
     ov.addEventListener("click", e => {
       if (e.target === ov) return done();
       const a = e.target.closest("button")?.dataset.a;
       if (!a) return;
       if (a === "close") return done();
+      if (a === "tour" || a === "ask") {
+        audio.pause(); stopSpeaking();
+        ask.hidden = a !== "ask"; q(".dl-first__tour").hidden = a !== "tour"; q(".dl-first__n").style.visibility = a === "tour" ? "" : "hidden";
+        ov.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute("aria-selected", String(t.dataset.a === a)));
+        return;
+      }
       if (a === "read") return speak(text().join(". "), es ? "es" : "en");
       stopSpeaking();
       if (a === "back" && i > 0) i--;
