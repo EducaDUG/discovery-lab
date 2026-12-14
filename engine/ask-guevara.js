@@ -8,7 +8,7 @@
    Sound only plays when the student presses play; every clip has its own pause control and Stop. */
 import { getLang } from "./i18n.js?v=10";
 import { speak, stopSpeaking } from "./accessibility.js?v=21";
-import { addFirstTimeButton } from "./first-time.js?v=1";
+import { addFirstTimeButton } from "./first-time.js?v=2";
 
 const CSS = `
 .dl-ask-btn{display:inline-flex;align-items:center;gap:.6em;margin:.9rem .6rem 0 0;padding:.62em 1.2em;border:1px solid var(--ink,#23282D);

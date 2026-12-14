@@ -1,7 +1,7 @@
 /* Core Practical 1: Food Tests Lab — activity logic (Pearson Edexcel IGCSE Biology 2.9).
    Results are decided here (pure rules); bench.js only displays them.
    Benedict's heating clock runs on setInterval (wall clock), never on rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=34";
+import { mountActivity } from "../../../../../engine/engine.js?v=35";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=26";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

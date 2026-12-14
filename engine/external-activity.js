@@ -10,7 +10,7 @@
 
    Contract — activity.html does only this:
 
-     import { mountExternalActivity } from "../../.../engine/external-activity.js?v=12";
+     import { mountExternalActivity } from "../../.../engine/external-activity.js?v=13";
      mountExternalActivity();
 
    config.json (fetched from ./config.json) supplies everything: the source
@@ -27,7 +27,7 @@ import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
 import { showUnlock } from "./unlock.js?v=3";
 import { addTrailerButton } from "./trailer.js?v=2";
-import { addAskButton } from "./ask-guevara.js?v=10";
+import { addAskButton } from "./ask-guevara.js?v=11";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 

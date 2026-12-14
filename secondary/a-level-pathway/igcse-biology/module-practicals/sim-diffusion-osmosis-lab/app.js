@@ -1,7 +1,7 @@
 /* Core Practical 4: Diffusion and Osmosis Lab (Pearson Edexcel IGCSE Biology 2.15-2.17, Paper 1).
    Station A: agar cubes (diffusion, SA:V). Station B: potato strips in salt (osmosis). Results decided here; bench.js displays them.
    Timers use setInterval (wall clock), never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=34";
+import { mountActivity } from "../../../../../engine/engine.js?v=35";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=26";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

@@ -21,8 +21,8 @@ const CSS = `
 .dl-first__dots{display:flex;gap:.45rem;justify-content:center;margin:.8rem 0}
 .dl-first__dots i{width:.6rem;height:.6rem;border-radius:50%;background:var(--line-strong,#0003)}
 .dl-first__dots i[data-on]{background:#2E7D5B;width:1.6rem;border-radius:999px}
-.dl-first__row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
-.dl-first button.dl-first__b{font:inherit;font-weight:600;min-height:44px;padding:.5em 1.15em;border-radius:999px;cursor:pointer;
+.dl-first__row{display:flex;gap:.4rem;justify-content:center}
+.dl-first button.dl-first__b{font:inherit;font-weight:600;min-height:44px;padding:.5em .85em;white-space:nowrap;border-radius:999px;cursor:pointer;
   border:1px solid var(--line-strong,#0004);background:var(--surface,#fff);color:var(--ink,#23282D)}
 .dl-first button.dl-first__b--go{background:#2B3036;border-color:#2B3036;color:#fff}
 .dl-first button.dl-first__b:disabled{visibility:hidden}`;
