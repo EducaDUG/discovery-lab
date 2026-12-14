@@ -2256,3 +2256,13 @@ Bump the `?v=` on `app.js`/`app.css`/`glyphs.js` when they change.
 `app/DiscoveryLab.apk` is a WebView shell (`tools/android-app/`), so content updates need no new APK. Rebuild only for
 shell changes: raise `versionCode`, copy `keystore.properties` from `%USERPROFILE%\dev-tools\keys\discovery-lab\`
 (never commit it; updates must use the same key), `gradle assembleRelease`, copy the APK to `app/`.
+
+---
+
+## 28. "First time here?" mini tutorial on every simulation (Diego, 2026-12-14, standing rule)
+
+Students of every age, ability and background must be able to start without help. `engine/first-time.js` adds a
+"First time here?" button (at most 5 short steps, one at a time, optional read-aloud, never opens by itself).
+Engine pages get it through `ask-guevara.js`; a hand-built page calls `addFirstTimeButton(null, "lab")`.
+Keep the help buttons in ONE row under the title (First time here?, Ask Mr Guevara, trailer). Before adding any new
+button, check what is already there; prefer folding it into an existing one. No new floating buttons.

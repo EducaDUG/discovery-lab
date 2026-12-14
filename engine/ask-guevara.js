@@ -8,6 +8,7 @@
    Sound only plays when the student presses play; every clip has its own pause control and Stop. */
 import { getLang } from "./i18n.js?v=10";
 import { speak, stopSpeaking } from "./accessibility.js?v=21";
+import { addFirstTimeButton } from "./first-time.js?v=1";
 
 const CSS = `
 .dl-ask-btn{display:inline-flex;align-items:center;gap:.6em;margin:.9rem .6rem 0 0;padding:.62em 1.2em;border:1px solid var(--ink,#23282D);
@@ -63,9 +64,10 @@ export function addAskButton(host, config, type, opts = {}) {
   }
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "dl-ask-btn";
-  btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4M12 14.2v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>${L("Ask Mr Guevara how this works", "Pregunta al profesor Guevara cómo funciona")}</span>`;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4M12 14.2v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>${L("Ask Mr Guevara", "Pregunta al profesor")}</span>`;
   btn.addEventListener("click", open);
   host.append(btn);
+  addFirstTimeButton(host, type, config);
 
   async function open() {
     const data = await clips();

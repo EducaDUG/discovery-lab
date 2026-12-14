@@ -15,7 +15,7 @@
 
    Contract — activity.html does only this:
 
-     import { mountActivity } from "../../.../engine/engine.js?v=24";
+     import { mountActivity } from "../../.../engine/engine.js?v=34";
      mountActivity({
        simulation: {
          orient(host, sim)      { ... draw the teaching diagram ... },
@@ -35,7 +35,7 @@ import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
 import { showUnlock } from "./unlock.js?v=3";
 import { addTrailerButton } from "./trailer.js?v=2";
-import { addAskButton } from "./ask-guevara.js?v=9";
+import { addAskButton } from "./ask-guevara.js?v=10";
 
 const ENGINE_URL = new URL(".", import.meta.url);
 const SCHEMA = 3;                                   // bump discards incompatible saves
