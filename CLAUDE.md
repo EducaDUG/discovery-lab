@@ -2294,3 +2294,11 @@ anything a visitor sees (web, app, simulations, PDFs, descriptions). Name a topi
 Habitats"), a revision hub "<Short topic name> Revision Hub", and use "topic"/"tema" in running text. Existing folder
 names and internal keys (`module-1-…`, `"type": "module"`, `config.module`) stay, so links and saved work keep working.
 This supersedes "module" wording elsewhere in this file.
+
+## 31. Three videogame plays per simulation per session (Diego, 2026-12-14, standing rule)
+
+Every simulation allows each student 3 videogame plays per browser-tab session; "Play again" counts, and each
+simulation has its own 3. Built once in `engine/game-limit.js`. A new activity with a game loads that script (the
+template already does) and puts `data-game-play` on its start and replay buttons. A replay button that only
+returns to the start card is not marked, so one game is never counted twice. Never start a round by keyboard or
+timer without going through one of those buttons.
