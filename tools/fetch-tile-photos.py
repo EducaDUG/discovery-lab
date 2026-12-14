@@ -23,6 +23,8 @@ BAD_TITLE = re.compile(r"diagram|map|logo|icon|\.svg|chart|illustration|drawing|
                        r"\bAI\b|midjourney|stable diffusion|dall-?e|generated|render|scheme|infographic|engraving|stamp|flag", re.I)
 
 Q = {  # key (path suffix) -> photo search
+    "primary-2-science/term-1": "Kyoto Gion street night lanterns",
+    "term-1/motion-speed-and-velocity": "car speedometer dashboard",
     "primary-one/maths-p1": "abacus counting beads",
     "primary-one/computer-skills-p1": "computer keyboard close up",
     "primary-2-computer-skills/term-1": "motherboard circuit board",
