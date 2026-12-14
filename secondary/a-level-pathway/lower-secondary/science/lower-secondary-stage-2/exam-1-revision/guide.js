@@ -1,5 +1,5 @@
 /* Exam 1 Revision Website: lessons 1-6. Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=26";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=28";
 import { BANK } from "./quiz-data.js?v=1";
 import { mountBonus } from "./bonus.js?v=7";
 import { buildCell3D } from "./cell3d.js?v=2";

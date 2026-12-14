@@ -3,7 +3,7 @@
    Classes (5 vertebrate classes grid), Family (tree of life). Bonus video game: Mystery card (engine/game). */
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
-import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
+import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
 import { initScene } from "./anatomy-scene.js?v=10";
 
 const L = (en, es) => getLang() === "es" ? es : en;

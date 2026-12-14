@@ -5,7 +5,7 @@
    then the student talks back to Max (voice, hand sign, touch). Bonus: Mystery video game. */
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
-import { mysteryCard } from "../../../../engine/game/mystery.js?v=26";
+import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
 import { initScene, SPOTS } from "./camp-scene.js?v=1";
 
 const ES = () => getLang() === "es";

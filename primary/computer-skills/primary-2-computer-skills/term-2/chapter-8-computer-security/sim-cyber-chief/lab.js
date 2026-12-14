@@ -1,5 +1,5 @@
 import { mountActivity } from "../../../../../../engine/engine.js?v=37";
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=25";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=28";
 import { L, sfx, el, shuffle, mountHQ, photoNotice, photoLabel, credit } from "../cyber-kit.js?v=1";
 
 const RANKS = [[0, L("New Chief", "Comandante novato")], [70, L("Team Leader", "Jefe de equipo")], [180, L("Security Director", "Director de seguridad")], [300, L("Cyber Commander", "Cibercomandante")]];

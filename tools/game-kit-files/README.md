@@ -15,7 +15,7 @@ Running it again updates the kit to the latest version. It copies `engine/game/`
 ```html
 <div id="game"></div>
 <script type="module">
-  import { mountMystery } from "./engine/game/mystery.js?v=22";
+  import { mountMystery } from "./engine/game/mystery.js?v=28";
   mountMystery(document.getElementById("game"), {
     lang: "en",
     questions: [

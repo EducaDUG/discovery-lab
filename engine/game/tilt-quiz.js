@@ -30,7 +30,7 @@ export async function mountTiltMarble(host, opts) {
   const legend = sh.ui("position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:21;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(94%,760px);pointer-events:none;");
   const ballMat = new THREE.MeshStandardMaterial({ color: 0xf5f7ff, metalness: 0.95, roughness: 0.15 });
   const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), ballMat); ballMesh.castShadow = true; boardG.add(ballMesh);
-  const ball = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(0.55), linearDamping: 0.35, angularDamping: 0.3 }); phys.world.addBody(ball);
+  const ball = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(0.55), linearDamping: 0.35, angularDamping: 0.3, allowSleep: false }); phys.world.addBody(ball); // a sleeping marble ignores the tilt
   let qi = -1, alive = true, tx = 0, tz = 0, ky = { u: 0, d: 0, l: 0, r: 0 }, locked = false, inPocket = 0, clock = 0, last = performance.now(), raf = 0;
   const MAXT = 0.42, resetBall = () => { ball.position.set(0, 0.7, 6.2); ball.velocity.set(0, 0, 0); ball.angularVelocity.set(0, 0, 0); inPocket = 0; };
   function build(i) {
