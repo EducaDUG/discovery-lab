@@ -1354,6 +1354,12 @@ expanded sequence — confirmed unaffected. `config.orient.scientificObservation
 still render visibly on the Orient stage itself regardless of which sequence is active (unchanged from
 the first fix).
 
+**Nomenclature, everywhere in Discovery Lab (Diego, 2026-12-14, standing rule):** **Observation** means only the
+noticing that happens BEFORE a question is asked (we notice something, wonder, ask). Data gathering after the
+hypothesis is called **Investigate** (Spanish: Investigación), never "Observations". Any step list, ordering game,
+quiz item or explanation of the method runs: Observation, Question, Hypothesis, Experiment, Investigate, Analyze,
+Conclusion, Evaluate.
+
 **For every new science simulation going forward:** set `config.question` (mc, with the real question
 as one option and 2-3 plausible-but-wrong distractors) and implement `simulation.observation(host,
 sim)` — both are now required, the same standing as `learningFocus` or `orient.successCriteria`. A
