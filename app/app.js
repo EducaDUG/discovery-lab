@@ -1,6 +1,6 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
 import { svg, glyphFor } from "./glyphs.js?v=3";
-import { logoSvg, FLAGS } from "../engine/logos.js?v=1";
+import { logoSvg, FLAGS } from "../engine/logos.js?v=2";
 
 const ROOT = new URL("../", location.href);
 const store = {
@@ -101,7 +101,7 @@ const art = (i) => logoSvg(i.node.id) || svg(i.glyph);
 function icon(i) {
   const badge = i.node.kind === "external" ? "↗" : favs.includes(i.key) ? "★" : "";
   return `<button class="app" data-key="${esc(i.key)}">
-    <span class="pic ${i.colour}">${art(i)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
+    <span class="pic ${i.colour}${logoSvg(i.node.id) ? " art" : ""}">${art(i)}${badge ? `<em class="badge">${badge}</em>` : ""}</span>
     <span class="lab">${esc(title(i))}</span></button>`;
 }
 function folder(id, label, glyph, colour, count) {
@@ -199,7 +199,7 @@ function sheet(i) {
   current = i;
   const n = i.node;
   $("#sheet-body").innerHTML = `
-    <span class="pic ${i.colour}">${art(i)}</span>
+    <span class="pic ${i.colour}${logoSvg(i.node.id) ? " art" : ""}">${art(i)}</span>
     <p class="world">${esc(SUBJECTS.find((s) => s.id === i.subject)[lang])}</p><h2 id="sheet-title">${esc(title(i))}</h2>
     <p>${esc(field(n, "blurb") || field(n, "subtitle"))}</p>
     <p class="meta">${[n.minutes && `${n.minutes} min`, n.questionCount && `${n.questionCount} ${L("questions", "preguntas")}`].filter(Boolean).join(" · ")}</p>

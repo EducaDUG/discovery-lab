@@ -1,121 +1,157 @@
-/* One hand-drawn logo per simulation (48x48), shared by the app and the simulation pages.
-   Key = simulation folder name without "sim-". Add a new, different one for every new simulation. */
-const S = (d) => `<path d="${d}"/>`;                                   // line
-const F = (d) => `<path d="${d}" fill="currentColor" fill-opacity=".35"/>`; // soft fill
-const K = (d) => `<path d="${d}" fill="currentColor"/>`;               // solid
-const C = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
-const O = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" fill-opacity=".35"/>`;
-const D = (x, y, r = 2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
-const E = (x, y, rx, ry, a = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})"/>`;
-const T = (x, y, t, s = 14) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">${t}</text>`;
+/* One full-colour badge logo per simulation, shared by the app and the simulation pages.
+   Key = simulation folder name without "sim-"/"ext-". Entry = [shape, colour1, colour2, art].
+   Art is drawn on a 200x200 canvas. Add a new, different one for every new simulation. */
+const W = "#fff", K = "#1F2547", Y = "#FFD54A", O = "#FF8A3D", R = "#E5484D", P = "#FF9BC2", V = "#8B5CF6",
+  B = "#38BDF8", U = "#1D4ED8", G = "#6BD66A", F = "#2F8F3E", N = "#8A5232", T = "#E9B872", S = "#C9D0EC",
+  C = "#22D3EE", M = "#7DE0B0", I = "#FFF4E0", Z = "#10233F", H = "#94A3B8";
+
+const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const o = (x, y, r, f, w = 7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${f}" stroke-width="${w}"/>`;
+const e = (x, y, rx, ry, f, a = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`;
+const r = (x, y, w, h, f, q = 6, a = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" transform="rotate(${a} ${x + w / 2} ${y + h / 2})"/>`;
+const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const s = (d, f, w = 7) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const t = (x, y, v, z, f = W) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}" font-family="system-ui,Segoe UI,sans-serif">${v}</text>`;
+const star = (x, y, R2, f, n = 5, k = 0.45) => p("M" + Array.from({ length: n * 2 }, (_, i) => {
+  const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? R2 * k : R2;
+  return `${(x + d * Math.cos(a)).toFixed(1)} ${(y + d * Math.sin(a)).toFixed(1)}`;
+}).join("L") + "Z", f);
+const bolt = (x, y, k = 1, f = "#FFF36B", l = K) => `<path transform="translate(${x} ${y}) scale(${k})" d="M8-44L-24 8H-3L-10 44L26-12H4L14-44Z" fill="${f}" stroke="${l}" stroke-width="5" stroke-linejoin="round"/>`;
+const sky = (x = 50, y = 60) => [[x, y], [156, 128], [62, 152], [142, 46], [120, 170]].map(([a, b]) => c(a, b, 2.5, W)).join("");
+const waves = (y, a, b) => p(`M0 ${y}q25-20 50 0t50 0 50 0 50 0V200H0Z`, a) + p(`M0 ${y + 22}q25-18 50 0t50 0 50 0 50 0V200H0Z`, b);
+const hill = (y, a) => p(`M0 ${y}Q100 ${y - 30} 200 ${y}V200H0Z`, a);
+const drop = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0-30Q22-2 22 12a22 22 0 0 1-44 0Q-22-2 0-30Z" fill="${f}"/>`;
+const leaf = (x, y, k, a, f = G, d = F) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${p("M0 0C8-34 36-48 60-44C56-14 34 4 0 0Z", f)}${p("M0 0C22-12 42-30 60-44C56-14 34 4 0 0Z", d)}</g>`;
+const tube = (x, f, h) => p(`M${x} 56h30v80a15 15 0 0 1-30 0Z`, "#E8F4FF") + p(`M${x} ${136 - h}h30v${h}a15 15 0 0 1-30 0Z`, f) + r(x - 5, 48, 40, 11, W, 5);
+const person = (x, y, k, shirt, skin = T, hair = N) => `<g transform="translate(${x} ${y}) scale(${k})">${p("M-30 56q0-34 30-34t30 34Z", shirt)}${c(0, 0, 20, skin)}${p("M-21-2q0-24 21-24t21 24q-14 2-24-12q-5 10-18 12Z", hair)}${c(-7, 3, 2.6, K)}${c(7, 3, 2.6, K)}${s("M-7 12q7 6 14 0", K, 2.5)}</g>`;
+const house = (y, wall, roof) => r(52, y, 96, 70, wall, 6) + p(`M38 ${y + 8}L100 ${y - 46}L162 ${y + 8}Z`, roof);
+const lungs = (a, b) => p("M90 74C60 78 40 118 44 154q18 14 46-6Z", a) + p("M110 74c30 4 50 44 46 80q-18 14-46-6Z", b) + s("M100 44v48l-16 16M100 92l16 16", W, 9);
+const heart = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 40C-26 22-46 4-44-18q6-28 30-20q10 4 14 14q4-10 14-14q24-8 30 20C46 4 26 22 0 40Z" fill="${f}"/>`;
 
 export const LOGOS = {
-  "nutrition-and-health": F("M22 18c-4-4-14-2-13 8 1 9 8 17 13 13 5 4 12-4 13-13 1-10-9-12-13-8z") + S("M22 18v-7M23 13q5-6 10-3-3 7-10 3M39 8v12M36 8v6q3 3 6 0V8"),
-  "pentagon-quest": F("M24 6l18 13-7 22H13L6 19z") + K("M24 15l3 7 7 .5-5.5 4.500 2 7-6.500-4-6.500 4 2-7L14 22.500l7-.5z"),
-  "orbit-architects": O(24, 24, 6) + E(24, 24, 19, 9, -20) + E(24, 24, 19, 9, 40) + D(40, 14, 3) + D(9, 33, 2.500) + S("M36 40l6-6M38 34h4v4"),
-  "space-rock-patrol": F("M26 24l9-3 7 7-2 10-10 4-7-8z") + D(32, 30, 2) + D(36, 35, 1.500) + S("M24 22L7 7M21 29L9 22M31 19L24 7") + D(39, 10, 1.500),
-  "gravity-and-orbits-phet": O(17, 31, 9) + C(36, 14, 4) + S("M32 17L25 24M25 18v6h6M6 17C16 3 37 2 43 15M43 22q0 16-15 21"),
-  "sun-seasons-tides": O(15, 15, 7) + S("M15 3v3M3 15h3M6 6l2 2M24 6l-2 2") + C(36, 15, 6) + F("M36 9a6 6 0 0 0 0 12z") + S("M4 31q5-5 10 0t10 0 10 0 10 0M4 40q5-5 10 0t10 0 10 0 10 0"),
-  "plant-biology": F("M24 24C10 24 8 14 8 9c12 0 17 6 16 15zM24 19c0-10 8-13 16-13 0 9-6 15-16 13z") + S("M24 19v12M14 31h20l-3 12H17zM24 31v-2"),
-  "cell-explorer": F("M17 9c9-3 19 3 18 13s-10 16-20 12S5 13 17 9z") + C(19, 21, 5) + D(19, 21) + C(33, 33, 9) + S("M39 40l6 6") + D(31, 31),
-  "camp-sense-explorers": F("M5 40L19 14l14 26z") + S("M19 14v26M2 40h44") + E(36, 14, 9, 6) + D(36, 14, 2.500),
-  "ranger-home-rescue": F("M7 22L24 8l17 14v19H7z") + D(17, 25, 2.500) + D(24, 22, 2.500) + D(31, 25, 2.500) + K("M17 37q0-7 7-8 7 1 7 8-2 4-7 1-5 3-7-1z"),
-  "veggie-garden-shop": F("M17 22l20-3-12 24q-4 3-6-2z") + S("M24 26l5 2M22 33l5 2M27 19q-7-8-4-13 7 3 6 12M29 19q2-10 11-10-1 9-10 11"),
-  "cold-blooded-rangers": F("M8 33q4-14 18-14 10 0 14 8-6 9-18 9-9 0-14-3z") + D(33, 25) + S("M13 34l-5 8M24 36l-2 8M32 34l4 8M8 33L3 27") + C(37, 10, 5) + S("M37 2v1M45 10h-1M43 4l-1 1M29 10h1"),
-  "body-detectives": S("M16 8v30M16 8q-5 0-6 5M16 14h-7M16 14h7M16 20h-8M16 20h8M16 26h-7M16 26h7M11 41h10") + O(33, 22, 9) + S("M38 30l7 10M29 22h8M33 18v8"),
-  "earth-in-motion": F("M4 41l14-24h10l16 24z") + S("M18 17l3 8 4-5 3-3M23 11V4M16 12l-4-6M30 12l4-6M4 45l8-3 7 4 8-4 8 4 9-2"),
-  "dig-crew": F("M4 33q20-6 40 0v11H4z") + S("M14 33L32 8M27 6q9-2 15 6M32 8l6 5") + D(13, 39) + D(28, 40, 3) + S("M36 38h5"),
-  "fraction-bakery": F("M8 24h32v17H8z") + S("M8 31q4 4 8 0t8 0 8 0 8 0M24 24v-9") + K("M24 6q4 5 0 7-4-2 0-7z") + S("M24 24v17"),
-  "fraction-training-camp": C(24, 24, 18) + C(24, 24, 11) + F("M24 24V6a18 18 0 0 1 18 18z") + D(24, 24, 3) + S("M24 24l17 17M41 35v6h-6"),
-  "fraction-multiplication-lab": S("M7 7h34v34H7zM7 18h34M7 30h34M18 7v34M30 7v34") + F("M7 7h23v23H7z") + T(36, 39, "×", 13),
-  "fraction-groups-workshop": O(13, 14, 8) + O(35, 14, 8) + O(24, 34, 8) + S("M13 14V6M13 14h8M35 14V6M35 14h8M24 34v-8M24 34h8"),
-  "perimeter-patrol": F("M9 12h30v24H9z") + `<path d="M5 8h38v32H5z" stroke-dasharray="4 5"/>` + D(5, 8, 4) + T(24, 29, "m²", 13),
-  "potion-lab-shrink-grow": F("M11 28h16q4 14-8 14t-8-14z") + S("M15 9h8M16 9v10q-8 4-7 14 2 9 10 9t10-9q1-10-7-14V9M38 30V10M33 15l5-6 5 6M34 39h8") + D(19, 34),
-  "module8-sim4": S("M8 8h32v32H8z") + T(24, 33, "?", 24),
-  "orchard-market-fraction-review": O(16, 33, 7) + O(32, 33, 7) + O(24, 21, 7) + S("M24 14v-6M25 9q6-5 10-1-5 6-10 1M5 43h38"),
-  "chocolate-slicer-workshop": F("M7 15h22v26H7z") + S("M7 24h22M7 33h22M18 15v26M32 6l10 10-13 13-3-13zM42 16l-2-10-8 0"),
-  "timber-yard-dividing-unit-fractions": E(13, 30, 7, 11) + E(13, 30, 3, 5) + F("M13 19h26v22H13z") + S("M26 4v40") + K("M26 4l6 9h-12z"),
-  "sports-day-length-conversions": C(30, 27, 13) + S("M30 27v-8M27 9h6M30 9v5M4 40h16M4 40V30M9 40v-5M14 40v-5M4 14h12M5 21h9"),
-  "basic-computer-hardware": F("M5 9h28v21H5z") + S("M13 38h12M19 30v8") + S("M37 17h8v25h-8z") + D(41, 23) + D(41, 29),
-  "cpu-memory-storage": S("M13 13h22v22H13zM19 13V6M29 13V6M19 35v7M29 35v7M13 19H6M13 29H6M35 19h7M35 29h7") + F("M18 18h12v12H18z") + K("M25 18l-5 7h4l-1 6 6-8h-4z"),
-  "software-categories": F("M6 6h16v16H6z") + S("M26 6h16v16H26zM6 26h16v16H6z") + O(34, 34, 9) + D(34, 34, 3) + S("M11 14h6M34 9l4 9h-8z"),
-  "computer-maintenance-troubleshooting": S("M5 8h38v27H5zM16 43h16M24 35v8") + F("M31 13a7 7 0 0 0-8 9l-9 8 4 4 8-9a7 7 0 0 0 9-8l-5 4-4-4z"),
-  "network-hardware-city": F("M6 30h36v10H6z") + D(13, 35) + D(20, 35) + D(27, 35) + S("M14 30V18M34 30V18M8 14q6-6 12 0M11 17q3-3 6 0M28 14q6-6 12 0M31 17q3-3 6 0") + S("M36 35h2"),
-  "addresses-servers-city": S("M6 8h18v34H6zM6 19h18M6 30h18") + D(11, 13.500) + D(11, 24.500) + D(11, 36) + F("M36 10a8 8 0 0 1 8 8c0 6-8 16-8 16s-8-10-8-16a8 8 0 0 1 8-8z") + D(36, 18, 3),
-  "web-addresses-protocols": C(24, 20, 15) + E(24, 20, 7, 15) + S("M9 20h30") + F("M4 34h40v10H4z") + T(24, 42, "://", 10),
-  "search-squad-missing-mascot": O(21, 21, 14) + S("M31 31l12 12") + D(16, 18) + D(26, 18) + K("M17 25q4 6 8 0z") + S("M11 11L7 4M31 11l4-7"),
-  "result-inspector": S("M7 5h26v34H7zM13 13h14M13 20h9") + O(31, 30, 9) + S("M38 37l7 7M27 30l3 3 5-6"),
-  "cyber-cadet": F("M24 5l16 6v12q-2 14-16 20Q10 37 8 23V11z") + S("M17 24h14v10H17zM20 24v-4a4 4 0 0 1 8 0v4") + D(24, 29),
-  "cyber-chief": F("M7 42V17h7v5h6v-9h8v9h6v-5h7v25z") + S("M24 13V4h10l-3 3 3 3H24") + K("M20 42v-9q4-6 8 0v9z"),
-  "cause-and-effect": F("M8 41l5-27 8 2-6 27zM21 40l9-24 7 4-9 23z") + D(9, 7, 4) + S("M14 6q9-3 12 6M34 40h11l-3-13"),
-  "mirror-word-mystery": `<path d="M24 4v40" stroke-dasharray="3 4"/>` + T(13, 31, "R", 22) + `<g transform="translate(48 0) scale(-1 1)">${T(13, 31, "R", 22)}</g>` + S("M5 40h14M29 40h14"),
-  "probability-dice-lab": F("M6 17h22v22H6z") + D(12, 23) + D(17, 28) + D(22, 33) + S("M25 9l17 4-4 17-7-2M25 9l-2 8") + D(33, 17) + D(36, 24),
-  "detective-academy": F("M9 21q2-15 15-15t15 15z") + S("M3 21h42M10 17h28") + C(16, 32, 6) + C(32, 32, 6) + S("M22 32h4M10 32H5M38 32h5"),
-  "taxonomy-expedition": S("M24 44V34M24 34H10v-9M24 34h14v-9M24 34V14M10 25H5v-8M10 25h5v-8M38 25h-5v-8M38 25h5v-8") + O(24, 9, 5) + D(5, 13, 3) + D(15, 13, 3) + D(33, 13, 3) + D(43, 13, 3),
-  "invertebrate-explorer": O(20, 27, 12) + S("M20 27a5 5 0 1 0 5-5 9 9 0 1 0 6 10M6 39h30q8 0 8-10V15M44 15l-4-9M44 15l1-9"),
-  "vertebrate-sorting-lab": S("M6 24h32M12 14q4 10 0 20M19 13q4 11 0 22M26 15q4 9 0 18") + F("M36 16l9 8-9 8q-3-8 0-16z") + D(39, 22, 1.500) + S("M6 24l-3-9v18z"),
-  "seed-germination-lab": F("M14 33q0-9 10-9t10 9q-3 10-10 10t-10-10z") + S("M24 24V12M24 16q-12 0-12-10 11 0 12 10M24 13q1-9 12-8 0 10-12 8M24 43l-5 4M24 43l5 4"),
-  "plant-highway-lab": F("M24 4C40 12 42 30 24 40 6 30 8 12 24 4z") + S("M18 46V26M18 34l-6 3M30 46V18M14 30l4-5 4 5M26 34l4 5 4-5M24 8v30"),
-  "gene-quest": S("M13 4c0 14 20 14 20 28v12M33 4c0 14-20 14-20 28v12M16 10h14M18 17h11M17 32h11M16 39h14") + K("M41 16l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"),
-  "punnett-square-arena": S("M13 13h30v30H13zM28 13v30M13 28h30") + F("M13 13h15v15H13z") + T(21, 10, "A") + T(36, 10, "a") + T(7, 25, "A") + T(7, 40, "a") + T(21, 25, "AA", 9) + T(36, 40, "aa", 9),
-  "natural-selection-phet": F("M15 25q-8 2-8 10 0 8 14 8 12 0 12-9 0-8-9-9z") + S("M16 25Q8 8 13 5q6 2 6 20M23 25q1-20 7-19 5 3-2 21") + D(15, 33) + D(24, 33) + S("M38 8l7 7M45 8l-7 7"),
-  "peppered-moths-game": F("M23 20Q7 6 5 17q0 10 17 7-14 4-9 13 7 6 10-8zM25 20q16-14 18-3 0 10-17 7 14 4 9 13-7 6-10-8z") + S("M24 16v26M24 16l-5-9M24 16l5-9") + D(12, 16) + D(36, 16) + D(15, 33, 1.500) + D(33, 33, 1.500),
-  "ecosystem-ranger": F("M14 5L5 22h5L4 34h20l-6-12h5z") + S("M14 34v9M4 43h40") + O(36, 11, 6) + K("M27 40q2-10 12-9l5-5-1 8q-3 8-16 6z"),
-  "digestive-journey": S("M19 3v12") + F("M19 15q-13 2-12 14t17 9q15-3 14-17-2-10-11-7-7 3-8 1z") + S("M24 38v4q10 5 16-2") + D(19, 27) + D(27, 29, 1.500) + D(24, 22, 1.500),
-  "breath-and-blood": F("M20 15C10 18 6 30 7 40q6 5 13-2z") + S("M24 5v20l-4 4") + K("M35 20q10 13 8 17a9 9 0 0 1-16 0q-1-5 8-17z") + S("M24 25l4 3"),
-  "frame-and-defence": F("M24 4l17 7v13q-2 14-17 20Q9 38 7 24V11z") + S("M19 17l10 14M19 17a3 3 0 1 0-3 4M19 17a3 3 0 1 1 4-3M29 31a3 3 0 1 0 3-4M29 31a3 3 0 1 1-4 3"),
-  "command-centre": F("M24 9q-7-5-11 2-8 2-5 10-4 7 3 11 1 8 13 6 12 2 13-6 7-4 3-11 3-8-5-10-4-7-11-2z") + S("M24 9v29M24 18h-7v6M24 27h8v-6M20 45h8") + D(17, 24) + D(32, 21),
-  "stellar-forge": K("M24 5l4 13 13 2-11 8 3 13-9-8-9 8 3-13L7 20l13-2z") + C(24, 24, 21) + D(8, 9, 1.500) + D(41, 37, 1.500),
-  "solar-system-command": F("M29 6q11 8 9 22l-9 4-10-10 4-9q2-5 6-7z") + C(29, 17, 3) + S("M20 22l-8 2-4 8 9-1M28 31l-2 8-8 4 1-9M13 37l-7 7"),
-  "birth-of-the-solar-system": O(24, 24, 6) + S("M24 12a12 12 0 0 1 12 12 16 16 0 0 1-16 16M24 36a12 12 0 0 1-12-12A16 16 0 0 1 28 8") + D(40, 12, 2.500) + D(8, 36, 2.500) + D(39, 34, 1.500),
-  "dew-point-chasers": F("M17 8q11 14 10 21a10 10 0 0 1-20 0q-1-7 10-21z") + S("M36 8v22a6 6 0 1 0 6 0V8a3 3 0 0 0-6 0M39 20v13M13 30q1 4 5 5"),
-  "precipitation-simulator-noaa": F("M13 26q-8 0-7-8 2-6 9-5 3-9 12-7 8 2 7 10 8 0 7 5t-7 5z") + S("M15 31l-3 7M25 31l-3 7M35 31l-3 7") + D(17, 43) + D(27, 43) + D(37, 43),
-  "marisma-wetland": S("M9 42V12M15 42V20M33 42V16") + F("M7 8h4v10H7zM31 10h4v10h-4z") + K("M19 30q1 6 10 6t10-10l-6 3h-6q4-9-4-9t-4 10z") + S("M4 42q5-4 10 0t10 0 10 0 10 0"),
-  "spaceship-earth": O(24, 24, 13) + S("M17 16q8 1 7 6t-6 5q4 5 2 9M31 13q-3 6 4 8") + E(24, 24, 22, 8, -25) + K("M39 6l5 2-4 7-4-3z"),
-  "day-zero-reservoir": F("M5 26q10-6 19 0t19 0v15H5z") + S("M5 7v34h38V7M39 14h-6M39 21h-6M39 28h-6") + T(21, 19, "0", 16),
-  "mission-blue-planet": C(24, 22, 17) + F("M7 24q6-6 12 0t12 0 10-1q-3 16-17 16T7 24z") + S("M24 5v8M19 13h10M20 13v6h8v-6") + D(17, 33) + D(30, 31, 1.500),
-  "ocean-power-grid": S("M4 34q6-7 12 0t12 0 16 0M4 43q6-7 12 0t12 0 16 0") + K("M28 3L15 22h8l-3 12 15-21h-9z"),
-  "ocean-power-grid-free-play": S("M24 17v19M16 36h16M24 14L22 3q5 0 2 11M26 16l10 6q-3 4-10-6M22 16l-9 8q-3-4 9-8") + D(24, 15, 2.500) + S("M4 41q5-5 10 0t10 0 10 0 10 0"),
-  "cuvier-deep-dive": F("M5 22q2-14 19-12t15 16l5-9v15l-6-3q-5 11-18 11T5 22z") + D(14, 19) + S("M7 27h13") + D(39, 42, 2) + C(32, 45, 1.500),
-  "solar-power-station": F("M9 24h30l5 16H4z") + S("M24 24v16M7 32h34M16 24l-2 16M32 24l2 16M24 40v5") + O(24, 11, 6) + S("M24 1v2M12 11h3M33 11h3M15 3l2 2M33 3l-2 2"),
-  "carbon-climb": F("M4 43L18 17l8 12 6-8 12 22z") + S("M18 17V4h11l-3 4 3 4H18") + T(36, 13, "CO₂", 10),
-  "grid-commander": S("M15 6L6 44M15 6l9 38M9 30h12M8 38h15M7 14h16") + F("M28 24h16v20H28z") + K("M38 26l-6 10h4l-2 7 7-11h-4z"),
-  "solar-forge": F("M6 25h30q8 0 8 3-8 8-15 8v4h6v5H11v-5h7v-4q-11-2-12-11z") + O(24, 10, 6) + S("M24 1v1M13 10h3M32 10h3M16 3l2 2M32 3l-2 2"),
-  "circulopolis-delivery-run": F("M24 42C11 33 5 26 6 17q3-10 12-7 4 2 6 6 2-4 6-6 9-3 12 7 1 9-18 25z") + S("M13 25h7l3-7 4 14 3-7h6") + S("M3 33h6M1 39h8"),
-  "lung-command-oxygen-exchange": F("M20 16C11 17 6 29 7 40q6 5 13-2zM28 16c9 1 14 13 13 24q-6 5-13-2z") + S("M24 4v22l-4 4M24 26l4 4") + T(38, 12, "O₂", 11),
-  "virtual-cardiology-lab-hhmi": S("M12 5v13a9 9 0 0 0 18 0V5M9 5h6M27 5h6M21 27v7a9 9 0 0 0 18 0v-4") + O(39, 25, 5) + D(39, 25),
-  "respiratory-journey-bioman": S("M16 4v16q0 8 8 10M24 30l-8 8M24 30l10 6M16 38l-5 2M16 38v6M34 36l6-1M34 36v7") + O(33, 13, 8) + D(30, 11) + D(36, 11) + S("M30 16q3 3 6 0"),
-  "renewable-resources-lab": S("M14 22v22M14 20V6M16 21l12 6M12 21L2 28") + D(14, 21, 3) + O(36, 12, 6) + S("M36 2v1M46 12h-1M43 5l-1 1") + F("M26 33h18l3 11H23z") + S("M35 33v11"),
-  "circuit-symbols-living-room": F("M7 24q0-6 6-6t6 6h10q0-6 6-6t6 6v13H7z") + S("M19 31h10M11 37v5M37 37v5") + C(24, 9, 6) + S("M20 5l8 8M28 5l-8 8M18 9H7v9M30 9h11v9"),
-  "circuit-symbols-old-house-parallel": F("M8 22L24 7l16 15v21H8z") + S("M13 28h22M13 37h22M13 28v9M35 28v9") + C(24, 28, 4) + C(24, 37, 4) + S("M33 12V6h4v10"),
-  "circuit-workshop": S("M20 11H7v27h34V11H28M20 5v12M28 8v6M14 38l12-8") + O(32, 38, 6) + S("M28 34l8 8M36 34l-8 8"),
-  "separation-station": F("M10 7h28L27 21v9h-6v-9z") + D(17, 11) + D(25, 13, 1.500) + D(31, 11) + S("M14 34h20l-2 11H16z") + D(24, 40, 2),
-  "sugar-and-salt-solutions-phet": S("M9 12h26v28q0 4-4 4H13q-4 0-4-4zM6 12h32") + F("M9 24h26v16q0 4-4 4H13q-4 0-4-4z") + S("M38 4l8 4-4 8-8-4z") + D(33, 19, 1.500) + D(16, 32) + D(27, 36),
-  "ph-lab": F("M9 24h10v14a5 5 0 0 1-10 0z") + S("M7 7h14M9 7v31a5 5 0 0 0 10 0V7") + T(34, 27, "pH", 15) + S("M26 34h17M26 40h17") + D(30, 34, 3) + D(39, 40, 3),
-  "acid-hazards-lab": F("M24 4l21 39H3z") + S("M24 17v13") + D(24, 36, 2.500) + K("M41 6q5 7 0 9-5-2 0-9z"),
-  "mrs-c-gren-life-scanner": S("M5 14V5h9M34 5h9v9M43 34v9h-9M14 43H5v-9") + F("M13 30q0-18 22-18 0 20-22 18z") + S("M13 34q6-10 14-14M5 24h38"),
-  "cell-structure-detective": F("M7 7h34v34H7z") + S("M11 11h26v26H11z") + C(20, 20, 5) + D(20, 20) + E(30, 29, 5, 3, 30) + E(17, 31, 3, 2) + D(31, 17, 2.500),
-  "cycle-lab": S("M41 24a17 17 0 1 1-7-14M35 3v8h-8") + O(24, 24, 7) + D(24, 24, 2.500) + D(10, 12, 1.500),
-  "life-vault": F("M7 7h34v34H7z") + C(24, 24, 11) + S("M24 13v5M24 30v5M13 24h5M30 24h5M13 41v4M35 41v4") + K("M24 29q-7-6-2-9 2-1 2 2 0-3 2-2 5 3-2 9z"),
-  "microscope-mission-control": S("M17 6l10 5-9 18-10-5zM23 29q15-4 15 9M8 43h34M14 36h18M38 38v5") + O(38, 11, 8) + D(36, 10) + D(41, 13, 1.500),
-  "plant-animal-cell-city": F("M5 10h19v28H5z") + S("M9 14h11v20H9z") + D(14, 21, 3) + O(34, 24, 11) + D(33, 22, 3) + D(38, 29, 1.500),
-  "identidad-y-estilo": O(19, 17, 9) + S("M5 43q1-15 14-15t14 15") + F("M28 4h17v14h-8l-5 6v-6h-4z") + T(36.500, 15, "Yo", 10),
-  "escuela-ser-estar": F("M5 20L24 7l19 13v22H5z") + S("M20 42V30h8v12M10 26h5M33 26h5") + C(24, 19, 4) + S("M24 7V2h8v4h-8"),
-  "mi-casa-es-tu-casa": F("M5 23L24 7l19 16v19H5z") + D(17, 27, 3) + D(31, 27, 3) + D(24, 32, 2.500) + S("M11 42q0-9 6-9t6 9M25 42q0-9 6-9t6 9"),
-  "tapas-vs-tacos": F("M3 34q1-18 11-18t11 18z") + D(10, 28) + D(17, 27, 1.500) + O(36, 30, 9) + D(36, 30, 3) + S("M24 3L20 14h6l-3 9M3 40h42"),
-  "pasion-deportiva": O(24, 30, 13) + K("M24 23l6 5-2 7h-8l-2-7z") + S("M13 4h22v6q-1 8-11 8T13 10zM13 7H7q0 7 8 7M35 7h6q0 7-8 7"),
-  "ciudad-en-marcha": S("M5 30V14h10v16M17 30V5h13v25M32 30V18h11v12M22 11h3M22 17h3") + F("M7 32h30l5 6v4H7z") + D(15, 43, 3.500) + D(33, 43, 3.500),
-  "desfile-de-moda": S("M24 13v-3a4 4 0 1 0-4-4M24 13l-13 9h26z") + F("M17 22h14l-3 7 10 15H10l10-15z") + K("M41 4l1.500 4 4 1.500-4 1.500L41 15l-1.500-4-4-1.500 4-1.500z"),
-  "viaje-transatlantico": F("M20 4q5 1 1 9l12 8v4l-15-4-2 8 3 3v3l-6-2-5 2v-3l3-3-2-8-4 3v-4l9-7q0-9 6-9z") + S("M27 36h18l-4 8H31zM36 36V26l7 7h-7") + `<path d="M28 8q14 3 13 15" stroke-dasharray="3 4"/>`,
-  "command-words": S("M7 5h34v38H7zM13 13h12M13 21h22M13 29h22M13 36h14") + F("M27 9h14v8H27z") + K("M37 30l9 4-4 1.500-1.500 4.500z"),
-  "food-tests-lab": S("M7 8h10M8 8v28a4 4 0 0 0 8 0V8M21 8h10M22 8v28a4 4 0 0 0 8 0V8M35 8h10M36 8v28a4 4 0 0 0 8 0V8") + F("M8 28h8v8a4 4 0 0 1-8 0z") + K("M22 20h8v16a4 4 0 0 1-8 0z") + D(40, 33),
-  "enzyme-temperature-lab": S("M8 29V8a5 5 0 0 1 10 0v21a9 9 0 1 1-10 0zM13 16v19") + D(13, 36, 5) + F("M24 22a12 12 0 1 0 12-12v7l8 2-6 5 3 8-8-4a5 5 0 0 1-9-6z"),
-  "enzyme-ph-lab": F("M20 8a17 17 0 1 0 19 16H27l-1-7-9 7 9 9 1-4h6a9 9 0 1 1-12-13z") + T(36, 14, "pH", 13) + D(41, 40, 3),
-  "diffusion-osmosis-lab": `<path d="M24 4v40" stroke-dasharray="5 4"/>` + D(8, 10, 3) + D(16, 20, 3) + D(7, 27, 3) + D(15, 36, 3) + D(38, 14, 3) + C(36, 34, 3) + S("M27 24h15M36 18l6 6-6 6"),
-  "five-kingdoms-sorter": O(24, 9, 6) + O(9, 21, 6) + O(39, 21, 6) + O(15, 39, 6) + O(33, 39, 6) + D(24, 25, 4) + S("M24 21v-6M20 24l-5-2M28 24l5-2M22 29l-4 5M26 29l4 5"),
-  "greenhouse-business-tycoon": S("M4 43V22L19 9l15 13v21zM4 28h30M19 9v34") + F("M4 28h30v15H4z") + O(38, 11, 9) + T(38, 16, "$", 13),
-  "selective-breeding-ranch": F("M9 22q0-9 10-9h10q10 0 10 9v7q-5 9-15 9T9 29z") + S("M11 15L5 7M37 15l6-8M9 20H3M39 20h6M16 38v7M32 38v7") + D(18, 23) + D(30, 23) + S("M19 31h10"),
-  "clone-command": F("M5 24a8 8 0 1 1 14 0 7 7 0 0 1-12 7zM29 24a8 8 0 1 1 14 0 7 7 0 0 1-12 7z") + D(9, 24) + D(33, 24) + S("M9 33v8M17 32v9M33 33v8M41 32v9M20 14h8M24 10l4 4-4 4"),
+  "nutrition-and-health": ["circle", "#A7F070", "#2F9E44", heart(100, 108, 1.5, "#fff") + p("M97 86c-18-12-42 0-38 28s24 46 41 33c17 13 37-5 41-33s-20-40-38-28Z", R) + s("M100 86V66", N, 6) + leaf(102, 70, .6, 0) + e(80, 106, 7, 14, "#FF8A99", 30)],
+  "pentagon-quest": ["shield", "#FFB84D", "#E8590C", p("M100 40L158 82L136 150H64L42 82Z", K) + p("M100 52L146 86L128 140H72L54 86Z", "#3B4A8C") + star(100, 100, 34, Y)],
+  "orbit-architects": ["hex", "#4338CA", "#0B0F33", sky() + `<g fill="none" stroke="#7DD3FC" stroke-width="4"><ellipse cx="100" cy="100" rx="74" ry="28" transform="rotate(-22 100 100)"/><ellipse cx="100" cy="100" rx="74" ry="28" transform="rotate(42 100 100)"/></g>` + c(100, 100, 24, Y) + c(92, 92, 7, I) + c(166, 72, 11, B) + c(52, 62, 9, R) + c(68, 154, 8, M)],
+  "space-rock-patrol": ["octagon", "#312E81", "#020617", sky(40, 110) + p("M110 100L30 40L96 116ZM118 92L76 26L132 92Z", O) + p("M112 100L60 58L106 118Z", Y) + p("M112 88l36-6 22 28-8 36-38 14-28-30Z", "#A8836B") + p("M160 110l10 0-8 36-38 14Z", "#7A5A47") + c(130, 112, 10, "#7A5A47") + c(146, 136, 6, "#7A5A47")],
+  "gravity-and-orbits-phet": ["circle", "#1E3A8A", "#050A24", sky() + o(100, 100, 66, "#60A5FA", 4) + c(86, 112, 34, O) + c(76, 100, 10, Y) + c(150, 62, 20, B) + p("M138 56q10-6 18 4t-6 10Z", G) + s("M140 80l-20 16M138 100l-20-4 8-18", W, 6)],
+  "sun-seasons-tides": ["arch", "#FDBA74", "#7C3AED", c(70, 74, 30, Y) + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<g transform="rotate(${a} 70 74)">${r(67, 30, 6, 12, Y, 3)}</g>`).join("") + c(146, 66, 22, I) + c(156, 58, 20, "#A78BFA") + waves(128, B, U)],
+  "plant-biology": ["leaf", "#FEF08A", "#65A30D", leaf(100, 96, 1.2, -50) + leaf(100, 110, 1.2, 0) + leaf(100, 96, 1, 215) + s("M100 140V74", F, 9) + p("M66 134h68l-10 42H76Z", "#D9683B") + r(60, 128, 80, 14, "#F08A55") + c(100, 68, 15, P) + c(100, 68, 7, Y)],
+  "cell-explorer": ["blob", "#FFE27A", "#FF8A3D", p("M100 42c36-4 62 20 58 58s-30 62-66 56-60-30-52-64 30-48 60-50Z", M) + s("M100 42c36-4 62 20 58 58s-30 62-66 56-60-30-52-64 30-48 60-50Z", "#1E9E78", 8) + c(88, 94, 29, V) + c(96, 100, 11, "#5B21B6") + e(128, 122, 20, 11, "#FF6B6B", -30) + c(132, 74, 10, B) + c(78, 136, 7, Y)],
+  "camp-sense-explorers": ["pentagon", "#38BDF8", "#1E3A8A", sky(48, 70) + c(150, 54, 17, I) + hill(150, "#2F8F3E") + p("M44 156L94 66l50 90Z", O) + p("M94 66l50 90h-32Z", "#C2410C") + p("M94 104l-22 52h44Z", K) + e(150, 112, 20, 13, W) + c(150, 112, 9, V) + c(152, 109, 3, W)],
+  "ranger-home-rescue": ["shield", "#86EFAC", "#15803D", house(90, I, "#B45309") + e(100, 134, 20, 16, N) + c(76, 112, 9, N) + c(91, 102, 9, N) + c(109, 102, 9, N) + c(124, 112, 9, N) + heart(152, 60, .5, R)],
+  "veggie-garden-shop": ["scallop", "#BAE6FD", "#0EA5E9", hill(150, "#8A5232") + p("M70 76L130 84L84 170q-14 8-18-8Z", "#FF8A1E") + s("M78 104l22 6M74 128l20 6", "#D9640B", 6) + leaf(100, 80, .9, -70) + leaf(102, 82, .9, -20) + leaf(100, 80, .8, -120) + c(144, 144, 20, R) + s("M144 126l8-10", F, 6)],
+  "cold-blooded-rangers": ["blob", "#FDE68A", "#D97706", c(154, 54, 18, "#fff") + hill(154, "#B45309") + p("M40 118q20-44 70-40t56 34q-22 30-66 28t-60-22Z", "#22C55E") + p("M40 118L14 156l52-22Z", "#16A34A") + c(138, 102, 9, W) + c(140, 103, 5, K) + s("M70 136l-10 26M118 140l8 24", "#16A34A", 11) + c(80, 104, 6, "#86EFAC") + c(102, 98, 6, "#86EFAC")],
+  "body-detectives": ["octagon", "#C4B5FD", "#6D28D9", r(64, 40, 16, 120, I, 8) + [56, 76, 96].map((y) => r(36, y, 72, 11, I, 6)).join("") + c(128, 108, 36, "#DBEAFE") + o(128, 108, 36, K, 10) + s("M152 134l24 28", K, 14) + p("M112 108a7 7 0 0 1 9-9l16-4a7 7 0 1 1 7 9l-18 6a7 7 0 0 1-14-2Z", "#475569")],
+  "earth-in-motion": ["arch", "#FBCFE8", "#9D174D", c(152, 56, 18, Y) + p("M20 176L82 84h38l60 92Z", "#57423A") + p("M82 84h38l-6 22-12-8-8 20-6-22Z", O) + s("M100 76V44M80 72L66 48M122 72l14-24", "#FFB020", 9) + c(60, 42, 7, Y) + c(142, 36, 6, O) + s("M20 180l24-8 24 12 28-14 28 14 28-10 28 8", W, 6)],
+  "dig-crew": ["hex", "#7DD3FC", "#0369A1", hill(126, "#C68A52") + p("M0 150q100-20 200 0v50H0Z", "#8A5232") + e(72, 160, 24, 12, I, -12) + c(128, 154, 9, H) + s("M70 140L132 62", "#B7791F", 12) + p("M100 44q40-10 66 36q-24-22-60-14Z", "#CBD5E1") + r(118, 56, 26, 20, "#64748B", 5, 40)],
+  "fraction-bakery": ["scallop", "#FF9BC2", "#D6336C", p("M58 110H142L130 168H70Z", "#FFD166") + s("M78 112l6 54M100 112v54M122 112l-6 54", "#E8A33D") + p("M48 112c-8-22 14-30 24-28-2-26 30-34 42-20 20-8 36 6 30 24 18 2 18 22 6 26Z", I) + p("M100 46a46 46 0 0 1 46 46L100 92Z", "#7B3F1D") + c(96, 54, 13, "#E5233F") + c(91, 49, 4, "#FF8A99") + s("M98 42q4-16 18-18", F, 5)],
+  "fraction-training-camp": ["circle", "#FCA5A5", "#B91C1C", c(100, 104, 62, W) + c(100, 104, 46, R) + c(100, 104, 30, W) + c(100, 104, 14, R) + p("M100 104V42a62 62 0 0 1 62 62Z", "#FFD54Acc") + s("M100 104l58-56", K, 8) + p("M152 36l6 14 16 4-18 12-12-4Z", B)],
+  "fraction-multiplication-lab": ["chip", "#5EEAD4", "#0F766E", r(40, 40, 120, 120, I, 10) + r(40, 40, 80, 80, O, 4) + r(40, 40, 40, 80, "#E5484D", 4) + s("M80 40v120M120 40v120M40 80h120M40 120h120", "#0F766E", 5) + c(148, 148, 26, K) + s("M137 137l22 22M159 137l-22 22", Y, 8)],
+  "fraction-groups-workshop": ["blob", "#A5B4FC", "#4338CA", [[66, 72], [136, 72], [100, 134]].map(([x, y]) => c(x, y, 34, I) + p(`M${x} ${y}V${y - 34}A34 34 0 0 1 ${x + 34} ${y}Z`, O) + p(`M${x} ${y}h34a34 34 0 0 1-34 34Z`, Y) + s(`M${x} ${y - 34}v68M${x - 34} ${y}h68`, "#4338CA", 4)).join("")],
+  "perimeter-patrol": ["pentagon", "#D9F99D", "#4D7C0F", r(50, 66, 100, 80, "#86EFAC", 4) + `<rect x="50" y="66" width="100" height="80" fill="none" stroke="#B45309" stroke-width="10" stroke-dasharray="7 9"/>` + t(100, 118, "m²", 40, "#14532D") + s("M50 66V34", N, 6) + p("M52 34h34l-10 12 10 12H52Z", R)],
+  "potion-lab-shrink-grow": ["arch", "#D8B4FE", "#581C87", p("M70 44h36v36l34 62q10 30-24 30H60q-34 0-24-30l34-62Z", "#EDE9FE") + p("M52 120h72l16 26q8 22-18 22H54q-26 0-18-22Z", "#22C55E") + r(64, 36, 48, 13, N) + c(78, 138, 7, "#BBF7D0") + c(102, 150, 5, "#BBF7D0") + p("M158 48l20 28h-11v30h-18V76h-11Z", Y) + p("M158 170l-16-22h9v-22h14v22h9Z", P)],
+  "module8-sim4": ["hex", "#E2E8F0", "#64748B", r(54, 54, 92, 92, I, 14, 8) + t(100, 128, "?", 80, V)],
+  "orchard-market-fraction-review": ["arch", "#BEF264", "#16A34A", p("M24 70L40 36h120l16 34Z", W) + [0, 1, 2].map((i) => p(`M${40 + i * 45} 36h22l5 34h-30Z`, R)).join("") + r(40, 138, 120, 34, "#B7791F", 4) + s("M40 154h120", N, 5) + c(70, 120, 23, R) + c(130, 120, 23, "#FACC15") + c(100, 108, 24, "#EF4444") + c(92, 100, 7, "#FCA5A5") + leaf(102, 86, .5, -10)],
+  "chocolate-slicer-workshop": ["octagon", "#FED7AA", "#C2410C", r(42, 66, 82, 108, "#6F3515", 8, -10) + `<g transform="rotate(-10 83 120)">${[0, 1, 2].map((y) => [0, 1].map((x) => r(50 + x * 35, 74 + y * 33, 31, 29, "#8D4A22", 4)).join("")).join("")}</g>` + p("M112 40l52 52-14 14q-34-10-46-58Z", S) + r(150, 34, 40, 22, K, 8, 45)],
+  "timber-yard-dividing-unit-fractions": ["scallop", "#86EFAC", "#14532D", r(48, 76, 118, 72, "#A0622D", 14) + e(58, 112, 26, 36, "#E9B872") + `<g fill="none" stroke="#A0622D" stroke-width="4"><ellipse cx="58" cy="112" rx="16" ry="23"/><ellipse cx="58" cy="112" rx="6" ry="9"/></g>` + s("M105 40v128", Y, 8) + p("M105 34l20 24-20-4-20 4Z", S) + s("M134 92h20M126 126h30", N, 5)],
+  "sports-day-length-conversions": ["circle", "#FDE047", "#EA580C", r(88, 28, 24, 18, K) + c(100, 106, 62, K) + c(100, 106, 50, W) + s("M100 106V70", R, 9) + s("M100 106l26 14", K, 7) + c(100, 106, 7, K) + [0, 90, 180, 270].map((a) => `<g transform="rotate(${a} 100 106)">${r(97, 60, 6, 10, H, 2)}</g>`).join("")],
+  "basic-computer-hardware": ["chip", "#7DD3FC", "#1D4ED8", r(30, 46, 104, 80, K, 10) + r(40, 56, 84, 60, C, 4) + p("M40 116l84-60v60Z", "#0EA5C6") + r(72, 126, 20, 20, H, 2) + r(54, 144, 56, 11, S) + r(142, 52, 34, 104, I, 7) + c(159, 74, 7, G) + r(150, 92, 18, 5, H) + r(150, 104, 18, 5, H) + r(48, 164, 96, 14, S)],
+  "cpu-memory-storage": ["chip", "#8B5CF6", "#1E1B6B", [68, 95, 123].map((x) => r(x, 36, 9, 128, "#FFC93C", 4) + r(36, x, 128, 9, "#FFC93C", 4)).join("") + r(52, 52, 96, 96, K, 16) + r(62, 62, 76, 76, C, 10) + p("M62 138L138 62V128q0 10-10 10Z", "#0EA5C6") + bolt(100, 100, 1.1)],
+  "software-categories": ["hex", "#F9A8D4", "#7C3AED", r(46, 46, 50, 50, B, 12) + r(104, 46, 50, 50, Y, 12) + r(46, 104, 50, 50, G, 12) + r(104, 104, 50, 50, O, 12) + p("M62 58l22 13-22 13Z", W) + s("M118 84l22-24M118 62h10", K, 8) + c(71, 129, 14, W) + c(71, 129, 5, F) + star(129, 130, 18, W)],
+  "computer-maintenance-troubleshooting": ["octagon", "#A5F3FC", "#0E7490", r(32, 42, 136, 94, K, 10) + r(42, 52, 116, 74, "#1E293B", 4) + s("M52 90h24l10-22 16 40 10-18h36", G, 6) + r(86, 136, 28, 20, H, 2) + r(62, 152, 76, 12, S) + `<g transform="rotate(45 146 140)">${r(138, 112, 16, 66, Y, 8)}${c(146, 108, 20, Y)}${r(140, 82, 12, 22, "#0E7490", 2)}</g>`],
+  "network-hardware-city": ["arch", "#6366F1", "#0F172A", [[30, 110, 30], [62, 90, 34], [142, 100, 30]].map(([x, y, w]) => r(x, y, w, 90, "#312E81", 3) + r(x + 7, y + 12, 7, 7, Y, 1) + r(x + 18, y + 30, 7, 7, Y, 1)).join("") + r(52, 138, 96, 32, W, 10) + c(72, 154, 6, G) + c(92, 154, 6, G) + c(112, 154, 6, O) + s("M70 138V100M130 138V100", S, 6) + s("M52 92q18-20 36 0M112 92q18-20 36 0M42 78q28-32 56 0M102 78q28-32 56 0", C, 5)],
+  "addresses-servers-city": ["shield", "#FDBA74", "#9A3412", r(38, 56, 70, 114, K, 8) + [66, 100, 134].map((y) => r(46, y, 54, 26, "#475569", 4) + c(58, y + 13, 5, G) + r(72, y + 10, 20, 6, S, 2)).join("") + p("M134 44a32 32 0 0 1 32 32c0 24-32 60-32 60s-32-36-32-60a32 32 0 0 1 32-32Z", R) + c(134, 76, 13, W)],
+  "web-addresses-protocols": ["circle", "#67E8F9", "#155E75", c(100, 86, 56, "#2563EB") + p("M66 56q26-18 40 0t-8 30-30 6-2-36ZM112 100q22-10 32 4t-18 30q-18-6-14-34Z", "#4ADE80") + `<g fill="none" stroke="#ffffff88" stroke-width="3"><ellipse cx="100" cy="86" rx="24" ry="56"/><path d="M44 86h112"/></g>` + r(34, 132, 132, 34, W, 17) + t(100, 156, "https://", 24, "#155E75")],
+  "search-squad-missing-mascot": ["blob", "#FDE68A", "#F59E0B", p("M46 70L40 30l34 22ZM126 52l34-22-6 40Z", "#EA580C") + c(100, 96, 58, O) + e(100, 120, 34, 25, I) + c(78, 84, 8, K) + c(122, 84, 8, K) + p("M90 106h20l-10 12Z", K) + s("M100 118q-8 14-18 6M100 118q8 14 18 6", K, 4) + c(146, 134, 24, "#BAE6FDcc") + o(146, 134, 24, K, 8) + s("M164 152l18 18", K, 12)],
+  "result-inspector": ["pentagon", "#93C5FD", "#1E40AF", r(44, 34, 92, 126, W, 9) + r(56, 50, 68, 12, "#2563EB", 4) + [76, 92, 108].map((y) => r(56, y, 56, 7, S, 3)).join("") + c(130, 132, 32, "#DCFCE7") + o(130, 132, 32, K, 9) + s("M116 132l10 11 18-22", "#16A34A", 9) + s("M152 156l22 22", K, 13)],
+  "cyber-cadet": ["shield", "#2DD4BF", "#0F4C75", p("M100 32l60 20v46c0 36-24 60-60 74-36-14-60-38-60-74V52Z", Z) + p("M100 32l60 20v46c0 36-24 60-60 74Z", "#17325A") + s("M74 96V78a26 26 0 0 1 52 0v18", S, 13) + r(62, 92, 76, 60, "#FFC93C", 12) + c(100, 116, 10, Z) + p("M95 120h10l4 18H91Z", Z)],
+  "cyber-chief": ["octagon", "#F87171", "#450A0A", p("M34 166V84h16v14h16V84h16v40h36V84h16v14h16V84h16v82Z", S) + p("M84 166v-30q16-22 32 0v30Z", K) + s("M100 96V38", I, 6) + p("M102 38h40l-12 14 12 14h-40Z", Y) + p("M40 62l8-22 10 14 10-14 8 22Z", Y)],
+  "cause-and-effect": ["arch", "#FDA4AF", "#BE123C", [[40, -2, B], [82, 18, Y], [128, 44, G]].map(([x, a, f]) => r(x, 78, 24, 86, f, 6, a) + c(x + 12, 104, 4, W) + c(x + 12, 136, 4, W)).join("") + c(46, 52, 20, I) + s("M70 42q34-18 58 14", W, 6) + p("M136 46l-4 22-18-10Z", W)],
+  "mirror-word-mystery": ["hex", "#C084FC", "#3B0764", r(40, 44, 58, 112, I, 8) + r(102, 44, 58, 112, "#A5F3FC", 8) + t(69, 126, "R", 72, V) + `<g transform="translate(262 0) scale(-1 1)">${t(131, 126, "R", 72, "#0E7490")}</g>` + s("M100 30v140", Y, 6) + star(152, 46, 15, Y, 4, .35)],
+  "probability-dice-lab": ["scallop", "#FCD34D", "#DC2626", r(96, 44, 64, 64, W, 12, 18) + c(116, 66, 7, R) + c(140, 90, 7, R) + r(46, 78, 80, 80, W, 14, -8) + [[66, 100], [86, 118], [106, 136], [66, 136], [106, 100]].map(([x, y]) => c(x, y, 8, K)).join("")],
+  "detective-academy": ["circle", "#FDE68A", "#92400E", person(100, 104, 1.9, "#7C2D12") + p("M58 76q4-48 42-48t42 48Z", "#A16207") + e(100, 78, 62, 11, "#854D0E") + r(60, 62, 80, 11, K, 2) + o(142, 128, 25, K, 8) + c(142, 128, 21, "#BAE6FD99") + s("M160 146l18 20", K, 12)],
+  "taxonomy-expedition": ["leaf", "#BBF7D0", "#047857", s("M100 176V132M100 132L56 96M100 132l44-36M100 132V72M56 96L38 62M56 96l20-34M144 96l-20-34M144 96l18-34", I, 8) + c(38, 58, 15, R) + c(76, 58, 15, Y) + c(100, 62, 17, B) + c(124, 58, 15, P) + c(162, 58, 15, V) + c(56, 96, 9, W) + c(144, 96, 9, W)],
+  "invertebrate-explorer": ["blob", "#A7F3D0", "#0F766E", hill(150, "#3F6212") + p("M40 148h104q26 0 24-40v-20h-18v30q0 8-16 8H40Z", "#FBBF24") + c(86, 112, 44, "#C2410C") + s("M86 112a11 11 0 1 0 12-12a24 24 0 1 0 12 24a36 36 0 1 0-48-48", "#FED7AA", 7) + s("M152 90l-6-30M166 90l10-30", "#FBBF24", 6) + c(146, 56, 8, K) + c(178, 56, 8, K)],
+  "vertebrate-sorting-lab": ["arch", "#7DD3FC", "#1E3A8A", c(46, 56, 5, "#fff") + c(66, 40, 3, "#fff") + s("M40 108h104", I, 10) + s("M64 78q10 30 0 60M86 72q10 36 0 72M108 76q10 32 0 64M128 84q8 24 0 48", I, 8) + p("M136 76q44 8 46 32t-46 32q-14-32 0-64Z", I) + c(158, 100, 9, K) + p("M44 108L14 76q10 32 0 64Z", I)],
+  "seed-germination-lab": ["leaf", "#7DE3F4", "#2477C9", c(152, 50, 20, Y) + hill(138, "#8A5232") + hill(162, "#6B3B22") + s("M100 150C96 120 98 96 102 78", F, 10) + leaf(101, 92, 1.1, 210) + leaf(102, 80, 1.05, 0, "#9BE65B", "#6CCB3F") + e(100, 154, 30, 22, T) + e(91, 147, 11, 6, "#FFE1AE") + s("M100 174q-4 14-16 18M104 174q8 10 20 12", I, 5)],
+  "plant-highway-lab": ["shield", "#FEF9C3", "#4D7C0F", p("M100 24C160 52 168 140 100 180C32 140 40 52 100 24Z", "#4ADE80") + p("M100 24C160 52 168 140 100 180Z", "#22C55E") + r(80, 60, 14, 112, U, 7) + r(106, 60, 14, 112, O, 7) + p("M87 62l-13 20h26ZM113 164l-13-20h26Z", W) + c(87, 110, 5, W) + c(113, 92, 5, W)],
+  "gene-quest": ["hex", "#22D3EE", "#1E1B4B", s("M70 30c0 42 60 42 60 84s-60 30-60 58", P, 10) + s("M130 30c0 42-60 42-60 84s60 30 60 58", Y, 10) + [[48, W], [66, W], [106, W], [124, W], [160, W]].map(([y, f]) => s(`M82 ${y}h36`, f, 6)).join("") + star(158, 66, 22, Y)],
+  "punnett-square-arena": ["octagon", "#F0ABFC", "#86198F", r(64, 64, 50, 50, V, 8) + r(118, 64, 50, 50, "#A78BFA", 8) + r(64, 118, 50, 50, "#A78BFA", 8) + r(118, 118, 50, 50, Y, 8) + t(89, 100, "AA", 24) + t(143, 100, "Aa", 24) + t(89, 154, "Aa", 24) + t(143, 154, "aa", 24, K) + t(89, 52, "A", 30) + t(143, 52, "a", 30) + t(44, 100, "A", 30) + t(44, 154, "a", 30)],
+  "natural-selection-phet": ["scallop", "#BAE6FD", "#2563EB", hill(150, "#fff") + e(82, 58, 13, 42, W, -12) + e(114, 58, 13, 42, W, 14) + e(82, 62, 5, 28, P, -12) + e(114, 62, 5, 28, P, 14) + c(98, 112, 40, W) + c(84, 106, 6, K) + c(112, 106, 6, K) + p("M92 120h12l-6 8Z", "#F472B6") + e(100, 158, 38, 22, "#D6A67A")],
+  "peppered-moths-game": ["blob", "#D6D3D1", "#57534E", r(70, 0, 60, 200, "#A8A29E", 4) + s("M82 20v40M112 70v34M90 130v50", "#78716C", 6) + p("M96 92Q40 40 28 74q-2 34 62 30q-48 12-30 46q26 18 36-22Z", I) + p("M104 92q56-52 68-18q2 34-62 30q48 12 30 46q-26 18-36-22Z", "#44403C") + c(52, 80, 5, K) + c(70, 134, 4, K) + c(150, 80, 5, W) + c(130, 134, 4, W) + e(100, 110, 9, 38, K) + s("M96 74L80 52M104 74l16-22", K, 4)],
+  "ecosystem-ranger": ["circle", "#A5F3FC", "#0891B2", c(148, 54, 18, Y) + hill(150, "#22C55E") + p("M62 36l-34 50h18l-28 42h88l-28-42h18Z", "#15803D") + r(54, 126, 16, 34, N, 3) + p("M106 156q0-44 44-44l18-18-2 30q-6 40-60 32Z", O) + p("M150 112l-2-22 16 14ZM106 156l-18 10 14-28Z", "#C2410C") + c(156, 116, 4, K)],
+  "digestive-journey": ["blob", "#FECDD3", "#E11D48", s("M84 24v46", "#FDA4AF", 18) + p("M86 62q-46 6-42 50t60 58q52-12 48-60q-8-34-38-22t-28-26Z", "#FB7185") + p("M94 82q18 20 46 0q18 46-30 72q-50-6-48-48q6-18 32-24Z", "#FDA4AF") + s("M104 170q0 18 24 16t34-14", "#FDA4AF", 16) + c(84, 116, 9, Y) + c(112, 128, 7, G) + c(100, 100, 5, B)],
+  "breath-and-blood": ["arch", "#BAE6FD", "#1D4ED8", lungs(P, "#F472B6") + drop(140, 134, 1.45, "#DC2626") + e(132, 138, 6, 11, "#FCA5A5", 25)],
+  "frame-and-defence": ["shield", "#FDE047", "#B45309", p("M100 28l62 22v48c0 36-26 60-62 74-36-14-62-38-62-74V50Z", K) + `<g transform="rotate(45 100 100)">${r(88, 56, 24, 88, I, 6)}${c(88, 54, 15, I)}${c(112, 54, 15, I)}${c(88, 146, 15, I)}${c(112, 146, 15, I)}</g>` + c(58, 70, 8, G) + c(146, 130, 8, G)],
+  "command-centre": ["hex", "#F9A8D4", "#4C1D95", p("M100 46q-30-18-44 8-30 8-20 40-16 30 16 42 4 32 48 22Z", "#FB7185") + p("M100 46q30-18 44 8 30 8 20 40 16 30-16 42-4 32-48 22Z", "#F472B6") + s("M100 46v112M100 78H72v22M100 112h32V88M62 130h22M140 130h-18", Y, 6) + c(72, 100, 7, Y) + c(132, 88, 7, Y) + r(86, 158, 28, 20, "#FDBA74", 6)],
+  "stellar-forge": ["circle", "#7C3AED", "#09011F", sky() + c(100, 100, 56, "#FF8A3D55") + star(100, 100, 74, O, 8, .5) + star(100, 100, 52, Y, 8, .55) + c(100, 100, 25, I) + c(92, 92, 8, W)],
+  "solar-system-command": ["hex", "#3B2F8F", "#0B0F33", sky() + c(156, 72, 20, O) + e(156, 72, 34, 8, "#FFD27Acc", -18) + `<g transform="rotate(38 96 108)">${p("M84 146q12 38 24 0Z", "#FFB020")}${p("M76 112l-22 32v10l24-10ZM116 112l22 32v10l-24-10Z", R)}${p("M96 36c28 22 30 68 20 110H76C66 104 68 58 96 36Z", I)}${p("M96 36c28 22 30 68 20 110H96Z", S)}${p("M96 36c10 8 16 17 20 28H76c4-11 10-20 20-28Z", R)}${c(96, 90, 14, B)}${o(96, 90, 14, K, 6)}</g>`],
+  "birth-of-the-solar-system": ["blob", "#6D28D9", "#0C0A2A", sky() + e(100, 100, 84, 38, "#F472B655", -22) + e(100, 100, 62, 27, "#FB923C99", -22) + e(100, 100, 40, 17, "#FDE68Acc", -22) + c(100, 100, 22, Y) + c(93, 93, 7, I) + c(160, 66, 9, B) + c(42, 134, 11, "#F87171") + c(138, 136, 5, M)],
+  "dew-point-chasers": ["arch", "#CFFAFE", "#0284C7", drop(76, 110, 2.1, "#0EA5E9") + e(62, 108, 8, 18, "#BAE6FD", 28) + r(128, 40, 28, 106, W, 14) + c(142, 148, 25, W) + c(142, 148, 16, R) + r(136, 80, 12, 66, R, 5) + s("M160 64h10M160 88h10M160 112h10", W, 5)],
+  "precipitation-simulator-noaa": ["octagon", "#64748B", "#0F172A", c(132, 60, 24, Y) + p("M58 112q-34 0-30-30 8-26 36-20 10-34 46-28 34 6 30 40 34-2 32 24t-28 14Z", I) + p("M60 112q-34 0-30-30 30 22 138 4 2 26-28 26Z", S) + drop(62, 150, .6, B) + drop(100, 162, .6, C) + drop(140, 148, .6, B) + bolt(100, 130, .55)],
+  "marisma-wetland": ["leaf", "#FDE68A", "#F97316", c(100, 72, 30, "#fff8") + waves(132, "#22B8CF", "#0B7285") + s("M38 140V62M58 140V86M164 140V72", "#3F6212", 6) + r(32, 46, 13, 34, N, 6) + r(157, 58, 13, 34, N, 6) + e(108, 112, 30, 20, P, -12) + s("M126 102q26-8 12-34q-8-14 4-20", P, 10) + p("M140 42l18 8-18 6Z", K) + s("M104 128v30M118 126l6 16-10 14", "#E64980", 5)],
+  "spaceship-earth": ["circle", "#1E293B", "#020617", sky(34, 90) + c(96, 104, 54, "#2563EB") + p("M62 76q28-20 40 2t-10 26-34 14-4-30 8-12ZM114 112q24-16 30 8t-22 34q-20-10-8-42Z", "#4ADE80") + e(96, 104, 84, 24, "none", -24) + `<ellipse cx="96" cy="104" rx="84" ry="24" fill="none" stroke="#FDBA74" stroke-width="4" transform="rotate(-24 96 104)"/>` + r(146, 46, 30, 16, I, 8, -30) + p("M148 68l-14 14 6-18Z", O)],
+  "day-zero-reservoir": ["shield", "#FED7AA", "#C2410C", c(100, 58, 22, Y) + p("M36 88h128l-16 84H52Z", "#A8A29E") + p("M46 138q27-16 54 0t54 0l-6 34H52Z", "#0EA5E9") + s("M150 100h-20M148 118h-14", W, 6) + t(92, 130, "0", 46, K) + s("M60 150l14-16 8 14", "#78716C", 4)],
+  "mission-blue-planet": ["circle", "#1E3A8A", "#020617", sky() + c(100, 100, 66, "#38BDF8") + p("M36 108q16-16 32 0t32 0 32 0 32 0q-8 56-64 58t-64-58Z", "#1D4ED8") + e(100, 84, 26, 32, I) + e(91, 72, 7, 12, W, 25) + s("M100 34v18", Y, 7) + c(62, 134, 7, "#BAE6FD") + c(142, 140, 5, "#BAE6FD")],
+  "ocean-power-grid": ["arch", "#9BE8FF", "#2E9BE6", c(150, 56, 21, Y) + p("M84 138L90 66h8l6 72Z", W) + p("M94 66L88 22q14 8 6 44ZM94 66l42 18q-16 8-42-18ZM94 66L60 96q0-18 34-30Z", W) + c(94, 66, 8, R) + waves(130, "#17B8C4", "#0E7FA8") + bolt(118, 150, 1)],
+  "ocean-power-grid-free-play": ["scallop", "#FDBA74", "#7C2D92", c(100, 100, 40, Y) + waves(128, "#0EA5E9", "#1E40AF") + p("M80 136L90 70h10l10 66Z", I) + p("M95 66L86 26q18 6 9 40ZM95 66l38 14q-12 14-38-14ZM95 66L66 92q-4-18 29-26Z", I) + c(95, 66, 8, K) + p("M130 122l28 12-28 12 6-12Z", R) + c(150, 52, 7, W)],
+  "cuvier-deep-dive": ["arch", "#0E7490", "#020617", c(60, 60, 4, "#A5F3FC") + c(74, 40, 6, "#A5F3FC") + c(150, 160, 5, "#A5F3FC") + p("M34 112q4-50 56-48t58 46l36-30-8 40 10 34-38-28q-20 40-64 38t-50-52Z", "#64748B") + p("M36 118q40 14 108-4q-24 40-60 38t-48-34Z", S) + c(66, 100, 7, K) + s("M38 122q18 8 36 2", K, 4)],
+  "solar-power-station": ["pentagon", "#BAE6FD", "#0284C7", c(100, 62, 28, Y) + [-60, -30, 0, 30, 60].map((a) => `<g transform="rotate(${a} 100 62)">${r(97, 20, 6, 12, Y, 3)}</g>`).join("") + hill(158, "#22C55E") + p("M54 100h92l20 56H34Z", "#1E3A8A") + s("M84 100l-8 56M116 100l8 56M46 126h108", "#7DD3FC", 4) + r(94, 156, 12, 20, H, 2)],
+  "carbon-climb": ["hex", "#A7F3D0", "#334155", c(52, 58, 20, W) + c(74, 52, 24, W) + c(96, 62, 18, W) + t(74, 62, "CO₂", 22, "#334155") + p("M18 176L90 84l26 34 24-28 48 86Z", "#475569") + p("M90 84l-18 24 16-4 8 12 10-8 10 10ZM140 90l-12 14 12-2 10 8 4-6Z", W) + s("M140 90V42", I, 6) + p("M142 42h30l-10 11 10 11h-30Z", R)],
+  "grid-commander": ["octagon", "#1E293B", "#0F172A", s("M64 40L36 170M64 40l30 130M46 122h38M40 148h48M50 86h30M34 72h60M40 56h48", "#94A3B8", 6) + r(106, 80, 66, 92, "#334155", 6) + [96, 120, 144].map((y) => r(116, y, 16, 12, C, 2) + r(144, y, 16, 12, Y, 2)).join("") + bolt(142, 58, .95)],
+  "solar-forge": ["shield", "#FB923C", "#7F1D1D", c(100, 60, 30, Y) + c(100, 60, 18, I) + p("M34 106h96q34 0 40 12q-30 30-60 24v18h24v16H64v-16h24v-18q-46-8-54-36Z", "#334155") + p("M34 106h96q34 0 40 12H36Z", H) + star(146, 82, 13, Y, 4, .35) + star(54, 84, 9, Y, 4, .35)],
+  "circulopolis-delivery-run": ["circle", "#FDA4AF", "#9F1239", heart(100, 96, 1.7, "#EF4444") + heart(100, 96, 1.7, "none") + e(68, 72, 9, 16, "#FCA5A5", 40) + s("M44 106h30l10-24 16 50 12-34 8 8h32", W, 8) + s("M20 150h30M28 166h40", I, 6) + c(140, 156, 13, R) + c(140, 156, 5, "#9F1239")],
+  "lung-command-oxygen-exchange": ["chip", "#67E8F9", "#0E7490", lungs("#F9A8D4", "#F472B6") + c(152, 58, 27, W) + t(152, 67, "O₂", 25, "#0E7490")],
+  "virtual-cardiology-lab-hhmi": ["blob", "#E0E7FF", "#4F46E5", s("M62 40v44a32 32 0 0 0 64 0V40M50 40h16M122 40h16M94 116v22a28 28 0 0 0 56 0v-18", K, 10) + c(150, 106, 22, S) + c(150, 106, 10, R) + heart(94, 70, .45, R)],
+  "respiratory-journey-bioman": ["pentagon", "#99F6E4", "#0F766E", r(90, 30, 20, 70, I, 10) + s("M100 96l-30 30M100 96l30 30M70 126l-16 26M70 126v34M130 126l16 26M130 126v34", I, 9) + c(52, 156, 9, P) + c(72, 162, 9, P) + c(148, 156, 9, P) + c(128, 162, 9, P) + c(142, 62, 26, Y) + c(133, 56, 5, K) + c(151, 56, 5, K) + s("M130 68q12 12 24 0", K, 5)],
+  "renewable-resources-lab": ["scallop", "#D9F99D", "#0D9488", c(146, 58, 20, Y) + hill(146, "#22C55E") + r(62, 74, 8, 84, W, 3) + p("M66 74L60 32q16 8 6 42ZM66 74l38 18q-14 10-38-18ZM66 74L32 102q0-18 34-28Z", W) + c(66, 74, 8, R) + p("M112 116h52l12 46h-76Z", U) + s("M138 116v46M106 139h64", "#7DD3FC", 4)],
+  "circuit-symbols-living-room": ["arch", "#FDE68A", "#B45309", c(100, 58, 36, "#FFF36B") + r(86, 88, 28, 16, H, 4) + s("M84 70l16 16 16-16", O, 5) + r(36, 118, 128, 42, "#7C3AED", 12) + r(52, 104, 96, 34, "#8B5CF6", 12) + r(30, 112, 26, 48, "#6D28D9", 10) + r(144, 112, 26, 48, "#6D28D9", 10) + s("M50 164v12M150 164v12", K, 8)],
+  "circuit-symbols-old-house-parallel": ["pentagon", "#818CF8", "#1E1B4B", sky(36, 80) + house(92, "#A8A29E", "#57534E") + s("M66 112h68M66 142h68M66 112v30M134 112v30", Z, 5) + c(100, 112, 13, "#FFF36B") + c(100, 142, 13, "#FFF36B") + s("M92 104l16 16M108 104l-16 16M92 134l16 16M108 134l-16 16", Z, 3) + r(130, 46, 14, 28, "#57534E", 2)],
+  "circuit-workshop": ["chip", "#34D399", "#064E3B", s("M80 56H46v92h50M116 56h38v92h-26", Y, 9) + r(78, 40, 8, 34, W, 2) + r(96, 48, 8, 18, W, 2) + s("M86 56h10M104 56h12", Y, 9) + c(112, 144, 28, "#FFF36B") + s("M98 130l28 28M126 130l-28 28", O, 6) + c(46, 100, 10, R) + c(154, 100, 10, B)],
+  "separation-station": ["hex", "#BAE6FD", "#0369A1", p("M48 46h104l-42 52v34H90V98Z", "#E8F4FF") + p("M64 66h72l-26 32H90Z", I) + c(82, 74, 7, N) + c(102, 82, 6, N) + c(118, 72, 7, N) + p("M62 130h76l-6 44H68Z", "#E8F4FF") + p("M66 152h68l-2 22H68Z", C) + drop(100, 140, .35, C)],
+  "sugar-and-salt-solutions-phet": ["circle", "#FBCFE8", "#7C3AED", p("M48 62h90v96q0 16-16 16H64q-16 0-16-16Z", "#F1F5FF") + p("M48 98h90v60q0 16-16 16H64q-16 0-16-16Z", B) + r(62, 122, 20, 20, W, 3, 15) + r(100, 138, 17, 17, W, 3, -20) + c(96, 114, 6, I) + c(122, 118, 5, I) + r(140, 30, 26, 44, W, 6, 40) + c(136, 76, 3, W) + c(128, 86, 3, W)],
+  "ph-lab": ["octagon", "#F0F9FF", "#94A3B8", tube(40, "#EF4444", 52) + tube(85, "#22C55E", 66) + tube(130, "#8B5CF6", 44) + r(34, 164, 132, 12, K, 5) + t(100, 40, "pH", 26, K)],
+  "acid-hazards-lab": ["pentagon", "#FEF08A", "#EA580C", p("M100 36l72 124q4 14-12 14H40q-16 0-12-14Z", K) + p("M100 58l56 100H44Z", Y) + r(93, 90, 14, 40, K, 7) + c(100, 144, 9, K) + drop(160, 60, .8, "#84CC16")],
+  "mrs-c-gren-life-scanner": ["chip", "#86EFAC", "#065F46", r(44, 44, 112, 112, "#052E1F", 10) + leaf(68, 138, 1.45, 0) + s("M38 62V38h24M138 38h24v24M162 138v24h-24M62 162H38v-24", Y, 9) + r(44, 96, 112, 7, C, 3)],
+  "cell-structure-detective": ["shield", "#FDE68A", "#65A30D", r(44, 44, 112, 116, "#4D7C0F", 22) + r(54, 54, 92, 96, "#BEF264", 16) + r(66, 66, 46, 62, "#7DD3FC", 16) + c(122, 110, 22, V) + c(128, 114, 8, "#4C1D95") + e(88, 138, 14, 8, "#15803D", 20) + e(130, 72, 14, 8, "#15803D", -30) + c(70, 134, 6, R)],
+  "cycle-lab": ["circle", "#FBCFE8", "#BE185D", `<g fill="none" stroke-width="18"><path d="M100 38a62 62 0 0 1 62 62" stroke="#E5484D"/><path d="M162 100a62 62 0 0 1-62 62" stroke="#FDBA74"/><path d="M100 162a62 62 0 0 1-62-62" stroke="#A78BFA"/><path d="M38 100a62 62 0 0 1 62-62" stroke="#F9A8D4"/></g>` + c(100, 100, 30, I) + c(100, 100, 13, P) + p("M92 24l22 14-22 14Z", W)],
+  "life-vault": ["octagon", "#A78BFA", "#2E1065", r(40, 40, 120, 120, "#94A3B8", 16) + c(100, 100, 46, "#CBD5E1") + c(100, 100, 32, "#14532D") + leaf(84, 118, .65, 0) + [0, 90, 180, 270].map((a) => `<g transform="rotate(${a} 100 100)">${r(95, 44, 10, 18, K, 3)}</g>`).join("") + r(50, 160, 20, 14, K, 3) + r(130, 160, 20, 14, K, 3)],
+  "microscope-mission-control": ["blob", "#A5F3FC", "#155E75", r(48, 158, 104, 18, K, 8) + s("M128 158q34-60-18-92", S, 18) + r(72, 34, 30, 72, I, 8, -32) + r(56, 22, 26, 18, K, 4, -32) + r(88, 100, 16, 22, H, 3, -32) + r(56, 130, 72, 10, K, 4) + c(152, 58, 24, M) + c(146, 52, 8, V) + c(160, 66, 4, F)],
+  "plant-animal-cell-city": ["arch", "#FED7AA", "#C2410C", r(30, 66, 66, 106, "#4D7C0F", 10) + r(38, 74, 50, 90, "#BEF264", 7) + r(46, 90, 26, 58, "#7DD3FC", 10) + c(74, 88, 10, V) + e(136, 128, 40, 44, P) + c(132, 120, 15, V) + c(152, 144, 7, "#FB923C") + e(116, 148, 10, 6, "#FB7185", 30)],
+  "identidad-y-estilo": ["scallop", "#FDE047", "#DB2777", person(84, 98, 1.75, V) + p("M108 26h66q10 0 10 10v30q0 10-10 10h-32l-18 18v-18h-16q-10 0-10-10V36q0-10 10-10Z", W) + t(141, 62, "¡Yo!", 29, "#BE185D")],
+  "escuela-ser-estar": ["shield", "#BAE6FD", "#2563EB", r(36, 86, 128, 84, "#FDBA74", 5) + p("M24 92L100 40l76 52Z", "#DC2626") + c(100, 78, 15, W) + s("M100 70v8h7", K, 4) + r(84, 126, 32, 44, "#7C2D12", 3) + [48, 132].map((x) => r(x, 108, 22, 22, "#E0F2FE", 3)).join("") + s("M100 40V20", K, 4) + p("M102 20h26v14h-26Z", Y)],
+  "mi-casa-es-tu-casa": ["circle", "#FDBA74", "#C2410C", house(90, I, "#0F766E") + person(80, 124, .9, B) + person(122, 124, .9, P, T, K) + heart(100, 76, .4, R)],
+  "tapas-vs-tacos": ["circle", "#FF7A45", "#B4161B", p("M100 0h100v200H100Z", "#12A26B") + p("M38 132c0-48 28-70 62-70s62 22 62 70Z", "#FFC857") + p("M46 122q8-30 26-36 6 12 18 0 10 14 22-2 8 16 20 4 16 10 22 34Z", "#6DBF3C") + c(78, 106, 10, "#E5233F") + c(110, 100, 9, "#8B2F1D") + c(132, 112, 9, "#E5233F") + p("M38 132c12-20 36-28 62-28s50 8 62 28Z", "#FFDA85") + p("M30 140h140q-6 24-70 24t-70-24Z", W) + bolt(102, 50, .65)],
+  "pasion-deportiva": ["pentagon", "#4ADE80", "#14532D", p("M70 36h60v20q0 36-30 36t-30-36Z", Y) + s("M70 44H52q0 24 24 26M130 44h18q0 24-24 26", Y, 8) + c(100, 130, 42, W) + p("M100 112l18 13-7 21H89l-7-21Z", K) + s("M100 112V90M118 125l22-8M111 146l12 20M89 146l-12 20M82 125l-22-8", K, 4)],
+  "ciudad-en-marcha": ["octagon", "#FDE68A", "#0EA5E9", r(32, 60, 36, 100, V, 4) + r(74, 36, 44, 124, "#0F766E", 4) + r(124, 76, 40, 84, "#DB2777", 4) + [50, 72, 94].map((y) => r(84, y, 9, 11, Y, 1) + r(100, y, 9, 11, Y, 1)).join("") + r(0, 160, 200, 40, "#334155", 0) + r(52, 126, 96, 40, "#FACC15", 12) + r(62, 134, 22, 15, B, 3) + r(90, 134, 22, 15, B, 3) + r(118, 134, 22, 15, B, 3) + c(74, 168, 12, K) + c(128, 168, 12, K)],
+  "desfile-de-moda": ["arch", "#F5D0FE", "#86198F", p("M40 176l26-30h68l26 30Z", K) + s("M100 56v-8a9 9 0 1 0-9-9M100 56L66 74h68Z", I, 5) + p("M76 72h48l-8 28 30 58H54l30-58Z", "#F43F5E") + p("M100 72h24l-8 28 30 58h-46Z", "#BE123C") + r(80, 96, 40, 9, Y, 4) + star(152, 56, 17, Y, 4, .35) + star(46, 96, 12, W, 4, .35)],
+  "viaje-transatlantico": ["blob", "#BAE6FD", "#1D4ED8", waves(134, "#0EA5E9", "#075985") + `<path d="M30 110q30-70 120-56" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="9 9"/>` + p("M148 34q20 4 4 26l14 40-12 6-24-30-20 18 2 18-10 6-10-24-24-10 6-10 18 2 18-20-30-24 6-12 40 14q14-14 22 0Z", I) + p("M50 150h60l-12 18H60Z", R) + p("M80 146v-32l26 28Z", W)],
+  "command-words": ["leaf", "#FEF3C7", "#D97706", r(44, 36, 96, 130, W, 9) + r(58, 54, 50, 13, "#7C3AED", 4) + [82, 100, 118].map((y) => r(58, y, 68, 8, S, 4)).join("") + r(56, 98, 52, 12, "#FDE047aa", 3) + p("M168 62l16 14-58 70-22 10 6-24Z", "#EF4444") + p("M104 156l6-24 16 14Z", I)],
+  "food-tests-lab": ["scallop", "#D9F99D", "#4D7C0F", tube(40, "#F59E0B", 46) + tube(85, "#7C3AED", 62) + tube(130, "#2563EB", 52) + e(100, 164, 66, 13, W) + c(70, 160, 9, R) + e(100, 160, 11, 8, Y) + p("M122 166l12-18 12 18Z", T)],
+  "enzyme-temperature-lab": ["circle", "#FCA5A5", "#7C2D12", r(48, 36, 30, 108, W, 15) + c(63, 148, 27, W) + c(63, 148, 18, R) + r(57, 76, 12, 70, R, 5) + p("M140 62a46 46 0 1 0 40 68l-40-22 40-24a46 46 0 0 0-40-22Z", Y) + c(132, 84, 7, K) + c(178, 108, 8, W) + p("M22 66q14 12 0 26-6-12 0-26Z", Y)],
+  "enzyme-ph-lab": ["hex", "#C4B5FD", "#5B21B6", p("M96 40a62 62 0 1 0 62 76h-40l-6-22-30 26 30 30 6-18h16q-14 24-40 24", "none") + p("M100 44a58 58 0 1 0 56 72l-52-16 50-22a58 58 0 0 0-54-34Z", "#22D3EE") + c(96, 72, 8, K) + p("M118 100l26-18 20 8-6 22-22 4Z", "#FB7185") + t(92, 148, "pH", 32, K) + c(168, 56, 9, Y) + c(174, 142, 7, G)],
+  "diffusion-osmosis-lab": ["arch", "#BAE6FD", "#0369A1", `<path d="M100 8v192" stroke="#fff" stroke-width="8" stroke-dasharray="14 11"/>` + [[46, 62], [70, 90], [38, 112], [66, 132], [44, 156], [76, 56], [80, 162]].map(([x, y]) => c(x, y, 10, P)).join("") + c(140, 80, 9, Y) + c(150, 146, 9, Y) + s("M84 112h48", W, 10) + p("M126 94l30 18-30 18Z", W)],
+  "five-kingdoms-sorter": ["pentagon", "#99F6E4", "#115E59", [[100, 50, R], [152, 90, Y], [132, 150, G], [68, 150, B], [48, 90, V]].map(([x, y, f]) => s(`M100 104L${x} ${y}`, I, 6) + c(x, y, 24, f)).join("") + c(100, 104, 15, W) + p("M86 50q14-22 28 0Z", W) + r(96, 49, 8, 12, W, 2) + leaf(142, 100, .35, -10, I, S) + e(68, 150, 12, 8, W) + e(132, 150, 10, 12, W) + e(48, 90, 13, 7, W, 30)],
+  "greenhouse-business-tycoon": ["shield", "#BBF7D0", "#15803D", p("M36 170V90l48-42 48 42v80Z", "#E0F2FE") + s("M36 90l48-42 48 42v80H36ZM36 122h96M84 48v122", "#0E7490", 6) + leaf(58, 162, .55, -60) + leaf(108, 162, .55, -100) + c(66, 140, 9, R) + c(106, 140, 9, R) + c(146, 72, 32, "#FFC93C") + o(146, 72, 24, "#F59E0B", 4) + t(146, 85, "$", 38, N)],
+  "selective-breeding-ranch": ["circle", "#FDE68A", "#B45309", hill(150, "#65A30D") + p("M62 74Q34 70 34 42q22 6 40 22ZM138 74q28-4 28-32-22 6-40 22Z", I) + e(52, 90, 20, 11, N, 20) + e(148, 90, 20, 11, N, -20) + e(100, 104, 46, 50, "#A0622D") + e(100, 136, 34, 24, P) + c(80, 96, 7, K) + c(120, 96, 7, K) + c(88, 136, 5, "#9D174D") + c(112, 136, 5, "#9D174D") + star(100, 70, 14, Y)],
+  "clone-command": ["chip", "#67E8F9", "#3730A3", [62, 138].map((x) => r(x - 20, 132, 7, 28, K, 3) + r(x + 13, 132, 7, 28, K, 3) + [[-22, 0], [0, -10], [22, 0], [-12, 20], [14, 20]].map(([a, b]) => c(x + a, 104 + b, 20, I)).join("") + e(x, 104, 17, 20, "#475569") + c(x - 6, 100, 4, W) + c(x + 6, 100, 4, W)).join("") + s("M76 56h44", Y, 8) + p("M114 40l24 16-24 16Z", Y)],
+};
+
+const regular = (n, R2, r2 = R2) => "M" + Array.from({ length: n }, (_, i) => {
+  const a = 2 * Math.PI * i / n - Math.PI / 2, d = i % 2 ? r2 : R2;
+  return `${(100 + d * Math.cos(a)).toFixed(1)} ${(100 + d * Math.sin(a)).toFixed(1)}`;
+}).join("L") + "Z";
+const SHAPES = {
+  leaf: "M100 8C160 8 192 40 192 100V180Q192 192 180 192H100C40 192 8 160 8 100S40 8 100 8Z",
+  chip: "M46 10H154L190 46V154L154 190H46L10 154V46Z",
+  scallop: regular(32, 96, 87),
+  hex: "M100 4L184 52V148L100 196L16 148V52Z",
+  blob: "M104 8C150 4 192 40 190 98s10 78-32 94-72 4-110-8S4 128 10 90 56 12 104 8Z",
+  arch: "M14 96C14 44 54 6 100 6s86 38 86 90v80q0 16-16 16H30q-16 0-16-16Z",
+  shield: "M100 4L186 32V100C186 150 150 182 100 198 50 182 14 150 14 100V32Z",
+  circle: "M100 6a94 94 0 1 1-.1 0Z",
+  octagon: "M62 8H138L192 62V138L138 192H62L8 138V62Z",
+  pentagon: "M100 4L194 74Q198 80 196 86L164 184Q162 192 152 192H48Q38 192 36 184L4 86Q2 80 6 74Z",
 };
 
 /* Flags fill the whole disc. */
@@ -124,8 +160,11 @@ export const FLAGS = {
   "a-level-pathway": `<svg class="flag" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#012169"/><path d="M0 0l48 48M48 0L0 48" stroke="#fff" stroke-width="9"/><path d="M0 0l48 48M48 0L0 48" stroke="#C8102E" stroke-width="3.500"/><path d="M24 0v48M0 24h48" stroke="#fff" stroke-width="14"/><path d="M24 0v48M0 24h48" stroke="#C8102E" stroke-width="8"/></svg>`,
 };
 
+let n = 0;
 export const logoKey = (id) => String(id).replace(/^(sim|ext)-/, "");
 export const logoSvg = (id) => {
-  const body = LOGOS[logoKey(id)];
-  return body ? `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>` : "";
+  const entry = LOGOS[logoKey(id)];
+  if (!entry) return "";
+  const [shape, c1, c2, art] = entry, d = SHAPES[shape], k = `dll${++n}`;
+  return `<svg class="logo" viewBox="0 0 200 204" aria-hidden="true"><defs><linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="${k}c"><path d="${d}"/></clipPath></defs><path d="${d}" fill="#000" opacity=".2" transform="translate(0 6)"/><path d="${d}" fill="url(#${k}g)"/><g clip-path="url(#${k}c)"><circle cx="40" cy="20" r="90" fill="#fff" opacity=".14"/><circle cx="185" cy="190" r="80" fill="#000" opacity=".12"/>${art}</g><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>`;
 };
