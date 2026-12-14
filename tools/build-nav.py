@@ -79,7 +79,7 @@ SHELL = """<!DOCTYPE html>
 """
 
 ASSET_VERSION = "27"
-STYLE_VERSION = "36"
+STYLE_VERSION = "39"
 
 
 LEAF_TYPES = {"simulation", "guide"}  # own hand-written page; never gets a generated nav shell
