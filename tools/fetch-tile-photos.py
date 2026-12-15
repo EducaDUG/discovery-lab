@@ -38,6 +38,7 @@ Q = {  # key (path suffix) -> photo search
     "module-3-earths-place-in-the-universe": "milky way night sky",
     "lower-secondary-stage-1/cambridge-admission-test": "examination hall desks",
     "module-2-cells-and-microscopy": "optical microscope laboratory",
+    "module-3-moving-substances": "potassium permanganate dissolving in water",
     "unit-1-identity-and-vibe": "children playing together",
     "unit-2-school-life": "classroom desks school",
     "unit-3-family-and-housing": "Frigiliana white village",

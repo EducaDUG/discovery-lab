@@ -31,6 +31,10 @@ STYLES = {
     "sunny-groove":     "maths, measuring, everyday life, friendly games, sports day (100 bpm sunny reggae-pop: offbeat ukulele skank, round walking bass, marimba hook, shaker)",
     "cyber-pulse":      "cyber security, spies, digital defence (104 bpm, bright mysterious arps, soft kick, glock motif)",
     "hero-quest":       "missions, headquarters, rescue, teamwork (116 bpm heroic major, toms, claps, marimba and glock theme)",
+    "lantern-drive":    "night streets, Japan, journeys, driving (112 bpm pentatonic koto plucks, flute tune, soft taiko)",
+    "microscope-wonder": "cells, microscopes, biology up close, tiny worlds (108 bpm bright major, sparkling glock arps, marimba hook, soft kick and claps)",
+    "random-walk-drift": "diffusion, particles, probability, change over time (100 bpm warm dorian, arpeggio that random-walks up and down the scale, soft pad, light kick and shaker)",
+    "two-worlds-split": "classification, two groups, compare and contrast, sorting (116 bpm mixolydian call-and-response: plucks answer marimba, bouncy bass, claps)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -304,6 +308,70 @@ def _style(name, M, total, key):
             for t0, f in ((3.25, 130), (3.5, 110), (3.75, 90)): M.add(s + t0 * beat, M.tom(f, 0.35, 9), 0.16)
             if i >= 1:
                 for t0, iv in theme: M.add(s + t0 * beat, M.glock(ch[0] + 12 + iv, 0.5), 0.09)
+    elif name == "lantern-drive":
+        beat, bar, nb = bars(112); r = key + 12; scale = [0, 2, 4, 7, 9, 12, 14, 16]   # major pentatonic
+        roots = [0, -3, 5, 7]
+        koto = [0, 2, 4, 3, 5, 4, 2, 3]
+        tune = [[(0, 5), (1.5, 4), (2, 3)], [(0, 4), (1, 5), (2.5, 6)], [(0, 7), (1.5, 5), (3, 4)], [(0, 3), (1, 4), (2, 5)]]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root], bar, 0.5), 0.06)
+            for j in range(8): M.add(s + j * beat / 2, M.pluck(r + scale[koto[(j + i) % 8]], 0.28, 12), 0.08)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 52, 70), 0.34); M.add(b, M.bass(root - 24, beat * 0.8, 1.2), 0.15)
+                M.add(b + beat / 2, M.shaker(), 0.06)
+                if j % 2: M.add(b, M.clap(), 0.08)
+            for t0, g in ((0, .3), (2.5, .2), (3, .25)): M.add(s + t0 * beat, M.taiko(70), g * 0.6)
+            if i >= 1:
+                for t0, n in tune[i % 4]: M.add(s + t0 * beat, M.glock(r + scale[n], 0.7), 0.08)
+    elif name == "microscope-wonder":
+        beat, bar, nb = bars(108); r = key + 12; scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16]   # major
+        roots = [0, 5, -3, 7]
+        arp = [0, 2, 4, 7, 9, 7, 4, 2]
+        hook = [[(0, 7), (1, 8), (2, 9), (3, 8)], [(0, 7), (1.5, 6), (2, 4), (3.5, 5)], [(0, 9), (1, 8), (2, 7), (3, 5)], [(0, 4), (1.5, 5), (2.5, 7), (3.5, 8)]]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4], bar, 0.4), 0.06)
+            for j in range(8): M.add(s + j * beat / 2, M.glock(root + 12 + scale[arp[(j + i) % 8]], 0.35), 0.05)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 50, 70), 0.34); M.add(b, M.bass(root - 24, beat * 0.8, 1.2), 0.15)
+                if j % 2: M.add(b, M.clap(), 0.1)
+                M.add(b + beat / 2, M.shaker(), 0.05)
+            if i >= 1:
+                for t0, n in hook[i % 4]: M.add(s + t0 * beat, M.marimba(r + scale[n], 0.4), 0.11)
+    elif name == "random-walk-drift":
+        beat, bar, nb = bars(100); r = key + 12; scale = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17]   # dorian
+        roots = [0, 3, -2, 5]; pos = 4
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 3], bar, 0.4), 0.065)
+            for j in range(8):
+                pos = int(min(len(scale) - 1, max(0, pos + M.rng.choice([-2, -1, 1, 2]))))   # the notes wander at random, like the particles
+                M.add(s + j * beat / 2, M.marimba(root + scale[pos], 0.4), 0.075)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 50, 70), 0.3); M.add(b, M.bass(root - 24, beat * 0.85, 1.2), 0.14)
+                M.add(b + beat / 2, M.shaker(), 0.05)
+                if j % 2: M.add(b, M.clap(), 0.07)
+            if i >= 1:
+                for t0, n in ((0, 7), (2, 9), (3, 8)): M.add(s + t0 * beat, M.glock(r + scale[n % len(scale)], 0.7), 0.07)
+    elif name == "two-worlds-split":
+        beat, bar, nb = bars(116); r = key + 12; scale = [0, 2, 4, 5, 7, 9, 10, 12, 14, 16]   # mixolydian
+        roots = [0, -2, 5, 0]
+        call = [[(0, 4), (0.5, 5), (1, 7), (2, 5)], [(0, 7), (1, 5), (1.5, 4), (2.5, 2)]]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4], bar, 0.45), 0.06)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 50, 75), 0.34); M.add(b + beat / 2, M.bass(root - 24, beat * 0.45, 1.5), 0.15)
+                if j % 2: M.add(b, M.clap(), 0.1)
+                M.add(b + beat / 2, M.hat(), 0.05)
+            if i >= 1:   # two "cell types" answer each other: plucks (prokaryote), marimba (eukaryote)
+                for t0, n in call[0]: M.add(s + t0 * beat, M.pluck(r + scale[n], 0.25, 14), 0.09)
+                for t0, n in call[1]: M.add(s + (t0 + 2) * beat % bar, M.marimba(r + scale[n] + 0, 0.4), 0.1)
     else:
         raise ValueError("unknown music style " + name)
 
