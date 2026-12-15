@@ -1,5 +1,5 @@
 /* Lantern Street Run - driving physics, the four jobs and the HUD. The 3D scene only draws. */
-import { initScene } from "./scene.js?v=7";
+import { initScene } from "./scene.js?v=11";
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
 import { createMotor } from "../../../../../../engine/game/motor.js?v=22";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
@@ -63,9 +63,19 @@ export function mkSim(host, api) {
   const per100 = v => 100 * (1 / v + .002 * v * v);
   let ecoDist = 0, streak = 0;
   const COINS = [[1.8, -14], [-1.8, -30], [1.8, -52], [-1.8, -68], [0, -84], [1.8, -118], [-1.8, -134], [0, -152], [-1.8, -170], [-22, -98], [-44, -102], [-66, -98], [22, -102], [44, -98], [66, -102]];
+  for (let z = -190, i = 0; z > -2100; z -= 48, i++) COINS.push([[-1.9, 1.9, 0][i % 3], z]);
   const taken = COINS.map(() => 0);
+  /* obstacles start beyond the timing, fuel and parking zones, so those stay fair tests. 0 crate, 1 cone, 2 rolling barrel, 3 cat */
+  const BLOCKS = [], LANES = [-2.2, 0, 2.2];
+  for (let z = -175, i = 0; z > -2110; z -= 30, i++) {
+    const lane = LANES[(i * 2 + (i % 5 === 0 ? 1 : 0)) % 3], type = [1, 0, 1, 2, 0, 3][i % 6];
+    BLOCKS.push({ z, type, home: lane, x: lane, hit: 0, passed: false });
+    if (i % 4 === 3) BLOCKS.push({ z: z - 1, type: 1, home: lane === 0 ? 2.2 : 0, x: lane === 0 ? 2.2 : 0, hit: 0, passed: false });
+  }
+  let bumps = 0, dodged = 0, clock = 0;
   let scene = null, hold = 0, onMove = null;
-  const say = t => { q(".ls-say").textContent = t; };
+  let sayT = 0;
+  const say = t => { const el = q(".ls-say"); if (el.textContent !== t) { el.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { el.textContent = ""; }, 4500); } };
   const pos = () => -car.z;
   const posText = () => {
     const n = Math.round(-car.z), e = Math.round(car.x), out = [];
@@ -152,7 +162,7 @@ export function mkSim(host, api) {
         if (c.a >= Math.PI / 2) { car.dir = (car.dir + (c.s > 0 ? 1 : 3)) % 4; car.arc = null; car.lane = 0; yaw = YAW[car.dir]; }
       } else {
         const along = car.dir % 2 ? "x" : "z", sign = car.dir % 2 ? DX[car.dir] : DZ[car.dir];
-        const [lo, hi] = car.dir % 2 ? [-85, 85] : [-188, 26];
+        const [lo, hi] = car.dir % 2 ? [-85, 85] : [-2145, 26];
         car[along] += sign * step;
         if (car[along] < lo || car[along] > hi) { car[along] = Math.max(lo, Math.min(hi, car[along])); car.v = car.gear = 0; say(L("End of the street. Press Turn around.", "Fin de la calle. Pulsa Dar la vuelta.")); }
         // steering has weight: it builds up and eases off, and only works while rolling
@@ -172,6 +182,21 @@ export function mkSim(host, api) {
     COINS.forEach(([x, z], i) => {
       if (taken[i] > 0) { if ((taken[i] -= dt) <= 0) scene?.showCoin(i); return; }
       if (car.v > .5 && Math.hypot(car.x - x, car.z - z) < 1.9) { taken[i] = 45; st.coins++; scene?.takeCoin(i); sfx.play("pickup"); xp(2); }
+    });
+    clock += dt;
+    BLOCKS.forEach((o, i) => {
+      if (Math.abs(o.z - car.z) > 150) return;
+      if (o.type >= 2) o.x = Math.max(-2.6, Math.min(2.6, o.home + Math.sin(clock * (o.type === 3 ? .9 : 1.4) + i) * 1.5));
+      if (o.hit > 0) o.hit -= dt;
+      else if (car.v > .3 && car.dir % 2 === 0 && Math.abs(car.z - o.z) < 2.1 && Math.abs(car.x - o.x) < 1.4) {
+        o.hit = 25; o.passed = true; bumps++; car.fuel += 3; car.v = Math.min(car.v, 2); if (car.gear > 2) car.gear = 2;
+        motor.brake(); sfx.play("thud"); pop(L("Bump! Steer round it", "¡Golpe! Esquívalo"), false);
+        say(L("Bumping and speeding up again wastes time and fuel.", "Chocar y volver a acelerar gasta tiempo y combustible."));
+      }
+      const behind = car.dir === 0 ? car.z < o.z - 3 : car.dir === 2 && car.z > o.z + 3;
+      if (behind && !o.passed) { o.passed = true; if (++dodged % 5 === 0) { xp(5); sfx.play("pickup"); pop(`✨ ${dodged} ${L("dodged", "esquivados")} +5 XP`); } }
+      else if (!behind && o.hit <= 0 && Math.abs(o.z - car.z) > 20) o.passed = false;
+      scene?.moveObstacle(i, o.x, o.hit > 0);
     });
     scene?.set({ x: car.x, z: car.z, yaw, yawRate, speed: car.v, braking: car.braking, accel: car.gear - car.v, steer: car.arc ? -car.arc.s : -car.steer, pivot: !!car.spin });
     motor.update(car.v, car.gear - car.v);
@@ -197,11 +222,12 @@ export function mkSim(host, api) {
   const map = q(".ls-map"), mc = map.getContext("2d");
   let beaconAt = null;
   function drawMap() {
-    const X = x => 75 + x * .78, Y = z => 190 + z * .82;
+    const off = Math.min(0, car.z + 90), X = x => 75 + x * .78, Y = z => 190 + (z - off) * .82;
     mc.clearRect(0, 0, 150, 220); mc.strokeStyle = "#6f7fa8"; mc.lineWidth = 9; mc.lineCap = "round";
-    mc.beginPath(); mc.moveTo(X(0), Y(26)); mc.lineTo(X(0), Y(-188)); mc.moveTo(X(-85), Y(-100)); mc.lineTo(X(85), Y(-100)); mc.stroke();
+    mc.beginPath(); mc.moveTo(X(0), Y(26)); mc.lineTo(X(0), Y(-2145)); mc.moveTo(X(-85), Y(-100)); mc.lineTo(X(85), Y(-100)); mc.stroke();
     mc.fillStyle = "#5dffb0"; mc.fillRect(X(0) - 8, Y(0) - 1.5, 16, 3); mc.font = "10px system-ui"; mc.fillStyle = "#fff"; mc.fillText("0 m", X(0) + 10, Y(0) + 3); mc.fillText("N ↑", 6, 14);
     if (beaconAt) { mc.fillStyle = "#39f0ff"; mc.beginPath(); mc.arc(X(beaconAt.x), Y(beaconAt.z), 6, 0, 7); mc.fill(); }
+    mc.fillStyle = "#ff7a2a"; BLOCKS.forEach(o => { if (o.hit <= 0) mc.fillRect(X(o.x) - 2, Y(o.z) - 2, 4, 4); });
     mc.save(); mc.translate(X(car.x), Y(car.z)); mc.rotate(car.dir * Math.PI / 2); mc.fillStyle = "#ffd23f"; mc.beginPath(); mc.moveTo(0, -9); mc.lineTo(6, 6); mc.lineTo(-6, 6); mc.fill(); mc.restore();
   }
   const beacon = p => { beaconAt = p; scene?.target(p); };
@@ -210,7 +236,7 @@ export function mkSim(host, api) {
     hello: [L("Hello!", "¡Hola!"), L("Hi there!", "¡Buenas!"), L("Good evening!", "¡Buenas noches!"), L("Drive safely!", "¡Buen viaje!")],
     onGreet: () => { st.hellos++; sfx.play("tick"); xp(1); } }).then(s => {
     if (!s) { view.classList.add("flat"); say(L("3D is not available on this device. Drive using the map.", "El 3D no está disponible. Conduce usando el mapa.")); return; }
-    scene = s; s.target(beaconAt); s.setCoins(COINS);
+    scene = s; s.target(beaconAt); s.setCoins(COINS); s.setObstacles(BLOCKS);
   }).catch(err => { console.error(err); view.classList.add("flat"); });
 
   /* ---------- jobs ---------- */
@@ -220,6 +246,7 @@ export function mkSim(host, api) {
     { id: "fuel", icon: "⛽", name: L("Fuel", "Combustible") },
     { id: "velocity", icon: "🧭", name: L("Velocity", "Velocidad") },
     { id: "graph", icon: "📈", name: L("Graph", "Gráfica") },
+    { id: "journey", icon: "🏁", name: L("Long run", "Gran viaje") },
   ];
   let job = JOBS.find(j => !st.done[j.id])?.id || "position";
   function top() {
@@ -246,7 +273,7 @@ export function mkSim(host, api) {
     save(); top();
     const next = JOBS.find(j => !st.done[j.id]);
     add(next ? `<button type="button" class="btn btn--signal">${L("Next job", "Siguiente trabajo")}: ${next.icon} ${next.name} ▶</button>`
-      : `<div class="ls-fin">🏆 ${L("All five jobs done! You can read position, speed, velocity and a distance-time graph, and drive to save fuel. Now try the quiz below.", "¡Los cinco trabajos hechos! Sabes leer posición, rapidez, velocidad y una gráfica distancia-tiempo, y conducir ahorrando combustible. Ahora haz el cuestionario.")}</div>`);
+      : `<div class="ls-fin">🏆 ${L("All six jobs done! You can read position, speed, velocity and a distance-time graph, and drive to save fuel. Now try the quiz below.", "¡Los seis trabajos hechos! Sabes leer posición, rapidez, velocidad y una gráfica distancia-tiempo, y conducir ahorrando combustible. Ahora haz el cuestionario.")}</div>`);
     if (next) panel.lastElementChild.onclick = () => open(next.id);
   }
 
@@ -424,12 +451,38 @@ export function mkSim(host, api) {
     say(L("Press Start, then use Faster, Slower and Stop.", "Pulsa Empezar y usa Más rápido, Más lento y Parar."));
   }
 
+  function journeyJob() {
+    add(`<p class="ls-line">${L("Deliver the last parcel 2,000 m north. Hold ◀ ▶ to steer round cones, crates, barrels and cats. At the end, work out your average speed.", "Entrega el último paquete 2000 m al norte. Mantén ◀ ▶ para esquivar conos, cajas, barriles y gatos. Al final, calcula tu rapidez media.")}</p>`);
+    const goal = add(`<p class="ls-goal">${L("Press Back to start, then set off.", "Pulsa Volver a la salida y arranca.")}</p>`), bar = add(`<div class="ls-xp big"><i></i></div>`);
+    let run = null, asked = false;
+    const ask1 = () => {
+      if (asked || !st.trip) return; asked = true;
+      const { time, b, ml } = st.trip, avg = Math.round(2000 / time * 10) / 10;
+      goal.textContent = `🏁 2000 m · ${fmt(time)} s · ${b} ${L("bumps", "golpes")} · ${ml} ml`;
+      ask("j1", L(`You drove 2,000 m in ${fmt(time)} s. What was your average speed?`, `Recorriste 2000 m en ${fmt(time)} s. ¿Cuál fue tu rapidez media?`), `${fmt(avg)} m/s`, [`${fmt(avg * 2)} m/s`, `${fmt(Math.round(avg * 5) / 10)} m/s`, `${fmt(Math.round((avg + 6) * 10) / 10)} m/s`],
+        L(`Average speed = total distance ÷ total time = 2000 ÷ ${fmt(time)}.`, `Rapidez media = distancia total ÷ tiempo total = 2000 ÷ ${fmt(time)}.`), () => finish("journey"));
+    };
+    beacon({ x: 0, z: -2000 });
+    onMove = dt => {
+      if (car.dir === 0 && car.z > -.5 && car.v < .01) { run = { t: 0, b: bumps, f: car.fuel }; return; }
+      if (!run) return;
+      if (car.dir % 2 || car.dir === 2) { run = null; return; }
+      run.t += dt;
+      const m = Math.max(0, Math.round(-car.z));
+      bar.firstElementChild.style.width = `${Math.min(100, m / 20)}%`;
+      goal.textContent = `📦 ${m} / 2000 m · ${Math.floor(run.t)} s · ${bumps - run.b} ${L("bumps", "golpes")}`;
+      if (car.z <= -2000) { st.trip = { time: Math.round(run.t * 10) / 10, b: bumps - run.b, ml: Math.round(car.fuel - run.f) }; run = null; asked = false; panel.querySelectorAll(".ls-opts").forEach(o => { o.previousElementSibling?.remove(); o.remove(); }); delete st.q.j1; save(); sfx.play("win"); scene?.celebrate(); pop(L("Delivered!", "¡Entregado!")); ask1(); }
+    };
+    ask1();
+    say(L("Back to start, then drive north and dodge.", "Vuelve a la salida y conduce al norte esquivando."));
+  }
+
   function open(id) {
     job = id; panel.innerHTML = ""; view.querySelector(".ls-graph")?.remove(); delete panel.dataset.asked; onMove = null; beacon(null);
     const j = JOBS.find(x => x.id === id);
     add(`<h3>${j.icon} ${j.name}</h3>`);
-    ({ position: positionJob, speed: speedJob, fuel: fuelJob, velocity: velocityJob, graph: graphJob })[id]();
-    if (st.done[id]) { const next = JOBS.find(x => !st.done[x.id]); if (!next) add(`<div class="ls-fin">🏆 ${L("All five jobs done! Try the quiz below.", "¡Los cinco trabajos hechos! Haz el cuestionario.")}</div>`); }
+    ({ position: positionJob, speed: speedJob, fuel: fuelJob, velocity: velocityJob, graph: graphJob, journey: journeyJob })[id]();
+    if (st.done[id]) { const next = JOBS.find(x => !st.done[x.id]); if (!next) add(`<div class="ls-fin">🏆 ${L("All six jobs done! Try the quiz below.", "¡Los seis trabajos hechos! Haz el cuestionario.")}</div>`); }
     top();
   }
   open(job);

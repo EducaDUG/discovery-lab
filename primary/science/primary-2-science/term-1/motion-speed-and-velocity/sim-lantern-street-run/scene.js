@@ -96,7 +96,7 @@ export async function initScene(host, opts = {}) {
   };
 
   /* ---------- batching: collect placed geometry, merge one mesh per material ---------- */
-  const bins = {}, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  let bins = {}; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   let frame = new THREE.Matrix4();
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1),
@@ -182,18 +182,28 @@ export async function initScene(host, opts = {}) {
   }
   for (const side of [-1, 1]) {
     const main = z => { frame.makeRotationY(side < 0 ? 0 : Math.PI).setPosition(side * W, 0, z); };
-    row(-93.6, 34, main); row(-214, -106.4, main);
+    row(-93.6, 34, main);
     // cross street: fronts face the road at z = -100
     const cross = x => { frame.makeRotationY(side < 0 ? Math.PI / 2 : -Math.PI / 2).setPosition(x, 0, -100 - side * W); };
     row(-92, -W, cross); row(W, 92, cross);
   }
+  // the long north street: one 107.6 m block of houses, repeated (shared geometry keeps it light)
+  const TL = 107.6, NT = 19, END = -214 - (NT - 1) * TL;
+  const base = bins, ls0 = lanternSpots.length, b0 = balconies.length; bins = {};
+  for (const side of [-1, 1]) row(-214, -106.4, z => frame.makeRotationY(side < 0 ? 0 : Math.PI).setPosition(side * W, 0, z));
+  const tileBins = bins; bins = base;
+  const tileSpots = lanternSpots.slice(ls0), tileBalc = balconies.slice(b0);
+  for (let k = 1; k < NT; k++) {
+    tileSpots.forEach(p => lanternSpots.push(p.clone().setZ(p.z - k * TL)));
+    tileBalc.forEach((b, i) => { if ((i + k) % 2) balconies.push({ ...b, frame: new THREE.Matrix4().makeTranslation(0, 0, -k * TL).multiply(b.frame) }); });
+  }
   frame.identity();
   // torii gates at the far end, telephone poles and wires
-  for (const z of [-196, -206]) {
+  for (const z of [END - 8, END - 18]) {
     for (const x of [-4.3, 4.3]) { add(G.cyl, "red", x, 3.3, z, .62, 6.6, .62); add(G.cyl, "black", x, .3, z, .78, .6, .78); }
     add(G.box, "red", 0, 5.55, z, 10.2, .42, .42); add(G.box, "red", 0, 6.65, z, 11.4, .5, .6); add(G.box, "black", 0, 7.02, z, 12, .26, .8); add(G.box, "red", 0, 6.1, z, .5, .7, .3);
   }
-  for (let z = 14; z > -210; z -= 34) { add(G.cyl, "black", 5.25, 4.6, z, .24, 9.2, .24); add(G.box, "black", 5.25, 8.6, z, 1.4, .08, .08); for (const dx of [-.5, .5]) add(G.box, "black", 5.25 + dx, 8.7, z - 17, .02, .02, 34); }
+  for (let z = 14; z > -200; z -= 34) { add(G.cyl, "black", 5.25, 4.6, z, .24, 9.2, .24); add(G.box, "black", 5.25, 8.6, z, 1.4, .08, .08); for (const dx of [-.5, .5]) add(G.box, "black", 5.25 + dx, 8.7, z - 17, .02, .02, 34); }
 
   function merge(list) {
     let n = 0; list.forEach(g => n += g.attributes.position.count);
@@ -207,6 +217,14 @@ export async function initScene(host, opts = {}) {
   const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
   for (const k in bins) { const geo = merge(bins[k]); scene.add(new THREE.Mesh(geo, M[k])); if (!small) mirror.add(new THREE.Mesh(geo, M[k])); }
 
+  const tiles = [];
+  { const geos = Object.entries(tileBins).map(([k, list]) => [k, merge(list)]);
+    for (let k = 0; k < NT; k++) {
+      const a = new THREE.Group(), b = new THREE.Group(); a.position.z = b.position.z = -k * TL;
+      geos.forEach(([m, g]) => { a.add(new THREE.Mesh(g, M[m])); if (!small) b.add(new THREE.Mesh(g, M[m])); });
+      scene.add(a); mirror.add(b); tiles.push({ a, b, z: -160.2 - k * TL });
+    } }
+
   /* ---------- wet cobbled road: slightly see-through, so the mirrored street shows as reflections ---------- */
   stoneT.repeat.set(1, 1);
   const road = (w, d, x, z, y) => {
@@ -214,9 +232,9 @@ export async function initScene(host, opts = {}) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std({ map: t, bumpMap: t, bumpScale: .05, roughness: .28, metalness: .15, transparent: !small, opacity: small ? 1 : .8 }));
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; scene.add(m);
   };
-  road(13, 262, 0, -90, 0); road(85.5, 13, -49.25, -100, 0); road(85.5, 13, 49.25, -100, 0);
+  road(13, 36 - (END - 24), 0, (36 + END - 24) / 2, 0); road(85.5, 13, -49.25, -100, 0); road(85.5, 13, 49.25, -100, 0);
   const curb = std({ color: C(0x6d6358), roughness: .6 });
-  for (const x of [-4.7, 4.7]) for (const [a, b] of [[-95, 34], [-214, -105]]) { const c = new THREE.Mesh(G.box, curb); c.scale.set(.28, .1, b - a); c.position.set(x, .05, (a + b) / 2); scene.add(c); }
+  for (const x of [-4.7, 4.7]) for (const [a, b] of [[-95, 34], [END, -105]]) { const c = new THREE.Mesh(G.box, curb); c.scale.set(.28, .1, b - a); c.position.set(x, .05, (a + b) / 2); scene.add(c); }
 
   /* ---------- distance markers (position = metres north of the start line) ---------- */
   function sign(text, x, z, color = "#ffd23f", w = 2.2) {
@@ -225,7 +243,7 @@ export async function initScene(host, opts = {}) {
     sp.scale.set(w, w / 2, 1); sp.position.set(x, 1.5, z); scene.add(sp); return sp;
   }
   const line = (z, color, x = 0, w = 9, d = .22) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: C(color), transparent: true, opacity: .75 })); m.rotation.x = -Math.PI / 2; m.position.set(x, .02, z); m.renderOrder = 2; scene.add(m); return m; };
-  for (let m = -20; m <= 180; m += 20) { line(-m, m === 0 ? 0x5dffb0 : 0xffd23f, 0, 9, m === 0 ? .5 : .16); sign(`${m} m`, -3.7, -m, m === 0 ? "#5dffb0" : "#ffd23f", 1.6); }
+  for (let m = -20; m <= -END - 40; m += m < 180 ? 20 : m === 180 ? 20 : 100) { line(-m, m === 0 ? 0x5dffb0 : 0xffd23f, 0, 9, m === 0 ? .5 : .16); sign(`${m} m`, -3.7, -m, m === 0 ? "#5dffb0" : "#ffd23f", 1.6); }
 
   /* ---------- target beacon (steady, no flashing) ---------- */
   const beacon = new THREE.Group(); scene.add(beacon); beacon.visible = false;
@@ -235,12 +253,13 @@ export async function initScene(host, opts = {}) {
 
   /* ---------- glows, sky, moon, stars, hills ---------- */
   const glowMat = new THREE.SpriteMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 });
-  lanternSpots.forEach(p => { const g = new THREE.Sprite(glowMat); g.position.copy(p); g.scale.set(2.6, 2.6, 1); scene.add(g); });
+  const glows = lanternSpots.map(p => { const g = new THREE.Sprite(glowMat); g.position.copy(p); g.scale.set(2.6, 2.6, 1); scene.add(g); return g; });
+  const sky = new THREE.Group(); scene.add(sky);   // stars, moon and hills travel with the van
   { const n = 700, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = rnd() * 6.28, ph = rnd() * 1.3, r = 450; a.set([Math.cos(th) * Math.cos(ph) * r, Math.sin(ph) * r + 30, Math.sin(th) * Math.cos(ph) * r - 90], i * 3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: C(0xdfe8ff), size: 1.6, sizeAttenuation: false, fog: false }))); }
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: C(0xfff1c9), fog: false })); moon.position.set(-70, 130, -380); scene.add(moon);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); sky.add(new THREE.Points(g, new THREE.PointsMaterial({ color: C(0xdfe8ff), size: 1.6, sizeAttenuation: false, fog: false }))); }
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: C(0xfff1c9), fog: false })); moon.position.set(-70, 130, -380); sky.add(moon);
   const hillMat = new THREE.MeshBasicMaterial({ color: C(0x0a1424) });
-  for (let i = 0; i < 9; i++) { const h = new THREE.Mesh(new THREE.ConeGeometry(50 + rnd() * 40, 45 + rnd() * 35, 7), hillMat); h.position.set(-200 + i * 50 + rnd() * 20, 8, -285 - rnd() * 30); scene.add(h); }
+  for (let i = 0; i < 9; i++) { const h = new THREE.Mesh(new THREE.ConeGeometry(50 + rnd() * 40, 45 + rnd() * 35, 7), hillMat); h.position.set(-200 + i * 50 + rnd() * 20, 8, -285 - rnd() * 30); sky.add(h); }
 
   /* ---------- lights: moonlight plus a pool of warm lights that follow the nearest lanterns ---------- */
   scene.add(new THREE.HemisphereLight(C(0x6b82c8), C(0x4a2a14), .55));
@@ -281,6 +300,21 @@ export async function initScene(host, opts = {}) {
   const coinMat = new THREE.MeshStandardMaterial({ color: C(0xffc93a), metalness: .85, roughness: .25, emissive: C(0x7a4a00) });
   const coinGeo = new THREE.CylinderGeometry(.42, .42, .09, 24);
   let coins = [];
+
+  /* ---------- things in the road to steer round (drive-ui decides when the van bumps one) ---------- */
+  const orange = std({ color: C(0xff6a14), roughness: .5, emissive: C(0x6a2400) }), white = std({ color: C(0xf6f1e4), roughness: .5, emissive: C(0x555044) });
+  const catMat = std({ color: C(0xe8a24a), roughness: .8, emissive: C(0x4a2c0a) });
+  const coneGeo = new THREE.ConeGeometry(.5, 1, 16);
+  let blocks = [];
+  function obstacle(type) {
+    const g = new THREE.Group();
+    const mk = (geo, mat, x, y, z, sx, sy, sz, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.z = rz; g.add(m); return m; };
+    if (type === 0) { mk(G.box, M.wood, 0, .55, 0, 1.1, 1.1, 1.1); mk(G.box, white, 0, .55, .57, .7, .12, .02); mk(G.box, M.lantern, 0, 1.25, 0, .24, .24, .24); }
+    else if (type === 1) { mk(coneGeo, orange, 0, .75, 0, 1.1, 1.5, 1.1); mk(G.cyl, white, 0, .7, 0, .66, .18, .66); mk(G.box, M.black, 0, .05, 0, 1.2, .1, 1.2); }
+    else if (type === 2) { mk(G.cyl, M.red, 0, .6, 0, 1.15, 1.2, 1.15, Math.PI / 2); for (const x of [-.4, .4]) mk(G.cyl, M.black, x, .6, 0, 1.2, .09, 1.2, Math.PI / 2); }
+    else { mk(G.ball, catMat, 0, .45, 0, 1, .55, .55); mk(G.ball, catMat, .55, .72, 0, .5, .48, .5); for (const z of [-.14, .14]) { mk(coneGeo, catMat, .55, 1.02, z, .16, .22, .16); mk(G.ball, M.lantern, .78, .76, z, .1, .1, .1); } mk(G.cyl, catMat, -.55, .75, 0, .13, .7, .13, .6); }
+    scene.add(g); return g;
+  }
 
   /* ---------- blossom petals and celebration fireworks ---------- */
   const PN = 170, petals = new Float32Array(PN * 3);
@@ -400,7 +434,7 @@ export async function initScene(host, opts = {}) {
     if (view === "drone") { wantPos.set(shown.x + bx * 9, 42 + pitch * 30, shown.z + bz * 9); wantAt.set(shown.x, 0, shown.z - 2 * (shown.yaw === 0 ? 1 : 0)); }
     else if (view === "driver") { wantPos.set(shown.x + fx * .3, 2.35, shown.z + fz * .3); wantAt.set(shown.x - bx * 14, 2 - pitch * 8, shown.z - bz * 14); }
     else {
-      const far = camera.aspect < 1 ? 10.5 : 8.4;
+      const far = camera.aspect < 1 ? 13 : 12;
       let px = shown.x, pz = shown.z, left = far, found = false;
       if (!orbit) for (const p of trail) {
         const d = Math.hypot(p.x - px, p.z - pz);
@@ -411,7 +445,7 @@ export async function initScene(host, opts = {}) {
       // stay mostly behind the van sideways too, so it never slides off a narrow screen
       const tall = camera.aspect < 1, mix = tall ? .65 : .3;
       px += (shown.x + bx * far - px) * mix; pz += (shown.z + bz * far - pz) * mix;
-      wantPos.set(px, 5 + pitch * 7, pz); wantAt.set(shown.x - bx * 5, tall ? -1.8 : 1.1, shown.z - bz * 5);
+      wantPos.set(px, 6.5 + pitch * 7, pz); wantAt.set(shown.x - bx * 8, tall ? -1 : 0, shown.z - bz * 8);
     }
     const ck = first ? 1 : 1 - Math.exp(-dt * (view === "driver" ? 20 : 5)); first = false;
     camPos.lerp(wantPos, ck); camAt.lerp(wantAt, ck);
@@ -420,8 +454,12 @@ export async function initScene(host, opts = {}) {
     const fov = 60 + (reduced() ? 0 : car.speed * .55);
     if (Math.abs(camera.fov - fov) > .1) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
+    sky.position.z = shown.z;
+    blocks.forEach(b => { b.visible = !b.userData.hit && Math.abs(b.position.z - shown.z) < 140; });
     if ((lightT += dt) > .25) {
       lightT = 0;
+      tiles.forEach(t => { t.a.visible = t.b.visible = Math.abs(t.z - shown.z) < 300; });
+      glows.forEach(g => { g.visible = Math.abs(g.position.z - shown.z) < 220; });
       const ahead = v.set(shown.x + fx * 12, 2.5, shown.z + fz * 12);
       lanternSpots.sort((p, r) => p.distanceToSquared(ahead) - r.distanceToSquared(ahead));
       pool.forEach((l, i) => { const p = lanternSpots[i]; if (p) l.position.set(p.x * (Math.abs(p.x) < 8 ? .9 : 1), p.y - .1, p.z); });
@@ -467,6 +505,8 @@ export async function initScene(host, opts = {}) {
     set(state) { Object.assign(car, state); },
     honk() { people.forEach(p => { if (Math.hypot(p.at.x - shown.x, p.at.z - shown.z) < 35) { p.honk = 3; if (!p.met) { p.met = true; opts.onGreet?.(); } } }); },
     setCoins(list) { coins.forEach(c => scene.remove(c)); coins = list.map(([x, z]) => { const m = new THREE.Mesh(coinGeo, coinMat); m.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.add(m); g.position.set(x, .95, z); scene.add(g); return g; }); },
+    setObstacles(list) { blocks.forEach(b => scene.remove(b)); blocks = list.map(o => { const g = obstacle(o.type); g.position.set(o.x, 0, o.z); return g; }); },
+    moveObstacle(i, x, hit) { const b = blocks[i]; if (!b) return; b.position.x = x; b.userData.hit = hit; },
     takeCoin(i) { if (coins[i]) coins[i].visible = false; },
     showCoin(i) { if (coins[i]) coins[i].visible = true; },
     celebrate() { if (reduced()) return; const fx = -Math.sin(shown.yaw), fz = -Math.cos(shown.yaw); [[0xff5a7a, -4, 16], [0x58e0ff, 4, 22], [0xffd23f, 0, 28]].forEach(([col, side, far], i) => setTimeout(() => firework(shown.x + fx * far - fz * side, shown.z + fz * far + fx * side, col), i * 260)); },
