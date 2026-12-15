@@ -2187,6 +2187,7 @@ PDF evidence for any LMS/families, English and Spanish. Files `trailer-en.mp4`/`
 plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHuman Ed channel, title
 "<Sim name> - Discovery Lab"): connected 2026-12-07 via `tools/trailer/youtube_upload.py` (OAuth token in
 %APPDATA%\discovery-lab, outside the repo; Claude's sandbox cannot read it, so Diego runs one line).
+**ALWAYS show Diego the finished trailers in the chat (SendUserFile, display render, both languages) the moment they are built, before the upload step; never just mention a file path (Diego, 2026-12-16).**
 **Standing rule (Diego, 2026-12-07): every new Discovery Lab ships as ONE package, without being asked:**
 (1) the sim; (2) EN+ES trailers in the activity folder, sent to Diego with SendUserFile to download; (3)
 `tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, starts
