@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="biology" data-age-band="lower-secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion in Action — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../../../engine/style.css?v=39">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<script src="../../../../../../../../engine/game-limit.js?v=1"></script>
+<style>
+/* Diffusion in Action - activity-local styles (navy, purple dye, mint, gold). */
+.sc-credit{font-size:.68rem;color:var(--ink-3);margin-top:8px;line-height:1.5;}.sc-credit a{color:inherit;}
+.sc-game .sc-credit{color:#9db4c4;}
+.df-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0;}
+.df-key{font:inherit;text-align:left;cursor:pointer;padding:12px;border-radius:16px;border:2px solid var(--c);background:#07162b;color:#e8f4fb;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .2s;}
+.df-key:hover{transform:translateY(-3px);}.df-key svg{width:100%;height:56px;}.df-key b{font-family:var(--font-display);color:var(--c);font-size:1.02rem;}
+.df-key span{font-size:.85rem;line-height:1.4;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .3s;}.df-key.is-open span{opacity:1;max-height:200px;}
+.df-cv{display:block;width:100%;height:auto;border-radius:14px;background:#061428;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.4);}
+.df-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap;}
+.df-pill{font-family:var(--font-data);font-size:.8rem;padding:6px 12px;border-radius:99px;background:rgba(95,223,255,.14);border:1px solid rgba(95,223,255,.4);}
+.df-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.df-chip{font:inherit;font-weight:700;font-size:.86rem;padding:9px 14px;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#e8f4fb;cursor:pointer;text-align:left;transition:transform .12s;}
+.df-chip:hover{border-color:#5bdfff;transform:translateY(-2px);}.df-chip.on{background:linear-gradient(120deg,#35c9f5,#63ebcd);color:#04202c;border-color:transparent;}.df-chip.bad{border-color:#ff8a8a;color:#ffc9c9;}
+.df-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}.df-stats span{flex:1;min-width:88px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-family:var(--font-data);font-size:.68rem;letter-spacing:.08em;color:#9db4c4;text-align:center;}
+.df-stats b{display:block;font-size:1.4rem;color:#fff;letter-spacing:0;}
+.df-pred{margin:8px 0;padding:10px 14px;border-radius:14px;background:rgba(255,206,107,.1);border-left:4px solid var(--gold);}.df-pred p{margin:0 0 4px;font-weight:700;}
+.df-lab{display:inline-flex;gap:8px;align-items:center;font-size:.85rem;color:#d3e2f1;}.df-lab input[type=range]{accent-color:#63ebcd;}
+.df-split{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start;}@media (max-width:860px){.df-split{grid-template-columns:1fr;}}
+.df-stage{position:relative;border-radius:16px;overflow:hidden;background:#040d1a;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.45);}
+.df-stage canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab;outline-offset:-3px;}@media (max-width:860px){.df-stage canvas{height:320px;}}
+.df-hud{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;}.df-hud span{background:rgba(4,13,26,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:4px 9px;font-family:var(--font-data);font-size:.74rem;color:#c8dbe6;}.df-hud b{color:#63ebcd;font-size:.95rem;}
+.df-rot{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;}.df-rot .df-chip{min-height:40px;padding:4px 12px;}
+.df-panel{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);}
+.df-h{margin:4px 0 0;font-weight:800;color:#63ebcd;font-size:.88rem;letter-spacing:.04em;text-transform:uppercase;}.df-small{margin:0;font-size:.82rem;color:#c8dbe6;line-height:1.4;}.df-small b{color:#fff;}
+.df-lab2{display:flex;flex-direction:column;gap:2px;font-size:.84rem;color:#d3e2f1;}.df-lab2 b{color:#ffce6b;float:right;}.df-lab2 input{accent-color:#63ebcd;width:100%;}
+.df-checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}.df-tick{font-size:.78rem;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2);color:#c8dbe6;}.df-tick.ok{border-color:#2fbf71;color:#b6ffd2;background:rgba(47,191,113,.12);}
+.df-lane{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;margin:8px 0;}.df-lane canvas{width:100%;height:auto;border-radius:10px;background:#061428;}.df-lane b{font-size:1.1rem;font-family:var(--font-data);color:#fff;}.df-lane span{font-weight:800;font-size:.9rem;}
+@media (max-width:620px){.df-lane{grid-template-columns:1fr 50px;}.df-lane span{grid-column:1/3;}}
+.df-spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:9999;animation:df-sp .7s ease-out forwards;}
+@keyframes df-sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0;}}
+.df-float{position:absolute;font-weight:900;pointer-events:none;z-index:9999;animation:df-fl 1.1s ease-out forwards;text-shadow:0 2px 6px #000;}@keyframes df-fl{to{transform:translateY(-42px);opacity:0;}}
+.df-shake{animation:df-sh .35s;}@keyframes df-sh{25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+[data-reduced-motion="on"] .df-spark,[data-reduced-motion="on"] .df-float,[data-reduced-motion="on"] .df-shake{animation:none;}
+/* shared game shell */
+.sc-photo{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#111;margin-bottom:6px;max-width:760px;}.sc-photo>img{display:block;width:100%;height:auto;}
+.sc-lbl{font-weight:700;margin:10px 0 6px;}
+.sc-pin{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:rgba(14,120,110,.92);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 0 0 6px rgba(94,230,200,.35);animation:df-pin 2s infinite;}
+.sc-pin.seen{background:#3a7bd5;animation:none;}@keyframes df-pin{0%,100%{box-shadow:0 0 0 4px rgba(94,230,200,.35);}50%{box-shadow:0 0 0 12px rgba(94,230,200,.08);}}
+.sc-note{min-height:3.2em;margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem;}
+.sc-game{--g1:#63ebcd;--g2:#5bdfff;--gold:#ffce6b;color:#e8f4fb;background:radial-gradient(1200px 520px at 8% -10%,#12405a 0,transparent 60%),radial-gradient(900px 400px at 100% 0,#2a1f55 0,transparent 55%),linear-gradient(160deg,#040b17,#07162b 55%,#0a2038);border-radius:22px;padding:14px;box-shadow:0 18px 50px rgba(4,11,23,.5);}
+.sc-game [hidden]{display:none !important;}
+.sc-hud{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.sc-hud__rank{display:flex;flex-direction:column;line-height:1.1;}.sc-hud__rank small{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#9db4c4;}.sc-hud__rank b{font-family:var(--font-display);font-size:1.05rem;color:var(--g1);}
+.sc-hud__xp{flex:1;min-width:140px;}.sc-hud__xp span{font-family:var(--font-data);font-size:.72rem;color:#c8dbe6;}
+.sc-hud__bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:3px;}.sc-hud__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g1),var(--gold));transition:width .6s;border-radius:99px;}
+.sc-hud__stars{font-size:1rem;letter-spacing:2px;color:#ffd75e;white-space:nowrap;}
+.df-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}@media (max-width:640px){.df-tabs{grid-template-columns:repeat(2,1fr);}}
+.sc-tab{font:inherit;text-align:left;padding:9px 11px;min-height:58px;border-radius:14px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8f4fb;cursor:pointer;transition:transform .2s,border-color .2s;}
+.sc-tab:hover{transform:translateY(-2px);border-color:var(--g2);}.sc-tab.is-on{border-color:var(--g1);background:linear-gradient(140deg,rgba(99,235,205,.2),rgba(91,223,255,.1));}.sc-tab.done{border-color:#2fbf71;}
+.sc-tab small{display:block;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#9db4c4;}.sc-tab b{display:block;font-family:var(--font-display);font-size:.9rem;line-height:1.15;}.sc-tab i{font-style:normal;color:#ffd75e;font-size:.78rem;}
+.sc-lede{margin:.2em 0 .8em;font-size:.95rem;color:#d3e2f1;line-height:1.5;}
+.sc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+.sc-pill{font:inherit;font-weight:700;font-size:.82rem;padding:7px 12px;min-height:40px;border-radius:99px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#e8f4fb;cursor:pointer;}
+.sc-pill:hover{border-color:#5bdfff;}.sc-pill.is-on{background:#5bdfff;color:#04121f;border-color:#5bdfff;}.sc-pill.done:not(.is-on){border-color:#2fbf71;color:#b6ffd2;}
+.sc-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;}
+.sc-card{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:.95rem;line-height:1.5;min-height:3.6em;}
+.sc-btn{font:inherit;font-weight:800;padding:9px 16px;min-height:44px;border-radius:12px;border:0;background:linear-gradient(120deg,#35c9f5,#63ebcd);color:#04202c;cursor:pointer;box-shadow:0 6px 16px rgba(60,200,220,.3);transition:transform .12s;}
+.sc-btn:hover{transform:translateY(-2px);}.sc-btn:disabled{opacity:.5;cursor:default;transform:none;}.sc-btn--big{width:100%;font-size:1rem;padding:12px 20px;}.sc-btn--ghost{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;box-shadow:none;}
+.sc-hint{font-size:.9rem;color:#9db4c4;}
+.sc-finish{display:flex;gap:14px;align-items:center;margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(120deg,rgba(255,206,107,.18),rgba(99,235,205,.14));border:1px solid rgba(255,206,107,.5);}
+.sc-finish__badge{font-size:2.4rem;}.sc-h{margin:0;font-family:var(--font-display);font-size:1.2rem;color:#ffce6b;}
+.sc-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:#c8dbe6;}.sc-stats b{display:block;font-size:1.1rem;color:#fff;}
+.sc-rankup{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9999;padding:16px 30px;border-radius:18px;background:linear-gradient(120deg,#35c9f5,#63ebcd);color:#04202c;font-family:var(--font-display);font-size:1.6rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);}.sc-rankup small{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;}
+.sc-bonus{margin-top:12px;}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <nav class="crumbs" aria-label="Breadcrumb" data-lang="en">
+    <ol class="crumbs__list">
+      <li><a href="../../../../../../../../">Discovery Lab</a></li>
+      <li><a href="../../../../../../../">Secondary</a></li>
+      <li><a href="../../../../../../">A-Level Pathway</a></li>
+      <li><a href="../../../../../">Pre-IG</a></li>
+      <li><a href="../../../../">Science</a></li>
+      <li><a href="../../../">Stage 1</a></li>
+      <li><a href="../../">Biology</a></li>
+      <li><a href="../">Moving Substances</a></li>
+      <li><span aria-current="page">Diffusion in Action</span></li>
+    </ol>
+  </nav>
+  <nav class="crumbs" aria-label="Ruta de navegación" data-lang="es" hidden>
+    <ol class="crumbs__list">
+      <li><a href="../../../../../../../../">Discovery Lab</a></li>
+      <li><a href="../../../../../../../">Secundaria</a></li>
+      <li><a href="../../../../../../">Itinerario británico (A-Level)</a></li>
+      <li><a href="../../../../../">Pre-IG</a></li>
+      <li><a href="../../../../">Ciencias</a></li>
+      <li><a href="../../../">Etapa 1</a></li>
+      <li><a href="../../">Biología</a></li>
+      <li><a href="../">Mover sustancias</a></li>
+      <li><span aria-current="page">Difusión en acción</span></li>
+    </ol>
+  </nav>
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span data-lang="en">Discovery Lab — <a href="../../../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="es" hidden>Discovery Lab — <a href="../../../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script src="../../../../../../../../engine/vendor/three.min.js"></script>
+<script type="module">
+import { mountActivity } from "../../../../../../../../engine/engine.js?v=37";
+import { mysteryCard } from "../../../../../../../../engine/game/mystery.js?v=28";
+import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
+import { L, esc, burstAt, floatText } from "./kit.js?v=1";
+import { orient, observation, station1, station2, station3, station4 } from "./stations.js?v=2";
+
+const RANKS = [[0, L("Particle Cadet", "Cadete de partículas")], [60, L("Diffusion Detective", "Detective de la difusión")], [140, L("Gradient Guru", "Gurú del gradiente")], [230, L("Master of Motion", "Maestro del movimiento")]];
+const MAXXP = 300;
+const rankOf = xp => RANKS.filter(r => xp >= r[0]).pop()[1];
+
+const simulation = {
+  orient,
+  observation,
+  investigate(host, sim) {
+    host.innerHTML = ""; sim.state.lab = sim.state.lab || {}; const lab = sim.state.lab;
+    const game = document.createElement("div"); game.className = "sc-game"; host.append(game);
+    const hud = document.createElement("div"); hud.className = "sc-hud"; game.append(hud);
+    const tabsEl = document.createElement("div"); tabsEl.className = "df-tabs"; game.append(tabsEl);
+    const box = document.createElement("div"); game.append(box);
+    const finish = document.createElement("div"); game.append(finish);
+    const bonus = document.createElement("div"); bonus.className = "sc-bonus"; game.append(bonus);
+    const doneKeys = ["s1done", "s2done", "s3done", "s4done"], status = {};
+    const NAMES = [[L("Station 1", "Estación 1"), L("Particle Theatre", "Teatro de partículas")], [L("Station 2", "Estación 2"), L("Cell Bath 3D", "Baño celular 3D")], [L("Station 3", "Estación 3"), L("Photo Lab", "Laboratorio de fotos")], [L("Station 4", "Estación 4"), L("Diffusion Race", "Carrera de difusión")]];
+    let stop = null, rankSeen = rankOf(sim.state.xp || 0);
+    sim.hud = () => {
+      const xp = sim.state.xp || 0, n = doneKeys.filter(k => lab[k]).length;
+      hud.innerHTML = `<div class="sc-hud__rank"><small>${L("Rank", "Rango")}</small><b>${rankOf(xp)}</b></div><div class="sc-hud__xp"><span>${xp} XP</span><div class="sc-hud__bar"><i style="width:${Math.min(100, xp / MAXXP * 100)}%"></i></div></div><div class="sc-hud__stars" aria-label="${n}/4">${"★".repeat(n)}${"☆".repeat(4 - n)}</div>`;
+    };
+    function addXp(n, el) {
+      sim.state.xp = (sim.state.xp || 0) + n; sim.saveState(); sim.hud(); if (el) floatText(el, "+" + n + " XP", "#7dffb4");
+      const r = rankOf(sim.state.xp); if (r !== rankSeen) { rankSeen = r; const b = document.createElement("div"); b.className = "sc-rankup"; b.innerHTML = `<small>${L("Rank up!", "¡Subes de rango!")}</small>${esc(r)}`; document.body.append(b); setTimeout(() => b.remove(), 2600); }
+    }
+    const paintTabs = () => {
+      tabsEl.innerHTML = NAMES.map((n, i) => `<button type="button" class="sc-tab ${(lab.tab || 0) === i ? "is-on" : ""} ${lab[doneKeys[i]] ? "done" : ""}" data-i="${i}"><small>${n[0]}</small><b>${n[1]}</b><i>${lab[doneKeys[i]] ? "★ " + L("done", "hecho") : "☆"}</i></button>`).join("");
+      tabsEl.querySelectorAll(".sc-tab").forEach(b => b.addEventListener("click", () => show(+b.dataset.i)));
+    };
+    const ctx = { sim, lab, addXp, done: k => { if (lab[k + "done"]) return; lab[k + "done"] = true; sim.saveState(); sim.hud(); paintTabs(); check(); sim.toast(L("Station complete!", "¡Estación completada!"), "success"); } };
+    function show(i) {
+      if (stop) { try { stop(); } catch (e) {} stop = null; } lab.tab = i; sim.saveState(); paintTabs();
+      box.innerHTML = ""; stop = [station1, station2, station3, station4][i](box, ctx);
+    }
+    function check() {
+      if (!doneKeys.every(k => lab[k])) { bonus.innerHTML = `<p class="sc-hint">${L("Finish all four stations to unlock the bonus game and finish this investigation.", "Completa las cuatro estaciones para desbloquear el juego bonus y terminar esta investigación.")}</p>`; return; }
+      const tr = sim.trials;
+      finish.innerHTML = `<div class="sc-finish"><div class="sc-finish__badge" aria-hidden="true">⚛</div><div><p class="sc-h">${L("Investigation complete!", "¡Investigación completa!")}</p><p>${L("You have explored diffusion in a chamber, a cell, real tissue and three states of matter. Every step is in your Record. Play the bonus game below, then move on to Record and Explain.", "Has explorado la difusión en una cámara, una célula, tejido real y tres estados de la materia. Cada paso está en tu Registro. Juega el juego bonus y luego sigue con Registro y Explicar.")}</p>
+        <div class="sc-stats"><span>${L("Rank", "Rango")}<b>${esc(rankOf(sim.state.xp || 0))}</b></span><span>XP<b>${sim.state.xp || 0}</b></span><span>${L("Logged steps", "Pasos registrados")}<b>${tr.length}</b></span></div></div></div>`;
+      if (!lab.awarded) { lab.awarded = true; sim.saveState(); sim.award("df-mission", L("Diffusion Detective", "Detective de la difusión")); burstAt(finish.firstElementChild, "#7dffb4", 24); }
+      sim.setScienceMethod({
+        observation: L("A drop of dye in still water spreads out on its own: darker where the particles began and paler where there are few. The particles never stop moving, even when the colour looks even.", "Una gota de colorante en agua quieta se esparce sola: más oscura donde empezaron las partículas y más pálida donde hay pocas. Las partículas nunca dejan de moverse, aunque el color parezca parejo."),
+        question: L("What makes particles spread from where they are crowded, and which factors change how fast it happens?", "¿Qué hace que las partículas se esparzan desde donde están apretadas y qué factores cambian la rapidez?"),
+        hypothesis: L("If the amount of oxygen outside the cell is increased while everything else stays the same, then the net movement of oxygen into the cell will increase, because a steeper gradient means more particles cross in than out.", "Si aumenta la cantidad de oxígeno fuera de la célula y todo lo demás sigue igual, el movimiento neto de oxígeno hacia dentro aumentará, porque un gradiente más pronunciado hace que crucen más partículas hacia dentro que hacia fuera."),
+        variables: L("Independent: amount outside the cell, temperature, cell shape (surface area) and substance. Dependent: net number of particles entering in 10 s. Controlled: run time, bath size, cell volume and the random-motion rule.", "Independiente: cantidad fuera de la célula, temperatura, forma de la célula (superficie) y sustancia. Dependiente: número neto de partículas que entran en 10 s. Controladas: tiempo de ejecución, tamaño del baño, volumen de la célula y la regla de movimiento al azar."),
+        results: L("See the Investigation Record: crossings and net movement from the Particle Theatre, every Cell Bath run with its settings and net movement, the Photo Lab labels, and the Diffusion Race percentages.", "Ver el Registro de investigación: cruces y movimiento neto del Teatro de partículas, cada ejecución del Baño celular con sus ajustes y movimiento neto, las etiquetas del Laboratorio de fotos y los porcentajes de la Carrera de difusión."),
+        analysis: L("A larger concentration difference, a higher temperature and a larger membrane area gave a larger net movement. Particles always crossed both ways; the net movement came from more particles crossing from the crowded side. Gas diffused fastest and a solid slowest.", "Una mayor diferencia de concentración, una temperatura más alta y una mayor superficie de membrana dieron un mayor movimiento neto. Las partículas siempre cruzaron en ambos sentidos; el movimiento neto vino de que cruzaban más desde el lado lleno. El gas difundió más rápido y el sólido más lento."),
+        conclusion: L("Diffusion is the net movement of particles from a higher to a lower concentration caused by random motion. It is faster with a steeper gradient, a higher temperature, a larger surface area and a shorter distance.", "La difusión es el movimiento neto de partículas de mayor a menor concentración causado por el movimiento al azar. Es más rápida con un gradiente más pronunciado, mayor temperatura, mayor superficie y menor distancia."),
+        reflection: L("The hardest idea was that particles keep crossing both ways even at equilibrium. Next time I would repeat each run and average the results, because random motion makes single runs vary.", "La idea más difícil fue que las partículas siguen cruzando en ambos sentidos incluso en equilibrio. La próxima vez repetiría cada ejecución y promediaría los resultados, porque el movimiento al azar hace variar cada una."),
+      });
+      if (!bonus.dataset.on) { bonus.dataset.on = "1"; bonus.innerHTML = ""; bonus.append(bonusCard(sim)); }
+    }
+    sim.hud(); show(lab.tab || 0); check();
+  },
+};
+
+function bonusCard(sim) {
+  return mysteryCard({ lang: getLang(), questions: [
+    { q: L("Which best describes diffusion?", "¿Qué describe mejor la difusión?"), options: [L("Net movement from high to low concentration", "Movimiento neto de alta a baja concentración"), L("Movement from low to high using energy", "Movimiento de baja a alta usando energía"), L("A force pushing every particle forward", "Una fuerza que empuja a cada partícula")], answer: 0, hook: L("Random motion plus more particles on the crowded side = net movement downhill.", "Movimiento al azar más más partículas en el lado lleno = movimiento neto cuesta abajo.") },
+    { q: L("At dynamic equilibrium, what are the particles doing?", "En el equilibrio dinámico, ¿qué hacen las partículas?"), options: [L("Still moving, crossing both ways equally", "Siguen moviéndose, cruzando por igual en ambos sentidos"), L("Completely stopped", "Totalmente paradas"), L("Moving only to the left", "Moviéndose solo a la izquierda")], answer: 0, hook: L("Equal crossings, no net change, never stopped.", "Cruces iguales, sin cambio neto, nunca paradas.") },
+    { q: L("What happens to the rate of diffusion if the temperature rises?", "¿Qué pasa con la velocidad de difusión si sube la temperatura?"), options: [L("It increases, as particles move faster", "Aumenta, porque las partículas se mueven más rápido"), L("It decreases", "Disminuye"), L("It stays exactly the same", "Queda exactamente igual")], answer: 0, hook: L("Warmer means faster particles.", "Más calor significa partículas más rápidas.") },
+    { q: L("Why can a protein not diffuse through a cell membrane?", "¿Por qué una proteína no puede difundir por la membrana celular?"), options: [L("It is too big to pass through", "Es demasiado grande para pasar"), L("It is too cold", "Está demasiado fría"), L("It has no random motion", "No tiene movimiento al azar")], answer: 0, hook: L("The membrane lets small molecules through, not huge ones.", "La membrana deja pasar moléculas pequeñas, no enormes.") },
+    { q: L("Which feature of the alveoli shortens the diffusion distance?", "¿Qué rasgo de los alvéolos acorta la distancia de difusión?"), options: [L("Walls one cell thick", "Paredes de una célula de grosor"), L("Millions of air sacs", "Millones de sacos de aire"), L("Blood flowing past", "Sangre que circula")], answer: 0, hook: L("Thin wall = short distance.", "Pared fina = distancia corta.") },
+    { q: L("In which material does diffusion happen fastest?", "¿En qué material es más rápida la difusión?"), options: [L("A gas", "Un gas"), L("A liquid", "Un líquido"), L("A solid", "Un sólido")], answer: 0, hook: L("Gas particles are far apart and move freely.", "Las partículas de gas están muy separadas y se mueven libres.") },
+    { type: "order", q: L("Rank the materials by how fast diffusion is. Which comes {pos}?", "Ordena los materiales por la rapidez de difusión. ¿Cuál va {pos}?"), pos: L("second", "segundo"), items: [L("Gas", "Gas"), L("Liquid", "Líquido"), L("Solid", "Sólido")], hook: L("Gas, then liquid, then solid.", "Gas, luego líquido, luego sólido.") },
+    { type: "match", q: L("Which factor does {a} speed up?", "¿Qué factor acelera {a}?"), pairs: [[L("a thin wall", "una pared fina"), L("Short distance", "Distancia corta")], [L("many air sacs", "muchos sacos de aire"), L("Large surface area", "Gran superficie")], [L("blood flow", "el flujo de sangre"), L("Steep gradient", "Gradiente pronunciado")]], hook: L("Distance, surface area, gradient.", "Distancia, superficie, gradiente.") },
+  ], onFinish(st) { sim.toast(L(`Bonus game complete - score ${st.score}, ${st.accuracy}% accuracy.`, `Juego extra completo - puntaje ${st.score}, ${st.accuracy}% de acierto.`), "info"); } });
+}
+
+mountActivity({ simulation }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
