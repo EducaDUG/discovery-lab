@@ -35,6 +35,7 @@ STYLES = {
     "microscope-wonder": "cells, microscopes, biology up close, tiny worlds (108 bpm bright major, sparkling glock arps, marimba hook, soft kick and claps)",
     "random-walk-drift": "diffusion, particles, probability, change over time (100 bpm warm dorian, arpeggio that random-walks up and down the scale, soft pad, light kick and shaker)",
     "two-worlds-split": "classification, two groups, compare and contrast, sorting (116 bpm mixolydian call-and-response: plucks answer marimba, bouncy bass, claps)",
+    "ladder-climb":     "levels, stages, zooming in and out, building up step by step (112 bpm bright major, a six-note scale climbs rung by rung under a marimba hook, soft kick, claps)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -372,6 +373,21 @@ def _style(name, M, total, key):
             if i >= 1:   # two "cell types" answer each other: plucks (prokaryote), marimba (eukaryote)
                 for t0, n in call[0]: M.add(s + t0 * beat, M.pluck(r + scale[n], 0.25, 14), 0.09)
                 for t0, n in call[1]: M.add(s + (t0 + 2) * beat % bar, M.marimba(r + scale[n] + 0, 0.4), 0.1)
+    elif name == "ladder-climb":
+        beat, bar, nb = bars(112); r = key + 12; scale = [0, 2, 4, 7, 9, 12, 14, 16, 19]   # major pentatonic, climbs like rungs
+        roots = [0, 5, 7, 5]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4], bar, 0.45), 0.055)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(0.3, 50, 72), 0.3); M.add(b + beat / 2, M.bass(root - 24, beat * 0.45, 1.4), 0.14)
+                if j % 2: M.add(b, M.clap(), 0.09)
+                M.add(b + beat / 2, M.hat(), 0.04)
+            if i >= 1:   # one rung per half-beat, the top rung rings out as a glock note
+                for j in range(6):
+                    M.add(s + j * beat / 2, M.marimba(root + scale[(j + i) % 6], 0.35), 0.085)
+                M.add(s + 3 * beat, M.glock(root + scale[6 + i % 3], 0.8), 0.08)
     else:
         raise ValueError("unknown music style " + name)
 
