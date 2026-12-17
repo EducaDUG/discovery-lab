@@ -218,7 +218,7 @@ export async function initScene(host, opts) {
       if (raining > 0 && P.mudTarget > .2 && !red && Math.random() < P.mudTarget) spawn(P.bx + (Math.random() - .5) * 4, P.base + 3, P.bz + 4, 0, -2, -4, C(0x7a4a28), 1); });
     for (let i = 0; i < N; i++) { if (pLife[i] <= 0) { pPos[i * 3 + 1] = -999; continue; } pLife[i] -= dt; pVel[i * 3 + 1] -= 12 * dt;
       pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt; }
-    pg.attributes.position.needsUpdate = true;
+    pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     // camera
     const lp = st.landed && pads.find(s => Math.hypot(s.x - st.tx, s.z - st.tz) < 1);
     let want, lookAt;

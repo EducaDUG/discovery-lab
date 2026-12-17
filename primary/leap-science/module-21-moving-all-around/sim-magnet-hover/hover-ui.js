@@ -3,7 +3,7 @@ import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
 import { sfx, muteButton } from "../../../../engine/game/audio.js?v=22";
-import { initScene } from "./hover-scene.js?v=1";
+import { initScene } from "./hover-scene.js?v=2";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||

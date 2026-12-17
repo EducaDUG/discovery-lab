@@ -157,7 +157,7 @@ export async function initScene(host, opts) {
       heavy.position.y = Math.max(1.7, 24.3 - d); if (feather.visible) { feather.position.y = Math.max(1.2, 23.6 - drop.t * 5.5); feather.position.x = 3 + Math.sin(drop.t * 5) * 1.6; feather.rotation.z = Math.sin(drop.t * 5) * .8; } else light.position.y = Math.max(.9, 23.5 - d);
       if (heavy.position.y <= 1.7 && !drop.hit.h) { drop.hit.h = 1; burst(wp(heavy), 0xffe9b0, 60, 12); } }
     for (let i = 0; i < N; i++) { if (pLife[i] <= 0) { pPos[i * 3 + 1] = -999; continue; } pLife[i] -= dt; pVel[i * 3 + 1] -= 10 * dt; for (let k = 0; k < 3; k++) pPos[i * 3 + k] += pVel[i * 3 + k] * dt; }
-    pg.attributes.position.needsUpdate = true;
+    pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     const lp = st.landed && pads.find(s => Math.hypot(s.x - st.tx, s.z - st.tz) < 1); let want, lookAt;
     if (lp) { const Lk = V(lp.prop[0], lp.id === "gravity" ? 11 : 4, lp.prop[1]), d = V(lp.x - Lk.x, 0, lp.z - Lk.z).normalize();
       want = Lk.clone().addScaledVector(d, lp.dist); want.y = lp.id === "gravity" ? 18 : lp.dist * .6;
