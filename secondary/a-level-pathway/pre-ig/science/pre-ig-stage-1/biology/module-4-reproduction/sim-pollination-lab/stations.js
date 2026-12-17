@@ -1,5 +1,5 @@
 import { L, burstAt, shake, ticker } from "./kit.js?v=1";
-import { makeGarden } from "./garden3d.js?v=1";
+import { makeArt } from "./kitart.js?v=1";
 
 const GOLD = "#ffce6b", MINT = "#63ebcd", BLUE = "#5bdfff", PINK = "#ff8fb1";
 const chips = items => items.map(([id, label]) => `<button type="button" class="df-chip" data-id="${id}">${label}</button>`).join("");
@@ -37,30 +37,70 @@ export function observation(host, sim) {
   }));
 }
 
-/* Station 1: fly the bee in 3D, then name the journey */
+/* Animation theatre: the kit's eight scenes */
+const loop = (cv, fn) => { let last = performance.now(), on = true; const f = now => { if (!on) return; if (cv.isConnected) fn(Math.min(100, now - last) / 1000); last = now; requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; };
+const calm = () => document.documentElement.dataset.reducedMotion === "on";
+export function theatre(box, ctx) {
+  const { sim, lab, addXp, done } = ctx; const S = lab.s0 = lab.s0 || { seen: {}, i: 0 };
+  let i = S.i || 0, t = 0, playing = !calm(), hide = false;
+  box.innerHTML = `<p class="sc-lede">${L("Eight animated scenes. Watch each one to the end. Use <b>Predict</b> to hide the labels and answer first.", "Ocho escenas animadas. Mira cada una hasta el final. Usa <b>Predecir</b> para ocultar las etiquetas y contestar primero.")}</p>
+    <canvas class="df-cv" width="1536" height="864" role="img"></canvas>
+    <p class="sc-card df-cap" aria-live="polite"></p>
+    <input type="range" min="0" max="1000" value="0" style="width:100%" aria-label="${L("Scene progress", "Avance de la escena")}">
+    <div class="sc-ctrl"><button type="button" class="sc-btn sc-btn--ghost" data-a="prev">◀</button><button type="button" class="sc-btn" data-a="play"></button><button type="button" class="sc-btn sc-btn--ghost" data-a="next">▶</button><button type="button" class="sc-btn sc-btn--ghost" data-a="predict"></button></div>
+    <div class="sc-pills"></div>`;
+  const cv = box.querySelector("canvas"), art = makeArt(cv), range = box.querySelector("input"), q = s => box.querySelector(`[data-a="${s}"]`);
+  function labels() { q("play").textContent = playing ? L("Pause", "Pausa") : L("Play", "Reproducir"); q("predict").textContent = hide ? L("Reveal answer", "Ver respuesta") : L("Predict", "Predecir");
+    box.querySelector(".sc-pills").innerHTML = art.scenes.map((x, k) => `<button type="button" class="sc-pill ${k === i ? "is-on" : ""} ${S.seen[k] ? "done" : ""}" data-k="${k}" aria-label="${art.tl(x[0])}">${k + 1}</button>`).join("");
+    box.querySelectorAll(".sc-pill").forEach(b => b.addEventListener("click", () => go(+b.dataset.k)));
+    box.querySelector(".df-cap").textContent = art.tl(art.scenes[i][0]) + ": " + art.tl(art.scenes[i][hide ? 4 : 1]) + (hide ? "" : " " + art.tl(art.scenes[i][2]));
+    cv.setAttribute("aria-label", art.tl(art.scenes[i][0]) + ". " + art.tl(art.scenes[i][hide ? 4 : 1])); }
+  function paint() { art.setHidden(hide); art.render(i, t); range.value = t * 1000; }
+  function seen() { if (S.seen[i]) return; S.seen[i] = 1; sim.saveState(); addXp(5, q("play")); sim.recordTrial({ station: L("Animation Theatre", "Teatro animado"), setting: art.tl(art.scenes[i][0]), value: (i + 1) + " / 8", result: art.tl(art.scenes[i][1]) }); labels(); if (Object.keys(S.seen).length === 8) done("s0"); }
+  function go(k) { i = (k + 8) % 8; S.i = i; sim.saveState(); t = calm() ? .7 : 0; labels(); paint(); }
+  q("prev").onclick = () => go(i - 1); q("next").onclick = () => go(i + 1);
+  q("play").onclick = () => { playing = !playing; if (playing && t >= 1) t = 0; labels(); };
+  q("predict").onclick = () => { hide = !hide; playing = !hide && !calm(); if (hide) t = 0; labels(); paint(); };
+  range.oninput = () => { t = range.value / 1000; playing = false; labels(); paint(); if (t > .9 && !hide) seen(); };
+  labels(); paint();
+  return loop(cv, dt => { if (playing) { t += dt / 8; if (t >= 1) { t = 1; playing = false; labels(); } if (t > .9 && !hide) seen(); } paint(); });
+}
+
+/* Station 1: fly the bee between the kit's flowers, then name the journey */
 export function station1(box, ctx) {
   const { sim, lab, addXp, done } = ctx; const S = lab.s1 = lab.s1 || { got: {} };
   const NAME = { A1: L("Plant A, flower 1", "Planta A, flor 1"), A2: L("Plant A, flower 2", "Planta A, flor 2"), B1: L("Plant B, flower", "Planta B, flor") };
   const KINDS = { within: L("Within one flower", "Dentro de una flor"), same: L("Two flowers, one plant", "Dos flores, una planta"), cross: L("Two different plants", "Dos plantas distintas") };
-  let from = null, trip = null, g = null;
-  box.innerHTML = `<p class="sc-lede">${L("You are the bee. Tap the <b>yellow anthers</b> of a flower to load pollen, then tap a <b>green stigma</b> to deliver it. Drag to look around. Then decide: self or cross? Make all three kinds of journey.", "Eres la abeja. Toca las <b>anteras amarillas</b> de una flor para cargar polen y luego un <b>estigma verde</b> para entregarlo. Arrastra para mirar. Después decide: ¿autopolinización o cruzada? Haz los tres tipos de viaje.")}</p>
-    <div class="df-stage"><canvas aria-label="${L("3D garden with two plants and a bee", "Jardín 3D con dos plantas y una abeja")}"></canvas><div class="df-rot"><button type="button" class="df-chip" data-turn="-.35" aria-label="${L("Turn left", "Girar a la izquierda")}">◀</button><button type="button" class="df-chip" data-turn=".35" aria-label="${L("Turn right", "Girar a la derecha")}">▶</button></div></div>
+  const POS = { A1: 170, A2: 465, B1: 850 }, FY = 385, Z = .5, ANTHER = id => [POS[id] - 45, FY - 236 * Z], STIGMA = id => [POS[id], FY - 275 * Z];
+  let from = null, trip = null, t = 0, mark = null, fly = null, at = [640, 120], load = false;
+  box.innerHTML = `<p class="sc-lede">${L("You are the bee. Tap the <b>anthers</b> of a flower to load pollen, then tap a <b>stigma</b> to deliver it. Then decide: self or cross? Make all three kinds of journey.", "Eres la abeja. Toca las <b>anteras</b> de una flor para cargar polen y luego un <b>estigma</b> para entregarlo. Después decide: ¿autopolinización o cruzada? Haz los tres tipos de viaje.")}</p>
+    <canvas class="df-cv" width="1536" height="780" style="cursor:pointer" role="img" aria-label="${L("Plant A with two flowers and Plant B with one flower", "Planta A con dos flores y planta B con una flor")}"></canvas>
     <p class="df-h">${L("Buttons (or tap the flowers)", "Botones (o toca las flores)")}</p>
     <div class="df-chips" id="p-a">${chips(Object.entries(NAME).map(([k, v]) => [k, L("Collect: ", "Recoger: ") + v]))}</div>
     <div class="df-chips" id="p-s">${chips(Object.entries(NAME).map(([k, v]) => [k, L("Deliver: ", "Entregar: ") + v]))}</div>
     <div class="df-pred" id="p-q" hidden><p>${L("What kind of pollination was that journey?", "¿Qué tipo de polinización fue ese viaje?")}</p><div class="df-chips">${chips([["self", L("Self-pollination", "Autopolinización")], ["cross", L("Cross-pollination", "Polinización cruzada")]])}</div></div>
     <div class="df-checks" id="p-c"></div><div class="sc-card" id="p-m" role="status" aria-live="polite">${L("Start by collecting pollen from any flower.", "Empieza recogiendo polen de cualquier flor.")}</div>`;
-  const $ = s => box.querySelector(s), msg = t => { $("#p-m").textContent = t; };
+  const $ = s => box.querySelector(s), msg = x => { $("#p-m").textContent = x; }, cv = $("canvas"), art = makeArt(cv);
   const ticks = () => { $("#p-c").innerHTML = Object.entries(KINDS).map(([k, v]) => `<span class="df-tick ${S.got[k] ? "ok" : ""}">${S.got[k] ? "✓ " : ""}${v}</span>`).join(""); };
+  const flyTo = p => { fly = { a: at.slice(), b: [p[0], p[1] - 22], k: calm() ? 1 : 0 }; };
+  function draw(dt) {
+    if (!calm()) t = (t + dt / 8) % 1;
+    art.begin(1024, 520); const c = art.c; c.fillStyle = "#061124"; c.fillRect(0, 0, 1024, 520); art.glow(512, 260, 430, "#2b6272", .25);
+    art.outline("M170 330 C170 440 318 370 318 455", "#80bd5e", 13); art.outline("M465 330 C465 440 318 370 318 455", "#80bd5e", 13); art.leaf(316, 445, 1, t, .7); art.leaf(320, 445, -1, t, .7); art.root(318, 462);
+    art.outline("M850 330V462", "#81bb58", 13); art.leaf(850, 440, -1, t, .7); art.root(850, 462);
+    if (mark) art.shine(POS[mark], FY - 140, t * 4, 90, "#ffce6b");
+    for (const id of ["A1", "A2", "B1"]) art.full(t, POS[id], FY, Z);
+    art.txt("Plant A", 318, 130, 26, "#b3ec84", 700, "center"); art.txt("Plant B", 850, 130, 26, "#b3ec84", 700, "center");
+    if (fly) { fly.k = Math.min(1, fly.k + dt / 1.1); const e = fly.k * fly.k * (3 - 2 * fly.k); at = [fly.a[0] + (fly.b[0] - fly.a[0]) * e, fly.a[1] + (fly.b[1] - fly.a[1]) * e - Math.sin(Math.PI * e) * 60]; if (fly.k >= 1) fly = null; }
+    c.save(); c.translate(at[0], at[1] + (calm() ? 0 : Math.sin(t * 40) * 3)); c.scale(1.25, 1.25); art.bee(0, 0, t); if (load) for (let j = 0; j < 6; j++) art.grain(-19 + 7 * j, 22 + 3 * Math.cos(2 * j), 4.4, t * 5); c.restore();
+  }
   function pick(id, part) {
     if (trip) { shake($("#p-q")); msg(L("First decide what kind of journey you just made.", "Primero decide qué tipo de viaje acabas de hacer.")); return; }
-    if (part === "anther") { from = id; if (g) { g.flyTo(id); g.pollen(true); g.mark(id); } msg(L("Pollen loaded from ", "Polen cargado de ") + NAME[id] + L(". Now choose a stigma.", ". Ahora elige un estigma.")); return; }
+    if (part === "anther") { from = id; mark = id; load = true; flyTo(ANTHER(id)); msg(L("Pollen loaded from ", "Polen cargado de ") + NAME[id] + L(". Now choose a stigma.", ". Ahora elige un estigma.")); return; }
     if (!from) { shake($("#p-a")); msg(L("The bee has no pollen yet. Collect from an anther first.", "La abeja aún no tiene polen. Recoge primero de una antera.")); return; }
-    trip = { from, to: id }; if (g) { g.flyTo(id); g.pollen(false); g.mark(id); } $("#p-q").hidden = false; msg(L("Delivered: ", "Entregado: ") + NAME[from] + " → " + NAME[id]);
+    trip = { from, to: id }; mark = id; load = false; flyTo(STIGMA(id)); $("#p-q").hidden = false; msg(L("Delivered: ", "Entregado: ") + NAME[from] + " → " + NAME[id]);
   }
-  g = makeGarden($("canvas"), pick);
-  if (!g) { $(".df-stage").hidden = true; msg(L("3D is not available here. Use the buttons.", "El 3D no está disponible. Usa los botones.")); }
-  box.querySelectorAll("[data-turn]").forEach(b => b.addEventListener("click", () => g && g.turn(+b.dataset.turn)));
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1024, y = (e.clientY - r.top) / r.height * 520; const id = Object.keys(POS).find(k => Math.abs(x - POS[k]) < 100 && y > 210 && y < 420); if (!id) return; pick(id, Math.abs(x - POS[id]) < 24 && y < 275 ? "stigma" : "anther"); });
   box.querySelectorAll("#p-a .df-chip").forEach(b => b.addEventListener("click", () => pick(b.dataset.id, "anther")));
   box.querySelectorAll("#p-s .df-chip").forEach(b => b.addEventListener("click", () => pick(b.dataset.id, "stigma")));
   box.querySelectorAll("#p-q .df-chip").forEach(b => b.addEventListener("click", () => {
@@ -72,7 +112,7 @@ export function station1(box, ctx) {
     msg((samePlant ? L("Correct: self-pollination, one plant. ", "Correcto: autopolinización, una sola planta. ") : L("Correct: cross-pollination, two plants of the same species. ", "Correcto: polinización cruzada, dos plantas de la misma especie. ")) + L("It was also insect pollination, because a bee carried it.", "También fue polinización por insectos, porque la llevó una abeja."));
     addXp(S.got[kind] ? 3 : 20, b); S.got[kind] = 1; burstAt(b, MINT, 14); trip = null; from = null; $("#p-q").hidden = true; sim.saveState(); ticks(); if (Object.keys(S.got).length === 3) done("s1");
   }));
-  ticks(); return () => g && g.stop();
+  ticks(); draw(0); return loop(cv, draw);
 }
 
 /* Station 2: which carrier gets pollen to a stigma? */
@@ -95,21 +135,29 @@ export function station2(box, ctx) {
   let hitTotal = 0;
   const landed = () => parts.length ? Math.round(parts.filter(p => p.hit && p.stuck).length * n / parts.length) : 0;
   function stats() { const shown = parts.length ? n : 0, h = running || !parts.length ? landed() : hitTotal; $("#c-r").textContent = shown; $("#c-h").textContent = h; $("#c-p").textContent = shown ? (h / n * 100).toFixed(1) : "0"; }
+  const art = makeArt(cv); let clock = 0;
   function draw() {
-    const water = car === "water"; g.fillStyle = water ? "#0b4760" : "#0d2c4a"; g.fillRect(0, 0, 1000, 400);
-    g.fillStyle = water ? "#0a3040" : "#2f5b2c"; g.fillRect(0, 360, 1000, 40);
-    g.strokeStyle = "#6fae3c"; g.lineWidth = 10; g.lineCap = "round"; for (const x of [90, 860]) { g.beginPath(); g.moveTo(x, 360); g.lineTo(x, 210); g.stroke(); }
-    if (car === "insect") for (const x of [90, 860]) for (let i = 0; i < 7; i++) { g.save(); g.translate(x, 225); g.rotate(-Math.PI + i * Math.PI / 6); g.fillStyle = "rgba(255,93,143,.85)"; g.beginPath(); g.ellipse(48, 0, 46, 15, 0, 0, 7); g.fill(); g.restore(); }
-    g.fillStyle = "#ffc21f"; for (let i = -1; i <= 1; i++) { g.beginPath(); g.ellipse(90 + i * 26, car === "insect" ? 196 : 185 + Math.abs(i) * 24, 14, 8, i * .5, 0, 7); g.fill(); }
-    g.strokeStyle = "#b7f27a"; g.lineWidth = 3; g.fillStyle = "#b7f27a";
-    if (stig === "feather") for (let i = 0; i < 22; i++) { const a = -Math.PI + i * Math.PI / 21; g.beginPath(); g.moveTo(860, 210); g.lineTo(860 + Math.cos(a) * 70, 210 + Math.sin(a) * 70); g.stroke(); } else { g.beginPath(); g.arc(860, 200, 14, 0, 7); g.fill(); }
+    if (!calm()) clock = (clock + .004) % 1;
+    const water = car === "water"; art.begin(1000, 400); art.reset(211);
+    g.fillStyle = water ? "#0b4760" : "#061124"; g.fillRect(0, 0, 1000, 400); art.glow(500, 200, 420, water ? "#9df8ff" : "#2b6272", water ? .14 : .25);
+    if (water) {
+      for (let i = 0; i < 24; i++) art.ribbon(i * 44 + 10, 420, 70 + (i * 53) % 150, 8, 34, clock * 3 + i * .17, i % 3 ? "#13615a88" : "#18938666");
+      for (const x of [90, 860]) { art.ribbon(x - 30, 400, 150, 13, 40, clock * 3, "#37a873"); art.box(x - 14, 185, 30, 215, 14, "#59ab5c", "#b7f98a", 1.7); }
+    } else if (car === "wind") {
+      for (let i = 0; i < 18; i++) { const x = ((i * .618 + clock * 3) % 1) * 1150 - 100, y = 90 + (i * 47) % 230; art.line(x, y, x + 90, y - 4, "#9edcef40", 1.6); }
+      art.grassFlower(105, 245, clock, .9);
+    } else art.full(clock, 105, 346, .55);
+    if (stig === "feather") art.feather(860, 255, clock, .85);
+    else art.full(clock, 860, 346, .55);
+    if (water) for (const x of [90]) for (let i = 0; i < 4; i++) art.ellipse(x, 195 + i * 22, 9, 7, "#ffd9a0", "#c36819", 1);
     const k = Math.min(1, t / 150), bx = 90 + 770 * k, by = 170 - Math.sin(k * Math.PI) * 90;
-    if (car === "insect" && parts.length) { g.fillStyle = "#ffc21f"; g.beginPath(); g.ellipse(bx, by, 30, 20, 0, 0, 7); g.fill(); g.fillStyle = "#22160c"; g.fillRect(bx - 8, by - 19, 8, 38); g.fillStyle = "rgba(232,251,255,.8)"; g.beginPath(); g.ellipse(bx - 6, by - 26, 12, 20, -.5 + Math.sin(t) * .3, 0, 7); g.fill(); }
-    g.fillStyle = "#ffdd55";
-    parts.forEach(p => {
+    if (car === "insect") { g.save(); g.translate(parts.length ? bx : 130, parts.length ? by : 150); g.scale(1.3, 1.3); art.bee(0, 0, clock * 6); g.restore(); }
+    parts.forEach((p, i) => {
       let x = p.x, y = p.y;
-      if (car === "insect") { if (k < 1) { x = bx + p.dx; y = by + 20 + p.dy; } else { x = p.hit ? 860 + p.dx * .5 : 860 + p.dx * 4; y = p.hit ? 200 + p.dy * .5 : Math.min(355, 200 + (t - 150) * p.v * 3); } }
-      g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+      if (car === "insect") { if (k < 1) { x = bx + p.dx; y = by + 24 + p.dy; } else { x = p.hit ? 860 + p.dx * .5 : 860 + p.dx * 4; y = p.hit ? 200 + p.dy * .5 : Math.min(372, 200 + (t - 150) * p.v * 3); } }
+      if (water) { g.save(); g.translate(x, y); g.rotate(.3 * Math.sin(i + t / 20)); g.strokeStyle = "#ffdc62"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-11, 0); g.quadraticCurveTo(-5, -5, 0, 0); g.quadraticCurveTo(5, 5, 11, 0); g.stroke(); g.restore(); }
+      else if (i % 2 === 0 || p.hit) art.grain(x, y, 5, i);
+      else art.ellipse(x, y, 3, 3, "#ffce6b");
     });
   }
   function release(e) {
