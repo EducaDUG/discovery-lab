@@ -7,7 +7,7 @@ import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
 import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
 import { sfx, muteButton } from "../../../../engine/game/audio.js?v=28";
-import { initScene, TRAIL_END, HIDE } from "./night-scene.js?v=1";
+import { initScene, TRAIL_END, HIDE } from "./night-scene.js?v=2";
 
 const L = (en, es) => (getLang() === "es" ? es : en);
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" || (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);

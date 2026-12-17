@@ -1,9 +1,10 @@
 /* Night Tracker - a snowy forest at night explored ON FOOT with a lantern
    (arrows walk/turn, Space jumps). Display + movement only; game logic is in night-ui.js. */
+import { makeAnimal } from "./night-animals.js?v=1";
 import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=25";
 
 const KID = new URL("../../../../engine/game/models/kenney-platformer/character.glb", import.meta.url).href;
-const photo = id => new URL("./photos/" + id + ".jpg", import.meta.url).href;
+
 
 export const SPOTS = {
   start: [0, 6],
@@ -84,31 +85,21 @@ export async function initScene(view, cb = {}) {
   const BC = { rabbit: 0xffd23f, deer: 0xffd23f, fox: 0xffd23f, duck: 0xffd23f, bear: 0xffd23f, owl: 0x6ee7ff, dog: 0x6ee7ff, bat: 0x6ee7ff, wolf: 0xff8ad8, firefly: 0xff8ad8, bee: 0xff8ad8, den: 0x8dff6a };
   Object.entries(BC).forEach(([id, c]) => beacon(id, SPOTS[id][0], SPOTS[id][1], c));
 
-  const loader = new THREE.TextureLoader();
-  const card = (img, x, z, s = 2.8) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-    const t = loader.load(img); t.encoding = THREE.sRGBEncoding;
-    const back = new THREE.Sprite(new THREE.SpriteMaterial({ color: C(0xfff1c2), fog: false })); back.scale.set(s + .25, s + .25, 1); back.position.y = s / 2 + 2.1; g.add(back);
-    const pic = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, fog: false, depthTest: false })); pic.scale.set(s, s, 1); pic.position.y = s / 2 + 2.1; pic.renderOrder = 2; g.add(pic);
-    back.renderOrder = 1; back.material.depthTest = false; return g; };
+  /* cute 3D animals */
+  const critters = [];
+  const animal = (kind, x, z, size = 1.25, face) => { const a = makeAnimal(THREE, kind); a.position.set(x, 0, z); a.scale.setScalar(size); a.rotation.y = face ?? Math.atan2(SPOTS.start[0] - x, SPOTS.start[1] - z); scene.add(a); critters.push(a); return a; };
 
   const prints = {};
   Object.entries(TRAIL_END).forEach(([id, [ex, ez]]) => { const [sx, sz] = SPOTS[id], dx = ex - sx, dz = ez - sz, len = Math.hypot(dx, dz), n = Math.floor(len / 1.25), ang = Math.atan2(dx, dz);
     const mat = new THREE.MeshBasicMaterial({ map: pawTex(id), transparent: true, depthWrite: false, opacity: .92 }), s = SIZE[id];
     for (let i = 2; i <= n; i++) { const t = i / (n + 1), side = i % 2 ? .38 : -.38; const p = new THREE.Mesh(new THREE.PlaneGeometry(s, s), mat);
       p.position.set(sx + dx * t + Math.cos(ang) * side, .06, sz + dz * t - Math.sin(ang) * side); p.rotation.set(-Math.PI / 2, 0, ang + Math.PI); scene.add(p); }
-    const end = card(photo(id), ex, ez); end.visible = false; prints[id] = end; });
+    const end = animal(id, ex, ez, 1.3, Math.atan2(sx - ex, sz - ez)); end.visible = false; prints[id] = end; });
   const hidden = {};
-  const HIMG = { owl: null, dog: null, bat: null };
-  Object.keys(HIMG).forEach(id => { const [x, z] = HIDE[id]; const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-    const body = new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 12), new THREE.MeshStandardMaterial({ color: C(id === "owl" ? 0x8a7a6a : id === "dog" ? 0xf1ead8 : 0xd9c27a), emissive: C(0x332a18) }));
-    if (id === "dog") body.scale.set(1.8, .35, .45); else body.scale.set(1, .8, 1.2); body.position.y = .45; g.add(body);
-    if (id === "owl") [-.22, .22].forEach(e => { const ear = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), body.material); ear.position.set(e, .95, .2); g.add(ear); });
-    if (id === "dog") [-1, 1].forEach(e => { const k = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8), body.material); k.position.set(e, .45, 0); g.add(k); });
-    if (id === "bat") [-1, 1].forEach(e => { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .8), new THREE.MeshStandardMaterial({ color: C(0xc9b27a), side: THREE.DoubleSide })); w.position.set(e * .8, .7, 0); g.add(w); });
-    g.visible = false; hidden[id] = g; });
-  card(photo("wolf"), SPOTS.wolf[0] - 2.6, SPOTS.wolf[1] - 1.5);
-  card(photo("firefly"), SPOTS.firefly[0] - 2.6, SPOTS.firefly[1] + 1);
-  card(photo("bee"), SPOTS.bee[0] + 2.8, SPOTS.bee[1] + 1);
+  [["owl", "mouse"], ["dog", "bone"], ["bat", "moth"]].forEach(([id, kind]) => { const [x, z] = HIDE[id]; const [sx, sz] = SPOTS[id]; const a = animal(kind, x, z, 1.3, Math.atan2(sx - x, sz - z)); a.visible = false; hidden[id] = a; });
+  /* the helpers wait beside their lanterns */
+  [["owl", -2.4], ["dog", 2.6], ["bat", -2.4], ["wolf", -2.6], ["firefly", -2.6], ["bee", 2.8]].forEach(([id, dx]) => { const [x, z] = SPOTS[id]; animal(id, x + dx, z - .8, 1.25); });
+  animal("bear", 2.6, -37, 1.1);
   const den = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 12, 0, 6.283, 0, 1.57), capM); den.position.set(0, 0, -41.5); scene.add(den); obstacles.push([0, -41.5, 3]);
 
   const flies = []; for (let i = 0; i < 26; i++) flies.push(glow(0xd8ff6a, .5, SPOTS.firefly[0] + rnd(-5, 5), rnd(.6, 3), SPOTS.firefly[1] + rnd(-5, 5)));
@@ -167,6 +158,7 @@ export async function initScene(view, cb = {}) {
     const still = reduced();
     Object.values(beacons).forEach((b, i) => { if (still) return; b.lamp.rotation.y += dt; b.ring.scale.setScalar(1 + Math.sin(T * 2 + i) * .07); });
     flame.scale.setScalar(2.6 + (still ? 0 : Math.sin(T * 5) * .18)); flame2.position.y = .7 + (still ? 0 : Math.sin(T * 4) * .08);
+    critters.forEach(a => { if (a.visible) a.userData.tick(still ? 0 : T); });
     flies.forEach((f, i) => { if (!still) { f.position.x += Math.sin(T + i) * dt * .5; f.position.y = 1.6 + Math.sin(T * .8 + i * 2) * 1.1; } f.material.opacity = .65 + Math.sin(T * 1.2 + i) * .3; });
     for (let i = 0; i < SN; i++) { let yy = sp[i * 3 + 1] - dt * (still ? .5 : 1.6); if (yy < 0) yy = 26; sp[i * 3 + 1] = yy; sp[i * 3] += Math.sin(T * .7 + i) * dt * .3; } snowG.attributes.position.needsUpdate = true;
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.t += dt; w.m.scale.setScalar(1 + w.t / 1.6 * w.max); w.m.material.opacity = Math.max(0, 1 - w.t / 1.6); if (w.t > 1.6) { scene.remove(w.m); waves.splice(i, 1); } }
