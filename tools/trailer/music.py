@@ -36,7 +36,9 @@ STYLES = {
     "random-walk-drift": "diffusion, particles, probability, change over time (100 bpm warm dorian, arpeggio that random-walks up and down the scale, soft pad, light kick and shaker)",
     "two-worlds-split": "classification, two groups, compare and contrast, sorting (116 bpm mixolydian call-and-response: plucks answer marimba, bouncy bass, claps)",
     "ladder-climb":     "levels, stages, zooming in and out, building up step by step (112 bpm bright major, a six-note scale climbs rung by rung under a marimba hook, soft kick, claps)",
+    "moonlit-trail":    "night forest, animals, tracking, gentle adventure for young children (104 bpm soft major pentatonic: glock stars, marimba footsteps, ukulele, light claps)",
     "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
+    "bee-post":         "pollination, bees, delivery, nature missions (116 bpm buzzy bright: ukulele off-beats, hopping marimba delivery motif, glock replies, claps)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -128,7 +130,21 @@ def _prog(key, minor=True):
 
 def _style(name, M, total, key):
     bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
-    if name == "electro-pulse":
+    if name == "moonlit-trail":
+        beat, bar, nb = bars(104); penta = [0, 2, 4, 7, 9, 12, 14]; chords = [0, 9, 5, 7]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 4, root + 7], bar), 0.05)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.bass(root - 12, beat * 0.8), 0.14 if j % 2 == 0 else 0.08)
+                M.add(b + beat / 2, M.uke([root + 12, root + 16, root + 19]), 0.06)
+                if j % 2 and i: M.add(b, M.clap(), 0.07)
+            for j in range(8):
+                M.add(s + j * beat / 2, M.marimba(key + 24 + penta[(j * 3 + i * 2) % 7], 0.3), 0.07)
+            M.add(s + 1.5 * beat, M.glock(key + 36 + penta[(i * 2) % 7], 0.9), 0.07)
+            M.add(s + 3 * beat, M.glock(key + 36 + penta[(i * 2 + 3) % 7], 0.9), 0.05)
+    elif name == "electro-pulse":
         beat, bar, nb = bars(124); P = _prog(key)
         for i in range(nb):
             ch = P[i % 4]; s = i * bar
@@ -374,6 +390,23 @@ def _style(name, M, total, key):
             if i >= 1:   # two "cell types" answer each other: plucks (prokaryote), marimba (eukaryote)
                 for t0, n in call[0]: M.add(s + t0 * beat, M.pluck(r + scale[n], 0.25, 14), 0.09)
                 for t0, n in call[1]: M.add(s + (t0 + 2) * beat % bar, M.marimba(r + scale[n] + 0, 0.4), 0.1)
+    elif name == "bee-post":
+        beat, bar, nb = bars(116); r = key + 14; hop = [0, 7, 4, 9, 7, 12, 9, 4]; roots = [0, 5, -3, 7]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4], bar, 0.4), 0.045)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b + beat / 2, M.uke([root + 4, root + 7]), 0.11)
+                M.add(b, M.bass(root - 24, beat * 0.5), 0.13)
+                M.add(b + beat / 4, M.hat(), 0.02); M.add(b + 3 * beat / 4, M.hat(), 0.028)
+                if i:
+                    M.add(b, M.kick(0.28, 50, 70), 0.2)
+                    if j % 2: M.add(b, M.clap(), 0.07)
+            for j in range(8):
+                if j not in (3, 6): M.add(s + j * beat / 2, M.marimba(root + 12 + hop[(j + i) % 8], 0.3), 0.09)
+            if i % 2:
+                M.add(s + 3 * beat, M.glock(root + 24, 0.8), 0.08); M.add(s + 3.5 * beat, M.glock(root + 31, 0.8), 0.07)
     elif name == "garden-bloom":
         beat, bar, nb = bars(98); r = key + 12; bloom = [0, 4, 7, 12, 16, 19, 16, 12]; roots = [0, -3, 5, 7]
         for i in range(nb):
