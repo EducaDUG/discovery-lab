@@ -56,6 +56,7 @@ Q = {  # key (path suffix) -> photo search
     "module-1-learning-about-the-world": "camping tent forest campfire", "module-2-animal-needs": "bird nest eggs",
     "module-19-compared-anatomy": "frog on leaf macro", "module-19-quick-and-slow-changes": "sea cliff erosion waves",
     "module-20-digging-into-earth": "excavator quarry rocks",
+    "module-21-moving-all-around": "hovercraft water",
     "primary/science": "science laboratory glassware", "primary-1-science": "seedling sprouting soil",
     "primary-1-science/term-1": "magnifying glass leaf nature", "primary-1-science/term-2": "fresh fruit vegetables market",
     "term-2/module-1": "bean seedling germination", "term-2/module-2": "butterfly on flower", "term-2/module-3": "playground slide park",
