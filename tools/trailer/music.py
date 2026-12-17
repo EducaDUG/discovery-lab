@@ -36,6 +36,7 @@ STYLES = {
     "random-walk-drift": "diffusion, particles, probability, change over time (100 bpm warm dorian, arpeggio that random-walks up and down the scale, soft pad, light kick and shaker)",
     "two-worlds-split": "classification, two groups, compare and contrast, sorting (116 bpm mixolydian call-and-response: plucks answer marimba, bouncy bass, claps)",
     "ladder-climb":     "levels, stages, zooming in and out, building up step by step (112 bpm bright major, a six-note scale climbs rung by rung under a marimba hook, soft kick, claps)",
+    "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -373,6 +374,21 @@ def _style(name, M, total, key):
             if i >= 1:   # two "cell types" answer each other: plucks (prokaryote), marimba (eukaryote)
                 for t0, n in call[0]: M.add(s + t0 * beat, M.pluck(r + scale[n], 0.25, 14), 0.09)
                 for t0, n in call[1]: M.add(s + (t0 + 2) * beat % bar, M.marimba(r + scale[n] + 0, 0.4), 0.1)
+    elif name == "garden-bloom":
+        beat, bar, nb = bars(98); r = key + 12; bloom = [0, 4, 7, 12, 16, 19, 16, 12]; roots = [0, -3, 5, 7]
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4, root + 11], bar, 0.5), 0.06)
+            for j in range(8):
+                M.add(s + j * beat / 2, M.uke([root + bloom[j]]), 0.11); M.add(s + j * beat / 2 + beat / 4, M.hat(), 0.022)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.bass(root - 24, beat * 0.7), 0.13 if j % 2 == 0 else 0.07)
+                if i:
+                    M.add(b, M.kick(0.3, 48, 68), 0.22)
+                    if j % 2: M.add(b, M.clap(), 0.06)
+            if i:
+                M.add(s + beat, M.glock(root + 24 + bloom[i % 4], 0.9), 0.08); M.add(s + 2.5 * beat, M.glock(root + 24 + bloom[(i + 2) % 6], 0.9), 0.06)
     elif name == "ladder-climb":
         beat, bar, nb = bars(112); r = key + 12; scale = [0, 2, 4, 7, 9, 12, 14, 16, 19]   # major pentatonic, climbs like rungs
         roots = [0, 5, 7, 5]
