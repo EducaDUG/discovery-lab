@@ -2,7 +2,7 @@
    Each station function (box, ctx) builds its UI into `box` and returns a stop() cleanup.
    Progress lives in ctx.lab (= sim.state.lab). Animation loops only DRAW. */
 import { createFlowerArt, ES_LABELS } from "./flower-art.js?v=2";
-import { SCENES, PARTS, PHOTOS, JOURNEY, JOURNEY_NAMES, SORT, LABS } from "./flower-data.js?v=1";
+import { SCENES, PARTS, PHOTOS, JOURNEY, JOURNEY_NAMES, SORT, LABS } from "./flower-data.js?v=2";
 import { L, T, esc, reduced, shuffle, burstAt, shake, clamp } from "./kit.js?v=1";
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
 import CREDITS from "./credits.js?v=1";
@@ -69,7 +69,7 @@ export function station1(box, ctx) {
       hots[k] = b; if (lab.studied[i] && lab.studied[i][k]) b.classList.add("seen"); hotsEl.append(b);
     });
     cv.setAttribute("aria-label", `${T(c.name)}: ${T(c.job)}`);
-    card.innerHTML = `<b>${esc(T(c.name))}</b> - ${esc(T(c.job))}. ${L("Tap a glowing dot.", "Toca un punto brillante.")}`;
+    card.innerHTML = `<b>${esc(T(c.name))}</b><br>${esc(es() ? c.cap[2] : c.cap[0])}<br><span style="opacity:.85">${esc(es() ? c.cap[3] : c.cap[1])}</span> <i>${L("Tap a glowing dot.", "Toca un punto brillante.")}</i>`;
     paintPills(); showAdapt(); frame();
   }
   function found(k, b) {
