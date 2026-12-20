@@ -290,7 +290,11 @@ export function station4(box, ctx) {
   function draw(n, ph, shownFrac) {
     const W = cv.width, H = cv.height, c = C(), m = 40, span = W - 2 * m; g.clearRect(0, 0, W, H);
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#071a33"); bg.addColorStop(1, "#040b17"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = c.color + "33"; g.strokeStyle = c.color; g.lineWidth = 4; g.beginPath(); g.roundRect(m - 10, 40, span + 20, H - 120, 60); g.fill(); g.stroke();
+    const cx0 = m - 10, cy0 = 40, cw = span + 20, ch = H - 120;
+    const rg = g.createRadialGradient(W / 2, cy0 + ch / 2, 20, W / 2, cy0 + ch / 2, cw * .55); rg.addColorStop(0, c.color + "55"); rg.addColorStop(.7, c.color + "22"); rg.addColorStop(1, c.color + "66");
+    g.save(); g.shadowColor = c.color; g.shadowBlur = 26; g.fillStyle = rg; g.strokeStyle = c.color; g.lineWidth = 5; g.beginPath(); g.roundRect(cx0, cy0, cw, ch, 60); g.fill(); g.stroke(); g.restore();
+    g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 2; g.beginPath(); g.roundRect(cx0 + 8, cy0 + 8, cw - 16, ch - 16, 52); g.stroke();
+    for (let k = 0; k < 26; k++) { const px = cx0 + 30 + ((k * 137) % (cw - 60)), top = k % 2 === 0, py = top ? cy0 + 18 + ((k * 53) % 22) : cy0 + ch - 40 + ((k * 29) % 22), r = 4 + (k % 4) * 2.2 + Math.sin(ph / 3 + k) * .8; g.fillStyle = k % 3 === 0 ? "#ffd75e88" : k % 3 === 1 ? "#ff8fb288" : "#8fe3ff88"; g.beginPath(); g.ellipse(px, py, r * 1.5, r, k, 0, 7); g.fill(); }
     g.fillStyle = "#e8f4fb"; g.font = "600 17px 'Segoe UI',sans-serif"; g.textAlign = "center"; g.fillText(T(c.name) + " — " + c.um + " µm", W / 2, 28);
     const bw = span / actual(), bh = Math.min(70, bw * .5);
     for (let i = 0; i < n; i++) { const bx = m + bw * i + bw / 2; bact(bx, H / 2 - 20, bw * .9, bh, ph + i); }
