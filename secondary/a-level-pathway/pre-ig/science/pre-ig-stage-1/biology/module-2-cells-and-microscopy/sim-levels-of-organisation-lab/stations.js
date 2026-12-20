@@ -3,6 +3,7 @@
    Progress lives in ctx.lab (= sim.state.lab) and is saved with ctx.sim.saveState().
    requestAnimationFrame loops only DRAW; every game decision is made in click handlers and setTimeout. */
 import { createLevelsArt } from "./levels-art.js?v=1";
+import { mount3D, webgl } from "./scene3d.js?v=3";
 import { LEVELS, EXAMPLES, JOB, HOTS, ITEMS, PHOTOS, PHOTO_CREDITS } from "./levels-data.js?v=1";
 import { L, T, esc, reduced, shuffle, burstAt, floatText, shake, clamp } from "./kit.js?v=1";
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
@@ -40,10 +41,11 @@ export function station1(box, ctx) {
   box.innerHTML = `<p class="lv-lede">${L("Zoom through the six levels of organisation, first for a sunflower, then for a human. Tap every glowing dot to find out what each part does. Finish " + need + " of the 12 scenes to complete this station.", "Recorre los seis niveles de organización, primero en un girasol y luego en un ser humano. Toca cada punto brillante para saber qué hace cada parte. Completa " + need + " de las 12 escenas para terminar esta estación.")}</p>
     <div class="lv-pills lv-sides" role="tablist"></div>
     <div class="lv-chain" role="tablist"></div>
-    <div class="lv-stage"><canvas width="${W}" height="${H}" role="img"></canvas><div class="lv-hots"></div></div>
+    <div class="lv-stage"><canvas width="${W}" height="${H}" role="img"></canvas><div class="lv-hots"></div><div class="lv-3d" hidden></div></div>
     <div class="lv-ctrl"><button type="button" class="lv-btn lv-btn--ghost" data-a="in" aria-label="${L("Zoom in one level", "Acercar un nivel")}">⬇ ${L("Zoom in", "Acercar")}</button>
       <button type="button" class="lv-btn lv-btn--ghost" data-a="play"></button>
       <button type="button" class="lv-btn lv-btn--ghost" data-a="slow"></button>
+      <button type="button" class="lv-btn lv-btn--signal" data-a="3d" aria-pressed="false"></button>
       <button type="button" class="lv-btn" data-a="out" aria-label="${L("Zoom out one level", "Alejar un nivel")}">⬆ ${L("Zoom out", "Alejar")}</button></div>
     <div class="lv-card" role="status" aria-live="polite"></div><div class="lv-adapt"></div>`;
   const cv = box.querySelector("canvas"), art = createLevelsArt(cv); art.setLang(es());
@@ -80,12 +82,12 @@ export function station1(box, ctx) {
       lab.studied[k][i] = 1; sim.saveState(); addXp(5, btn);
       sim.recordTrial({ station: L("1 Zoom theatre", "1 Teatro del zoom"), level: lvName(lvl), item: T(EXAMPLES[side].chain[lvl]), step: `${L("Found", "Encontrado")}: ${T(h.name)}`, value: "", result: T(h.text).split(". ")[0] + "." });
       const was = isDone(side, lvl); if (was) { burstAt(card, LEVELS[lvl].color, 26); addXp(10, card); paintTop(); }
-      showAdapt(); ctx.setStatus(1, `${doneCount()}/${need}`); if (doneCount() >= need) ctx.done("s1");
+      showAdapt(); if (v3) v3.repaint(); ctx.setStatus(1, `${doneCount()}/${need}`); if (doneCount() >= need) ctx.done("s1");
     }
   }
   function go(sd, lv) {
     if (sd === side && lv === lvl) return; zoomFrom = lv > lvl && sd === side ? .5 : lv < lvl && sd === side ? 1.9 : .6; zoomAt = performance.now();
-    side = sd; lvl = lv; lab.side = side; lab.lvl = lvl; sim.saveState(); paintTop(); paintHots(); showAdapt(); intro(); drawNow();
+    if (v3) v3.refresh(); side = sd; lvl = lv; lab.side = side; lab.lvl = lvl; sim.saveState(); paintTop(); paintHots(); showAdapt(); intro(); drawNow();
     hotsEl.style.opacity = reduced() ? 1 : 0; if (!reduced()) setTimeout(() => { hotsEl.style.opacity = 1; }, 520);
   }
   function intro() {
@@ -99,8 +101,20 @@ export function station1(box, ctx) {
   box.querySelector("[data-a=out]").addEventListener("click", () => go(side, Math.min(5, lvl + 1)));
   box.querySelector("[data-a=in]").addEventListener("click", () => go(side, Math.max(0, lvl - 1)));
   const stopLoop = loop(dt => { if (playing) t = (t + dt / (slow ? 28 : 8)) % 1; if (playing || performance.now() - zoomAt < 700) drawNow(); });
-  paintCtl(); paintTop(); paintHots(); intro(); showAdapt(); drawNow(); ctx.setStatus(1, `${doneCount()}/${need}`);
-  return stopLoop;
+  /* ---- 3D view (hyper-real Three.js scene; same numbered parts as the 2D art) ---- */
+  const d3 = box.querySelector('[data-a="3d"]'), host3 = box.querySelector(".lv-3d"); let v3 = null, on3 = !!lab.view3d && webgl();
+  const paint3 = () => { d3.textContent = on3 ? L("Back to 2D", "Volver a 2D") : "🧊 " + L("See it in 3D", "Verlo en 3D"); d3.setAttribute("aria-pressed", on3); d3.hidden = !webgl(); };
+  function set3(on) {
+    on3 = on && webgl(); lab.view3d = on3; sim.saveState(); paint3();
+    cv.hidden = on3; hotsEl.hidden = on3; host3.hidden = !on3;
+    if (on3 && !v3) v3 = mount3D(host3, { getScene: () => [side, lvl], isSeen: i => !!(lab.studied[hotsKey(side, lvl)] && lab.studied[hotsKey(side, lvl)][i]), label: i => T(HOTS[side][lvl][i].name), alt: () => `${T(EXAMPLES[side].chain[lvl])} (3D)`, onTap: (i, b) => { tap(i, b); } });
+    if (!on3 && v3) { v3.stop(); v3 = null; }
+    if (on3) { box.querySelector(".lv-sub") && (box.querySelector(".lv-sub").textContent = L("Drag to turn it, scroll to zoom, tap the numbered dots.", "Arrastra para girarlo, usa la rueda para acercar y toca los puntos numerados.")); }
+  }
+  d3.addEventListener("click", () => { set3(!on3); burstAt(d3, "#5bdfff", 10); });
+  paintCtl(); paintTop(); paintHots(); intro(); showAdapt(); drawNow();
+  paint3(); if (on3) set3(true); ctx.setStatus(1, `${doneCount()}/${need}`);
+  return () => { stopLoop(); if (v3) { v3.stop(); v3 = null; } };
 }
 
 /* ================================================================== STATION 2: LADDER BUILDER */
