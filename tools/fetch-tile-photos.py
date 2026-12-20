@@ -59,6 +59,7 @@ Q = {  # key (path suffix) -> photo search
     "module-20-digging-into-earth": "excavator quarry rocks",
     "module-21-moving-all-around": "hovercraft water",
     "module-22-tiny-beasts": "honey bee on flower",
+    "module-23-all-about-bees": "honeycomb bees hive",
     "primary/science": "science laboratory glassware", "primary-1-science": "seedling sprouting soil",
     "primary-1-science/term-1": "magnifying glass leaf nature", "primary-1-science/term-2": "fresh fruit vegetables market",
     "term-2/module-1": "bean seedling germination", "term-2/module-2": "butterfly on flower", "term-2/module-3": "playground slide park",

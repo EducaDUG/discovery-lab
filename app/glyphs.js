@@ -20,6 +20,7 @@ export const G = {
   bone: p("M17 27l12-10a5 5 0 1 1 8-4 5 5 0 1 1-4 8L21 31a5 5 0 1 1-8 4 5 5 0 1 1 4-8z"),
   volcano: p("M6 40l13-22h10l13 22zM19 18l3 6 3-4 4-2M20 11q-3-4 1-7M28 12q0-5 5-6"),
   bug: p("M16 17a8 9 0 0 1 16 0v10a8 9 0 0 1-16 0zM19 9l3 4M29 9l-3 4M16 20l-7-4M16 27H8M17 33l-6 6M32 20l7-4M32 27h8M31 33l6 6M16 22h16"),
+  hive: p("M24 5l16 9v20l-16 9-16-9V14zM24 16l8 4.5v9L24 34l-8-4.5v-9z"),
   magnet: p("M10 10h9v17a5 5 0 0 0 10 0V10h9v17a14 14 0 0 1-28 0zM10 17h9M29 17h9"),
   shovel: p("M31 17L17 31M28 9l11 11M31 17l3-3M17 31l-7-1v9h9l-1-7z"),
   cake: p("M10 26h28v14H10zM8 40h32M10 31q4 4 9 0t10 0 9 0M24 26v-8") + p("M24 9q4 5 0 8-4-3 0-8z"),
@@ -104,7 +105,7 @@ export const G = {
 export const RULES = [
   ["nutrition", "apple"], ["pentagon", "pentagon"], ["orbit-arch", "planet"], ["space-rock", "comet"], ["gravity", "orbit"],
   ["sun-season", "sun"], ["plant-biology", "leaf"], ["cell-explorer", "cell"], ["camp-sense", "tent"], ["ranger-home", "paw"],
-  ["veggie", "basket"], ["cold-blooded", "lizard"], ["body-detect", "bone"], ["earth-in-motion", "volcano"], ["dig-crew", "shovel"], ["magnet-hover", "magnet"], ["bug-patrol", "bug"],
+  ["veggie", "basket"], ["cold-blooded", "lizard"], ["body-detect", "bone"], ["earth-in-motion", "volcano"], ["dig-crew", "shovel"], ["magnet-hover", "magnet"], ["bug-patrol", "bug"], ["hive-helper", "hive"],
   ["bakery", "cake"], ["training-camp", "target"], ["multiplication-lab", "grid"], ["groups", "groups"], ["perimeter", "ruler"],
   ["potion", "potion"], ["orchard", "stall"], ["chocolate", "choc"], ["timber", "log"], ["sports-day", "stopwatch"],
   ["hardware-city", "server"], ["basic-computer", "pc"], ["cpu", "chip"], ["software", "apps"], ["maintenance", "wrench"],
