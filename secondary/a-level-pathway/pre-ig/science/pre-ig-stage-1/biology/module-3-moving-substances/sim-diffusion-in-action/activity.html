@@ -22,6 +22,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .df-key{font:inherit;text-align:left;cursor:pointer;padding:12px;border-radius:16px;border:2px solid var(--c);background:#07162b;color:#e8f4fb;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .2s;}
 .df-key:hover{transform:translateY(-3px);}.df-key svg{width:100%;height:56px;}.df-key b{font-family:var(--font-display);color:var(--c);font-size:1.02rem;}
 .df-key span{font-size:.85rem;line-height:1.4;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .3s;}.df-key.is-open span{opacity:1;max-height:200px;}
+@media (min-width:700px){.df-cap{display:none;}}
 .df-cv{display:block;width:100%;height:auto;border-radius:14px;background:#061428;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.4);}
 .df-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap;}
 .df-pill{font-family:var(--font-data);font-size:.8rem;padding:6px 12px;border-radius:99px;background:rgba(95,223,255,.14);border:1px solid rgba(95,223,255,.4);}
@@ -61,7 +62,7 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .sc-hud__xp{flex:1;min-width:140px;}.sc-hud__xp span{font-family:var(--font-data);font-size:.72rem;color:#c8dbe6;}
 .sc-hud__bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:3px;}.sc-hud__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g1),var(--gold));transition:width .6s;border-radius:99px;}
 .sc-hud__stars{font-size:1rem;letter-spacing:2px;color:#ffd75e;white-space:nowrap;}
-.df-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}@media (max-width:640px){.df-tabs{grid-template-columns:repeat(2,1fr);}}
+.df-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0;}@media (max-width:640px){.df-tabs{grid-template-columns:repeat(2,1fr);}}
 .sc-tab{font:inherit;text-align:left;padding:9px 11px;min-height:58px;border-radius:14px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8f4fb;cursor:pointer;transition:transform .2s,border-color .2s;}
 .sc-tab:hover{transform:translateY(-2px);border-color:var(--g2);}.sc-tab.is-on{border-color:var(--g1);background:linear-gradient(140deg,rgba(99,235,205,.2),rgba(91,223,255,.1));}.sc-tab.done{border-color:#2fbf71;}
 .sc-tab small{display:block;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#9db4c4;}.sc-tab b{display:block;font-family:var(--font-display);font-size:.9rem;line-height:1.15;}.sc-tab i{font-style:normal;color:#ffd75e;font-size:.78rem;}
@@ -147,7 +148,7 @@ import { mountActivity } from "../../../../../../../../engine/engine.js?v=37";
 import { mysteryCard } from "../../../../../../../../engine/game/mystery.js?v=28";
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
 import { L, esc, burstAt, floatText } from "./kit.js?v=1";
-import { orient, observation, station1, station2, station3, station4 } from "./stations.js?v=2";
+import { orient, observation, theatre, station1, station2, station3, station4 } from "./stations.js?v=3";
 
 const RANKS = [[0, L("Particle Cadet", "Cadete de partículas")], [60, L("Diffusion Detective", "Detective de la difusión")], [140, L("Gradient Guru", "Gurú del gradiente")], [230, L("Master of Motion", "Maestro del movimiento")]];
 const MAXXP = 300;
@@ -164,12 +165,12 @@ const simulation = {
     const box = document.createElement("div"); game.append(box);
     const finish = document.createElement("div"); game.append(finish);
     const bonus = document.createElement("div"); bonus.className = "sc-bonus"; game.append(bonus);
-    const doneKeys = ["s1done", "s2done", "s3done", "s4done"], status = {};
-    const NAMES = [[L("Station 1", "Estación 1"), L("Particle Theatre", "Teatro de partículas")], [L("Station 2", "Estación 2"), L("Cell Bath 3D", "Baño celular 3D")], [L("Station 3", "Estación 3"), L("Photo Lab", "Laboratorio de fotos")], [L("Station 4", "Estación 4"), L("Diffusion Race", "Carrera de difusión")]];
+    const doneKeys = ["s0done", "s1done", "s2done", "s3done", "s4done"], status = {};
+    const NAMES = [[L("Watch", "Mira"), L("Animation Theatre", "Teatro animado")], [L("Station 1", "Estación 1"), L("Particle Theatre", "Teatro de partículas")], [L("Station 2", "Estación 2"), L("Cell Bath 3D", "Baño celular 3D")], [L("Station 3", "Estación 3"), L("Photo Lab", "Laboratorio de fotos")], [L("Station 4", "Estación 4"), L("Diffusion Race", "Carrera de difusión")]];
     let stop = null, rankSeen = rankOf(sim.state.xp || 0);
     sim.hud = () => {
       const xp = sim.state.xp || 0, n = doneKeys.filter(k => lab[k]).length;
-      hud.innerHTML = `<div class="sc-hud__rank"><small>${L("Rank", "Rango")}</small><b>${rankOf(xp)}</b></div><div class="sc-hud__xp"><span>${xp} XP</span><div class="sc-hud__bar"><i style="width:${Math.min(100, xp / MAXXP * 100)}%"></i></div></div><div class="sc-hud__stars" aria-label="${n}/4">${"★".repeat(n)}${"☆".repeat(4 - n)}</div>`;
+      hud.innerHTML = `<div class="sc-hud__rank"><small>${L("Rank", "Rango")}</small><b>${rankOf(xp)}</b></div><div class="sc-hud__xp"><span>${xp} XP</span><div class="sc-hud__bar"><i style="width:${Math.min(100, xp / MAXXP * 100)}%"></i></div></div><div class="sc-hud__stars" aria-label="${n}/5">${"★".repeat(n)}${"☆".repeat(5 - n)}</div>`;
     };
     function addXp(n, el) {
       sim.state.xp = (sim.state.xp || 0) + n; sim.saveState(); sim.hud(); if (el) floatText(el, "+" + n + " XP", "#7dffb4");
@@ -182,10 +183,10 @@ const simulation = {
     const ctx = { sim, lab, addXp, done: k => { if (lab[k + "done"]) return; lab[k + "done"] = true; sim.saveState(); sim.hud(); paintTabs(); check(); sim.toast(L("Station complete!", "¡Estación completada!"), "success"); } };
     function show(i) {
       if (stop) { try { stop(); } catch (e) {} stop = null; } lab.tab = i; sim.saveState(); paintTabs();
-      box.innerHTML = ""; stop = [station1, station2, station3, station4][i](box, ctx);
+      box.innerHTML = ""; stop = [theatre, station1, station2, station3, station4][i](box, ctx);
     }
     function check() {
-      if (!doneKeys.every(k => lab[k])) { bonus.innerHTML = `<p class="sc-hint">${L("Finish all four stations to unlock the bonus game and finish this investigation.", "Completa las cuatro estaciones para desbloquear el juego bonus y terminar esta investigación.")}</p>`; return; }
+      if (!doneKeys.every(k => lab[k])) { bonus.innerHTML = `<p class="sc-hint">${L("Finish all five parts to unlock the bonus game and finish this investigation.", "Completa las cinco partes para desbloquear el juego bonus y terminar esta investigación.")}</p>`; return; }
       const tr = sim.trials;
       finish.innerHTML = `<div class="sc-finish"><div class="sc-finish__badge" aria-hidden="true">⚛</div><div><p class="sc-h">${L("Investigation complete!", "¡Investigación completa!")}</p><p>${L("You have explored diffusion in a chamber, a cell, real tissue and three states of matter. Every step is in your Record. Play the bonus game below, then move on to Record and Explain.", "Has explorado la difusión en una cámara, una célula, tejido real y tres estados de la materia. Cada paso está en tu Registro. Juega el juego bonus y luego sigue con Registro y Explicar.")}</p>
         <div class="sc-stats"><span>${L("Rank", "Rango")}<b>${esc(rankOf(sim.state.xp || 0))}</b></span><span>XP<b>${sim.state.xp || 0}</b></span><span>${L("Logged steps", "Pasos registrados")}<b>${tr.length}</b></span></div></div></div>`;

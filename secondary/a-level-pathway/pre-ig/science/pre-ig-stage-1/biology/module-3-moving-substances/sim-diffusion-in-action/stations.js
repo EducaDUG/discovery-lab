@@ -1,6 +1,7 @@
 import { L, esc, burstAt, shake, ticker } from "./kit.js?v=1";
 import { Chamber, Bath, Lane, SolidLane, SUBSTANCES, cellAxes, area, volume } from "./diff-engine.js?v=2";
 import { makeCellScene } from "./cell3d.js?v=1";
+import { makeArt } from "./kitart.js?v=1";
 
 const PURPLE = "#d496ff", MINT = "#63ebcd", GOLD = "#ffce6b", BLUE = "#5bdfff";
 export const PHOTO_CREDITS = { alveoli: { who: "Yale Rosen", lic: "CC BY-SA 2.0", url: "https://creativecommons.org/licenses/by-sa/2.0" }, rbc: { who: "Scootdive", lic: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0" } };
@@ -23,6 +24,36 @@ function paintChamber(cv, ch, opts = {}) {
 const trail = ch => { const q = ch.p[0]; q.tr.push([q.x, q.y]); if (q.tr.length > 90) q.tr.shift(); };
 
 /* ================================= ORIENT ================================= */
+/* Animation theatre: the kit's seven scenes */
+const loop = (cv, fn) => { let last = performance.now(), on = true; const f = now => { if (!on) return; if (cv.isConnected) fn(Math.min(100, now - last) / 1000); last = now; requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; };
+const calm = () => document.documentElement.dataset.reducedMotion === "on";
+export function theatre(box, ctx) {
+  const { sim, lab, addXp, done } = ctx; const S = lab.s0 = lab.s0 || { seen: {}, i: 0 };
+  let i = S.i || 0, t = 0, playing = !calm(), hide = false;
+  box.innerHTML = `<p class="sc-lede">${L("Seven animated scenes. Watch each one to the end. Use <b>Predict</b> to hide the labels and answer first.", "Siete escenas animadas. Mira cada una hasta el final. Usa <b>Predecir</b> para ocultar las etiquetas y contestar primero.")}</p>
+    <canvas class="df-cv" width="1536" height="864" role="img"></canvas>
+    <p class="sc-card df-cap" aria-live="polite"></p>
+    <input type="range" min="0" max="1000" value="0" style="width:100%" aria-label="${L("Scene progress", "Avance de la escena")}">
+    <div class="sc-ctrl"><button type="button" class="sc-btn sc-btn--ghost" data-a="prev">◀</button><button type="button" class="sc-btn" data-a="play"></button><button type="button" class="sc-btn sc-btn--ghost" data-a="next">▶</button><button type="button" class="sc-btn sc-btn--ghost" data-a="predict"></button></div>
+    <div class="sc-pills"></div>`;
+  const cv = box.querySelector("canvas"), art = makeArt(cv), range = box.querySelector("input"), q = s => box.querySelector(`[data-a="${s}"]`);
+  function labels() { q("play").textContent = playing ? L("Pause", "Pausa") : L("Play", "Reproducir"); q("predict").textContent = hide ? L("Reveal answer", "Ver respuesta") : L("Predict", "Predecir");
+    box.querySelector(".sc-pills").innerHTML = art.scenes.map((x, k) => `<button type="button" class="sc-pill ${k === i ? "is-on" : ""} ${S.seen[k] ? "done" : ""}" data-k="${k}" aria-label="${art.tl(x[0]).replace('|', ' ')}">${k + 1}</button>`).join("");
+    box.querySelectorAll(".sc-pill").forEach(b => b.addEventListener("click", () => go(+b.dataset.k)));
+    box.querySelector(".df-cap").textContent = art.tl(art.scenes[i][0]).replace('|', ' ') + ": " + art.tl(art.scenes[i][hide ? 5 : 2]) + (hide ? "" : "");
+    cv.setAttribute("aria-label", art.tl(art.scenes[i][0]) + ". " + art.tl(art.scenes[i][hide ? 5 : 2])); }
+  function paint() { art.setHidden(hide); art.render(i, t); range.value = t * 1000; }
+  function seen() { if (S.seen[i]) return; S.seen[i] = 1; sim.saveState(); addXp(5, q("play")); sim.recordTrial({ station: L("Animation Theatre", "Teatro animado"), setting: art.tl(art.scenes[i][0]).replace('|', ' '), value: (i + 1) + " / 7", result: art.tl(art.scenes[i][2]) }); labels(); if (Object.keys(S.seen).length === 7) done("s0"); }
+  function go(k) { i = (k + 7) % 7; S.i = i; sim.saveState(); t = calm() ? .7 : 0; labels(); paint(); }
+  q("prev").onclick = () => go(i - 1); q("next").onclick = () => go(i + 1);
+  q("play").onclick = () => { playing = !playing; if (playing && t >= 1) t = 0; labels(); };
+  q("predict").onclick = () => { hide = !hide; playing = !hide && !calm(); if (hide) t = 0; labels(); paint(); };
+  range.oninput = () => { t = range.value / 1000; playing = false; labels(); paint(); if (t > .9 && !hide) seen(); };
+  labels(); paint();
+  return loop(cv, dt => { if (playing) { t += dt / 8; if (t >= 1) { t = 1; playing = false; labels(); } if (t > .9 && !hide) seen(); } paint(); });
+}
+
+
 export function orient(host) {
   const K = [
     ["Random motion", "Movimiento al azar", "#ffcd66", "Particles of a gas or liquid are always moving and bouncing, in every direction, with no push from outside.", "Las partículas de un gas o líquido siempre se mueven y chocan, en todas las direcciones, sin ningún empujón de fuera."],
