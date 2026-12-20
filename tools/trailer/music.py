@@ -39,6 +39,7 @@ STYLES = {
     "moonlit-trail":    "night forest, animals, tracking, gentle adventure for young children (104 bpm soft major pentatonic: glock stars, marimba footsteps, ukulele, light claps)",
     "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
     "bee-post":         "pollination, bees, delivery, nature missions (116 bpm buzzy bright: ukulele off-beats, hopping marimba delivery motif, glock replies, claps)",
+    "workshop-tinker":  "building, engineering, design and test, workshops for young children (112 bpm bouncy major: stacking marimba steps, tick-tock hats, ukulele chops, glock sparkle)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
@@ -130,7 +131,22 @@ def _prog(key, minor=True):
 
 def _style(name, M, total, key):
     bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
-    if name == "moonlit-trail":
+    if name == "workshop-tinker":
+        beat, bar, nb = bars(112); steps = [0, 4, 7, 12, 7, 4]; chords = [0, 5, 7, 5]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 4, root + 7], bar), 0.04)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(), 0.3 if j % 2 == 0 else 0.0)
+                M.add(b + beat / 2, M.hat(), 0.05); M.add(b + beat / 4, M.hat(), 0.025)
+                M.add(b, M.bass(root - 12 + (7 if j == 3 else 0), beat * .45), 0.15)
+                if j % 2: M.add(b, M.clap(), 0.1)
+                M.add(b + beat / 2, M.uke([root + 12, root + 16, root + 19]), 0.07)
+            for j in range(6):   # a little stack of steps climbs each bar, like blocks going up
+                M.add(s + j * beat * 2 / 3, M.marimba(key + 24 + steps[j] + (i % 4) * 2, 0.3), 0.09)
+            M.add(s + 3.5 * beat, M.glock(key + 36 + steps[(i * 2) % 6], 0.7), 0.06)
+    elif name == "moonlit-trail":
         beat, bar, nb = bars(104); penta = [0, 2, 4, 7, 9, 12, 14]; chords = [0, 9, 5, 7]
         for i in range(nb):
             s = i * bar; root = key + 12 + chords[i % 4]
