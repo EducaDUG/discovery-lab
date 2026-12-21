@@ -18,6 +18,8 @@ LOG = os.path.join(HERE, "music-log.json")
 
 # style -> what it suits (used when picking; keep this list honest and growing)
 STYLES = {
+    "breathing-tide": "breathing, lungs, heartbeat, the body from inside (96 bpm: swelling inhale/exhale pads, lub-dub kick, rising marimba bubbles)",
+    "newsroom-march": "publishing, news, reports, big finishes (116 bpm: march snare, pizzicato walk, rising glockenspiel fanfare)",
     "print-shop": "design, layout, art, proofreading (120 bpm: printing-press thump and hiss, muted plucks, call-and-answer glockenspiel)",
     "typewriter-swing": "writing, documents, offices, words (108 bpm swing: typewriter clicks, carriage bell, walking bass, marimba)",
     "electro-pulse":    "general tech/science, the original 124 bpm loop",
@@ -133,7 +135,35 @@ def _prog(key, minor=True):
 
 def _style(name, M, total, key):
     bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
-    if name == "print-shop":
+    if name == "breathing-tide":
+        beat, bar, nb = bars(96); chords = [0, 5, 2, 7]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 7, root + 12], bar / 2), 0.07)
+            M.add(s + bar / 2, M.pad([root + 4, root + 11, root + 16], bar / 2), 0.05)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(), 0.28); M.add(b + beat * .3, M.kick(), 0.14)
+                M.add(b, M.bass(root - 12, beat * .6), 0.13)
+                M.add(b + beat / 2, M.shaker(), 0.08)
+                if j % 2: M.add(b, M.clap(), 0.06)
+            for j, st in enumerate([0, 4, 7, 12, 16, 19, 16, 12]):
+                M.add(s + j * beat / 2, M.marimba(root + st + 12, 0.35), 0.07)
+            if i % 2: M.add(s + 3 * beat, M.glock(root + 31, 0.9), 0.07)
+    elif name == "newsroom-march":
+        beat, bar, nb = bars(116); chords = [0, 7, 5, 7]; fan = [12, 16, 19, 24]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 4, root + 7], bar), 0.045)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(), 0.3 if j % 2 == 0 else 0.12)
+                for k in (0, .5, .75): M.add(b + k * beat, M.snare(0.09, 260), 0.07 if j % 2 and k == 0 else 0.025)
+                M.add(b, M.bass(root - 12 + (7 if j % 2 else 0), beat * .4), 0.15)
+                M.add(b + beat / 2, M.pluck(root + [4, 7, 12, 7][j], 0.2, 14), 0.09)
+            for j, st in enumerate(fan): M.add(s + (2 + j * .5) * beat, M.glock(root + st + 12, 0.6), 0.05 + 0.01 * j)
+            M.add(s + beat, M.marimba(root + 16 + (i % 3) * 2, 0.4), 0.09)
+    elif name == "print-shop":
         beat, bar, nb = bars(120); chords = [0, 5, 9, 7]; riff = [12, 19, 16, 19, 24, 19, 16, 14]
         for i in range(nb):
             s = i * bar; root = key + 12 + chords[i % 4]
