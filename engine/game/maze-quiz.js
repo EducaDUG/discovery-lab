@@ -6,7 +6,7 @@
    coin lights + hook. View: wheel/pinch/+/- zoom, drag or Q/E turn, R/F tilt. No timer, no fail state.
    Bonus only, no marks.
    Usage: await mountMazeWalk(hostEl, { lang, questions, onFinish, stage }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=29";
 
 export async function mountMazeWalk(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Maze solved!", es: "¡Laberinto resuelto!" } });

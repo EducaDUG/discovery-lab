@@ -2,7 +2,7 @@
    The scene only SHOWS things; drive-ui.js owns position, speed, velocity and progress.
    World: metres. North = -z. Main street runs north from z=+30 to z=-215; a cross street runs east-west at z=-100.
    Everything static is merged into one mesh per material, then mirrored under a see-through wet road. */
-import { loadThree } from "../../../../../../engine/game/assets.js?v=22";
+import { loadThree } from "../../../../../../engine/game/assets.js?v=29";
 
 export async function initScene(host, opts = {}) {
   let THREE;

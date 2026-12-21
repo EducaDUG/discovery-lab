@@ -1,5 +1,5 @@
 /* Cyber kit: shared 3D stage + station HUD for the two Computer Security labs. */
-import { sfx, muteButton } from "../../../../../engine/game/audio.js?v=25";
+import { sfx, muteButton } from "../../../../../engine/game/audio.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 
 export { sfx };

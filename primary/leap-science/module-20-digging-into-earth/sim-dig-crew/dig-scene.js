@@ -1,6 +1,6 @@
 /* Dig Crew - 3D quarry valley + digger. The scene only shows things; dig-ui.js owns all progress.
    Built in code (no downloads). Arrows / WASD drive, Space = stop at a site sign. */
-import { loadThree } from "../../../../engine/game/assets.js?v=22";
+import { loadThree } from "../../../../engine/game/assets.js?v=29";
 
 export const SITES = [
   { id: "rocks", x: -48, z: -30, col: 0xff7a2a, look: [-70, 6, -52], dist: 44 },

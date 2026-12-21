@@ -3,7 +3,7 @@
    3 The Sun (six layers, solar activity), 4 Fusion core (p-p chain). All progress lives in api.state. */
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../../../engine/accessibility.js?v=21";
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=28";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=29";
 import { initForge, PLANETS } from "./forge-scene.js?v=5";
 
 const L = (en, es) => getLang() === "es" ? es : en;

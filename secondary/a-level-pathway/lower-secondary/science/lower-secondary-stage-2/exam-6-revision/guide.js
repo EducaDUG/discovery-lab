@@ -1,6 +1,6 @@
 /* Exam 6 Revision Website: lessons 29-33 (Force and Mass, Friction and Sport, Pressure, Variation in Animals, Adaptations and Environmental Effects).
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=28";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=29";
 import { BANK } from "./quiz-data.js?v=2";
 import { buildForceIntro, buildPressureIntro } from "./force.js?v=2";
 import { mountSafari } from "./bonus.js?v=7";

@@ -2303,3 +2303,9 @@ simulation has its own 3. Built once in `engine/game-limit.js`. A new activity w
 template already does) and puts `data-game-play` on its start and replay buttons. A replay button that only
 returns to the start card is not marked, so one game is never counted twice. Never start a round by keyboard or
 timer without going through one of those buttons.
+
+## 32. Game answer signs must always be readable (Diego, 2026-12-21, standing rule)
+In-game answer signs were cut off and covered each other. In the kit: draw sign text with `fitText()` (`engine/game/common.js`),
+never a local wrap loop; 3D sign games render through `st.render()` (which shrinks overlapping signs) and keep
+"n/m  question" in `sh.qbox` (which lists the answers in full under the question). Test every new game with a long
+single word (for example `T9#mango!Cloud7`) and take a mid-play screenshot.

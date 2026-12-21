@@ -8,11 +8,12 @@
    Usage: const g = await mountObby(hostEl, { lang, title, questions:[{q, options:[...], answer:0, hook}], onFinish });
           g.destroy();
    Falls back to a calm button quiz when WebGL is unavailable. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=25";
-import { sfx, muteButton } from "./audio.js?v=25";
-import { createJuice } from "./juice.js?v=25";
-import { createQuality } from "./quality.js?v=25";
-import { createController } from "./controller.js?v=25";
+import { fitText } from "./common.js?v=29";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=29";
+import { sfx, muteButton } from "./audio.js?v=29";
+import { createJuice } from "./juice.js?v=29";
+import { createQuality } from "./quality.js?v=29";
+import { createController } from "./controller.js?v=29";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
@@ -105,10 +106,7 @@ export async function mountObby(host, opts) {
     g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill();
     g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
     g.fillStyle = "#fff"; g.font = "700 34px system-ui"; g.textAlign = "left";
-    const words = text.split(" "); const lines = []; let cur = "";
-    for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 380 && cur) { lines.push(cur); cur = w; } else cur = t; }
-    lines.push(cur); const ls = lines.slice(0, 3); const y0 = 128 - ((ls.length - 1) * 21);
-    ls.forEach((ln, i) => g.fillText(ln, 122, y0 + i * 42));
+    fitText(g, text, "system-ui", 40);
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(3.7, 1.85, 1); sp.renderOrder = 10; return sp;
   }

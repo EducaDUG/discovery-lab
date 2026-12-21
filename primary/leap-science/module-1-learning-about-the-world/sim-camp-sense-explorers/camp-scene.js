@@ -3,8 +3,8 @@
    river with a waterfall, a sense trail with 5 glowing clues, a Body Lab ring, tree stumps with stars,
    and Max the dog, who follows the explorer and acts out what he needs.
    The scene only DISPLAYS state and reports where the explorer is; game logic lives in camp-ui.js. */
-import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=25";
-import { createController } from "../../../../engine/game/controller.js?v=22";
+import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=29";
+import { createController } from "../../../../engine/game/controller.js?v=29";
 
 const CHAR = new URL("../../../../engine/game/models/kenney-platformer/character.glb", import.meta.url).href;
 const U = p => new URL("./models/" + p, import.meta.url).href;

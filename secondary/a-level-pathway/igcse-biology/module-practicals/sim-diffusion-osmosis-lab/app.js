@@ -2,7 +2,7 @@
    Station A: agar cubes (diffusion, SA:V). Station B: potato strips in salt (osmosis). Results decided here; bench.js displays them.
    Timers use setInterval (wall clock), never rAF. */
 import { mountActivity } from "../../../../../engine/engine.js?v=37";
-import { mysteryCard } from "../../../../../engine/game/mystery.js?v=28";
+import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
 import { mountBench, SIZES } from "./bench.js?v=4";

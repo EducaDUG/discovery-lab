@@ -1,7 +1,7 @@
 /* Exam 4 Revision Website: lessons 17-20 (Acids and Bases, Electric Circuits, Series and Parallel, Changing the Current).
    Plain ES module on top of engine/revision-kit.js. Vendored Three.js (window.THREE), no network. */
 import { BANK } from "./quiz-data.js?v=1";
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=28";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=29";
 import { mountGallery } from "./bonus.js?v=4";
 import { buildOhmIntro } from "./ohm.js?v=2";
 import { buildHero, buildNeutral, buildCircuit, buildCurrent } from "./labs.js?v=9";

@@ -1,6 +1,6 @@
 /* Hive Helper - 3D giant garden + bee. The scene only shows things; bug-ui.js owns progress.
    Built in code (no downloads). Arrows / WASD fly, Space = land at a site. */
-import { loadThree } from "../../../../engine/game/assets.js?v=22";
+import { loadThree } from "../../../../engine/game/assets.js?v=29";
 
 export const SITES = [
   { id: "hive", x: -46, z: -24, col: 0xffb300, prop: [-62, -40], dist: 34 },

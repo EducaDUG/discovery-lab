@@ -7,7 +7,7 @@
    4 Woodlouse Lab (investigate needs): predict, release 10 woodlice in a choice chamber, tap to count, conclude. */
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
-import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
+import { mysteryCard } from "../../../../engine/game/mystery.js?v=29";
 import { initScene, SPOTS } from "./valley-scene.js?v=9";
 import { unitSystem } from "../../../../engine/locale.js?v=4";
 

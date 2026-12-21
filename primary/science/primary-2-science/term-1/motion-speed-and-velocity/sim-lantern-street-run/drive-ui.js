@@ -1,8 +1,8 @@
 /* Lantern Street Run - driving physics, the four jobs and the HUD. The 3D scene only draws. */
 import { initScene } from "./scene.js?v=11";
-import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
-import { createMotor } from "../../../../../../engine/game/motor.js?v=22";
-import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=29";
+import { createMotor } from "../../../../../../engine/game/motor.js?v=29";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../../engine/i18n.js?v=1";
 
 const L = (en, es) => getLang() === "es" ? es : en;

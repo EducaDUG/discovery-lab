@@ -5,10 +5,10 @@
    const st = await stage3d(sh, { fog:[near,far], skyTop:"#4a90ff" });  // renderer/scene/camera/sun/quality, or null (no WebGL)
    fitModel(THREE, model, width, centerY) / labelSprite(THREE, letter, text, color, [w,h]) helpers.
    sh.summary() shows the recap and calls opts.onFinish; sh.onReplay must be set by the mechanic. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=25";
-import { sfx, muteButton } from "./audio.js?v=25";
-import { createJuice } from "./juice.js?v=25";
-import { createQuality } from "./quality.js?v=25";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=29";
+import { sfx, muteButton } from "./audio.js?v=29";
+import { createJuice } from "./juice.js?v=29";
+import { createQuality } from "./quality.js?v=29";
 
 export const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
 export const LETTERS = ["A", "B", "C", "D"];
@@ -51,7 +51,15 @@ export function createShell(host, opts, T = {}) {
   const clockFill = ui("height:100%;width:100%;background:linear-gradient(90deg,#ff7a45,#ffd23f,#7bd88f);transform-origin:left;", "", clockBar);
   let qStart = performance.now(), qFrozen = null;
   const qFrac = () => (qFrozen !== null ? qFrozen : Math.max(0, 1 - (performance.now() - qStart) / (24000 / paceFactor())));
-  new MutationObserver(() => { qStart = performance.now(); qFrozen = null; }).observe(qbox, { childList: true, characterData: true, subtree: true });
+  /* The answers are also listed under the question in full-size text, so they can always be read. */
+  const legend = () => {
+    const m = /^(\d+)\/\d+\s\s/.exec(qbox.textContent), q = m && (opts.questions || [])[m[1] - 1];
+    if (!q || !q.options || q.order || q.match || qbox.querySelector(".dlgk-opts")) return;
+    const row = document.createElement("div"); row.className = "dlgk-opts"; row.style.cssText = "display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;margin-top:4px;font-size:.85em";
+    q.options.forEach((o, k) => { const e = document.createElement("span"); e.textContent = LETTERS[k] + "  " + o; e.style.color = COLORS[k]; row.appendChild(e); });
+    qbox.appendChild(row);
+  };
+  new MutationObserver((list) => { if (list.every((r) => [...r.addedNodes].every((n) => n.className === "dlgk-opts") && r.addedNodes.length)) return; qStart = performance.now(); qFrozen = null; legend(); }).observe(qbox, { childList: true, characterData: true, subtree: true });
   const clockT = setInterval(() => { if (!document.body.contains(wrap)) { clearInterval(clockT); return; } clockFill.style.width = qFrac() * 100 + "%"; }, 100);
   const banner = ui("position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);z-index:35;font:900 46px system-ui,sans-serif;color:#ffd23f;text-shadow:0 3px 0 #b3401a,0 0 18px #ff9a3c;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;");
   let bT = 0, lastMult = 1;
@@ -225,7 +233,7 @@ export async function stage3d(sh, o = {}) {
           fx.pts.geometry.attributes.position.needsUpdate = true; if (type === "fireflies" || type === "sparkles") fx.mat.opacity = 0.55 + Math.sin(clock * 3) * 0.35; }
       }
     },
-    render(dtMs) { sh.juice.beforeRender(dtMs); renderer.render(scene, camera); sh.juice.afterRender(); },
+    render(dtMs) { sh.juice.beforeRender(dtMs); const restore = declutter(THREE, scene, camera); renderer.render(scene, camera); restore(); sh.juice.afterRender(); },
   };
   if (o.dress) { dressWorld(st, o.world, o.dress).catch(() => {}); }
   return st;
@@ -238,6 +246,33 @@ export function fitModel(THREE, model, width, centerY = false) {
   src.position.set(-(b2.min.x + b2.max.x) / 2, -cy, -(b2.min.z + b2.max.z) / 2); g.add(src); return g;
 }
 
+/* Answer signs never cover each other: if any two visible signs overlap on screen, all shrink together. */
+function declutter(THREE, scene, camera) {
+  const list = [], v = new THREE.Vector3(), shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  camera.updateMatrixWorld(); scene.updateMatrixWorld();
+  scene.traverse((o) => { if (!o.isSprite || !o.userData.base || !shown(o)) return; o.getWorldPosition(v); v.applyMatrix4(camera.matrixWorldInverse); if (v.z >= -0.5) return; const d = -v.z, t = Math.tan(camera.fov * Math.PI / 360); v.applyMatrix4(camera.projectionMatrix); list.push({ o, x: v.x * camera.aspect, y: v.y, w: o.scale.x / (2 * d * t), h: o.scale.y / (2 * d * t), sx: o.scale.x, sy: o.scale.y }); });
+  let f = 1;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; f = Math.min(f, Math.max(Math.abs(a.x - b.x) / ((a.w + b.w) * 1.03), Math.abs(a.y - b.y) / ((a.h + b.h) * 1.03))); }
+  if (f >= 1) return () => {};
+  f = Math.max(0.55, f); list.forEach((s) => s.o.scale.set(s.sx * f, s.sy * f, 1));
+  return () => list.forEach((s) => s.o.scale.set(s.sx, s.sy, 1));
+}
+
+/* Draws an answer inside a 512x256 sign: every line must fit the width, long single words shrink or break. */
+export function fitText(g, text, fam = "system-ui", max = 62, x = 122, maxW = 366, maxH = 216, min = 28) {
+  let fs = max, lines = [];
+  for (; ; fs -= 2) {
+    g.font = "800 " + fs + "px " + fam; lines = []; let cur = "";
+    for (let w of String(text).split(" ")) {
+      if (fs <= min) while (g.measureText(w).width > maxW && w.length > 1) { let n = w.length - 1; while (n > 1 && g.measureText(w.slice(0, n)).width > maxW) n--; if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, n)); w = w.slice(n); }
+      const t = cur ? cur + " " + w : w; if (cur && g.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
+    }
+    lines.push(cur);
+    if (fs <= min || (lines.length * fs * 1.12 <= maxH && lines.every((l) => g.measureText(l).width <= maxW))) break;
+  }
+  const lh = fs * 1.12, y0 = 128 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => g.fillText(l, x, y0 + i * lh, maxW));
+}
+
 export function labelSprite(THREE, letter, text, color, scale = [3.6, 1.8]) {
   const S = STYLES[LABEL_STYLE] || STYLES.plain;
   const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d");
@@ -246,9 +281,7 @@ export function labelSprite(THREE, letter, text, color, scale = [3.6, 1.8]) {
   if (LABEL_STYLE === "sign") { g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 2; for (let y = 40; y < 240; y += 34) { g.beginPath(); g.moveTo(24, y); g.lineTo(488, y + 4); g.stroke(); } }
   g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#10203a"; g.stroke(); g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
   g.fillStyle = S.text; g.textAlign = "left"; if (S.glow) { g.shadowColor = color; g.shadowBlur = 10; }
-  const fam = LABEL_STYLE === "parchment" ? "Georgia, serif" : "system-ui"; let fs = 62, lines = [];
-  for (; fs >= 34; fs -= 3) { g.font = "800 " + fs + "px " + fam; lines = []; let cur = ""; for (const w of text.split(" ")) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 365 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur); if (lines.length * fs * 1.12 <= 215) break; }
-  const lh = fs * 1.12, y0 = 128 - (lines.length - 1) * lh / 2; lines.forEach((ln, i) => g.fillText(ln, 122, y0 + i * lh));
+  fitText(g, text, LABEL_STYLE === "parchment" ? "Georgia, serif" : "system-ui", 62);
   const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); const LS = 1.35, sc = [scale[0] * LS, scale[1] * LS]; sp.scale.set(sc[0], sc[1], 1); sp.userData.base = sc; sp.renderOrder = 10; return sp;
 }

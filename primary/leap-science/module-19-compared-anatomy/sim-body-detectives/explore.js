@@ -3,8 +3,8 @@
    runs into a glowing body-feature orb to pick it up, then carries it onto the right gate:
    ANIMALS ONLY (human + cow), PLANT ONLY (daisy) or ALL THREE. No clicking needed.
    The UI decides right/wrong (onDrop); this file only moves things and shows reactions. */
-import { loadModel, cloneModel } from "../../../../engine/game/assets.js?v=22";
-import { createController } from "../../../../engine/game/controller.js?v=22";
+import { loadModel, cloneModel } from "../../../../engine/game/assets.js?v=29";
+import { createController } from "../../../../engine/game/controller.js?v=29";
 
 const CHAR = new URL("../../../../engine/game/models/kenney-platformer/character.glb", import.meta.url).href;
 

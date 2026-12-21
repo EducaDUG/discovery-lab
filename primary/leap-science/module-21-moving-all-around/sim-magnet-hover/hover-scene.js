@@ -1,6 +1,6 @@
 /* Magnet Hover - 3D science island + hovercraft. The scene only shows things; hover-ui.js owns progress.
    Built in code (no downloads). Arrows / WASD drive, Space = stop at a site. */
-import { loadThree } from "../../../../engine/game/assets.js?v=22";
+import { loadThree } from "../../../../engine/game/assets.js?v=29";
 
 export const SITES = [
   { id: "track", x: -46, z: -24, col: 0xff7a2a, prop: [-62, -40], dist: 40 },

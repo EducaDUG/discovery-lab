@@ -2,7 +2,7 @@
    (arrow keys: up = drive, down = brake/reverse, left/right = steer, Space = turbo boost).
    Rolling hills (height field), a lake, orange/red/gold woods, supply depots, animal homes,
    boost rings and a build site. Display + driving only; game logic lives in valley-ui.js. */
-import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=25";
+import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=29";
 
 const TRUCK = new URL("../../../../engine/game/models/kenney-racing/vehicle-truck-green.glb", import.meta.url).href;
 const U = p => new URL("./models/" + p, import.meta.url).href;

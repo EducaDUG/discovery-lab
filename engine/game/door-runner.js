@@ -5,7 +5,7 @@
    lanes between gates. S / Down / the Slow button slows the run (pace is the student's, never a
    penalty). Wrong door: soft bonk + right door pulses + memory hook, the run never stops.
    Usage: await mountDoorRunner(hostEl, { lang, questions, onFinish }) */
-import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=25";
+import { createShell, stage3d, fitModel, labelSprite, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./common.js?v=29";
 
 export async function mountDoorRunner(host, opts) {
   const sh = createShell(host, opts, { doneTitle: { en: "Finish line!", es: "¡Meta alcanzada!" } });
@@ -14,7 +14,7 @@ export async function mountDoorRunner(host, opts) {
   if (!st) return sh.fallbackQuiz();
   const { THREE, scene, camera } = st;
   const [mChar, mCoin, mCloud, mFlag, mBrick] = await Promise.all(["character", "coin", "cloud", "flag", "brick"].map((n) => loadModel(MODELS + n + ".glb")));
-  const maxLanes = Math.max(...qs.map((q) => q.options.length)), LANE = 3.2, GAP = 62, START = 24;
+  const maxLanes = Math.max(...qs.map((q) => q.options.length)), LANE = 4.3, GAP = 62, START = 24;
   const track = new THREE.Mesh(new THREE.BoxGeometry(maxLanes * LANE + 2, 0.6, START + qs.length * GAP + 40), new THREE.MeshStandardMaterial({ color: 0x2c3550, roughness: 0.8 }));
   track.position.set(0, -0.3, -(qs.length * GAP) / 2 - 8); track.receiveShadow = true; scene.add(track);
   const stripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x335577, roughness: 0.6 });
@@ -27,7 +27,7 @@ export async function mountDoorRunner(host, opts) {
     const doors = q.options.map((txt, k) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(LANE - 0.4, 3.4, 0.5), new THREE.MeshStandardMaterial({ color: new THREE.Color(COLORS[k]).convertSRGBToLinear(), emissive: new THREE.Color(COLORS[k]).convertSRGBToLinear(), emissiveIntensity: 0.35, roughness: 0.4, transparent: true, opacity: 0.88 }));
       m.position.set(offs(k), 1.7, z); m.castShadow = true; scene.add(m);
-      const lab = labelSprite(THREE, LETTERS[k], txt, COLORS[k], [3.4, 1.7]); lab.position.set(offs(k), 4.6, z); scene.add(lab);
+      const lab = labelSprite(THREE, LETTERS[k], txt, COLORS[k], [2.95, 1.5]); lab.position.set(offs(k), 4.6, z); scene.add(lab);
       return { m, lab, k, x: offs(k) };
     });
     const arch = new THREE.Mesh(new THREE.BoxGeometry(n * LANE + 0.6, 0.6, 0.7), new THREE.MeshStandardMaterial({ color: 0x1b2540, metalness: 0.5, roughness: 0.4 })); arch.position.set(0, 3.7, z); scene.add(arch);
@@ -60,7 +60,7 @@ export async function mountDoorRunner(host, opts) {
     st.sun.position.set(x + 14, 26, z + 10); st.sun.target.position.set(x, 0, z);
     if (qNext < qs.length && gates[qNext].z + 38 > z) setQ(qNext);
     for (const g of gates) {
-      g.doors.forEach((d) => { d.lab.visible = !g.done && Math.abs(g.z - z) < 40; const dc = camera.position.distanceTo(d.lab.position), k = Math.max(1, Math.min(1.6, dc / 14)); d.lab.scale.set(d.lab.userData.base[0] * k, d.lab.userData.base[1] * k, 1); if (d.pulse > 0) { d.pulse -= dt; d.m.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * 1.2; } });
+      g.doors.forEach((d) => { d.lab.visible = !g.done && Math.abs(g.z - z) < 40; const dc = camera.position.distanceTo(d.lab.position), k = Math.min((LANE * 0.97) / d.lab.userData.base[0], Math.max(1, dc / 14)); d.lab.scale.set(d.lab.userData.base[0] * k, d.lab.userData.base[1] * k, 1); if (d.pulse > 0) { d.pulse -= dt; d.m.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(clock * 8)) * 1.2; } });
       if (!g.done && z < g.z + 0.4) {
         g.done = true; let best = g.doors[0]; g.doors.forEach((d) => { if (Math.abs(d.x - x) < Math.abs(best.x - x)) best = d; });
         const res = sh.grade(g.i, best.k, L("Great door!", "¡Buena puerta!")); qNext = g.i + 1; sfx.play(res.right ? "pickup" : "wrong");

@@ -1,7 +1,7 @@
 /* Night Tracker - a snowy forest at night explored ON FOOT with a lantern
    (arrows walk/turn, Space jumps). Display + movement only; game logic is in night-ui.js. */
 import { makeAnimal } from "./night-animals.js?v=1";
-import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=25";
+import { loadThree, loadModel, cloneModel } from "../../../../engine/game/assets.js?v=29";
 
 const KID = new URL("../../../../engine/game/models/kenney-platformer/character.glb", import.meta.url).href;
 

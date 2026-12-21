@@ -1,7 +1,7 @@
 /* Earth in Motion - 3D landscape + helicopter. The scene only shows things; earth-ui.js owns all progress.
    Terrain, volcano, river canyon, town, boulder and helicopter are built in code (no downloads).
    Controls: arrows / WASD fly, Space = land or take off at a glowing landing pad. */
-import { loadThree } from "../../../../engine/game/assets.js?v=22";
+import { loadThree } from "../../../../engine/game/assets.js?v=29";
 
 export const PADS = [
   { id: "volcano", x: -60, z: -45, col: 0xff5a2a, look: [-95, 38, -85], dist: 95 },

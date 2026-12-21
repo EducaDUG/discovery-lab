@@ -8,11 +8,12 @@
    Keys: Left/Right aim - Up/Down angle - Q/E power - Space or Enter fire.
    Usage: const g = await mountCrateCannon(hostEl, { lang, questions:[{q,options,answer,hook}], gravity, onFinish });
    Falls back to a calm button quiz without WebGL. */
-import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=25";
-import { sfx, muteButton } from "./audio.js?v=25";
-import { createJuice } from "./juice.js?v=25";
-import { createQuality } from "./quality.js?v=25";
-import { createPhysics } from "./physics.js?v=25";
+import { fitText } from "./common.js?v=29";
+import { loadThree, loadModel, cloneModel, disposeTree } from "./assets.js?v=29";
+import { sfx, muteButton } from "./audio.js?v=29";
+import { createJuice } from "./juice.js?v=29";
+import { createQuality } from "./quality.js?v=29";
+import { createPhysics } from "./physics.js?v=29";
 
 const M = new URL("./models/kenney-platformer/", import.meta.url).href;
 const COLORS = ["#ff5a5f", "#3ea6ff", "#ffd23f", "#7bd88f"];
@@ -96,8 +97,7 @@ export async function mountCrateCannon(host, opts) {
     g.fillStyle = "rgba(10,20,40,.85)"; g.beginPath(); g.roundRect ? g.roundRect(8, 8, 496, 240, 28) : g.rect(8, 8, 496, 240); g.fill(); g.lineWidth = 6; g.strokeStyle = color; g.stroke();
     g.fillStyle = color; g.beginPath(); g.arc(64, 128, 42, 0, 7); g.fill(); g.fillStyle = "#10203a"; g.font = "800 56px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter, 64, 132);
     g.fillStyle = "#fff"; g.font = "700 34px system-ui"; g.textAlign = "left";
-    const words = text.split(" "), lines = []; let cur = ""; for (const w of words) { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > 380 && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
-    const ls = lines.slice(0, 3), y0 = 128 - (ls.length - 1) * 21; ls.forEach((ln, i) => g.fillText(ln, 122, y0 + i * 42));
+    fitText(g, text, "system-ui", 40);
     const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(5.2, 2.6, 1); sp.renderOrder = 10; return sp;
   }

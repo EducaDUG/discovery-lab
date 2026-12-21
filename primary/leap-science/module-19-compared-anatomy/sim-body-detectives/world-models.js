@@ -1,7 +1,7 @@
 /* Body Detectives - real 3D models dressing the world (Kenney Cube Pets + Nature Kit, CC0, see models/credits.json).
    Trees, rocks, bushes, flowers and mushrooms scattered around, plus animated animals that wander, graze,
    fly and swim. Loaded after the scene is up, so the page never waits for them. Display only. */
-import { loadModel, cloneModel } from "../../../../engine/game/assets.js?v=22";
+import { loadModel, cloneModel } from "../../../../engine/game/assets.js?v=29";
 
 const U = p => new URL("./models/" + p, import.meta.url).href;
 

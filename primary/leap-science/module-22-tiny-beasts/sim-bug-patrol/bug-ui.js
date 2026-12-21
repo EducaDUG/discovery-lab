@@ -1,8 +1,8 @@
 /* Bug Patrol - HUD, missions and progress. Everything the student finishes lives in api.state (st). */
 import { getLang } from "../../../../engine/i18n.js?v=10";
 import { speakerButton } from "../../../../engine/accessibility.js?v=21";
-import { mysteryCard } from "../../../../engine/game/mystery.js?v=28";
-import { sfx, muteButton } from "../../../../engine/game/audio.js?v=22";
+import { mysteryCard } from "../../../../engine/game/mystery.js?v=29";
+import { sfx, muteButton } from "../../../../engine/game/audio.js?v=29";
 import { initScene } from "./bug-scene.js?v=2";
 
 const L = (en, es) => getLang() === "es" ? es : en;

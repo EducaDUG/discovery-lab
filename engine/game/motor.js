@@ -2,7 +2,7 @@
    A small vehicle motor synth (Web Audio, no files): engine note that rises with speed and "changes gear",
    road rumble, rev, brake and tyre noises, horn. Obeys the one kit mute switch (audio.js).
    const m = createMotor(); m.update(speed_m_s, wantedChange) every tick; m.rev(); m.brake(); m.tyre(v); m.horn(); m.stop(); */
-import { sfx } from "./audio.js?v=22";
+import { sfx } from "./audio.js?v=29";
 
 export function createMotor() {
   let ctx = null, out, lp, o1, o2, lfo, lfoGain, road, roadGain, engGain, noiseBuf, revUntil = 0, dead = false;
