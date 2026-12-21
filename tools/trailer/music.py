@@ -18,6 +18,7 @@ LOG = os.path.join(HERE, "music-log.json")
 
 # style -> what it suits (used when picking; keep this list honest and growing)
 STYLES = {
+    "print-shop": "design, layout, art, proofreading (120 bpm: printing-press thump and hiss, muted plucks, call-and-answer glockenspiel)",
     "typewriter-swing": "writing, documents, offices, words (108 bpm swing: typewriter clicks, carriage bell, walking bass, marimba)",
     "electro-pulse":    "general tech/science, the original 124 bpm loop",
     "electric-house":   "electricity, circuits, energy, power grids (126 bpm four-on-the-floor, pumping stabs)",
@@ -132,7 +133,21 @@ def _prog(key, minor=True):
 
 def _style(name, M, total, key):
     bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
-    if name == "typewriter-swing":
+    if name == "print-shop":
+        beat, bar, nb = bars(120); chords = [0, 5, 9, 7]; riff = [12, 19, 16, 19, 24, 19, 16, 14]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 4, root + 7], bar), 0.04)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(), 0.3)
+                if j % 2: M.add(b, M.snare(0.14, 240), 0.08)
+                M.add(b + beat / 2, M.hat(0.12, True), 0.035); M.add(b + beat * 3 / 4, M.shaker(), 0.07)
+                M.add(b, M.bass(root - 12, beat * .4), 0.15); M.add(b + beat / 2, M.bass(root, beat * .35), 0.1)
+            for j, st in enumerate(riff):
+                M.add(s + j * beat / 2, M.pluck(root + st, 0.16, 20, j % 4 == 0), 0.07)
+            if i % 2: M.add(s + 2 * beat, M.glock(root + 28, 0.8), 0.08); M.add(s + 3 * beat, M.glock(root + 24, 0.8), 0.08)
+    elif name == "typewriter-swing":
         beat, bar, nb = bars(108); chords = [0, 9, 2, 7]; walk = [0, 4, 7, 9]; tune = [12, 16, 19, 16, 21, 19]
         for i in range(nb):
             s = i * bar; root = key + 12 + chords[i % 4]
