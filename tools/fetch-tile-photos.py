@@ -53,6 +53,7 @@ Q = {  # key (path suffix) -> photo search
     "unit-8-additional-revision": "passport map",
     "chapter-5/module-5d-cloning": "sheep lamb field",
     "chapter-8-computer-security": "padlock",
+    "chapter-9-word-processing": "typewriter",
     "primary/leap-one": "seedling in soil", "primary/leap-two": "butterfly caterpillar leaf", "primary/primary-one": "microscope slide laboratory", "primary/primary-two": "planets solar system telescope",
     "leap-one/semester-a": "autumn forest path leaves", "leap-one/semester-b": "volcano erupting lava",
     "module-1-learning-about-the-world": "camping tent forest campfire", "module-2-animal-needs": "bird nest eggs",

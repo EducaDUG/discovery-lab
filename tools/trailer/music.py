@@ -18,6 +18,7 @@ LOG = os.path.join(HERE, "music-log.json")
 
 # style -> what it suits (used when picking; keep this list honest and growing)
 STYLES = {
+    "typewriter-swing": "writing, documents, offices, words (108 bpm swing: typewriter clicks, carriage bell, walking bass, marimba)",
     "electro-pulse":    "general tech/science, the original 124 bpm loop",
     "electric-house":   "electricity, circuits, energy, power grids (126 bpm four-on-the-floor, pumping stabs)",
     "synthwave-drive":  "computers, coding, networks, retro tech, cities at night (112 bpm, gated snare, saw arps)",
@@ -131,7 +132,21 @@ def _prog(key, minor=True):
 
 def _style(name, M, total, key):
     bars = lambda bpm: (60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2)
-    if name == "workshop-tinker":
+    if name == "typewriter-swing":
+        beat, bar, nb = bars(108); chords = [0, 9, 2, 7]; walk = [0, 4, 7, 9]; tune = [12, 16, 19, 16, 21, 19]
+        for i in range(nb):
+            s = i * bar; root = key + 12 + chords[i % 4]
+            M.add(s, M.pad([root, root + 4, root + 7], bar), 0.04)
+            for j in range(4):
+                b = s + j * beat
+                M.add(b, M.kick(), 0.26 if j % 2 == 0 else 0.1)
+                M.add(b, M.bass(root - 12 + walk[j], beat * .7), 0.15)
+                for o in (0, 0.66): M.add(b + o * beat, M.hat(0.02), 0.16 if o == 0 else 0.1)
+                if j % 2: M.add(b, M.clap(), 0.09)
+            for j, step in enumerate(tune):
+                M.add(s + (j * 0.66) * beat, M.marimba(root + step, 0.3), 0.1)
+            M.add(s + 3.66 * beat, M.glock(key + 43, 0.9), 0.08)
+    elif name == "workshop-tinker":
         beat, bar, nb = bars(112); steps = [0, 4, 7, 12, 7, 4]; chords = [0, 5, 7, 5]
         for i in range(nb):
             s = i * bar; root = key + 12 + chords[i % 4]

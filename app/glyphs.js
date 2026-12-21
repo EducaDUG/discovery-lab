@@ -109,7 +109,7 @@ export const RULES = [
   ["bakery", "cake"], ["training-camp", "target"], ["multiplication-lab", "grid"], ["groups", "groups"], ["perimeter", "ruler"],
   ["potion", "potion"], ["orchard", "stall"], ["chocolate", "choc"], ["timber", "log"], ["sports-day", "stopwatch"],
   ["hardware-city", "server"], ["basic-computer", "pc"], ["cpu", "chip"], ["software", "apps"], ["maintenance", "wrench"],
-  ["servers", "server"], ["web-address", "globe"], ["search-squad", "search"], ["result-inspector", "detective"],
+  ["servers", "server"], ["web-address", "globe"], ["word-workshop", "apps"], ["search-squad", "search"], ["result-inspector", "detective"],
   ["cause-and", "chain"], ["mirror", "mirror"], ["dice", "dice"], ["detective-academy", "detective"], ["taxonomy", "tree"],
   ["invertebrate", "snail"], ["vertebrate", "fish"], ["seed", "sprout"], ["highway", "leaf"], ["gene-quest", "dna"], ["punnett", "grid"],
   ["natural-selection", "duck"], ["peppered", "moth"], ["ecosystem", "forest"], ["digestive", "stomach"], ["breath-and", "lungs"],
