@@ -211,7 +211,7 @@ run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", prev] 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import music
 STYLE = os.environ.get("TRAILER_STYLE", "eclipse-hush")
-music.render("sim-eclipses", [STYLE], total, starts, f"{W}/music.wav")
+music.render("sim-eclipses", [STYLE], total, starts, f"{W}/music.wav", style=STYLE)
 
 # ---- voice track placed on the timeline ----
 vin, vfc, vl = [], [], []
