@@ -24,7 +24,16 @@ SKILL_MAP = {
 
 
 def walk(node, path, out):
-    p = path + [node["id"]] if node.get("id") else path
+    """path = real folder parts. A node's "url" override (e.g. "../module-3/") is relative to its parent's
+    folder, so tree position (term-a/...) and real folder can differ; follow the real folder."""
+    if node.get("id"):
+        u = node.get("url")
+        if u and not u.startswith(("http", "/")):
+            p = os.path.normpath(os.path.join(*path, u)).replace("\\", "/").split("/") if path else path + [node["id"]]
+        else:
+            p = path + [node["id"]]
+    else:
+        p = path
     if node.get("type") == "simulation":
         if node.get("status") == "live":
             out.append((p, node))
