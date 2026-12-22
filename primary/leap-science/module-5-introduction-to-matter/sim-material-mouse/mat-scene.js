@@ -1,7 +1,7 @@
 /* Material Mouse - a giant playroom. The child rolls a mouse in a ball (arrows steer, Space scans a toy or hops).
    Toys on pedestals, a water tub, two sorting boxes, and a mouse house for the design tests. Dollhouse view: open front and top. */
 import { makeAnimal } from "../../module-3-how-animals-act/sim-night-tracker/night-animals.js?v=1";
-import { makeMouse } from "./mouse.js?v=1";
+import { makeMouse } from "./mouse.js?v=2";
 
 const load = src => new Promise((ok, no) => { if (window.THREE) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 export const TOYS = { wood: [-4, -3], ball: [1, -8], spoon: [8, -7], marble: [11, 0], sponge: [-8, 3], duck: [3, 1] };
