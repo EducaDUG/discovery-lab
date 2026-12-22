@@ -26,6 +26,7 @@ SEGS = [
  ("blood", ("EXPERIMENT", "EXPERIMENTA"), ("PUMP IT", "BOMBEA"), ("Pump oxygen through the blood.", "Bombea oxígeno por la sangre."), 4.0),
  ("energy", ("HYPOTHESIS & TEST", "HIPÓTESIS Y PRUEBA"), ("MAKE ENERGY", "LIBERA ENERGÍA"), ("Power a mitochondrion and release energy.", "Activa una mitocondria y libera energía."), 4.6),
  ("out", ("ANALYSE", "ANALIZA"), ("NOT THE SAME", "NO ES LO MISMO"), ("Breathing is not respiration. Can you tell?", "Ventilar no es respiración celular. ¿Lo distingues?"), 4.0),
+ ("film", ("WATCH", "MIRA"), ("THE FULL JOURNEY", "EL VIAJE COMPLETO"), ("Then watch the whole journey, animated.", "Y mira todo el viaje, animado."), 4.4),
  QUIZ, PDF, END]
 SEG = [(k, kk[ES], h[ES], v[ES], m) for k, kk, h, v, m in SEGS]
 print("chars", sum(len(x[3]) for x in SEG))
@@ -122,6 +123,23 @@ def pdf_scroll(L, out, ov):
         proc.stdin.write(fr.convert("RGB").tobytes())
     proc.stdin.close(); proc.wait()
 
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/breathing-and-respiration/sim-one-breath/art")
+def film_seg(L, out, ov):
+    """the source animation's own scenes (art/sceneN.mp4), square, centred on a blurred copy"""
+    picks = [(1, 2.0), (3, 1.0), (4, 3.5), (5, 1.5)]
+    per = L / len(picks); parts = []
+    for j, (n, st) in enumerate(picks):
+        f = f"{W}/f{j}.mp4"
+        run(["ffmpeg", "-y", "-ss", str(st), "-i", f"{ART}/scene{n}.mp4", "-t", f"{per:.2f}", "-vf", "fps=30,setpts=PTS-STARTPTS"] + ENC + [f])
+        parts.append(f)
+    with open(f"{W}/fl.txt", "w") as fh:
+        for c in parts: fh.write(f"file '{c}'\n")
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{W}/fl.txt", "-c", "copy", f"{W}/film_raw.mp4"])
+    fc = ("[0:v]split[a][b];[a]scale=1280:1280,crop=1280:720,boxblur=30:3,eq=brightness=-0.25[bg];[b]scale=720:720[fg];"
+          "[bg][fg]overlay=(W-w)/2+120:0[m];[1:v]format=rgba,fade=t=in:st=0.12:d=0.3:alpha=1[o];"
+          f"[m][o]overlay=x='-220*pow(max(0\\,1-(t-0.12)/0.45)\\,3)':y=0,trim=duration={L}[v]")
+    run(["ffmpeg", "-y", "-i", f"{W}/film_raw.mp4", "-loop", "1", "-i", ov, "-filter_complex", fc, "-map", "[v]", "-t", f"{L:.2f}"] + ENC + [out])
+
 def endcard(L, out):
     px = np.zeros((720, 1280, 3), np.uint8)
     yy = np.linspace(0, 1, 720)[:, None]; xx = np.linspace(0, 1, 1280)[None, :]
@@ -179,6 +197,8 @@ for k, kick, head, _, mn in SEG:
              "-map", "[v]"] + ENC + [out])
     elif k == "pdf":
         overlay(kick, head, f"{W}/o_{k}.png"); pdf_scroll(L, out, f"{W}/o_{k}.png")
+    elif k == "film":
+        overlay(kick, head, f"{W}/o_{k}.png"); film_seg(L, out, f"{W}/o_{k}.png")
     elif k == "end":
         endcard(L, out)
     else:
