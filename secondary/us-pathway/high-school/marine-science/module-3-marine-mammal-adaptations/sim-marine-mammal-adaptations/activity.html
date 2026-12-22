@@ -82,6 +82,11 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .ob-steps{display:grid;gap:8px;}
 .ob-btn.is-done{border-color:var(--mint);color:var(--mint);}
 .ob-pred{padding:10px 12px;border-radius:14px;border:1px dashed var(--c);background:#08182f;}
+.ob-pred.is-open{border:2px solid var(--c);background:#0d2447;box-shadow:0 0 0 4px rgba(98,231,244,.18);}
+.ob-step{margin:0 0 6px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;color:var(--c);letter-spacing:.04em;}
+.ob-step b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#04122b;}
+.ob-lock{margin:8px 0 0;font-size:.8rem;opacity:.8;}
+.needpred:disabled{opacity:.38;}
 .ob-cin__img{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;object-fit:contain;}
 .stack{display:grid;gap:10px;}
 .ob-msg{position:static;margin:8px 10px 10px;}
@@ -269,13 +274,14 @@ function mkSim(host, api) {
   const head3 = (k, title, body, av) => `<div class="ob-headrow"><img class="ob-av" src="art/portraits/${av}.jpg" alt=""><div><div class="ob-kicker">${L("Mission", "Misión")} ${k} / 5</div><h3>${title}</h3></div></div><p>${body}</p>`;
   const setText = (id, v) => { const e = byId(id); if (e && e.textContent !== v) e.textContent = v; };
   const lockUntil = (ok, ids) => ids.forEach(i => { const e = byId(i) || panel.querySelector(i); if (e) e.disabled = !ok; });
-  const predRow = (qid, text, opts, done, picked) => `<div class="ob-pred" id="${qid}"><p class="ob-label">${L("Predict first", "Predice primero")}: ${text}</p><div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-p="${i}" aria-pressed="${picked === i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div></div>`;
+  const predRow = (qid, text, opts, done, picked) => `<div class="ob-pred ${done ? "is-done" : "is-open"}" id="${qid}"><p class="ob-step"><b>${done ? "✓" : "1"}</b> ${done ? L("Prediction saved. Now step 2: test it with the controls below.", "Predicción guardada. Ahora el paso 2: pruébala con los controles de abajo.") : L("START HERE: tap your prediction", "EMPIEZA AQUÍ: toca tu predicción")}</p><p class="ob-label">${L("I predict", "Predigo")}: ${text}</p><div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-p="${i}" aria-pressed="${picked === i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>${done ? "" : `<p class="ob-lock">${L("The controls unlock after you choose.", "Los controles se desbloquean al elegir.")}</p>`}</div>`;
   const GO = () => ({});
 
   const wirePred = (id, key, after) => {
     panel.querySelectorAll(`#${id} [data-p]`).forEach(b => b.onclick = () => {
       const i = +b.dataset.p; st[key].pred = i; api.save(); sfx.play("click");
       panel.querySelectorAll(`#${id} [data-p]`).forEach(x => { x.disabled = true; x.setAttribute("aria-pressed", +x.dataset.p === i); });
+      const box = panel.querySelector(`#${id}`); box.className = "ob-pred is-done"; box.querySelector(".ob-step").innerHTML = `<b>✓</b> ${L("Prediction saved. Now step 2: test it with the controls below.", "Predicción guardada. Ahora el paso 2: pruébala con los controles de abajo.")}`; box.querySelector(".ob-lock")?.remove();
       after(); say(L("Prediction saved. Now test it with the controls.", "Predicción guardada. Ahora compruébala con los controles."), "good");
     });
   };
@@ -286,6 +292,8 @@ function mkSim(host, api) {
     clearTimeout(rt.timer); rt.ping = null; rt.dive = null; rt.recov = null; rt.gif = false; gif.hidden = true; rt.dirty = true;
     root.querySelectorAll(".ob-tab").forEach((t, j) => t.setAttribute("aria-selected", j === i));
     panel.style.setProperty("--c", m.c); say(""); [m1, m2, m3, m4, m5][i]();
+    if (i === 0 || i === 2) { const pr = panel.querySelector(".ob-pred"), p = panel.querySelector(".ob-headrow + p"); if (pr && p) p.after(pr); }
+    const needs = [st.m1, st.m2, st.m3][i]; if (needs && needs.pred < 0) say(L("Start with step 1: tap your prediction in the highlighted box.", "Empieza por el paso 1: toca tu predicción en el recuadro resaltado."), "good");
   }
 
   /* ================= Mission 1: echo locator ================= */
