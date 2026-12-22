@@ -21,3 +21,24 @@ Studied from `One_Breath.py` (ChatGPT "Astra", Lesson 23 breathing and respirati
 - Animate from `u`; ease with smoothstep; loop seamlessly.
 - Pre-render heavy 3D surfaces into sprite sheets and blend neighbours.
 - Keep paintings static and put motion in code on top.
+
+---
+
+# Planetary Orbits (`Planetary_Orbits.py`, Astra, Earth Science Term A, 2026-12-22)
+
+Used as supplied: the five animated chapters were rendered by running the source's own `frame()` (see `art/scene1-5.mp4`), the star plate / Sun / Earth / striped-planet textures were exported by its own functions, and the page re-draws the live scenes in canvas 2D with a line-for-line port of its renderer (same Kepler model, sphere shader, glow, wake, arrows, sectors). Physics check (`--check`) passes: equal areas to 1e-7.
+
+## What makes it look so good
+1. **One procedural star plate, fixed seed.** Dark navy base, a diagonal Milky-Way band built from 7 octaves of cubic-resized Gaussian noise, a dark dust lane, two faint nebula blobs, 8,800 stars whose brightness is weighted toward the band, 1/6 of them tinted, brightest ones get a soft glow and a tiny cross. Never moves, so motion elsewhere reads clearly.
+2. **Every planet is a lit sphere, not a disc.** Orthographic ray/sphere maths gives normal + longitude/latitude per pixel; the texture is sampled with the spin angle; light direction is the *real* vector to the Sun, so the terminator moves as the planet orbits. Shading = `.095 + 1.19*sqrt(N.L)`, Earth glint `pow(.., 41)`, rim light `(1-nz)^2.4` in cool blue (Earth) or warm orange (gas giant), a faint blue fill on the night side, plus a 1.77r additive halo and a 1 px outline.
+3. **The Sun is a photo texture over layered additive glows** (4r orange 0.29, 2.6r amber 0.46, opaque dark disc under the texture so lines end cleanly at the surface). Texture is added, not blended, so its black corners vanish.
+4. **Orbit lines are drawn twice**: wide dark stroke under a thin pale one (a halo that keeps the line readable on stars), with four small chevrons showing direction.
+5. **Speed is shown three ways at once**: arrow length (`v` normalised to circular speed), a wake whose length is a fixed *time* (faster = longer, 9 tapering segments aqua), and equal-time dots along the orbit.
+6. **Honest physics drives the art**: Kepler's equation by Newton iteration; velocity from `d/dM`; arrows from true tangent and true pull (length `1/u^2`). The picture is evidence, not decoration.
+7. **Editorial palette**: ink `#040B17`, pale text, gold = Sun/perihelion/gravity, aqua = velocity/aphelion. One colour per idea across all five chapters; leader lines with a text shadow for labels.
+8. **GIF/MP4 details worth copying**: per-chapter palettes with reserved exact colours, delta-encoded frames; each shot is a pure function of `u` in 0..1.
+
+## Reuse
+- Lit sphere shader and star plate: reuse for any space/planet sim (`drawPlanet()`, `art/space.jpg` in `sim-planetary-orbits`).
+- Give every moving thing a colour code and a second visual channel (arrow, wake, dots).
+- Keep the plate static and put all motion in code on top.

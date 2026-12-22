@@ -2309,3 +2309,9 @@ In-game answer signs were cut off and covered each other. In the kit: draw sign 
 never a local wrap loop; 3D sign games render through `st.render()` (which shrinks overlapping signs) and keep
 "n/m  question" in `sh.qbox` (which lists the answers in full under the question). Test every new game with a long
 single word (for example `T9#mango!Cloud7`) and take a mid-play screenshot.
+
+## 33. Supplied graphics are standard; learn from them to design without them (Diego, 2026-12-22, standing rule)
+
+When Diego gives pre-made graphics, animations, GIFs, diagrams or code that renders them (his ChatGPT "Astra" files), it is **standard** to build the simulation around them as they are, so it is visually appealing and exciting: run/export the source's own art and animated scenes (not a simplified redraw), show the animated scenes in the sim (e.g. a "Watch the animation" player, and in the trailer), and keep the source's look recognisable while adding interaction around it. Reference: `sim-one-breath`.
+
+Every time, also **study how the graphics are made and record it** in `docs/graphics-lessons.md` (lighting, glow, layering, depth, palette, motion, easing, labels, loops, what is a static plate vs drawn in code). Purpose: when Diego later asks for a Discovery Lab with NO supplied graphics, **read `docs/graphics-lessons.md` first and apply those techniques** (lit-sphere molecules/planets, additive glow, painted static plate + procedural motion, pre-rendered 3D sprite sheets, colour-coded substances, leader-line labels, time-driven looping scenes) so the result matches that quality. Also check the source's licence/originality claim, credit it, and flag it to Diego.

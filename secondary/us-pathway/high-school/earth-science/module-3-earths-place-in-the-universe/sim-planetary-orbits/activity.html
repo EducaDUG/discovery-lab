@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="physics" data-age-band="secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planetary Orbits — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../engine/style.css?v=39">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%2303101e'/><ellipse cx='32' cy='32' rx='24' ry='14' fill='none' stroke='%2362e7f4' stroke-width='3'/><circle cx='26' cy='32' r='6' fill='%23ffbb5f'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+.simonly{--aqua:#62e7f4;--gold:#ffbb5f;--mint:#71f4c0;padding:0 !important;border-radius:22px;border:1px solid #173357;background:#030b17;color:#eef5ff;box-shadow:0 24px 60px -22px rgba(10,80,160,.6);overflow:clip;}
+.simonly *{box-sizing:border-box;}
+.ob-top{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #15304f;}
+.ob-xp{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-xpbar{width:9rem;height:9px;border-radius:9px;background:#132a47;overflow:hidden;}
+.ob-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .5s;}
+.ob-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.ob-full{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;font:inherit;font-weight:800;padding:0 14px;}
+.ob-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px;}
+.ob-tab{min-height:52px;border-radius:14px;border:1px solid #1d3b60;background:#08182f;color:#b9d2ef;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;padding:6px 4px;line-height:1.2;}
+.ob-tab b{display:block;font-size:.66rem;letter-spacing:.14em;color:var(--c);}
+.ob-tab[aria-selected=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#08182f);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-tab.done b::after{content:" ✓";color:var(--mint);}
+.ob-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+.ob-stagewrap{position:relative;align-self:start;background:#030b17;}
+.ob-stage{display:block;width:100%;aspect-ratio:1050/900;touch-action:none;}
+.ob-msg{position:absolute;left:10px;right:10px;bottom:10px;padding:.6em .9em;border-radius:14px;background:rgba(3,14,30,.88);border:1px solid #27527f;font-weight:700;font-size:.92rem;pointer-events:none;}
+.ob-msg.good{border-color:var(--mint);color:var(--mint);} .ob-msg.bad{border-color:var(--gold);color:#ffd9a3;}
+.ob-msg:empty{display:none;}
+.ob-panel{padding:16px;display:flex;flex-direction:column;gap:12px;border-left:1px solid #15304f;min-width:0;}
+.ob-panel h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;color:#fff;line-height:1.1;}
+.ob-kicker{font-size:.72rem;font-weight:900;letter-spacing:.2em;color:var(--c);text-transform:uppercase;}
+.ob-panel p{margin:0;color:#c9dcec;line-height:1.55;}
+.ob-row{display:flex;flex-wrap:wrap;gap:8px;}
+.ob-btn{flex:1 1 8rem;min-height:48px;border-radius:14px;border:1px solid #2b5785;background:#0d2443;color:#eef5ff;font:inherit;font-weight:900;cursor:pointer;padding:.5em .8em;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.ob-btn--go{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));color:#041427;border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-btn:disabled{opacity:.4;cursor:default;box-shadow:none;}
+.ob-btn[aria-pressed=true]{background:var(--c);color:#041427;border-color:var(--c);}
+.ob-btn.shake{animation:obshake .4s;border-color:var(--gold);}
+@keyframes obshake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.ob-goal{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#08182f;border:1px dashed #2b5785;font-weight:700;font-size:.9rem;}
+.ob-goal i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid #4c78a8;}
+.ob-goal.done{border-style:solid;border-color:var(--mint);color:var(--mint);} .ob-goal.done i{background:var(--mint);border-color:var(--mint);}
+.ob-range{width:100%;accent-color:var(--c,#62e7f4);min-height:36px;}
+.ob-label{font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.ob-read div{padding:8px 10px;border-radius:12px;background:#08182f;border:1px solid #1d3b60;}
+.ob-read small{display:block;font-size:.7rem;color:#8fb0d6;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+.ob-read b{font-family:Consolas,"Courier New",monospace;font-size:1.35rem;color:var(--aqua);}
+.ob-read b.g{color:var(--gold);}
+.ob-meter{position:relative;height:16px;border-radius:9px;background:linear-gradient(90deg,#ff9f5a,#2b4559 50%,#62e7f4);}
+.ob-meter i{position:absolute;top:-4px;width:6px;height:24px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff;transform:translateX(-50%);}
+.ob-meterlab{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:#a9c6ea;}
+.ob-log{font-size:.85rem;color:#c9dcec;display:grid;gap:4px;}
+.ob-log span{padding:5px 9px;border-radius:9px;background:#0b213f;border:1px solid #1d3b60;}
+.ob-banner{margin:0 12px 12px;padding:14px 18px;border-radius:16px;border:1px solid var(--mint);background:#06241f;color:#c9fbe8;font-weight:800;text-align:center;}
+.ob-banner[hidden]{display:none;}
+.ob-note{font-size:.75rem;color:#7f9cc0;padding:0 16px 12px;margin:0;}
+.simonly:fullscreen{overflow:auto;border-radius:0;}
+@media(min-width:861px){.simonly:fullscreen .ob-stage{max-height:calc(100vh - 160px);object-fit:contain;}}
+@media(max-width:860px){.ob-main{grid-template-columns:1fr;}.ob-panel{border-left:none;border-top:1px solid #15304f;}
+  .ob-stagewrap{position:sticky;top:var(--ob-top,0px);z-index:4;}.ob-stage{max-height:42vh;object-fit:contain;margin:0 auto;}
+  .ob-tab{font-size:0;min-height:46px;}.ob-tab b{font-size:.85rem;letter-spacing:0;}.ob-msg{font-size:.8rem;}}
+[data-reduced-motion=on] .ob-btn.shake{animation:none;border-width:3px;}
+.ob-watch{border-color:var(--aqua);}
+.ob-cin{position:fixed;inset:0;z-index:9999;background:rgba(2,9,20,.92);display:grid;place-items:center;padding:12px;}
+.ob-cin__box{width:min(96vw,calc((100vh - 230px)*16/9),980px);color:#fff;}
+.ob-cin video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;}
+.ob-cin__cap{padding:8px 4px;border-left:4px solid var(--c);padding-left:12px;margin:8px 0}
+.ob-cin__cap b{display:block;font-size:1.15rem;color:var(--c)}
+.ob-cin__bar{display:flex;gap:6px;margin:4px 0 8px}.ob-cin__bar i{flex:1;height:5px;border-radius:3px;background:#2b4559}
+.ob-cin__row{display:flex;gap:8px;flex-wrap:wrap}.ob-cin .ob-btn{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=15";
+import { getLang } from "../../../../../../engine/i18n.js?v=10";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
+
+const L = (en, es) => getLang() === "es" ? es : en;
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
+  (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const TAU = Math.PI * 2, PI = Math.PI;
+const PALE = [242, 248, 252], SOFT = [200, 216, 232], MUTED = [157, 182, 207], AQUA = [98, 231, 244], GOLD = [255, 187, 95], INK = [4, 11, 23];
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const GM = 1.32712440018e11, AU_KM = 149597870.7;
+const OFFX = 550, CW = 1050, CH = 900;          // the picture is cropped from the source's 1600x900 plate
+
+/* =====================================================================
+   Port of the supplied Planetary_Orbits.py renderer (same Kepler model,
+   same lighting, glow, wake, arrow and sector methods) to canvas 2D.
+   Source coordinates are kept, so the numbers match the Python code.
+   ===================================================================== */
+const IMG = {};
+const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: "art/" + n }));
+["space.jpg", "sun.jpg", "earth.jpg", "giant.jpg"].forEach(img);
+
+class Orbit {                                   // Orbit() in the source: period = 1 time unit, perihelion at the left vertex
+  constructor(a, e, cx = 1103, cy = 444) { this.cx = cx; this.cy = cy; this.set(a, e); }
+  set(a, e) { this.a = a; this.e = e; this.b = a * Math.sqrt(1 - e * e); this.sx = this.cx - e * a; this.sy = this.cy; this.cache = null; }
+  E(t) { const m = t * TAU; let z = m; for (let i = 0; i < 14; i++) z -= (z - this.e * Math.sin(z) - m) / (1 - this.e * Math.cos(z)); return z; }
+  state(t) { const z = this.E(t), u = 1 - this.e * Math.cos(z);
+    return { x: this.cx - this.a * Math.cos(z), y: this.cy + this.b * Math.sin(z), vx: Math.sin(z) / u, vy: (this.b / this.a) * Math.cos(z) / u, u }; }
+  points(t0, t1, n) { const o = []; for (let i = 0; i < n; i++) { const s = this.state(t0 + (t1 - t0) * i / (n - 1)); o.push([s.x, s.y]); } return o; }
+  nearestPhase(px, py) { if (!this.cache) this.cache = this.points(0, 1, 721); let best = 0, bd = 1e12;
+    this.cache.forEach((p, i) => { const d = (p[0] - px) ** 2 + (p[1] - py) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 720; }
+  real(t) { const u = this.state(t).u, r = AU_KM * u; return { mkm: r / 1e6, kms: Math.sqrt(GM * (2 / r - 1 / AU_KM)) }; }
+  area(t0, t1) { const p = this.points(t0, t1, 2049); let s = 0;
+    for (let i = 0; i < p.length - 1; i++) s += (p[i][0] - this.sx) * (p[i + 1][1] - this.sy) - (p[i][1] - this.sy) * (p[i + 1][0] - this.sx); return Math.abs(s) / 2; }
+}
+
+function mkCanvasKit(g) {
+  const glow = (x, y, d, c, alpha = 1) => {            // additive Gaussian sprite, like blurdisc()/glow()
+    const gr = g.createRadialGradient(x, y, 0, x, y, d);
+    [0, .2, .4, .6, .8, 1].forEach(k => gr.addColorStop(k, rgba(c, Math.max(0, Math.exp(-5 * k * k) - .007))));
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = alpha; g.fillStyle = gr; g.fillRect(x - d, y - d, 2 * d, 2 * d); g.restore();
+  };
+  const path = (pts, c, w = 2, close = false) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath();
+    g.strokeStyle = rgba(c); g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); };
+  const line = (p, q, c, w = 1) => path([p, q], c, w);
+  const circ = (p, r, c, w = 0) => { g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); if (w) { g.strokeStyle = rgba(c); g.lineWidth = w; g.stroke(); } else { g.fillStyle = rgba(c); g.fill(); } };
+  const arrow = (p, q, c, w = 4, size = 18) => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, dx = (q[0] - p[0]) / d, dy = (q[1] - p[1]) / d, [x, y] = q;
+    const end = [x - dx * .83 * size, y - dy * .83 * size];
+    line(p, end, INK, w + 3); line(p, end, c, w);
+    g.beginPath(); [q, [x - size * dx - size * .44 * dy, y - size * dy + size * .44 * dx], [x - .78 * size * dx, y - .78 * size * dy], [x - size * dx + size * .44 * dy, y - size * dy - size * .44 * dx]].forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]));
+    g.closePath(); g.fillStyle = rgba(c); g.fill();
+  };
+  const dotted = (p, q, c, sp = 13) => { const n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / sp)); for (let i = 0; i <= n; i++) circ([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n], 1.55, c); };
+  const text = (s, x, y, px = 30, c = PALE, align = "center", face = "bold") => {
+    g.save(); g.font = face === "digits" ? `700 ${px}px Consolas,"Courier New",monospace` : face === "title" ? `700 ${px}px Georgia,serif` : `${face === "normal" ? 500 : 700} ${px}px "Segoe UI",system-ui,sans-serif`;
+    g.textAlign = align; g.textBaseline = "middle"; g.fillStyle = rgba(c); g.fillText(s, x, y); g.restore();
+  };
+  const caption = (s, x, y, c = PALE, px = 28) => { text(s, x + 1, y + 2, px, [1, 4, 14]); text(s, x, y, px, c); };
+  return { glow, path, line, circ, arrow, dotted, text, caption };
+}
+
+/* Sphere shader (planet() in the source): orthographic sphere, texture lookup, sun-lit by the real direction to the Sun. */
+const sphereCache = {}, texCache = {};
+function sphereMap(r, earth) {
+  const key = r + "|" + earth; if (sphereCache[key]) return sphereCache[key];
+  const s = 2 * r + 6, n = s * s, nx = new Float32Array(n), ny = new Float32Array(n), nz = new Float32Array(n), lon = new Float32Array(n), lat = new Float32Array(n), al = new Uint8Array(n);
+  const tilt = (earth ? 23.44 : 51) * PI / 180, off = (earth ? 13 : 76) * PI / 180;
+  for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) {
+    const i = yy * s + xx, x = (xx - (s - 1) / 2) / r, y = ((s - 1) / 2 - yy) / r, q = x * x + y * y, z = Math.sqrt(clamp(1 - q));
+    const V = x * Math.cos(off) + y * Math.sin(off), U = -x * Math.sin(off) + y * Math.cos(off), pole = z * Math.cos(tilt) - V * Math.sin(tilt);
+    nx[i] = x; ny[i] = -y; nz[i] = z;
+    lon[i] = Math.atan2(U, V * Math.cos(tilt) + z * Math.sin(tilt)) / TAU + .5; lat[i] = Math.acos(clamp(pole, -1, 1)) / PI;
+    al[i] = 255 * clamp((1 - Math.sqrt(q)) * r + .5);
+  }
+  return sphereCache[key] = { s, nx, ny, nz, lon, lat, al, cv: Object.assign(document.createElement("canvas"), { width: s, height: s }) };
+}
+function texData(name) {
+  if (texCache[name]) return texCache[name]; const im = img(name); if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  return texCache[name] = x.getImageData(0, 0, c.width, c.height);
+}
+function drawPlanet(K, g, x, y, r, sx, sy, spin, earth = true) {
+  const tex = texData(earth ? "earth.jpg" : "giant.jpg"); if (!tex) return;
+  const m = sphereMap(r, earth), s = m.s, ctx = m.cv.getContext("2d"), out = ctx.createImageData(s, s), o = out.data, tw = tex.width, th = tex.height, td = tex.data;
+  let dx = sx - x, dy = sy - y; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  const rimC = earth ? [97, 188, 255] : [255, 175, 123];
+  for (let i = 0; i < s * s; i++) {
+    const a = m.al[i]; if (!a) continue;
+    let u = ((m.lon[i] - spin) % 1 + 1) % 1 * tw, v = m.lat[i] * (th - 1);
+    const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0, u1 = (u0 + 1) % tw, v1 = Math.min(th - 1, v0 + 1);
+    const ndl = m.nx[i] * dx + m.ny[i] * dy, inc = clamp(ndl), nz = m.nz[i], k = .095 + 1.19 * Math.sqrt(inc);
+    const glint = earth ? Math.pow(clamp((ndl + nz) * .7071), 41) : 0, rim = Math.pow(1 - nz, 2.4) * (.40 + .95 * clamp(.4 + .7 * ndl)), dark = .65 * (1 - inc);
+    for (let ch = 0; ch < 3; ch++) {
+      const p = (td[(v0 * tw + (u0 % tw)) * 4 + ch] * (1 - fu) + td[(v0 * tw + u1) * 4 + ch] * fu) * (1 - fv) + (td[(v1 * tw + (u0 % tw)) * 4 + ch] * (1 - fu) + td[(v1 * tw + u1) * 4 + ch] * fu) * fv;
+      o[i * 4 + ch] = p * k + (earth ? glint * [85, 100, 130][ch] : 0) + rim * rimC[ch] + dark * [1, 6, 17][ch];
+    }
+    o[i * 4 + 3] = a;
+  }
+  ctx.putImageData(out, 0, 0);
+  K.glow(x, y, r * 1.77, earth ? [48, 138, 244] : [255, 144, 65], .33);
+  g.drawImage(m.cv, Math.round(x - s / 2), Math.round(y - s / 2));
+  K.circ([x, y], r + .4, earth ? [85, 160, 210] : [229, 161, 111], 1);
+}
+function drawSun(K, g, x, y, r) {
+  K.glow(x, y, 4 * r, [247, 100, 23], .29); K.glow(x, y, 2.6 * r, [255, 160, 50], .46);
+  K.circ([x, y], r - .55, [12, 16, 5]);
+  const im = img("sun.jpg"); if (!im.complete) return; const size = r / .371;
+  g.save(); g.globalCompositeOperation = "lighter"; g.drawImage(im, x + .004 * r - size / 2, y + .012 * r - size / 2, size, size); g.restore();
+}
+function track(K, o, markers = 0) {
+  const pts = o.points(0, 1, 361); K.path(pts, [14, 47, 70], 6, true); K.path(pts, [128, 191, 217], 2, true);
+  [.17, .40, .67, .91].forEach(t => { const s = o.state(t), d = Math.hypot(s.vx, s.vy), u = s.vx / d, v = s.vy / d;
+    K.path([[s.x - 9 * u + 5 * v, s.y - 9 * v - 5 * u], [s.x + 3 * u, s.y + 3 * v], [s.x - 9 * u - 5 * v, s.y - 9 * v + 5 * u]], [211, 239, 253], 2); });
+  if (markers) o.points(0, 1, markers + 1).slice(0, -1).forEach(p => { K.circ(p, 6, [4, 24, 40]); K.circ(p, 3.9, PALE); });
+}
+function wake(K, o, t) {                         // a trail of equal time length: a faster body has a longer trail
+  const pts = o.points(t - .114, t, 55);
+  for (let i = 0; i < 9; i++) { const v = i / 8, c = [0, 1, 2].map(k => .8 * (1 - v) * [97, 166, 194][k] + (.2 + .8 * v) * AQUA[k]); K.path(pts.slice(6 * i, 6 * i + 7), c, 2 + Math.floor(v * 3.4)); }
+}
+function endMark(K, o, left, c, name) {
+  const x = o.cx + o.a * (left ? -1 : 1), y = o.cy, yy = 137, xx = x + (left ? -55 : 55);
+  K.circ([x, y], 15, c, 2); K.circ([x, y], 6, c); K.path([[x, y - 15], [xx, y - 72], [xx, yy + 28]], c, 1); K.caption(name, x + (left ? -5 : 5), yy, c, 28);
+}
+function sector(K, g, o, t0, t1, c) {            // area is measured from the solar focus, not the geometric centre
+  if (t1 <= t0 + 1e-5) return; const arc = o.points(t0, t1, 118);
+  g.save(); g.globalCompositeOperation = "lighter"; g.beginPath(); g.moveTo(o.sx, o.sy); arc.forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.fillStyle = rgba(c, .36); g.fill(); g.restore();
+  K.path([[o.sx, o.sy], arc[0]], c, 2); K.path([[o.sx, o.sy], arc[arc.length - 1]], c, 2); K.path(arc, c, 5);
+}
+const arcLen = (o, t0, t1) => { const p = o.points(t0, t1, 400); let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
+
+/* ===================================================================== */
+const MISSIONS = [
+  { key: "bend", c: "#62e7f4", name: () => L("Bend the path", "Curva la ruta") },
+  { key: "ellipse", c: "#ffbb5f", name: () => L("Stretch it", "Estírala") },
+  { key: "speed", c: "#71f4c0", name: () => L("Fast and slow", "Rápido y lento") },
+  { key: "areas", c: "#ff8fb1", name: () => L("Equal areas", "Áreas iguales") },
+  { key: "year", c: "#9fb4ff", name: () => L("A year on Earth", "Un año en la Tierra") },
+];
+const O1 = new Orbit(285, .0167), O2 = new Orbit(360, .3), O3 = new Orbit(390, .56), O4 = new Orbit(390, .56), O5 = new Orbit(319, .0167);
+const PERIOD = 14;                               // seconds for one model orbit
+
+function mkSim(host, api) {
+  const st = api.state;
+  st.tab ??= 0; st.explored ??= {}; st.xp ??= 0;
+  st.m1 ??= { id: false, cut: false }; st.m2 ??= { circle: false, ratio: false, e: 30 };
+  st.m3 ??= { peri: false, aph: false, pick: false, locks: [] }; st.m4 ??= { A: null, B: null, pick: false };
+  st.m5 ??= { peri: false, aph: false, pick: false, day: 60 };
+  const rt = { freeze: reduced(), T: 0, t1: .62, t2: .1, t3: .3, t4: .9, manual3: false, free: null, flightT: 0, sweep: null, day: st.m5.day, play5: false, spin: 0, pops: [] };
+
+  const $ = html => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const root = $(`<div>
+    <div class="ob-top"><div class="ob-xp"><span></span><div class="ob-xpbar"><i></i></div><b></b></div><div class="ob-tools"></div></div>
+    <div class="ob-tabs" role="tablist"></div>
+    <div class="ob-main"><div class="ob-stagewrap"><canvas class="ob-stage" width="${CW}" height="${CH}" role="img" aria-label="${L("Top-down view of a planet orbiting the Sun", "Vista desde arriba de un planeta orbitando el Sol")}"></canvas><div class="ob-msg" aria-live="polite"></div></div><div class="ob-panel"></div></div>
+    <div class="ob-banner" hidden></div>
+    <p class="ob-note">${L("Artwork and animation model: original generated artwork from the lesson's “Planetary Orbits” animation. The Sun and Earth surfaces are generated illustrations, not photographs. Sizes are enlarged and time is compressed so you can follow it.", "Arte y modelo de animación: arte generado original de la animación «Planetary Orbits» de la lección. La superficie del Sol y de la Tierra son ilustraciones generadas, no fotografías. Los tamaños están ampliados y el tiempo comprimido para poder seguirlo.")}</p>
+  </div>`);
+  host.append(root);
+  const canvas = root.querySelector("canvas"), g = canvas.getContext("2d"), K = mkCanvasKit(g), panel = root.querySelector(".ob-panel"), msg = root.querySelector(".ob-msg");
+  const tools = root.querySelector(".ob-tools");
+  tools.append(muteButton(api.lang));
+  const wb = $(`<button type="button" class="ob-full ob-watch">▶ ${L("Watch the animation", "Ver la animación")}</button>`); wb.onclick = () => cinema(st.tab || 0); tools.append(wb);
+  const fr = $(`<button type="button" class="ob-full" aria-pressed="${rt.freeze}">${rt.freeze ? "▶ " + L("Play", "Reanudar") : "⏸ " + L("Freeze", "Pausar")}</button>`);
+  fr.onclick = () => { rt.freeze = !rt.freeze; fr.setAttribute("aria-pressed", rt.freeze); fr.textContent = rt.freeze ? "▶ " + L("Play", "Reanudar") : "⏸ " + L("Freeze", "Pausar"); sfx.play("click"); };
+  tools.append(fr);
+  if (host.requestFullscreen) { const fs = $(`<button type="button" class="ob-full">⛶ ${L("Full screen", "Pantalla completa")}</button>`); fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.(); tools.append(fs); }
+  const head = document.querySelector(".site-head");
+  host.style.setProperty("--ob-top", head && getComputedStyle(head).position === "sticky" ? head.offsetHeight + "px" : "0px");
+
+  /* ---------- cinema: the five animated chapters of the source animation ---------- */
+  const SCENES = [
+    [L("Gravity and velocity", "Gravedad y velocidad"), L("Without gravity a planet would travel in a straight line. The Sun's pull keeps bending its path.", "Sin gravedad, un planeta viajaría en línea recta. La atracción del Sol curva su trayectoria sin parar."), "#62e7f4"],
+    [L("Ellipses, foci and eccentricity", "Elipses, focos y excentricidad"), L("An orbit is an ellipse with the Sun at one focus. Eccentricity measures how stretched it is.", "Una órbita es una elipse con el Sol en uno de sus focos. La excentricidad mide cuánto está estirada."), "#ffbb5f"],
+    [L("Perihelion, aphelion and speed", "Perihelio, afelio y velocidad"), L("Dots mark equal time intervals. They are farthest apart near perihelion, where the planet is fastest.", "Los puntos marcan intervalos de tiempo iguales. Están más separados cerca del perihelio, donde el planeta va más rápido."), "#71f4c0"],
+    [L("Kepler's second law", "Segunda ley de Kepler"), L("Equal times, equal areas: the arcs have different lengths but the shaded areas are the same.", "Tiempos iguales, áreas iguales: los arcos tienen longitudes distintas pero las áreas sombreadas son iguales."), "#ff8fb1"],
+    [L("Earth's orbit", "La órbita de la Tierra"), L("Earth is about 5 million km closer to the Sun in January than in July.", "La Tierra está unos 5 millones de km más cerca del Sol en enero que en julio."), "#9fb4ff"],
+  ];
+  function cinema(start = 0) {
+    let k = start;
+    const ov = $(`<div class="ob-cin" role="dialog" aria-modal="true" aria-label="${L("Watch the animation", "Ver la animación")}">
+      <div class="ob-cin__box"><video playsinline muted></video><div class="ob-cin__cap"><b></b><span></span></div>
+      <div class="ob-cin__bar"></div><div class="ob-cin__row"><button type="button" class="ob-btn" data-c="prev">◀ ${L("Previous", "Anterior")}</button><button type="button" class="ob-btn" data-c="pp">⏸</button><button type="button" class="ob-btn" data-c="next">${L("Next", "Siguiente")} ▶</button><button type="button" class="ob-btn ob-btn--go" data-c="close" style="--c:#62e7f4">✕ ${L("Close", "Cerrar")}</button></div></div></div>`);
+    document.body.append(ov);
+    const v = ov.querySelector("video"), cap = ov.querySelector(".ob-cin__cap"), bar = ov.querySelector(".ob-cin__bar");
+    bar.innerHTML = SCENES.map(() => "<i></i>").join("");
+    const play = () => { const s = SCENES[k]; v.src = `art/scene${k + 1}.mp4`; v.play().catch(() => {});
+      cap.firstElementChild.textContent = s[0]; cap.lastElementChild.textContent = s[1]; cap.style.setProperty("--c", s[2]);
+      bar.querySelectorAll("i").forEach((e, j) => { e.style.background = j <= k ? s[2] : ""; }); };
+    const close = () => { v.pause(); ov.remove(); document.removeEventListener("keydown", key); if (!st.explored.watch) { st.explored.watch = true; st.xp += 20; api.save(); renderTop(); } };
+    const key = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", key);
+    v.onended = () => { if (k < 4) { k++; play(); } else ov.querySelector('[data-c="pp"]').textContent = "↻"; };
+    ov.onclick = e => { const a = e.target.closest("[data-c]")?.dataset.c; if (!a) return; sfx.play("click");
+      if (a === "close") close(); else if (a === "next") { k = Math.min(4, k + 1); play(); } else if (a === "prev") { k = Math.max(0, k - 1); play(); }
+      else if (a === "pp") { if (v.ended) { k = 0; play(); e.target.textContent = "⏸"; } else if (v.paused) { v.play(); e.target.textContent = "⏸"; } else { v.pause(); e.target.textContent = "▶"; } } };
+    play(); ov.querySelector('[data-c="close"]').focus();
+  }
+
+  const say = (t, kind = "") => { msg.textContent = t; msg.className = "ob-msg " + kind; };
+  const good = t => { sfx.play("correct"); say(t, "good"); };
+  const bad = (t, btn) => { sfx.play("wrong"); say(t, "bad"); if (btn) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } };
+  const pop = (t, x, y, c = [113, 244, 192]) => rt.pops.push({ t, x, y, c, age: 0 });
+  const gain = n => { st.xp += n; renderTop(); };
+  function renderTop() {
+    const done = MISSIONS.filter(m => st.explored[m.key]).length;
+    const ranks = [L("Space cadet", "Cadete espacial"), L("Orbit scout", "Explorador de órbitas"), L("Navigator", "Navegante"), L("Pilot", "Piloto"), L("Mission planner", "Planificador de misión"), L("Astronomer", "Astrónomo")];
+    const x = root.querySelector(".ob-xp"); x.children[0].textContent = ranks[done]; x.children[1].firstElementChild.style.width = (done / 5 * 100) + "%"; x.children[2].textContent = st.xp + " XP";
+    root.querySelectorAll(".ob-tab").forEach((t, i) => t.classList.toggle("done", !!st.explored[MISSIONS[i].key]));
+    const b = root.querySelector(".ob-banner"); b.hidden = done < 5;
+    b.textContent = L("All five missions complete! You have worked out how gravity shapes an orbit. Now try the quiz below and download your evidence.", "¡Las cinco misiones completadas! Has descubierto cómo la gravedad da forma a una órbita. Ahora haz el cuestionario y descarga tu evidencia.");
+  }
+  function complete(i) { const key = MISSIONS[i].key; if (st.explored[key]) return; st.explored[key] = true; st.xp += 100; sfx.play("levelup"); api.save(); renderTop();
+    pop(L("MISSION COMPLETE!", "¡MISIÓN CUMPLIDA!"), 800, 330); say(i < 4 ? L("Mission complete! Open the next mission above.", "¡Misión cumplida! Abre la siguiente misión arriba.") : L("Mission complete!", "¡Misión cumplida!"), "good"); }
+  const goal = (k, done, t) => `<div class="ob-goal ${done ? "done" : ""}" data-g="${k}"><i></i><span>${t}</span></div>`;
+  const tick = (k, done) => panel.querySelector(`[data-g="${k}"]`)?.classList.toggle("done", !!done);
+  const tabs = root.querySelector(".ob-tabs");
+  MISSIONS.forEach((m, i) => { const b = $(`<button type="button" role="tab" class="ob-tab" style="--c:${m.c}" aria-label="${L("Mission", "Misión")} ${i + 1}: ${m.name()}"><b>0${i + 1}</b>${m.name()}</button>`); b.onclick = () => { sfx.play("click"); open(i); }; tabs.append(b); });
+  const byId = id => panel.querySelector("#" + id);
+  const quiz = (opts, correct, onRight, wrongHint) => {      // a decision before feedback: pick one answer
+    panel.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q;
+      if (i === correct) { b.setAttribute("aria-pressed", "true"); panel.querySelectorAll("[data-q]").forEach(x => x.disabled = true); onRight(); } else bad(wrongHint[i] || wrongHint.default, b); });
+  };
+  const choiceRow = (opts, done) => `<div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-q="${i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>`;
+
+  /* ---------------- panels ---------------- */
+  function open(i) {
+    st.tab = i; api.save(); const m = MISSIONS[i];
+    root.querySelectorAll(".ob-tab").forEach((t, j) => t.setAttribute("aria-selected", j === i));
+    panel.style.setProperty("--c", m.c); say("");
+    [m1, m2, m3, m4, m5][i]();
+  }
+  function head3(k, title, body) { return `<div class="ob-kicker">${L("Mission", "Misión")} ${k} / 5</div><h3>${title}</h3><p>${body}</p>`; }
+
+  function m1() {
+    const s = st.m1;
+    panel.innerHTML = head3(1, L("What bends the path?", "¿Qué curva la ruta?"), L("A moving planet wants to go in a straight line. Find out what stops it.", "Un planeta en movimiento quiere ir en línea recta. Descubre qué se lo impide.")) +
+      goal("id", s.id, L("Name the two arrows", "Nombra las dos flechas")) + goal("cut", s.cut, L("Switch gravity off and watch", "Apaga la gravedad y observa")) +
+      `<p class="ob-label">${L("Which arrow is the Sun's pull on the planet?", "¿Qué flecha es la atracción del Sol sobre el planeta?")}</p>` +
+      choiceRow([L("The cyan arrow", "La flecha cian"), L("The gold arrow", "La flecha dorada")], s.id) +
+      `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="cut">${L("Switch the Sun's gravity OFF", "APAGAR la gravedad del Sol")}</button><button type="button" class="ob-btn" id="reset">${L("Put gravity back (reset)", "Volver a encender (reiniciar)")}</button></div>`;
+    quiz(0, 1, () => { s.id = true; api.save(); gain(20); good(L("Yes. Gold points to the Sun: that is gravity. Cyan is the velocity, the way the planet is moving right now.", "Sí. La dorada apunta al Sol: es la gravedad. La cian es la velocidad, la dirección en que se mueve ahora.")); tick("id", true); check1(); },
+      { 0: L("Look where the cyan arrow points: along the path, not toward the Sun. Try the other one.", "Mira adónde apunta la cian: a lo largo de la trayectoria, no hacia el Sol. Prueba la otra."), default: "" });
+    byId("cut").onclick = () => { if (rt.free) return; const t = rt.t1, a = O1.state(t), d = Math.hypot(a.vx, a.vy), sp = TAU / PERIOD * O1.a * d;
+      rt.free = { x: a.x, y: a.y, dx: a.vx / d, dy: a.vy / d, sp, age: 0 }; rt.freeze = false; sfx.play("click"); say(L("Gravity is off. Nothing pulls the planet now, so which way does it go?", "Gravedad apagada. Nada tira del planeta, ¿hacia dónde irá?")); };
+    byId("reset").onclick = () => { rt.free = null; sfx.play("click"); say(L("Gravity is back on. The planet curves round the Sun again.", "La gravedad vuelve. El planeta vuelve a curvarse alrededor del Sol.")); };
+  }
+  function check1() { if (st.m1.id && st.m1.cut) complete(0); }
+
+  function m2() {
+    const s = st.m2;
+    panel.innerHTML = head3(2, L("Stretch the orbit", "Estira la órbita"), L("Drag the slider. Eccentricity (e) tells you how stretched the ellipse is.", "Arrastra el control. La excentricidad (e) indica cuánto está estirada la elipse.")) +
+      goal("circle", s.circle, L("Make a perfect circle (e = 0)", "Haz un círculo perfecto (e = 0)")) + goal("ratio", s.ratio, L("Make aphelion exactly twice perihelion", "Haz que el afelio sea justo el doble del perihelio")) +
+      `<label class="ob-label" for="ecc">${L("Eccentricity, e", "Excentricidad, e")}: <b id="eval">${(s.e / 100).toFixed(2)}</b></label><input id="ecc" class="ob-range" type="range" min="0" max="85" value="${s.e}">` +
+      `<div class="ob-read"><div><small>${L("Closest (perihelion)", "Más cerca (perihelio)")}</small><b id="rp">–</b></div><div><small>${L("Farthest (aphelion)", "Más lejos (afelio)")}</small><b class="g" id="ra">–</b></div><div><small>${L("Aphelion ÷ perihelion", "Afelio ÷ perihelio")}</small><b id="rr">–</b></div><div><small>${L("Average distance", "Distancia media")}</small><b class="g">1.00 AU</b></div></div>` +
+      `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="chk">${L("Check: is aphelion twice perihelion?", "Comprobar: ¿el afelio es el doble del perihelio?")}</button></div>`;
+    const upd = () => { const e = s.e / 100; O2.set(360, e); byId("eval").textContent = e.toFixed(2); byId("rp").textContent = (1 - e).toFixed(2) + " AU"; byId("ra").textContent = (1 + e).toFixed(2) + " AU"; byId("rr").textContent = ((1 + e) / (1 - e)).toFixed(2) + " ×";
+      if (!s.circle && e <= .02) { s.circle = true; tick("circle", true); gain(20); good(L("A circle! The two foci have merged into one point at the centre. A circle is an ellipse with e = 0.", "¡Un círculo! Los dos focos se han unido en un punto en el centro. Un círculo es una elipse con e = 0.")); api.save(); check2(); } };
+    byId("ecc").oninput = e => { s.e = +e.target.value; upd(); api.save(); };
+    byId("chk").onclick = e => { const r = (1 + s.e / 100) / (1 - s.e / 100);
+      if (Math.abs(r - 2) <= .12) { s.ratio = true; tick("ratio", true); gain(30); good(L(`Yes: ${r.toFixed(2)} × is about 2. Aphelion = a(1+e) and perihelion = a(1−e), so e = 1/3 makes the ratio exactly 2.`, `Sí: ${r.toFixed(2)} × es casi 2. Afelio = a(1+e) y perihelio = a(1−e), así que e = 1/3 da una razón exacta de 2.`)); api.save(); check2(); }
+      else bad(r < 2 ? L(`Aphelion is only ${r.toFixed(2)} × perihelion. Stretch the orbit more.`, `El afelio es solo ${r.toFixed(2)} × el perihelio. Estira más la órbita.`) : L(`Aphelion is ${r.toFixed(2)} × perihelion. That is too stretched, so reduce e.`, `El afelio es ${r.toFixed(2)} × el perihelio. Está demasiado estirada: reduce e.`), e.target); };
+    upd();
+  }
+  function check2() { if (st.m2.circle && st.m2.ratio) complete(1); }
+
+  function m3() {
+    const s = st.m3;
+    panel.innerHTML = head3(3, L("Where is the planet fastest?", "¿Dónde va más rápido el planeta?"), L("Drag the planet round its orbit (or use the slider). Lock a reading at the closest and farthest points.", "Arrastra el planeta por su órbita (o usa el control). Fija una lectura en el punto más cercano y en el más lejano.")) +
+      goal("peri", s.peri, L("Lock a reading at perihelion", "Fija una lectura en el perihelio")) + goal("aph", s.aph, L("Lock a reading at aphelion", "Fija una lectura en el afelio")) + goal("pick", s.pick, L("Decide where it is fastest", "Decide dónde es más rápido")) +
+      `<label class="ob-label" for="pos">${L("Position on the orbit", "Posición en la órbita")}</label><input id="pos" class="ob-range" type="range" min="0" max="100" step="0.5" value="${(rt.t3 % 1 * 100).toFixed(1)}">` +
+      `<div class="ob-read"><div><small>${L("Distance from Sun", "Distancia al Sol")}</small><b id="d3">–</b></div><div><small>${L("Orbital speed", "Velocidad orbital")}</small><b class="g" id="v3">–</b></div></div>` +
+      `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="lock">${L("Lock this reading", "Fijar esta lectura")}</button><button type="button" class="ob-btn" id="rel">${L("Let it orbit", "Dejar que orbite")}</button></div><div class="ob-log" id="log"></div>`;
+    const log = () => { byId("log").innerHTML = s.locks.map(l => `<span>${l.where}: ${l.d.toFixed(2)} AU · ${l.v.toFixed(1)} km/s</span>`).join(""); };
+    byId("pos").oninput = e => { rt.manual3 = true; rt.t3 = e.target.value / 100; };
+    byId("rel").onclick = () => { rt.manual3 = false; sfx.play("click"); };
+    byId("lock").onclick = e => { const t = rt.t3 % 1, st3 = O3.state(t), u = st3.u, v = Math.sqrt(GM * (2 / (AU_KM * u) - 1 / AU_KM)), ph = Math.min(t, 1 - t);
+      const near = ph < .035 ? "peri" : Math.abs(t - .5) < .035 ? "aph" : null, where = near === "peri" ? L("Perihelion", "Perihelio") : near === "aph" ? L("Aphelion", "Afelio") : L("Somewhere between", "Entre medias");
+      rt.manual3 = true; s.locks.push({ where, d: u, v }); if (s.locks.length > 6) s.locks.shift(); log(); sfx.play("click");
+      if (near && !s[near]) { s[near] = true; tick(near, true); gain(25); good(near === "peri" ? L(`Perihelion: only ${u.toFixed(2)} AU from the Sun and moving at ${v.toFixed(1)} km/s.`, `Perihelio: solo ${u.toFixed(2)} UA del Sol y a ${v.toFixed(1)} km/s.`) : L(`Aphelion: ${u.toFixed(2)} AU from the Sun and moving at just ${v.toFixed(1)} km/s.`, `Afelio: ${u.toFixed(2)} UA del Sol y a solo ${v.toFixed(1)} km/s.`)); api.save(); }
+      else if (!near) say(L("Reading locked, but this is not the closest or farthest point. Move to the end of the orbit.", "Lectura fijada, pero no es el punto más cercano ni el más lejano. Ve a un extremo de la órbita."), "bad"); };
+    log();
+    if (s.peri && s.aph) addPick3();
+    panel._after = () => { if (s.peri && s.aph && !byId("pk3")) addPick3(); };
+  }
+  function addPick3() {
+    const s = st.m3, box = $(`<div id="pk3" class="stack"><p class="ob-label">${L("Compare your locked readings. Where is the planet moving fastest?", "Compara tus lecturas fijadas. ¿Dónde se mueve más rápido el planeta?")}</p>${choiceRow([L("At aphelion, far from the Sun", "En el afelio, lejos del Sol"), L("At perihelion, close to the Sun", "En el perihelio, cerca del Sol"), L("The same everywhere", "Igual en todas partes")], s.pick)}</div>`);
+    panel.append(box);
+    quiz(0, 1, () => { s.pick = true; tick("pick", true); gain(30); good(L("Right. Gravity speeds the planet up as it falls toward the Sun and slows it as it climbs away.", "Correcto. La gravedad acelera al planeta al caer hacia el Sol y lo frena al alejarse.")); api.save(); complete(2); },
+      { 0: L("Check your readings: which speed was bigger, the one near the Sun or the one far away?", "Revisa tus lecturas: ¿qué velocidad fue mayor, la cercana al Sol o la lejana?"), 2: L("The speeds you locked were different. Compare them again.", "Las velocidades que fijaste eran distintas. Compáralas otra vez."), default: "" });
+  }
+  const afterLock3 = () => panel._after && panel._after();
+
+  function m4() {
+    const s = st.m4;
+    panel.innerHTML = head3(4, L("Equal times, equal areas", "Tiempos iguales, áreas iguales"), L("Sweep out a slice of orbit in a set time, in two different places. Then compare the slices.", "Barre una porción de órbita en un tiempo fijo, en dos lugares distintos. Luego compara las porciones.")) +
+      goal("A", s.A !== null, L("Sweep sector A (gold) near the Sun", "Barre el sector A (dorado) cerca del Sol")) + goal("B", s.B !== null, L("Sweep sector B (cyan) far from the Sun", "Barre el sector B (cian) lejos del Sol")) + goal("pick", s.pick, L("Say what is equal", "Di qué es igual")) +
+      `<label class="ob-label" for="pos4">${L("Move the planet to where you want to start", "Mueve el planeta al punto de partida")}</label><input id="pos4" class="ob-range" type="range" min="0" max="100" step="0.5" value="${(rt.t4 % 1 * 100).toFixed(1)}">` +
+      `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="swA" style="--c:#ffbb5f">${L("Sweep A for 1/10 of a year", "Barrer A durante 1/10 de año")}</button><button type="button" class="ob-btn ob-btn--go" id="swB" style="--c:#62e7f4">${L("Sweep B for 1/10 of a year", "Barrer B durante 1/10 de año")}</button><button type="button" class="ob-btn" id="clr">${L("Clear", "Borrar")}</button></div><div class="ob-log" id="log4"></div>`;
+    byId("pos4").oninput = e => { if (!rt.sweep) rt.t4 = e.target.value / 100; };
+    const full = O4.a * O4.b * PI, info = () => { const lines = []; [["A", s.A], ["B", s.B]].forEach(([n, t0]) => { if (t0 !== null) lines.push(`<span>${n}: ${L("area", "área")} ${(O4.area(t0, t0 + .1) / full * 100).toFixed(1)}% · ${L("arc length", "longitud del arco")} ${Math.round(arcLen(O4, t0, t0 + .1))}</span>`); }); byId("log4").innerHTML = lines.join(""); };
+    const sweep = (slot, b) => { if (rt.sweep) return; const t0 = ((rt.t4 % 1) + 1) % 1, other = slot === "A" ? s.B : s.A;
+      if (other !== null && Math.min(Math.abs(t0 - other) % 1, 1 - Math.abs(t0 - other) % 1) < .22) { bad(L("That is too close to your other sector. Move the planet to a different part of the orbit.", "Está demasiado cerca del otro sector. Mueve el planeta a otra parte de la órbita."), b); return; }
+      rt.sweep = { slot, t0, p: 0 }; rt.freeze = false; sfx.play("click"); };
+    byId("swA").onclick = e => sweep("A", e.target); byId("swB").onclick = e => sweep("B", e.target);
+    byId("clr").onclick = () => { s.A = s.B = null; s.pick = false; rt.sweep = null; tick("A", false); tick("B", false); tick("pick", false); panel.querySelector("#pk4")?.remove(); info(); api.save(); };
+    info(); if (s.A !== null && s.B !== null) addPick4();
+  }
+  function addPick4() {
+    const s = st.m4; if (byId("pk4")) return;
+    panel.append($(`<div id="pk4" class="stack"><p class="ob-label">${L("Both sectors took the same time. What is the same about them?", "Los dos sectores tardaron lo mismo. ¿Qué tienen igual?")}</p>${choiceRow([L("The length of the curved edge", "La longitud del borde curvo"), L("The area of the slice", "El área de la porción"), L("The planet's speed", "La velocidad del planeta")], s.pick)}</div>`));
+    quiz(0, 1, () => { s.pick = true; tick("pick", true); gain(30); good(L("Yes. The line from the Sun sweeps equal areas in equal times. Near the Sun the arc is longer, so the planet must be faster.", "Sí. La línea desde el Sol barre áreas iguales en tiempos iguales. Cerca del Sol el arco es más largo, así que el planeta va más rápido.")); api.save(); complete(3); },
+      { 0: L("Compare the two arc lengths in the list: they are different.", "Compara las dos longitudes de arco de la lista: son distintas."), 2: L("The speed changes along the orbit, so it is not the same for both slices.", "La velocidad cambia a lo largo de la órbita, así que no es igual en las dos porciones."), default: "" });
+  }
+
+  const doy = d => { const dt = new Date(2025, 0, 3 + Math.round(d)); return dt.toLocaleDateString(getLang() === "es" ? "es" : "en-GB", { day: "numeric", month: "long" }); };
+  const tiltFactor = d => { const t = d / 365.25, e = O5.state(t), sx = O5.sx - e.x, sy = -(O5.sy - e.y), l = Math.hypot(sx, sy), w = [-Math.cos(13 * PI / 180), -Math.sin(13 * PI / 180)]; return (w[0] * sx + w[1] * sy) / l; };
+  function m5() {
+    const s = st.m5;
+    panel.innerHTML = head3(5, L("A year on Earth", "Un año en la Tierra"), L("Scrub through a year. Earth's distance and speed change, but so does which hemisphere is tipped toward the Sun.", "Recorre un año. La distancia y la velocidad de la Tierra cambian, pero también qué hemisferio se inclina hacia el Sol.")) +
+      goal("peri", s.peri, L("Log early January (closest)", "Registra principios de enero (más cerca)")) + goal("aph", s.aph, L("Log early July (farthest)", "Registra principios de julio (más lejos)")) + goal("pick", s.pick, L("Solve the seasons puzzle", "Resuelve el enigma de las estaciones")) +
+      `<label class="ob-label" for="day">${L("Date", "Fecha")}: <b id="dt">–</b></label><input id="day" class="ob-range" type="range" min="0" max="364" value="${Math.round(rt.day)}">` +
+      `<div class="ob-read"><div><small>${L("Distance to Sun", "Distancia al Sol")}</small><b id="d5">–</b></div><div><small>${L("Orbital speed", "Velocidad orbital")}</small><b class="g" id="v5">–</b></div></div>` +
+      `<div><div class="ob-meterlab"><span>${L("Northern Hemisphere tipped AWAY", "Norte inclinado, ALEJADO")}</span><span>${L("TOWARD the Sun", "HACIA el Sol")}</span></div><div class="ob-meter"><i id="tm"></i></div><div class="ob-meterlab"><span>${L("Southern Hemisphere tipped TOWARD", "Sur inclinado HACIA")}</span><span>${L("AWAY", "ALEJADO")}</span></div></div>` +
+      `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="log5">${L("Log this date", "Registrar esta fecha")}</button><button type="button" class="ob-btn" id="pl5" aria-pressed="false">${L("Play the year", "Reproducir el año")}</button></div>`;
+    byId("day").oninput = e => { rt.day = +e.target.value; rt.play5 = false; byId("pl5").setAttribute("aria-pressed", "false"); };
+    byId("pl5").onclick = e => { rt.play5 = !rt.play5; e.target.setAttribute("aria-pressed", rt.play5); rt.freeze = false; sfx.play("click"); };
+    byId("log5").onclick = e => { const d = rt.day, near = d <= 12 || d >= 354 ? "peri" : Math.abs(d - 181) <= 12 ? "aph" : null, r = O5.real(d / 365.25);
+      rt.play5 = false; byId("pl5").setAttribute("aria-pressed", "false"); sfx.play("click");
+      if (near && !s[near]) { s[near] = true; tick(near, true); gain(25); good(near === "peri" ? L(`Early January: ${r.mkm.toFixed(1)} million km, ${r.kms.toFixed(1)} km/s. Closest, fastest, yet it is winter in the north.`, `Principios de enero: ${r.mkm.toFixed(1)} millones de km, ${r.kms.toFixed(1)} km/s. Más cerca y más rápida, pero es invierno en el norte.`) : L(`Early July: ${r.mkm.toFixed(1)} million km, ${r.kms.toFixed(1)} km/s. Farthest, slowest, yet it is summer in the north.`, `Principios de julio: ${r.mkm.toFixed(1)} millones de km, ${r.kms.toFixed(1)} km/s. Más lejos y más lenta, pero es verano en el norte.`)); api.save(); addPick5(); }
+      else if (!near) say(L("Logged, but pick early January or early July for this goal.", "Registrado, pero elige principios de enero o de julio para este objetivo."), "bad"); };
+    if (s.peri && s.aph) addPick5();
+  }
+  function addPick5() {
+    const s = st.m5; if (!(s.peri && s.aph) || byId("pk5")) return;
+    panel.append($(`<div id="pk5" class="stack"><p class="ob-label">${L("Earth is closest to the Sun in early January. What does the tilt meter tell you about the seasons?", "La Tierra está más cerca del Sol a principios de enero. ¿Qué te dice el medidor de inclinación sobre las estaciones?")}</p>${choiceRow([L("Distance causes seasons, so the north is warmest in January", "La distancia causa las estaciones: el norte está más cálido en enero"), L("The tilt causes seasons: the north is tipped away in January, so it has winter", "La inclinación causa las estaciones: el norte está inclinado hacia fuera en enero y tiene invierno"), L("Seasons depend on the planet's speed only", "Las estaciones dependen solo de la velocidad del planeta")], s.pick)}</div>`));
+    quiz(0, 1, () => { s.pick = true; tick("pick", true); gain(40); good(L("Yes. Earth's orbit is almost circular. The tilt changes the angle of sunlight and the hours of daylight, in opposite ways in the two hemispheres.", "Sí. La órbita de la Tierra es casi circular. La inclinación cambia el ángulo de la luz solar y las horas de luz, de forma opuesta en los dos hemisferios.")); api.save(); complete(4); },
+      { 0: L("Check the meter: in January the Northern Hemisphere is tipped away, even though Earth is closest.", "Mira el medidor: en enero el hemisferio norte está inclinado hacia fuera, aunque la Tierra esté más cerca."), 2: L("The speed changes by only about 3%. Look at the tilt meter instead.", "La velocidad cambia solo un 3 %. Mira mejor el medidor de inclinación."), default: "" });
+  }
+
+  /* ---------------- pointer: drag the planet along its orbit (missions 3 and 4) ---------------- */
+  let drag = false;
+  const toSrc = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width + OFFX, (e.clientY - r.top) * CH / r.height]; };
+  canvas.addEventListener("pointerdown", e => { if (st.tab !== 2 && st.tab !== 3) return; drag = true; canvas.setPointerCapture(e.pointerId); move(e); });
+  canvas.addEventListener("pointermove", e => { if (drag) move(e); });
+  canvas.addEventListener("pointerup", () => { drag = false; });
+  canvas.addEventListener("pointercancel", () => { drag = false; });
+  function move(e) { const [x, y] = toSrc(e);
+    if (st.tab === 2) { rt.manual3 = true; rt.t3 = O3.nearestPhase(x, y); const sl = byId("pos"); if (sl) sl.value = (rt.t3 * 100).toFixed(1); }
+    if (st.tab === 3 && !rt.sweep) { rt.t4 = O4.nearestPhase(x, y); const sl = byId("pos4"); if (sl) sl.value = (rt.t4 * 100).toFixed(1); } }
+
+  /* ---------------- drawing ---------------- */
+  const spinOf = () => rt.spin;
+  function backdrop() { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#030914"; g.fillRect(0, 0, CW, CH); const sp = img("space.jpg"); g.setTransform(1, 0, 0, 1, -OFFX, 0); if (sp.complete) g.drawImage(sp, 0, 0); }
+  function scene(dt) {
+    backdrop(); const tab = st.tab;
+    if (tab === 0) {
+      const o = O1; track(K, o);
+      if (!rt.free) { if (!rt.freeze) rt.t1 = (rt.t1 + dt / PERIOD) % 1; }
+      drawSun(K, g, o.sx, o.sy, 106);
+      if (rt.free) { const f = rt.free; if (!rt.freeze) { f.age += dt; f.x += f.dx * f.sp * dt; f.y += f.dy * f.sp * dt; }
+        const far = f.x < OFFX - 80 || f.x > OFFX + CW + 80 || f.y < -80 || f.y > CH + 80;
+        if (!far) { drawPlanet(K, g, f.x, f.y, 55, o.sx, o.sy, rt.spin, true); K.arrow([f.x + f.dx * 61, f.y + f.dy * 61], [f.x + f.dx * (61 + 113), f.y + f.dy * (61 + 113)], AQUA, 5, 19); }
+        if (f.age > 3.5 && !st.m1.cut) { st.m1.cut = true; tick("cut", true); gain(30); api.save(); good(L("It flew off in a straight line, tangent to the orbit. With no force there is no bending, so gravity is what keeps it in orbit.", "Salió disparado en línea recta, tangente a la órbita. Sin fuerza no hay curvatura: la gravedad es lo que lo mantiene en órbita.")); check1(); }
+        if (far) K.caption(L("Gone! No pull, no bend.", "¡Se fue! Sin atracción no hay curva."), OFFX + CW / 2, 120, GOLD, 40);
+      } else {
+        const s = o.state(rt.t1); wake(K, o, rt.t1); const d = Math.hypot(s.vx, s.vy), ux = s.vx / d, uy = s.vy / d;
+        K.arrow([s.x + ux * 61, s.y + uy * 61], [s.x + ux * 61 + s.vx * 113, s.y + uy * 61 + s.vy * 113], AQUA, 5, 19);
+        const gx = o.sx - s.x, gy = o.sy - s.y, gl = Math.hypot(gx, gy), L2 = 101 / (s.u * s.u);
+        K.arrow([s.x + gx / gl * 62, s.y + gy / gl * 62], [s.x + gx / gl * (62 + L2), s.y + gy / gl * (62 + L2)], GOLD, 5, 19);
+        drawPlanet(K, g, s.x, s.y, 55, o.sx, o.sy, rt.spin, true);
+        K.caption(L("Velocity", "Velocidad"), s.x + ux * 190 + 40, s.y + uy * 190 - 20, AQUA, 26); K.caption(L("Gravity", "Gravedad"), s.x + gx / gl * 140, s.y + gy / gl * 140 - 20, GOLD, 26);
+      }
+      K.text(L("View from above the orbit. Sun and planet enlarged.", "Vista desde arriba de la órbita. Sol y planeta ampliados."), 1103, 868, 23, MUTED, "center", "normal");
+    }
+    if (tab === 1) {
+      const o = O2; track(K, o); K.dotted([o.cx - o.a, o.cy], [o.cx + o.a, o.cy], [115, 134, 154], 13);
+      if (!rt.freeze) rt.t2 = (rt.t2 + dt / PERIOD) % 1;
+      const r = 61 * Math.min(1, .55 + .45 * (1 - o.e)); drawSun(K, g, o.sx, o.sy, r);
+      const x2 = o.cx + o.e * o.a; K.circ([x2, o.cy], 8, [5, 12, 22]); K.circ([x2, o.cy], 6, PALE, 2); K.circ([x2, o.cy], 2, PALE);
+      K.path([[o.cx - 7, o.cy - 7], [o.cx + 7, o.cy + 7]], SOFT, 2); K.path([[o.cx - 7, o.cy + 7], [o.cx + 7, o.cy - 7]], SOFT, 2);
+      const merged = o.e < .06;
+      [[o.sx, L("Sun at one focus", "Sol en un foco"), GOLD, merged ? -40 : 0], [x2, L("Other focus", "Otro foco"), PALE, merged ? 40 : 0]].forEach(([x, s, c, sh]) => { K.line([x, o.cy - (x === o.sx ? r + 12 : 17)], [x, 354], [151, 171, 190]); K.caption(s, x + sh, 320, c, 28); });
+      K.line([o.cx, o.cy + 17], [o.cx, o.cy + 73], [151, 171, 190]); K.caption(L("Center", "Centro"), o.cx, o.cy + 107, SOFT);
+      const s = o.state(rt.t2); wake(K, o, rt.t2); drawPlanet(K, g, s.x, s.y, 35, o.sx, o.sy, rt.spin * .8, false);
+      K.text(L("The ellipse is exaggerated to show the two foci.", "La elipse está exagerada para mostrar los dos focos."), 1103, 868, 23, MUTED, "center", "normal");
+    }
+    if (tab === 2) {
+      const o = O3; track(K, o, 30); endMark(K, o, true, GOLD, L("Perihelion", "Perihelio")); endMark(K, o, false, AQUA, L("Aphelion", "Afelio"));
+      if (!rt.manual3 && !rt.freeze) rt.t3 = (rt.t3 + dt / PERIOD) % 1; rt.t3 = (rt.t3 % 1 + 1) % 1;
+      drawSun(K, g, o.sx, o.sy, 59); const s = o.state(rt.t3); wake(K, o, rt.t3);
+      const d = Math.hypot(s.vx, s.vy), ux = s.vx / d, uy = s.vy / d; K.arrow([s.x + ux * 40, s.y + uy * 40], [s.x + ux * 40 + s.vx * 65, s.y + uy * 40 + s.vy * 65], AQUA, 5, 19);
+      drawPlanet(K, g, s.x, s.y, 34, o.sx, o.sy, rt.spin, false);
+      K.text(L("A longer cyan arrow shows a higher speed. Drag the planet!", "Una flecha cian más larga indica mayor velocidad. ¡Arrastra el planeta!"), 1103, 868, 23, MUTED, "center", "normal");
+      const dd = byId("d3"); if (dd) { const v = Math.sqrt(GM * (2 / (AU_KM * s.u) - 1 / AU_KM)); const a = s.u.toFixed(2) + " AU", b = v.toFixed(1) + " km/s"; if (dd.textContent !== a) dd.textContent = a; const vv = byId("v3"); if (vv.textContent !== b) vv.textContent = b; }
+      afterLock3();
+    }
+    if (tab === 3) {
+      const o = O4; track(K, o); const A = st.m4.A, B = st.m4.B;
+      if (rt.sweep) { const w = rt.sweep; if (!rt.freeze) w.p = Math.min(1, w.p + dt / 2.6); rt.t4 = w.t0 + .1 * w.p;
+        if (w.p >= 1) { st.m4[w.slot] = w.t0; rt.sweep = null; tick(w.slot, true); gain(20); good(L(`Sector ${w.slot} swept: ${(o.area(w.t0, w.t0 + .1) / (o.a * o.b * PI) * 100).toFixed(1)}% of the orbit's area in 1/10 of a year.`, `Sector ${w.slot} barrido: ${(o.area(w.t0, w.t0 + .1) / (o.a * o.b * PI) * 100).toFixed(1)} % del área de la órbita en 1/10 de año.`)); api.save(); m4info(); if (st.m4.A !== null && st.m4.B !== null) addPick4(); } }
+      if (A !== null) sector(K, g, o, A, A + .1, GOLD); if (B !== null) sector(K, g, o, B, B + .1, AQUA);
+      if (rt.sweep) sector(K, g, o, rt.sweep.t0, rt.t4, rt.sweep.slot === "A" ? GOLD : AQUA);
+      const s = o.state(rt.t4 % 1); K.path([[o.sx, o.sy], [s.x, s.y]], PALE, 2); drawSun(K, g, o.sx, o.sy, 32);
+      drawPlanet(K, g, s.x, s.y, 31, o.sx, o.sy, rt.spin, false);
+      [[A, GOLD], [B, AQUA]].forEach(([t, c]) => { if (t !== null) { const p = o.state(t); K.circ([p.x, p.y], 6, c); } });
+      K.text(L("Each shaded region takes one tenth of an orbit to trace.", "Cada región sombreada tarda una décima parte de la órbita en trazarse."), 1103, 868, 23, MUTED, "center", "normal");
+    }
+    if (tab === 4) {
+      const o = O5; track(K, o); if (rt.play5 && !rt.freeze) { rt.day = (rt.day + dt * 365 / 20) % 365; const sl = byId("day"); if (sl) sl.value = Math.round(rt.day); }
+      const t = rt.day / 365.25, r = o.real(t);
+      [[true, GOLD, L("Perihelion", "Perihelio"), L("Early January", "Principios de enero")], [false, AQUA, L("Aphelion", "Afelio"), L("Early July", "Principios de julio")]].forEach(([left, c, w, m]) => {
+        const x = o.cx + (left ? -o.a : o.a), sh = left ? -63 : 63, xx = left ? x - 50 : x + 50; K.path([[x, o.cy - 9], [x + sh, o.cy - 74], [x + sh, 204]], c, 1); K.circ([x, o.cy], 11, c, 2); K.circ([x, o.cy], 5, c); K.caption(w, xx, 131, c, 30); K.caption(m, xx, 171, SOFT, 26); });
+      const s = o.state(t); K.path([[o.sx, o.sy], [s.x, s.y]], [144, 155, 165], 2); drawSun(K, g, o.sx, o.sy, 83); wake(K, o, t); drawPlanet(K, g, s.x, s.y, 46, o.sx, o.sy, rt.spin * 2, true);
+      K.text(L("Distance to Sun", "Distancia al Sol"), 575, 560, 26, MUTED, "left"); K.text(r.mkm.toFixed(1), 575, 610, 52, AQUA, "left", "digits"); K.text(L("million km", "millones de km"), 577, 655, 26, SOFT, "left", "normal");
+      K.text(L("Orbital speed", "Velocidad orbital"), 575, 715, 26, MUTED, "left"); K.text(r.kms.toFixed(1), 575, 765, 52, GOLD, "left", "digits"); K.text("km/s", 577, 810, 26, SOFT, "left", "normal");
+      K.text(L("Actual orbital shape (e = 0.0167). Sun and Earth enlarged.", "Forma real de la órbita (e = 0,0167). Sol y Tierra ampliados."), 1103, 868, 23, MUTED, "center", "normal");
+      const dd = byId("d5"); if (dd) { const a = r.mkm.toFixed(1) + " Mkm", b = r.kms.toFixed(1) + " km/s", dtx = doy(rt.day); if (dd.textContent !== a) dd.textContent = a; if (byId("v5").textContent !== b) byId("v5").textContent = b; if (byId("dt").textContent !== dtx) byId("dt").textContent = dtx;
+        const tf = tiltFactor(rt.day); byId("tm").style.left = (50 + tf * 50) + "%"; }
+    }
+    for (const p of rt.pops) { p.age += dt; K.text(p.t, p.x, p.y - (reduced() ? 0 : p.age * 45), 44, p.c); }
+    rt.pops = rt.pops.filter(p => p.age < 1.5);
+  }
+  function m4info() { if (st.tab === 3) { const lg = byId("log4"); if (!lg) return; const full = O4.a * O4.b * PI; const lines = []; [["A", st.m4.A], ["B", st.m4.B]].forEach(([n, t0]) => { if (t0 !== null) lines.push(`<span>${n}: ${L("area", "área")} ${(O4.area(t0, t0 + .1) / full * 100).toFixed(1)}% · ${L("arc length", "longitud del arco")} ${Math.round(arcLen(O4, t0, t0 + .1))}</span>`); }); lg.innerHTML = lines.join(""); } }
+
+  let last = performance.now(), visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  (function loop(now) {
+    if (!canvas.isConnected) return;
+    const dt = Math.min(.05, ((now || last) - last) / 1000); last = now || last;
+    if (visible) { rt.T += dt; if (!rt.freeze) rt.spin += dt * .06; scene(dt); }
+    requestAnimationFrame(loop);
+  })();
+
+  renderTop(); open(st.tab);
+  window.__orbits = { st, rt, open, scene };    // handy for testing
+
+  /* optional surprise game after the simulation (its own questions, never the assessed ones) */
+  const q = (en, es, o, oes, answer, hook, hookEs) => ({ q: L(en, es), options: getLang() === "es" ? oes : o, answer, hook: L(hook, hookEs) });
+  const bonus = mysteryCard({ lang: api.lang, questions: [
+    q("What force keeps the planets in orbit around the Sun?", "¿Qué fuerza mantiene a los planetas en órbita alrededor del Sol?", ["Magnetism", "Gravity", "Friction", "Wind"], ["Magnetismo", "Gravedad", "Fricción", "Viento"], 1, "The Sun's pull keeps bending the path.", "La atracción del Sol curva la trayectoria."),
+    q("What is the shape of a planet's orbit?", "¿Qué forma tiene la órbita de un planeta?", ["A square", "A straight line", "An ellipse", "A zigzag"], ["Un cuadrado", "Una línea recta", "Una elipse", "Un zigzag"], 2, "An oval with the Sun at one focus.", "Un óvalo con el Sol en un foco."),
+    q("When is a planet closest to the Sun?", "¿Cuándo está un planeta más cerca del Sol?", ["Perihelion", "Aphelion", "Equinox", "Eclipse"], ["Perihelio", "Afelio", "Equinoccio", "Eclipse"], 0, "Peri = near. It is also the fastest point.", "Peri = cerca. Es también el punto más rápido."),
+    q("Where does a planet move slowest?", "¿Dónde se mueve más despacio un planeta?", ["Near the Sun", "At aphelion", "At perihelion", "It never changes"], ["Cerca del Sol", "En el afelio", "En el perihelio", "Nunca cambia"], 1, "Far from the Sun, gravity has slowed it down.", "Lejos del Sol, la gravedad lo ha frenado."),
+    { type: "order", q: L("Put in order from closest to farthest", "Ordena de más cerca a más lejos"), items: getLang() === "es" ? ["Perihelio", "Distancia media", "Afelio"] : ["Perihelion", "Average distance", "Aphelion"] },
+    { type: "match", q: L("Match each word to its meaning", "Une cada palabra con su significado"), pairs: getLang() === "es" ? [["Perihelio", "Punto más cercano al Sol"], ["Afelio", "Punto más lejano del Sol"], ["Excentricidad", "Cuánto se estira la órbita"]] : [["Perihelion", "Closest point to the Sun"], ["Aphelion", "Farthest point from the Sun"], ["Eccentricity", "How stretched an orbit is"]] },
+  ] });
+  setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(bonus), 0);
+}
+
+mountExternalActivity({ simulation: mkSim }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>

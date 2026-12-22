@@ -29,6 +29,7 @@ const lungs = (a, b) => p("M90 74C60 78 40 118 44 154q18 14 46-6Z", a) + p("M110
 const heart = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 40C-26 22-46 4-44-18q6-28 30-20q10 4 14 14q4-10 14-14q24-8 30 20C46 4 26 22 0 40Z" fill="${f}"/>`;
 
 export const LOGOS = {
+  "planetary-orbits": ["octagon", "#0E3A6B", "#030B17", sky() + `<ellipse cx="100" cy="100" rx="80" ry="52" fill="none" stroke="#62E7F4" stroke-width="5" transform="rotate(-14 100 100)"/>` + c(70, 100, 26, "#FF9A1F") + c(64, 94, 9, "#FFD27A") + c(150, 72, 13, "#2F7FE0") + c(146, 68, 5, "#8FD08A") + s("M52 150q48 24 96-6", "#FFBB5F", 5)],
   "one-breath": ["hex", "#164E7A", "#04122B", lungs("#FF9AB5", "#F4607F") + c(44, 70, 11, C) + c(60, 62, 11, C) + c(146, 66, 10, O) + c(160, 72, 8, N) + c(174, 66, 10, O) + s("M42 168q58 20 116 0", R, 10)],
 
   "publishing-house": ["shield", "#6FE3D2", "#0F5E63", r(46, 44, 108, 116, W, 8) + r(58, 56, 84, 16, B, 4) + r(58, 82, 38, 36, Y, 4) + r(104, 84, 38, 6, H, 3) + r(104, 98, 38, 6, H, 3) + r(104, 112, 30, 6, H, 3) + r(58, 128, 84, 6, H, 3) + r(58, 142, 64, 6, H, 3) + o(142, 144, 26, R, 8) + s("M130 144l9 9 16-18", W, 7)],
