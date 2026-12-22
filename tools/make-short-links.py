@@ -17,11 +17,17 @@ STOP = {"sim", "ext", "the", "and", "of", "a", "lab", "your", "my"}
 tree = json.load(open(os.path.join(ROOT, "data", "subjects.json"), encoding="utf8"))["tree"]
 sims = []
 def walk(node, path):
+    """path = real folder parts: a node's "url" override (relative to its parent's folder) wins over its id."""
     for c in node.get("children") or []:
-        p = path + [c["id"]]
-        if c.get("type") == "simulation" and c.get("status") == "live" and not c.get("url"):
+        u = c.get("url")
+        if u and not u.startswith(("http", "/")) and path:
+            p = os.path.normpath(os.path.join(*path, u)).replace("\\", "/").split("/")
+        else:
+            p = path + [c["id"]]
+        if c.get("type") == "simulation" and c.get("status") == "live":
             if os.path.exists(os.path.join(ROOT, *p, "activity.html")):
                 sims.append("/".join(p))
+            continue
         walk(c, p)
 for r in (tree if isinstance(tree, list) else [tree]):
     walk(r, [r["id"]] if isinstance(tree, list) else [])
