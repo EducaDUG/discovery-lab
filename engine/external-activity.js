@@ -462,7 +462,7 @@ export async function mountExternalActivity(opts = {}) {
       const jsPDF = await loadJsPDF();
       const blob = buildExternalPDF(jsPDF, {
         config, simURL, student: state.student,
-        controllers, kcScore: state.kcScore, simOnly, explored: state.sim.explored || {},
+        controllers, kcScore: state.kcScore, simOnly, explored: state.sim.explored || {}, labLog: state.sim.labLog || [],
       });
       const base = [sanitize(state.student), sanitize(config.course), sanitize(config.module), sanitize(config.title), dateStamp()].join("_");
       downloadBlob(blob, `${base}.pdf`);
@@ -521,7 +521,7 @@ function wrapUrl(doc, url, maxWidth) {
 }
 
 function buildExternalPDF(jsPDF, p) {
-  const { config, simURL, student, controllers, kcScore, simOnly, explored } = p;
+  const { config, simURL, student, controllers, kcScore, simOnly, explored, labLog } = p;
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -643,6 +643,16 @@ function buildExternalPDF(jsPDF, p) {
       para(`${explored[k] ? "[x]" : "[ ]"}  ${label}`, 9.5, "normal", explored[k] ? ink : mut, 1);
     });
     y += 6;
+  }
+
+  if (simOnly && Array.isArray(labLog) && labLog.some(tb => tb.rows && tb.rows.length)) {
+    h(S("Lab notebook (the student's own readings)", "Cuaderno de laboratorio (lecturas del estudiante)"));
+    labLog.filter(tb => tb.rows && tb.rows.length).forEach(tb => {
+      para(pdfSafe(tb.title), 10, "bold", ink, 2);
+      para(pdfSafe(tb.cols.join("  |  ")), 9, "bold", mut, 1);
+      tb.rows.forEach(r => para(pdfSafe(r.join("  |  ")), 9, "normal", ink, 0.5));
+      y += 5;
+    });
   }
 
   { const intro = introText({ student: pdfSafe(student), activity: pdfSafe(config.title), differentiated: !!config.adaptiveLevels });

@@ -1,5 +1,5 @@
 /* Publishing House: Build & Publish — simulation-only lab (CLAUDE.md §19). */
-import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=15";
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=16";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { createScene } from "./scene.js?v=1";
 

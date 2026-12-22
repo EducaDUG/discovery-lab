@@ -1,6 +1,6 @@
 /* Design Studio: Style & Proofread — simulation-only lab (CLAUDE.md §19).
    State lives in api.state; scene.js only draws what it is given. */
-import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=15";
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=16";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { createScene } from "./scene.js?v=1";
 
