@@ -41,6 +41,7 @@ STYLES = {
     "two-worlds-split": "classification, two groups, compare and contrast, sorting (116 bpm mixolydian call-and-response: plucks answer marimba, bouncy bass, claps)",
     "ladder-climb":     "levels, stages, zooming in and out, building up step by step (112 bpm bright major, a six-note scale climbs rung by rung under a marimba hook, soft kick, claps)",
     "moonlit-trail":    "night forest, animals, tracking, gentle adventure for young children (104 bpm soft major pentatonic: glock stars, marimba footsteps, ukulele, light claps)",
+    "deep-blue-drift": "oceans, sonar, whales, dolphins, marine life (84 bpm: slow whale-song pad, sonar-ping glock echoes, rolling marimba waves, soft kick)",
     "orbit-waltz":      "planets, orbits, gravity, ellipses, the solar system (90 bpm waltz in 3/4: soft timpani on beat one, circling harp arpeggios, glock stars, warm pad)",
     "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
     "bee-post":         "pollination, bees, delivery, nature missions (116 bpm buzzy bright: ukulele off-beats, hopping marimba delivery motif, glock replies, claps)",
@@ -526,6 +527,20 @@ def _style(name, M, total, key):
                 M.add(s + j * beat / 2, M.pluck(root + arp[j], 0.3), 0.1)
             M.add(s + beat, M.shaker(), 0.05); M.add(s + 2 * beat, M.shaker(), 0.05)
             if i >= 2: M.add(s + (i % 3) * beat, M.glock(root + 24 + arp[(i * 2) % 6], 0.9), 0.08)
+    elif name == "deep-blue-drift":
+        beat, bar, nb = bars(84); r = key + 12
+        roots = [0, -2, -5, -7]; wave_ = [0, 4, 7, 11, 7, 4]   # rolling swell
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4, root + 7], bar, 0.4), 0.07)
+            M.add(s, M.bass(root - 24, beat * 2.5, 1.2, 0.08), 0.15)
+            if i:
+                for j in (0, 2): M.add(s + j * beat, M.kick(0.35, 46, 62), 0.22)
+                M.add(s + 3 * beat, M.shaker(), 0.05)
+            for j in range(8):
+                M.add(s + j * beat / 2, M.marimba(root + 12 + wave_[(j + i) % 6], 0.4), 0.07)
+            if i >= 1:   # sonar ping and its echo
+                M.add(s + beat, M.glock(root + 31, 1.0), 0.09); M.add(s + 2.5 * beat, M.glock(root + 31, 1.0), 0.04)
     else:
         raise ValueError("unknown music style " + name)
 
