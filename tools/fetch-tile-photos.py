@@ -24,6 +24,7 @@ BAD_TITLE = re.compile(r"diagram|map|logo|icon|\.svg|chart|illustration|drawing|
 
 Q = {  # key (path suffix) -> photo search
     "sim-critter-crane": "mobile crane construction site", "module-4-engineering-design": "wooden footbridge stream",
+    "module-5-introduction-to-matter": "ice cubes in a glass of water",
     "primary-2-science/term-1": "Kyoto Gion street night lanterns",
     "term-1/motion-speed-and-velocity": "car speedometer dashboard",
     "primary-one/maths-p1": "abacus counting beads",
