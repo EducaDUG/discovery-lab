@@ -96,10 +96,11 @@ export function mountBench(host) {
   bath.add(mesh(new T.CylinderGeometry(.055, .055, .04, 20), std(0x222222, .4), .72, .3, .58).rotateX(Math.PI / 2));
   const lamp = mesh(new T.SphereGeometry(.025, 12, 10), new T.MeshBasicMaterial({ color: 0x552222 }), .72, .44, .565, false); bath.add(lamp);
   const dispCanvas = document.createElement("canvas"); dispCanvas.width = 256; dispCanvas.height = 96;
-  const dispTex = new T.CanvasTexture(dispCanvas); dispTex.encoding = T.sRGBEncoding; let dispTemp = 20;
+  const dispTex = new T.CanvasTexture(dispCanvas); dispTex.encoding = T.sRGBEncoding; dispTex.generateMipmaps = false; dispTex.minFilter = T.LinearFilter; dispTex.anisotropy = 8; let dispTemp = 20;
   function drawDisp(t, extra) { const g = dispCanvas.getContext("2d"); g.fillStyle = "#081410"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#58ff9a"; g.font = "bold 50px monospace"; g.textAlign = "left"; g.fillText(`${Math.round(t)}°C`, 12, 62); g.font = "bold 22px monospace"; g.fillStyle = "#ffd75e"; g.fillText(extra || "", 150, 60); dispTex.needsUpdate = true; }
   drawDisp(20);
-  bath.add(mesh(new T.PlaneGeometry(.66, .25), new T.MeshBasicMaterial({ map: dispTex, toneMapped: false }), 0, .3, .575, false));
+  bath.add(mesh(new T.PlaneGeometry(.66, .25), new T.MeshBasicMaterial({ map: dispTex, toneMapped: false }), 0, .3, .592, false));
+  bath.add(mesh(new T.BoxGeometry(.72, .31, .02), std(0x0b0f0e, .5), 0, .3, .585, false));
   S.add(bath);
   const starchTube = makeTube(.5), enzTube = makeTube(.5);
   starchTube.setColour(0xf4f1e6); enzTube.setColour(0xf0e2b4);
