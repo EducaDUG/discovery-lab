@@ -65,6 +65,15 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
   .ob-stagewrap{position:sticky;top:var(--ob-top,0px);z-index:4;}.ob-stage{max-height:46vh;object-fit:contain;margin:0 auto;}
   .ob-tab{font-size:0;min-height:46px;}.ob-tab b{font-size:.85rem;letter-spacing:0;}.ob-msg{font-size:.8rem;}}
 [data-reduced-motion=on] .ob-btn.shake{animation:none;border-width:3px;}
+
+.ob-watch{border-color:var(--ob-cyan,#4ae5ff);}
+.ob-cin{position:fixed;inset:0;z-index:9999;background:rgba(2,9,20,.92);display:grid;place-items:center;padding:12px;}
+.ob-cin__box{width:min(96vw,calc(100vh - 230px),760px);color:#fff;}
+.ob-cin video{width:100%;aspect-ratio:1;border-radius:16px;background:#030e1e;display:block;}
+.ob-cin__cap{padding:8px 4px;border-left:4px solid var(--c);padding-left:12px;margin:8px 0}
+.ob-cin__cap b{display:block;font-size:1.15rem;color:var(--c)}
+.ob-cin__bar{display:flex;gap:6px;margin:4px 0 8px}.ob-cin__bar i{flex:1;height:5px;border-radius:3px;background:#2b4559}
+.ob-cin__row{display:flex;gap:8px;flex-wrap:wrap}.ob-cin .ob-btn{min-height:44px}
 </style>
 </head>
 <body>
@@ -197,10 +206,47 @@ function mkSim(host, api) {
   tools.append(muteButton(api.lang));
   const fs = $(`<button type="button" class="ob-full">⛶ ${L("Full screen", "Pantalla completa")}</button>`);
   fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.();
+  const wb = $(`<button type="button" class="ob-full ob-watch">▶ ${L("Watch the animation", "Ver la animación")}</button>`);
+  wb.onclick = () => cinema(st.tab || 0);
+  tools.append(wb);
   if (host.requestFullscreen) tools.append(fs);
   const head = document.querySelector(".site-head");
   host.style.setProperty("--ob-top", head && getComputedStyle(head).position === "sticky" ? head.offsetHeight + "px" : "0px");
 
+  /* ---------- cinema: the five animated scenes from the lesson animation ---------- */
+  const SCENES = [
+    [L("Breathing in", "Inhalación"), L("Your diaphragm contracts and moves down. Your lungs expand and air flows in.", "Tu diafragma se contrae y baja. Los pulmones se expanden y entra aire."), O2],
+    [L("Gas exchange", "Intercambio de gases"), L("Gases diffuse through the thin walls of the alveolus in opposite directions.", "Los gases se difunden por la pared fina del alvéolo en sentidos opuestos."), O2],
+    [L("Oxygen delivery", "Entrega de oxígeno"), L("Red blood cells carry oxygen; the heart pumps the blood to your tissues.", "Los glóbulos rojos llevan oxígeno; el corazón bombea la sangre a los tejidos."), "#ff6b81"],
+    [L("Aerobic respiration", "Respiración aeróbica"), L("Cells use oxygen to release energy from glucose. Mitochondria make ATP.", "Las células usan oxígeno para liberar energía de la glucosa. Las mitocondrias fabrican ATP."), MINT],
+    [L("Breathing out", "Exhalación"), L("Your diaphragm relaxes. Your lungs recoil and push air out, carrying carbon dioxide.", "Tu diafragma se relaja. Los pulmones se contraen y sacan el aire con dióxido de carbono."), CO2],
+  ];
+  function cinema(start = 0) {
+    let k = start;
+    const ov = $(`<div class="ob-cin" role="dialog" aria-modal="true" aria-label="${L("Watch the animation", "Ver la animación")}">
+      <div class="ob-cin__box"><video playsinline muted></video><div class="ob-cin__cap"><b></b><span></span></div>
+      <div class="ob-cin__bar"></div><div class="ob-cin__row"><button type="button" class="ob-btn" data-c="prev">◀ ${L("Previous", "Anterior")}</button><button type="button" class="ob-btn" data-c="pp">⏸</button><button type="button" class="ob-btn" data-c="next">${L("Next", "Siguiente")} ▶</button><button type="button" class="ob-btn ob-btn--go" data-c="close" style="--c:${O2}">✕ ${L("Close", "Cerrar")}</button></div></div></div>`);
+    document.body.append(ov);
+    const v = ov.querySelector("video"), cap = ov.querySelector(".ob-cin__cap"), bar = ov.querySelector(".ob-cin__bar");
+    bar.innerHTML = SCENES.map(() => "<i></i>").join("");
+    const play = () => {
+      const s = SCENES[k]; v.src = `art/scene${k + 1}.mp4`; v.play().catch(() => {});
+      cap.firstElementChild.textContent = s[0]; cap.lastElementChild.textContent = s[1]; cap.style.setProperty("--c", s[2]);
+      bar.querySelectorAll("i").forEach((e, j) => { e.style.background = j <= k ? s[2] : ""; });
+    };
+    const close = () => { v.pause(); ov.remove(); document.removeEventListener("keydown", key); if (!st.explored.watch) { st.explored.watch = true; st.xp += 20; api.save(); renderTop(); } };
+    const key = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", key);
+    v.onended = () => { if (k < 4) { k++; play(); } else { ov.querySelector('[data-c="pp"]').textContent = "↻"; } };
+    ov.onclick = e => {
+      const a = e.target.closest("[data-c]")?.dataset.c; if (!a) return; sfx.play("click");
+      if (a === "close") close();
+      else if (a === "next") { k = Math.min(4, k + 1); play(); }
+      else if (a === "prev") { k = Math.max(0, k - 1); play(); }
+      else if (a === "pp") { if (v.ended) { k = 0; play(); e.target.textContent = "⏸"; } else if (v.paused) { v.play(); e.target.textContent = "⏸"; } else { v.pause(); e.target.textContent = "▶"; } }
+    };
+    play(); ov.querySelector('[data-c="close"]').focus();
+  }
   const say = (t, kind = "") => { msg.textContent = t; msg.className = "ob-msg " + kind; };
   const good = t => { sfx.play("correct"); say(t, "good"); };
   const bad = (t, btn) => { sfx.play("wrong"); say(t, "bad"); if (btn) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } };
