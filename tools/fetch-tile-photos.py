@@ -38,6 +38,7 @@ Q = {  # key (path suffix) -> photo search
     "chapter-7-search-engines": "magnifying glass book",
     "module-3-earths-place-in-the-universe": "milky way night sky",
     "lower-secondary-stage-1/cambridge-admission-test": "examination hall desks",
+    "module-3-marine-mammal-adaptations": "dolphin",
     "module-2-cells-and-microscopy": "optical microscope laboratory",
     "module-4-reproduction": "pink lily flower stamens",
     "module-3-moving-substances": "potassium permanganate dissolving in water",

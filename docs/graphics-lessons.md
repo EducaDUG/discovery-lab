@@ -65,3 +65,20 @@ Used as supplied: `tools/graphics-sources/eclipses/Eclipses.py` is the source; `
 - Lit spheres from a texture + real light vector: `earth()`, `moon()`, `drawPlanet()`.
 - A shadow volume from two spheres: `beam()` + `tangentPairs()`.
 - Make a hidden quantity visible by tying its brightness to the exact same function that hides it.
+
+# Marine Mammal Adaptations (`Marine_Adaptations.zip`, Astra, Marine Science Module 3, 2026-12-22)
+
+Used as supplied: 15 transparent layer PNGs, 10 looping GIFs, 10 stills, 6 habitat plates, `models.mjs` (echo delay, range, drag, heat flow, oxygen) and `manifest.json` anchors, all vendored in `art/`; source scripts in `tools/graphics-sources/marine-adaptations/`. Licence flag: the 4 portraits and 2 realistic seascapes are stated as AI-generated; every motion graphic and layer is an original vector. Credited in the sim footer.
+
+## What makes it look so good
+1. **Static painted plate + transparent character layers + code motion.** Habitat plate underneath, animals as separate PNGs placed by manifest anchors `[w,h,anchorX,anchorY]`, and every movement is a pure function of the clock (no state), so it loops and scrubs cleanly.
+2. **A tight palette**: deep navy to turquoise water, warm gold only for sound and highlights; contrast makes the invisible (echo, heat) readable.
+3. **Light shafts and foam specks** as translucent paths with a deterministic hash `rnd(i,k)`, so plankton and bubbles are stable between frames.
+4. **Recursive-bend kelp and layered silhouettes** give depth with three parallax layers and no 3D.
+5. **Sound as concentric turquoise/gold arcs** whose spacing equals the real round-trip time from `echoDelayMs`: the picture and the number come from one model.
+6. **Cross-section panels** (blubber, fur) drawn in code with heat arrows scaled by `relativeHeatFlow`: thickness slider changes arrow count and length.
+7. **`smooth()` easing** on every dive/strike so motion has weight; a lifted-then-dipped path sells a tool strike.
+
+## Reuse
+- Ship a 16:9 canvas stage: plate, layers by anchor, code ambient on top, a loop viewer for the supplied GIFs (still image when reduced motion).
+- Tie each visual to the model function the quiz relies on.
