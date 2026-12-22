@@ -46,12 +46,13 @@ STYLES = {
     "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
     "bee-post":         "pollination, bees, delivery, nature missions (116 bpm buzzy bright: ukulele off-beats, hopping marimba delivery motif, glock replies, claps)",
     "workshop-tinker":  "building, engineering, design and test, workshops for young children (112 bpm bouncy major: stacking marimba steps, tick-tock hats, ukulele chops, glock sparkle)",
+    "stargazing":       "night-sky stargazing, astronomy, calm wonder (66 bpm, no drums: wide airy pads, slow bell constellations that twinkle at random-feeling heights, deep sub-bass breathing)",
     "eclipse-hush":     "eclipses, shadows, the Moon, awe and wonder, astronomy events (92 bpm: low pad that swells like a corona, soft timpani heartbeat, marimba arc, glock shimmer in the second half)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
 
-import music_more
-STYLES.update(music_more.DESC)
+import music_more, music_gen
+STYLES.update(music_more.DESC); STYLES.update(music_gen.DESC)
 
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
@@ -545,6 +546,18 @@ def _style(name, M, total, key):
                 M.add(s + j * beat / 2, M.marimba(root + 12 + wave_[(j + i) % 6], 0.4), 0.07)
             if i >= 1:   # sonar ping and its echo
                 M.add(s + beat, M.glock(root + 31, 1.0), 0.09); M.add(s + 2.5 * beat, M.glock(root + 31, 1.0), 0.04)
+    elif name == "stargazing":
+        beat, bar, nb = bars(66); r = key + 12; roots = [0, -3, -5, -7]
+        scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]   # open pentatonic: every note is a star
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 4, root + 7, root + 11], bar * 1.15, 0.9), 0.085)
+            M.add(s, M.bass(root - 24, bar * 0.8, 1.6), 0.11)
+            for j in range(6):   # slow constellations, sparse and never on the same beat twice
+                k = (i * 7 + j * 3) % len(scale); t0 = (j * 1.37 + (i % 3) * 0.41) * beat * 0.7
+                if t0 < bar: M.add(s + t0, M.glock(root + 12 + scale[k], 1.4), 0.05 + 0.02 * (j % 2))
+            if i >= 2:
+                M.add(s + 2 * beat, M.marimba(root + 24 + scale[(i * 2) % len(scale)], 0.9), 0.045)
     elif name == "eclipse-hush":
         beat, bar, nb = bars(92); r = key + 12; roots = [0, -4, -2, -7]; arc = [0, 3, 7, 10, 12, 10, 7, 3]   # minor arc: the Moon slides across the Sun
         for i in range(nb):
@@ -558,18 +571,21 @@ def _style(name, M, total, key):
             if i >= 3:   # the corona appears: bright glock shimmer
                 for t0, n in ((0, 24), (1.5, 28), (3, 31)): M.add(s + t0 * beat, M.glock(root + n, 0.9), 0.07)
     else:
-        music_more.build(name, M, total, key)
+        (music_gen.build if name in music_gen.DESC else music_more.build)(name, M, total, key)
 
 
 def _soften(style, M):
     """The 2026-12 styles get a gentle top-end roll-off so noise hats and saws never sound harsh."""
-    if style in music_more.DESC:
+    if style in music_more.DESC or style in music_gen.DESC:
         M.buf = np.convolve(M.buf, np.ones(3) / 3, "same")
 
 
 def render(sim, prefer, total, starts, out, style=None):
     """Writes a mono 48 kHz music bed with whooshes at each cut. Returns the style used."""
     style = style or pick(sim, prefer)
+    if not any(e["sim"] == sim for e in _log()) and style in {e["style"] for e in _log()} and not os.environ.get("MUSIC_ALLOW_REUSE"):
+        raise SystemExit(f"music.py: '{style}' was already used by another video. Every new simulation gets a NEW song "
+                         "(Diego, 2026-12-22): omit style= so one is picked automatically, or set MUSIC_ALLOW_REUSE=1 only if Diego asked for that exact track.")
     seed = int(hashlib.md5(sim.encode()).hexdigest()[:8], 16)
     key = 45 + seed % 7                        # each sim gets its own key, so even a repeated style differs
     M = Mix(total, seed)
