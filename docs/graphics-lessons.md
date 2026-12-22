@@ -42,3 +42,26 @@ Used as supplied: the five animated chapters were rendered by running the source
 - Lit sphere shader and star plate: reuse for any space/planet sim (`drawPlanet()`, `art/space.jpg` in `sim-planetary-orbits`).
 - Give every moving thing a colour code and a second visual channel (arrow, wake, dots).
 - Keep the plate static and put all motion in code on top.
+
+---
+
+# Understanding Eclipses (`Eclipses.py`, Astra, Earth Science Term A Module 3, 2026-12-22)
+
+Used as supplied: `tools/graphics-sources/eclipses/Eclipses.py` is the source; `tools/export-eclipses-art.py` runs its own functions to export the star plate and re-saves the four generated textures (Sun, Earth, Moon, Corona), and renders the six animated chapters (`art/scene1-6.mp4`) with the source's own `frame()`. The interactive page (`sim-eclipses/activity.html`) is a line-for-line canvas port of the renderer (same sphere shader, shadow cones, disk-overlap maths, copper light, tilted orbit). `--check` passes.
+
+## What makes it look so good
+1. **One function drives all the physics and all the pictures.** `visibility(d, ratio)` is the visible fraction of a unit disc when a disc of radius `ratio` sits `d` away (area of two intersecting circles). The same function darkens Earth under the Moon's shadow (`.055+.945*light^.57`), fades the Sun's face behind the Moon, and sets how much direct sunlight reaches the Moon in Earth's shadow. Because the art is the maths, the picture is honest evidence.
+2. **A lit sphere with a real light direction.** Per pixel: normal from an orthographic ray, longitude/latitude to sample a texture, diffuse `.095+1.08*sqrt(N.L)`, a tight blue specular (power 58), a blue rim `(1-z)^2.4`, a thin outline and a soft outer halo. The Moon is lit from its left (`sqrt(sat(-nx))`), so the phase is baked into the shading.
+3. **Shadow cones from the common tangents of two circles.** External tangents bound the umbra, internal ones the penumbra. Pixels inside get a cool translucent blue (penumbra, alpha `.33+.32t`) and a near-black core (umbra, alpha .98) with soft 22 px edge fades; gold line = umbra, aqua line = penumbra, thin copper lines run from the Sun's limb to the Moon's limb. Colour code kept on every scene.
+4. **The corona is a black-background texture added, not blended.** Its brightness is `sat((limit-dist)/width)` radially, and its *visibility* follows how much of the photosphere is still showing (`1-ease((margin+.008)/.135)`): the same maths that hides it in daylight shows it at totality. The sky near the Sun is forced to flat near-black so stars do not compete.
+5. **Diamond ring in three glows and four spokes**: three stacked additive glows (.85r, .37r, .14r), then 16 small glows along each of four spokes with cubic falloff, gated by a Gaussian in the contact margin. Only a few frames of the animation, so it feels like an event.
+6. **Pacing is part of the art.** `solar_offset` uses `|q|^2.95` so the Moon crawls near second and third contact; totality gets screen time. Insets ("view from Earth") are enlarged on purpose and labelled so, to compare two places at the same instant.
+7. **Copper-red lunar light**: base `(150,46,21)`, plus `c^1.66*(111,70,46)` toward the umbra's edge, blended to near-white by `direct^0.5`. Warmer and brighter at the edge, darker at the centre, exactly like real eclipses. Switching the atmosphere off (a dark neutral base) shows by contrast what the atmosphere does.
+8. **Tilted orbit**: a camera 10 degrees above the plane, a translucent parallelogram for the plane, the far half of the orbit dim, the near half bright, the Moon drawn before or after Earth by its depth, nodes as gold dots, and a glow `(1-|cos|)^13` when it crosses a node.
+9. **Plate + code**: a static procedural Milky Way plate (see Planetary Orbits) under everything; all motion in code on top.
+
+## Reuse
+- Any "overlap of two discs" idea (transits, occultations, shadows, lenses) can use `visibility()` as the single source of truth.
+- Lit spheres from a texture + real light vector: `earth()`, `moon()`, `drawPlanet()`.
+- A shadow volume from two spheres: `beam()` + `tangentPairs()`.
+- Make a hidden quantity visible by tying its brightness to the exact same function that hides it.

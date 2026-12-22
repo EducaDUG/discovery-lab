@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="physics" data-age-band="secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding Eclipses — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../engine/style.css?v=39">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%2303101e'/><circle cx='32' cy='32' r='15' fill='%23010308' stroke='%23ffbb5f' stroke-width='3'/><circle cx='32' cy='32' r='22' fill='none' stroke='%2362e7f4' stroke-width='1.5' opacity='.6'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+.simonly{--aqua:#62e7f4;--gold:#ffbb5f;--mint:#71f4c0;--ember:#ff946a;padding:0 !important;border-radius:22px;border:1px solid #173357;background:#030b17;color:#eef5ff;box-shadow:0 24px 60px -22px rgba(10,80,160,.6);overflow:clip;}
+.simonly *{box-sizing:border-box;}
+.ob-top{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #15304f;}
+.ob-xp{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-xpbar{width:9rem;height:9px;border-radius:9px;background:#132a47;overflow:hidden;}
+.ob-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .5s;}
+.ob-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.ob-full{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;font:inherit;font-weight:800;padding:0 14px;}
+.ob-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px;}
+.ob-tab{min-height:52px;border-radius:14px;border:1px solid #1d3b60;background:#08182f;color:#b9d2ef;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;padding:6px 4px;line-height:1.2;}
+.ob-tab b{display:block;font-size:.66rem;letter-spacing:.14em;color:var(--c);}
+.ob-tab[aria-selected=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#08182f);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-tab.done b::after{content:" ✓";color:var(--mint);}
+.ob-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+.ob-stagewrap{position:relative;align-self:start;background:#030b17;}
+.ob-stage{display:block;width:100%;aspect-ratio:1000/900;touch-action:none;}
+.ob-msg{position:absolute;left:10px;right:10px;bottom:10px;padding:.6em .9em;border-radius:14px;background:rgba(3,14,30,.88);border:1px solid #27527f;font-weight:700;font-size:.92rem;pointer-events:none;}
+.ob-msg.good{border-color:var(--mint);color:var(--mint);} .ob-msg.bad{border-color:var(--gold);color:#ffd9a3;}
+.ob-msg:empty{display:none;}
+.ob-panel{padding:16px;display:flex;flex-direction:column;gap:12px;border-left:1px solid #15304f;min-width:0;}
+.ob-panel h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;color:#fff;line-height:1.1;}
+.ob-kicker{font-size:.72rem;font-weight:900;letter-spacing:.2em;color:var(--c);text-transform:uppercase;}
+.ob-panel p{margin:0;color:#c9dcec;line-height:1.55;}
+.ob-row{display:flex;flex-wrap:wrap;gap:8px;}
+.ob-btn{flex:1 1 8rem;min-height:48px;border-radius:14px;border:1px solid #2b5785;background:#0d2443;color:#eef5ff;font:inherit;font-weight:900;cursor:pointer;padding:.5em .8em;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.ob-btn--go{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));color:#041427;border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-btn:disabled{opacity:.4;cursor:default;box-shadow:none;}
+.ob-btn[aria-pressed=true]{background:var(--c);color:#041427;border-color:var(--c);}
+.ob-btn.shake{animation:obshake .4s;border-color:var(--gold);}
+@keyframes obshake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.ob-goal{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#08182f;border:1px dashed #2b5785;font-weight:700;font-size:.9rem;}
+.ob-goal i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid #4c78a8;}
+.ob-goal.done{border-style:solid;border-color:var(--mint);color:var(--mint);} .ob-goal.done i{background:var(--mint);border-color:var(--mint);}
+.ob-range{width:100%;accent-color:var(--c,#62e7f4);min-height:36px;}
+.ob-label{font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.ob-read div{padding:8px 10px;border-radius:12px;background:#08182f;border:1px solid #1d3b60;}
+.ob-read small{display:block;font-size:.7rem;color:#8fb0d6;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+.ob-read b{font-family:Consolas,"Courier New",monospace;font-size:1.2rem;color:var(--aqua);}
+.ob-read b.g{color:var(--gold);} .ob-read b.e{color:var(--ember);}
+.ob-log{font-size:.85rem;color:#c9dcec;display:grid;gap:4px;}
+.ob-log span{padding:5px 9px;border-radius:9px;background:#0b213f;border:1px solid #1d3b60;}
+.ob-banner{margin:0 12px 12px;padding:14px 18px;border-radius:16px;border:1px solid var(--mint);background:#06241f;color:#c9fbe8;font-weight:800;text-align:center;}
+.ob-banner[hidden]{display:none;}
+.ob-note{font-size:.75rem;color:#7f9cc0;padding:0 16px 12px;margin:0;}
+.simonly:fullscreen{overflow:auto;border-radius:0;}
+@media(min-width:861px){.simonly:fullscreen .ob-stage{max-height:calc(100vh - 160px);object-fit:contain;}}
+@media(max-width:860px){.ob-main{grid-template-columns:1fr;}.ob-panel{border-left:none;border-top:1px solid #15304f;}
+  .ob-stagewrap{position:sticky;top:var(--ob-top,0px);z-index:4;}.ob-stage{max-height:42vh;object-fit:contain;margin:0 auto;}
+  .ob-tab{font-size:0;min-height:46px;}.ob-tab b{font-size:.85rem;letter-spacing:0;}.ob-msg{font-size:.8rem;}}
+[data-reduced-motion=on] .ob-btn.shake{animation:none;border-width:3px;}
+.ob-watch{border-color:var(--aqua);}
+.ob-cin{position:fixed;inset:0;z-index:9999;background:rgba(2,9,20,.92);display:grid;place-items:center;padding:12px;}
+.ob-cin__box{width:min(96vw,calc((100vh - 230px)*16/9),980px);color:#fff;}
+.ob-cin video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;}
+.ob-cin__cap{padding:8px 4px;border-left:4px solid var(--c);padding-left:12px;margin:8px 0}
+.ob-cin__cap b{display:block;font-size:1.15rem;color:var(--c)}
+.ob-cin__bar{display:flex;gap:6px;margin:4px 0 8px}.ob-cin__bar i{flex:1;height:5px;border-radius:3px;background:#2b4559}
+.ob-cin__row{display:flex;gap:8px;flex-wrap:wrap}.ob-cin .ob-btn{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=15";
+import { getLang } from "../../../../../../engine/i18n.js?v=10";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
+
+const L = (en, es) => getLang() === "es" ? es : en;
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
+  (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const sat = (x) => Math.max(0, Math.min(1, x));
+const ease = t => { t = sat(t); return t * t * (3 - 2 * t); };
+const TAU = Math.PI * 2, PI = Math.PI, RAD = PI / 180;
+const PALE = [242, 248, 252], SOFT = [200, 216, 232], MUTED = [157, 182, 207], AQUA = [98, 231, 244], GOLD = [255, 187, 95], EMBER = [255, 148, 106], INK = [4, 11, 23];
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const OFFX = 600, CW = 1000, CH = 900;          // the picture is the right 1000 px of the source's 1600x900 plate
+const SUN = [767, 431, 110];
+
+/* =====================================================================
+   Port of the supplied Eclipses.py renderer to canvas 2D: same sphere
+   shader, same Sun / Earth / Moon textures, same shadow-cone geometry,
+   same disk-overlap maths, same copper-red lunar light, same tilted orbit.
+   Source coordinates are kept, so the numbers match the Python code.
+   ===================================================================== */
+const IMG = {};
+const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: "art/" + n }));
+["space.jpg", "sun.jpg", "earth.jpg", "moon.jpg", "corona.jpg"].forEach(img);
+const texC = {};
+function tex(name) {
+  if (texC[name]) return texC[name]; const im = img(name); if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  return texC[name] = x.getImageData(0, 0, c.width, c.height);
+}
+function bil(t, u, v, o, k) {                    // bilinear sample (u wraps in x)
+  const w = t.width, h = t.height, d = t.data; u = ((u % w) + w) % w; v = Math.max(0, Math.min(h - 1, v));
+  const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0, u1 = (u0 + 1) % w, v1 = Math.min(h - 1, v0 + 1);
+  for (let c = 0; c < 3; c++) o[k + c] = (d[(v0 * w + u0) * 4 + c] * (1 - fu) + d[(v0 * w + u1) * 4 + c] * fu) * (1 - fv) + (d[(v1 * w + u0) * 4 + c] * (1 - fu) + d[(v1 * w + u1) * 4 + c] * fu) * fv;
+}
+const scratch = {};
+function sprite(s, fill, g, cx, cy) {            // fill(data) writes an RGBA array; drawn centred like add() in the source
+  let c = scratch[s]; if (!c) { c = scratch[s] = document.createElement("canvas"); c.width = c.height = s; c.ctx = c.getContext("2d"); c.imd = c.ctx.createImageData(s, s); }
+  fill(c.imd.data); c.ctx.putImageData(c.imd, 0, 0); g.drawImage(c, Math.round(cx - s / 2), Math.round(cy - s / 2));
+}
+
+function mkKit(g) {
+  const glow = (x, y, d, c, alpha = 1) => {
+    const gr = g.createRadialGradient(x, y, 0, x, y, d);
+    [0, .2, .4, .6, .8, 1].forEach(k => gr.addColorStop(k, rgba(c, Math.max(0, Math.exp(-5 * k * k) - .007))));
+    g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = Math.min(1, alpha); g.fillStyle = gr; g.fillRect(x - d, y - d, 2 * d, 2 * d); g.restore();
+  };
+  const path = (pts, c, w = 2, close = false) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); g.strokeStyle = rgba(c); g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); };
+  const line = (p, q, c, w = 1) => path([p, q], c, w);
+  const circ = (p, r, c, w = 0) => { g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); if (w) { g.strokeStyle = rgba(c); g.lineWidth = w; g.stroke(); } else { g.fillStyle = rgba(c); g.fill(); } };
+  const arrow = (p, q, c, w = 4, size = 18) => {
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, dx = (q[0] - p[0]) / d, dy = (q[1] - p[1]) / d, [x, y] = q, end = [x - dx * .83 * size, y - dy * .83 * size];
+    line(p, end, INK, w + 3); line(p, end, c, w);
+    g.beginPath(); [q, [x - size * dx - size * .44 * dy, y - size * dy + size * .44 * dx], [x - .78 * size * dx, y - .78 * size * dy], [x - size * dx + size * .44 * dy, y - size * dy - size * .44 * dx]].forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fillStyle = rgba(c); g.fill();
+  };
+  const dotted = (p, q, c, sp = 14) => { const n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / sp)); for (let i = 0; i <= n; i++) circ([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n], 1.55, c); };
+  const text = (s, x, y, px = 30, c = PALE, align = "center", face = "bold") => {
+    g.save(); g.font = face === "digits" ? `700 ${px}px Consolas,"Courier New",monospace` : face === "title" ? `700 ${px}px Georgia,serif` : `${face === "normal" ? 500 : 700} ${px}px "Segoe UI",system-ui,sans-serif`;
+    g.textAlign = align; g.textBaseline = "middle"; g.fillStyle = rgba(c); g.fillText(s, x, y); g.restore();
+  };
+  const caption = (s, x, y, c = PALE, px = 28) => { text(s, x + 1, y + 2, px, [1, 4, 14]); text(s, x, y, px, c); };
+  return { glow, path, line, circ, arrow, dotted, text, caption };
+}
+
+/* ---------- spheres ---------- */
+const surfC = {};
+function surface(r) {                            // unit normals where orthographic rays hit the front of a sphere
+  if (surfC[r]) return surfC[r];
+  const s = 2 * r + 4, n = s * s, x = new Float32Array(n), y = new Float32Array(n), z = new Float32Array(n), a = new Uint8Array(n);
+  for (let row = 0; row < s; row++) for (let col = 0; col < s; col++) {
+    const i = row * s + col, X = (col - r - 1.5) / r, Y = (row - r - 1.5) / r, d = Math.hypot(X, Y);
+    x[i] = X; y[i] = Y; z[i] = Math.sqrt(sat(1 - d * d)); a[i] = 255 * sat(.5 + (1 - d) * r);
+  }
+  return surfC[r] = { s, n, x, y, z, a };
+}
+function visibility(q, ratio) {                  // visible fraction of a unit disk, occluder radius `ratio` at centre distance q
+  if (q <= Math.abs(1 - ratio)) return Math.max(0, 1 - ratio * ratio); if (q >= 1 + ratio) return 1;
+  const z = Math.min(Math.max(q, Math.abs(1 - ratio) + 1e-9), 1 + ratio - 1e-9), cl = v => Math.max(-1, Math.min(1, v));
+  const a = Math.acos(cl((z * z + 1 - ratio * ratio) / (2 * z))), b = Math.acos(cl((z * z + ratio * ratio - 1) / (2 * z * ratio)));
+  return sat(1 - (a + ratio * ratio * b - z * Math.sin(a)) / PI);
+}
+const fracC = {};
+function fractions(ratio) { const k = ratio.toFixed(5); if (fracC[k]) return fracC[k]; const f = new Float32Array(2049); for (let i = 0; i <= 2048; i++) f[i] = visibility(i / 2048 * (ratio + 1), ratio); return fracC[k] = f; }
+const exposed = (sep, ratio) => fractions(ratio)[Math.min(2048, Math.floor(sep * (2048 / (1 + ratio))))];
+
+const wlC = {};
+function worldLighting(r, face) {
+  const key = r + "|" + face; if (wlC[key]) return wlC[key]; const S = surface(r), n = S.n, lon = new Float32Array(n), lat = new Float32Array(n), inc = new Float32Array(n), atm = new Float32Array(n * 3);
+  const tilt = -18 * RAD, ct = Math.cos(tilt), st = Math.sin(tilt);
+  for (let i = 0; i < n; i++) {
+    const x = S.x[i], y = S.y[i], z = S.z[i], eq = x * ct + y * st, no = x * st - y * ct;
+    lon[i] = .5 + Math.atan2(eq, z) / TAU; lat[i] = Math.acos(Math.max(-1, Math.min(1, no))) / PI;
+    const f = Math.max(face ? z : -x, 0), rim = Math.pow(1 - z, 2.4) * (.35 + .95 * sat(.26 + .95 * f));
+    const shine = face ? Math.pow(sat(.959 * z - .28 * x), 58) : Math.pow(sat((z - x) * .7071), 48);
+    inc[i] = .095 + 1.08 * Math.sqrt(f);
+    atm[i * 3] = rim * 95 + shine * 28; atm[i * 3 + 1] = rim * 186 + shine * 48; atm[i * 3 + 2] = rim * 255 + shine * 66;
+  }
+  return wlC[key] = { lon, lat, inc, atm };
+}
+const bigEarth = {};
+function earth(K, g, cx, cy, r, spin, face = false, shadow = null) {
+  const t = tex("earth.jpg"); if (!t) return; const S = surface(r), W = worldLighting(r, face), tw = t.width, th = t.height, o = [0, 0, 0];
+  const paint = d => { for (let i = 0; i < S.n; i++) { bil(t, (W.lon[i] - spin) * tw, W.lat[i] * th, o, 0); const sh = shadow ? shadow[i] : 1;
+    d[i * 4] = (o[0] * W.inc[i] + W.atm[i * 3]) * sh; d[i * 4 + 1] = (o[1] * W.inc[i] + W.atm[i * 3 + 1]) * sh; d[i * 4 + 2] = (o[2] * W.inc[i] + W.atm[i * 3 + 2]) * sh; d[i * 4 + 3] = S.a[i]; } };
+  K.glow(cx, cy, Math.round(1.62 * r), [42, 119, 236], .28);
+  if (r > 200) { const k = r + "|" + spin; let c = bigEarth[k]; if (!c) { c = bigEarth[k] = document.createElement("canvas"); c.width = c.height = S.s; const x = c.getContext("2d"), id = x.createImageData(S.s, S.s); paint(id.data); x.putImageData(id, 0, 0); } g.drawImage(c, Math.round(cx - S.s / 2), Math.round(cy - S.s / 2)); }
+  else sprite(S.s, paint, g, cx, cy);
+  K.circ([cx, cy], r + .15, [81, 148, 194], 1);
+}
+const ldC = {};
+function lunarDisk(r) {
+  if (ldC[r]) return ldC[r]; const t = tex("moon.jpg"); if (!t) return null; const S = surface(r), n = new Float32Array(S.n), w = t.width, h = t.height, o = [0, 0, 0];
+  for (let i = 0; i < S.n; i++) { bil(t, (.493 + S.x[i] * .441) * w, (.499 + S.y[i] * .444) * h, o, 0); n[i] = sat(((.299 * o[0] + .587 * o[1] + .114 * o[2]) - 8) / 186); }
+  return ldC[r] = n;
+}
+function moon(K, g, x, y, r, side = true) {
+  const n = lunarDisk(r); if (!n) return; const S = surface(r);
+  sprite(S.s, d => { for (let i = 0; i < S.n; i++) { const light = side ? .103 + Math.sqrt(sat(-S.x[i])) * 1.26 : 1, v = n[i] * light; d[i * 4] = v * 249; d[i * 4 + 1] = v * 246; d[i * 4 + 2] = v * 234; d[i * 4 + 3] = S.a[i]; } }, g, x, y);
+  K.circ([x, y], r, [98, 105, 119], 1);
+}
+
+/* ---------- the Sun as an observer sees it ---------- */
+const sdC = {}, stC = {};
+function solarDisc(r) {
+  if (sdC[r]) return sdC[r]; const t = tex("sun.jpg"); if (!t) return null; const S = surface(r), c = document.createElement("canvas"); c.width = c.height = S.s; const x = c.getContext("2d"), id = x.createImageData(S.s, S.s), d = id.data, o = [0, 0, 0];
+  for (let i = 0; i < S.n; i++) { bil(t, (.496 + S.x[i] * .368) * t.width, (.494 + S.y[i] * .369) * t.height, o, 0); const lum = (.299 * o[0] + .587 * o[1] + .114 * o[2]) / 255, k = .81 + .22 * S.z[i];
+    d[i * 4] = (253 + (lum - .28) * 45) * k; d[i * 4 + 1] = (139 + (lum - .28) * 140) * k; d[i * 4 + 2] = (32 + (lum - .28) * 111) * k; d[i * 4 + 3] = S.a[i]; }
+  return sdC[r] = { c, x, id };
+}
+function streamers(r) {
+  if (stC[r]) return stC[r]; const t = tex("corona.jpg"); if (!t) return null; const D = Math.floor(r * 2.44), s = 2 * D, c = document.createElement("canvas"); c.width = c.height = s; const x = c.getContext("2d"), id = x.createImageData(s, s), d = id.data, o = [0, 0, 0];
+  const limit = r > 100 ? 2.44 : r < 50 ? 1.67 : 1.38, width = r > 100 ? .64 : .2;
+  for (let row = 0; row < s; row++) for (let col = 0; col < s; col++) { const dx = (col - D) / r, dy = (row - D) / r, k = sat((limit - Math.hypot(dx, dy)) / width), i = (row * s + col) * 4;
+    if (k <= 0) { d[i + 3] = 255; continue; } bil(t, (.497 + dx * .185) * t.width, (.493 + dy * .187) * t.height, o, 0); d[i] = o[0] * k; d[i + 1] = o[1] * k; d[i + 2] = o[2] * k; d[i + 3] = 255; }
+  x.putImageData(id, 0, 0); return stC[r] = c;
+}
+function glint(K, g, x, y, strength, r) {
+  if (strength < .015) return;
+  K.glow(x, y, Math.floor(.85 * r), [194, 214, 255], .62 * strength); K.glow(x, y, Math.floor(.37 * r), [232, 246, 255], 1.5 * strength); K.glow(x, y, Math.floor(.14 * r), [255, 255, 247], 2.1 * strength);
+  if (r > 120) for (let k = 0; k < 4; k++) { const a = .24 + k * PI * .5; for (let j = 0; j < 16; j++) { const l = r * .5 * j / 16; K.glow(x + Math.cos(a) * l, y + Math.sin(a) * l, Math.floor(.049 * r), [209, 236, 255], strength * Math.pow(1 - j / 16, 3)); } }
+}
+function sunView(K, g, x, y, r, dx, dy = 0, ratio = 1.045, flash = true) {
+  const sep = Math.hypot(dx, dy), margin = sep - (ratio - 1), strength = 1 - ease((margin + .008) / .135), st = streamers(r), sd = solarDisc(r); if (!st || !sd) return 0;
+  if (strength > .001) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = strength; g.drawImage(st, Math.round(x - st.width / 2), Math.round(y - st.height / 2)); g.restore(); }
+  if (strength < .999) K.glow(x, y, Math.round(1.53 * r), [255, 121, 34], .24 * (1 - strength) * Math.min(1, sep));
+  const S = surface(r), d = sd.id.data;                                       // the Moon covers part of the photosphere; nothing is a flat stencil
+  for (let i = 0; i < S.n; i++) d[i * 4 + 3] = 255 * sat((Math.hypot(S.x[i] - dx, S.y[i] - dy) - ratio) * r + .5) * (S.a[i] / 255);
+  sd.x.putImageData(sd.id, 0, 0); g.drawImage(sd.c, Math.round(x - S.s / 2), Math.round(y - S.s / 2));
+  const mx = x + dx * r, my = y + dy * r, m = r * ratio;
+  if (sep < 2.13) { if (r > 100) K.circ([mx, my], m - .15, [1, 3, 8]); else { const b = r < 50 ? 65 : 91; g.save(); g.beginPath(); g.arc(x, y, b, 0, TAU); g.clip(); K.circ([mx, my], m, [1, 3, 8]); g.restore(); } }
+  let k = 0; if (flash && r > 100 && sep > 0 && sep < .17) { k = Math.exp(-(((margin - .008) / .017) ** 2)); glint(K, g, x - r * dx / sep, y - r * dy / sep, k, r); }
+  return { strength, k };
+}
+const solarState = (dist, ratio) => dist <= ratio - 1 ? "Total eclipse" : dist < ratio + 1 ? "Partial eclipse" : "Unobscured Sun";
+const solarName = s => s === "Total eclipse" ? L("Total eclipse", "Eclipse total") : s === "Partial eclipse" ? L("Partial eclipse", "Eclipse parcial") : L("Full Sun", "Sol completo");
+const moonStage = (sep, um, pn) => sep <= um - 1 ? "Total eclipse" : sep < um + 1 ? "Partial eclipse" : sep < pn + 1 ? "Penumbral eclipse" : "Full Moon";
+const moonName = s => ({ "Total eclipse": L("Total eclipse", "Eclipse total"), "Partial eclipse": L("Partial eclipse", "Eclipse parcial"), "Penumbral eclipse": L("Penumbral eclipse", "Eclipse penumbral"), "Full Moon": L("Full Moon", "Luna llena") })[s];
+const solarOffset = u => { const q = 2 * u - 1, s = (q >= 0 ? 1 : -1) * (.128 * Math.abs(q) + 2.02 * Math.pow(Math.abs(q), 2.95)); return [s * .966, -s * .259]; };
+
+/* ---------- the Moon in Earth's shadow ---------- */
+function redLight(dist, ru, rp, atm, o) {        // direct sunlight where the Sun is partly visible, plus copper light bent through the atmosphere
+  const s = (rp - ru) * .5, occ = (rp + ru) * .5, direct = exposed(dist / s, occ / s), c = Math.pow(sat(dist / ru), 1.66), k = Math.sqrt(direct);
+  const r0 = atm ? 150 + c * 111 : 9, g0 = atm ? 46 + c * 70 : 9, b0 = atm ? 21 + c * 46 : 11;
+  o[0] = r0 + (253 - r0) * k; o[1] = g0 + (248 - g0) * k; o[2] = b0 + (233 - b0) * k;
+}
+const rtC = {};
+function redTable(ru, rp, atm) { const k = ru.toFixed(3) + rp.toFixed(3) + atm; if (rtC[k]) return rtC[k]; const t = new Float32Array(8193 * 3), o = [0, 0, 0]; for (let i = 0; i <= 8192; i++) { redLight(i / 1024, ru, rp, atm, o); t[i * 3] = o[0]; t[i * 3 + 1] = o[1]; t[i * 3 + 2] = o[2]; } return rtC[k] = t; }
+const alC = {};
+function albedo(r) { if (alC[r]) return alC[r]; const n = lunarDisk(r); if (!n) return null; const S = surface(r), a = new Float32Array(S.n); for (let i = 0; i < S.n; i++) a[i] = n[i] * (.91 + .13 * S.z[i]); return alC[r] = a; }
+function moonView(K, g, cx, cy, r, dx, dy, ru, rp, atm) {
+  const al = albedo(r); if (!al) return; const S = surface(r), o = [0, 0, 0], T = r > 120 ? redTable(ru, rp, atm) : null, big = r > 120;
+  sprite(S.s, d => { for (let i = 0; i < S.n; i++) { const dist = Math.hypot(dx + S.x[i], dy + S.y[i]);
+    if (T) { const j = Math.min(8192, Math.floor(dist * 1024)) * 3; o[0] = T[j]; o[1] = T[j + 1]; o[2] = T[j + 2]; } else redLight(dist, ru, rp, atm, o);
+    d[i * 4] = o[0] * al[i]; d[i * 4 + 1] = o[1] * al[i]; d[i * 4 + 2] = o[2] * al[i]; d[i * 4 + 3] = big ? (S.a[i] > 126 ? 255 : 0) : S.a[i]; } }, g, cx, cy);
+  if (big) K.circ([cx, cy], r, [63, 58, 57], 1);
+}
+
+/* ---------- side views: the two shadow cones, drawn from the common tangents of two spheres ---------- */
+function* tangentPairs(body) {
+  const [sx, sy, sr] = SUN, [x, y, r] = body, D = Math.hypot(x - sx, y - sy), ux = (x - sx) / D, uy = (y - sy) / D;
+  for (const sense of [1, -1]) { const c = (sr - sense * r) / D; for (const sign of [-1, 1]) { const q = sign * Math.sqrt(1 - c * c), nx = c * ux - q * uy, ny = c * uy + q * ux; yield [[sx + sr * nx, sy + sr * ny], [x + sense * r * nx, y + sense * r * ny], sense]; } }
+}
+function beam(K, g, body, end) {
+  const [x, y, r] = body, [sx, sy, sr] = SUN, D = Math.hypot(x - sx, y - sy), ux = (x - sx) / D, uy = (y - sy) / D, left = Math.floor(x - r) - 3, top = 125, w = end - left, h = 784 - top;
+  const id = g.getImageData(left - OFFX, top, w, h), d = id.data, u = (sr - r) / D, v = (sr + r) / D, su = Math.sqrt(1 - u * u), sv = Math.sqrt(1 - v * v);
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const dx = xx + left - x, dy = yy + top - y, p = dx * ux + dy * uy, cross = Math.abs(dx * uy - dy * ux), ru = (r - u * p) / su, rp = (r + v * p) / sv, valid = sat((p + r * .1) / 6);
+    if (valid <= 0) continue; const fade = sat((w - xx) / 22) * sat(yy / 19) * sat((h - yy) / 19), pen = sat(rp - cross + .5) * valid, umb = sat(ru - cross + .5) * valid, t = sat((rp - cross) / Math.max(1, rp - ru)), i = (yy * w + xx) * 4;
+    let a = pen * fade * (.33 + .32 * t); d[i] += (91 - d[i]) * a; d[i + 1] += (134 - d[i + 1]) * a; d[i + 2] += (172 - d[i + 2]) * a;
+    a = umb * fade * .98; d[i] += (2 - d[i]) * a; d[i + 1] += (4 - d[i + 1]) * a; d[i + 2] += (13 - d[i + 2]) * a;
+  }
+  g.putImageData(id, left - OFFX, top);
+  for (const [A, B, sense] of tangentPairs(body)) {
+    const l = Math.hypot(B[0] - A[0], B[1] - A[1]), vx = (B[0] - A[0]) / l, vy = (B[1] - A[1]) / l; let dist = (end - B[0]) / vx;
+    if (sense === 1) { const apex = D * r / (sr - r); dist = Math.min(dist, Math.hypot(x + ux * apex - B[0], y + uy * apex - B[1])); }
+    const C = [B[0] + dist * vx, B[1] + dist * vy]; K.line(A, B, sense === 1 ? [167, 129, 88] : [143, 124, 105], 1);
+    g.save(); g.beginPath(); g.rect(0, 125, 1600, 659); g.clip(); K.line(B, C, sense === 1 ? GOLD : AQUA, 2); g.restore();
+  }
+}
+const solarSystem = u => { const t = 2 * u - 1, off = t * (27 + 106 * t * t); return [1435 - Math.sqrt(255 * 255 - off * off), 431 + off, 34]; };
+function solarStation(x, y, r) { const ob = 1435 - 103, ds = ob - SUN[0], dm = ob - x; return [(y - SUN[1]) * ds / (SUN[2] * dm), r * ds / (SUN[2] * dm)]; }
+function surfaceUmbra(x, y, r) {
+  const S = surface(103), out = new Float32Array(S.n);
+  for (let i = 0; i < S.n; i++) {
+    const ex = 1435 + S.x[i] * 103, ey = 431 + S.y[i] * 103, ez = S.z[i] * 103, ratio = r * (ex - SUN[0]) / (SUN[2] * (ex - x)), factor = (ex - SUN[0]) / (ex - x), sep = Math.hypot((y - ey) * factor + ey - SUN[1], ez * (factor - 1)) / SUN[2];
+    const p = Math.max(.001, Math.max(Math.abs(1 - ratio) + .00001, Math.min(sep, 1 + ratio - .00001))), c1 = Math.acos(Math.max(-1, Math.min(1, (p * p + 1 - ratio * ratio) / (2 * p)))), c2 = Math.acos(Math.max(-1, Math.min(1, (p * p + ratio * ratio - 1) / (2 * p * ratio))));
+    let v = 1 - (c1 + ratio * ratio * c2 - p * Math.sin(c1)) / PI; v = sep >= 1 + ratio ? 1 : sep <= ratio - 1 ? 0 : sat(v);
+    out[i] = .07 + .93 * Math.sqrt(v);
+  }
+  return out;
+}
+const lunarSystem = u => { const x = 1168, y = 431, r = 88, dy = (1 - 2 * u) * 238, dx = Math.sqrt(287 * 287 - dy * dy), k = (SUN[2] - r) / (x - SUN[0]), h = (SUN[2] + r) / (x - SUN[0]);
+  return [x + dx, y + dy, 32, (r - k * dx) / Math.sqrt(1 - k * k), (r + h * dx) / Math.sqrt(1 + 0 - h * h)]; };
+function drawSun(K, g, x, y, r) {
+  K.glow(x, y, 4 * r, [247, 100, 23], .29); K.glow(x, y, 2.6 * r, [255, 160, 50], .46); K.circ([x, y], r - .55, [12, 16, 5]);
+  const im = img("sun.jpg"); if (!im.complete) return; const size = r / .371;
+  g.save(); g.globalCompositeOperation = "lighter"; g.drawImage(im, x + .004 * r - size / 2, y + .012 * r - size / 2, size, size); g.restore();
+}
+
+/* ---------- Mission 1 / 4 wide shot ---------- */
+const INSET = [705, 765, 67];
+function insetFrame(K, label) { K.circ([INSET[0], INSET[1]], 93, [2, 6, 15]); K.circ([INSET[0], INSET[1]], 94, [82, 107, 136], 2); K.text(label, INSET[0] + 120, INSET[1] - 40, 20, MUTED, "left"); }
+function spaceSolar(K, g, u) {
+  const body = solarSystem(u), [x, y, r] = body; beam(K, g, body, 1435);
+  earth(K, g, 1435, 431, 103, .12 + .092 * u, false, surfaceUmbra(x, y, r)); moon(K, g, x, y, r);
+  const [dist, ratio] = solarStation(x, y, r); insetFrame(K, L("VIEW FROM EARTH", "VISTA DESDE LA TIERRA")); sunView(K, g, INSET[0], INSET[1], 67, dist, 0, ratio, false);
+  const stt = solarState(Math.abs(dist), ratio); K.text(solarName(stt), INSET[0] + 120, INSET[1] + 10, 31, GOLD, "left");
+  K.path([[1162, 182], [x, 215], [x, y - r - 13]], [139, 169, 202], 1); K.caption(L("Moon", "Luna"), 1162, 154, PALE, 32); K.caption(L("Earth", "Tierra"), 1435, 610, PALE, 32);
+  drawSun(K, g, ...SUN); K.caption(L("Sun", "Sol"), 767, 610, PALE, 32); return stt;
+}
+function spaceLunar(K, g, u, atm) {
+  beam(K, g, [1168, 431, 88], 1600); const [x, y, r, um, pn] = lunarSystem(u); earth(K, g, 1168, 431, 88, .2 + .08 * u);
+  const S = surface(r), n = lunarDisk(r), sep = (y - 431) / r, o = [0, 0, 0]; if (!n) return "Full Moon";
+  sprite(S.s, d => { for (let i = 0; i < S.n; i++) { redLight(Math.abs(sep + S.y[i]), um / r, pn / r, atm, o); const p = n[i] * (.12 + 1.13 * Math.sqrt(sat(-S.x[i]))); d[i * 4] = p * o[0]; d[i * 4 + 1] = p * o[1]; d[i * 4 + 2] = p * o[2]; d[i * 4 + 3] = S.a[i]; } }, g, x, y);
+  K.circ([x, y], r + .1, [136, 128, 134], 1);
+  insetFrame(K, L("VIEW FROM EARTH", "VISTA DESDE LA TIERRA")); moonView(K, g, INSET[0], INSET[1], 68, sep, 0, um / r, pn / r, atm);
+  const stt = moonStage(Math.abs(sep), um / r, pn / r); K.text(moonName(stt), INSET[0] + 120, INSET[1] + 10, 30, EMBER, "left");
+  K.path([[1412, 113], [x, 140], [x, y - r - 9]], [133, 160, 195], 1); K.caption(L("Moon", "Luna"), 1412, 82, PALE, 31); K.caption(L("Earth", "Tierra"), 1168, 610, PALE, 32);
+  drawSun(K, g, ...SUN); K.caption(L("Sun", "Sol"), 767, 610, PALE, 32); return stt;
+}
+/* ---------- Mission 2: one shadow, two views ---------- */
+function shadowOnEarth(K, g, u, ox, oy) {
+  const cx = 1103, cy = 437, r = 304, X = cx + (-134 + u * 268), Y = cy + (-28 + u * 52), outer = 163, core = 20, scale = (outer - core) / 2, ratio = (outer + core) / (outer - core);
+  earth(K, g, cx, cy, r, -.010, true);
+  const left = Math.floor(X) - 165, top = Math.floor(Y) - 165, id = g.getImageData(left - OFFX, top, 331, 331), d = id.data;
+  for (let yy = 0; yy < 331; yy++) for (let xx = 0; xx < 331; xx++) { const k = .055 + .945 * Math.pow(exposed(Math.hypot(xx + left - X, yy + top - Y) / scale, ratio), .57), i = (yy * 331 + xx) * 4; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
+  g.putImageData(id, left - OFFX, top);
+  K.circ([X, Y], outer, AQUA, 2); K.circ([X, Y], core, GOLD, 2);
+  for (let a0 = 0; a0 < 360; a0 += 30) { const a = a0 * RAD; K.line([X + (outer - 6) * Math.cos(a), Y + (outer - 6) * Math.sin(a)], [X + (outer + 6) * Math.cos(a), Y + (outer + 6) * Math.sin(a)], AQUA, 1); }
+  const px = X + ox, py = Y + oy, you = [730, 735], ctr = [730, 505];
+  K.path([[X, Y], [X - 92, Y - 107], [823, 123 + 31]], [3, 9, 19], 5); K.path([[X, Y], [X - 92, Y - 107], [823, 154]], GOLD, 2); K.circ([X, Y], 9, INK); K.circ([X, Y], 6, GOLD); K.caption(L("Umbra", "Umbra"), 823, 123, GOLD, 33);
+  K.path([[px, py], [px + 93, py + 109], [1383, 721]], [3, 9, 19], 5); K.path([[px, py], [px + 93, py + 109], [1383, 721]], AQUA, 2); K.circ([px, py], 11, INK); K.circ([px, py], 8, AQUA); K.circ([px, py], 3, INK); K.caption(L("You", "Tú"), 1383, 752, AQUA, 33);
+  K.circ(ctr, 68, [1, 4, 9]); K.circ(ctr, 68, GOLD, 1); sunView(K, g, ctr[0], ctr[1], 39, 0, 0, 1.045, false); K.caption(L("Centre of the shadow", "Centro de la sombra"), ctr[0], ctr[1] + 92, GOLD, 21);
+  K.circ(you, 68, [1, 4, 9]); K.circ(you, 68, AQUA, 1); const dx = ox / scale, dy = oy / scale; sunView(K, g, you[0], you[1], 42, dx, dy, ratio, false);
+  const stt = solarState(Math.hypot(dx, dy), ratio); K.caption(L("Your view", "Tu vista"), you[0], you[1] + 92, AQUA, 21); return { stt, X, Y };
+}
+/* ---------- Mission 5: the tilted orbit ---------- */
+const ELEV = 10 * RAD;
+function orbitPos(t, incl, nu) {                // a = Moon's angle from the Sun-Earth line; nu = where the line of nodes points
+  const a = TAU * t, sb = Math.sin(incl) * Math.sin(a - nu), cb = Math.sqrt(1 - sb * sb), X = 382 * cb * Math.cos(a), Y = 382 * cb * Math.sin(a), Z = 382 * sb;
+  return [1109 + X, 438 + Y * Math.sin(ELEV) - Z * Math.cos(ELEV), Y * Math.cos(ELEV) + Z * Math.sin(ELEV), Z];
+}
+function orbitArc(K, t0, t1, c, w, incl, nu) { const pts = []; for (let i = 0; i < 150; i++) pts.push(orbitPos(t0 + (t1 - t0) * i / 149, incl, nu).slice(0, 2)); K.path(pts, c, w); }
+function tiltScene(K, g, t, incl, nu, play) {
+  const poly = [[656, 363], [1458, 363], [1576, 513], [759, 513]];
+  g.save(); g.beginPath(); poly.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = "rgba(53,97,146,.23)"; g.fill(); g.restore(); K.path(poly, [66, 103, 138], 1, true);
+  [0, 18, -18].forEach(dl => K.arrow([673, 438 + dl], [918, 438 + dl], dl ? [145, 114, 81] : GOLD, 2, 13)); K.caption(L("Sunlight", "Luz solar"), 778, 347, GOLD, 28);
+  K.dotted([926, 438], [1525, 438], [165, 188, 206]); K.path([[1428, 513], [1499, 594], [1499, 619]], [149, 182, 213], 1); K.caption(L("Earth’s orbital plane", "Plano orbital de la Tierra"), 1373, 652, SOFT, 27);
+  K.path([[1387, 295], [1367, 208], [1309, 208]], AQUA, 1); K.caption(L("Moon’s orbit", "Órbita de la Luna"), 1348, 169, AQUA, 31);
+  orbitArc(K, .5, 1, [102, 155, 186], 2, incl, nu);
+  const [mx, my, mz, hz] = orbitPos(t, incl, nu), a = TAU * t;
+  // the two nodes: where the Moon's orbit crosses Earth's orbital plane
+  const nodes = incl > 0 ? [nu / TAU, nu / TAU + .5] : [];
+  if (mz < 0) moon(K, g, mx, my, 22);
+  earth(K, g, 1109, 438, 57, -.015 + play * .71); orbitArc(K, 0, .5, AQUA, 3, incl, nu);
+  nodes.forEach((tn, k) => { const p = orbitPos(((tn % 1) + 1) % 1, incl, nu); K.circ([p[0], p[1]], 8, [3, 15, 32]); K.circ([p[0], p[1]], 6, GOLD); K.caption(L("Node", "Nodo"), p[0], p[1] + (p[2] > 0 ? 28 : -26), GOLD, 25); });
+  if (Math.abs(hz) > 6) { K.dotted([mx, my], [1109 + (mx - 1109), 438 + ((my - 438) + hz * Math.cos(ELEV)) ], [190, 210, 230], 7); K.circ([mx, my + hz * Math.cos(ELEV)], 3.5, [190, 210, 230]); }
+  if (mz >= 0) moon(K, g, mx, my, 22);
+  const strength = Math.pow(1 - Math.abs(Math.sin(a - nu)), 13); if (incl > 0 && strength > .005) K.glow(mx, my, 50, GOLD, .43 * strength);
+  for (let k = 0; k < 4; k++) { const p = (play * 4 + k / 4) % 1; K.glow(674 + p * 228, 438, 17, GOLD, .83 * Math.sin(PI * p)); }
+}
+
+/* ===================================================================== */
+const MISSIONS = [
+  { key: "line", c: "#ffbb5f", name: () => L("Line them up", "Aliníalos") },
+  { key: "views", c: "#62e7f4", name: () => L("Two views", "Dos vistas") },
+  { key: "corona", c: "#fff1c9", name: () => L("Totality", "Totalidad") },
+  { key: "lunar", c: "#ff946a", name: () => L("Blood Moon", "Luna roja") },
+  { key: "tilt", c: "#9fb4ff", name: () => L("Why not monthly?", "¿Por qué no al mes?") },
+];
+const PERIOD = 10;
+
+function mkSim(host, api) {
+  const st = api.state;
+  st.tab ??= 0; st.explored ??= {}; st.xp ??= 0;
+  st.m1 ??= { tot: false, par: false, pick: false, u: .12 }; st.m2 ??= { tot: false, par: false, out: false, pick: false, u: .5, ox: 52, oy: 70 };
+  st.m3 ??= { tot: false, cor: false, ring: false, pick: false, u: .2 }; st.m4 ??= { pen: false, par: false, tot: false, atm: false, pick: false, u: .1, noAtm: false, onAtm: false };
+  st.m5 ??= { miss: false, hit: false, flat: false, year: false, pick: false, t: .5, day: 0 };
+  const rt = { freeze: reduced(), T: 0, play: false, pops: [], dirty: true, close: false, atm: true, flat: false, spin: 0, drag: false };
+
+  const $ = html => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const root = $(`<div>
+    <div class="ob-top"><div class="ob-xp"><span></span><div class="ob-xpbar"><i></i></div><b></b></div><div class="ob-tools"></div></div>
+    <div class="ob-tabs" role="tablist"></div>
+    <div class="ob-main"><div class="ob-stagewrap"><canvas class="ob-stage" width="${CW}" height="${CH}" role="img" aria-label="${L("Diagram of the Sun, Moon and Earth lining up for an eclipse", "Diagrama del Sol, la Luna y la Tierra alineados en un eclipse")}"></canvas><div class="ob-msg" aria-live="polite"></div></div><div class="ob-panel"></div></div>
+    <div class="ob-banner" hidden></div>
+    <p class="ob-note">${L("Artwork and animation model: original generated artwork from the lesson’s “Understanding Eclipses” animation. The Sun, Earth, Moon and corona surfaces are generated illustrations, not photographs. Sizes and distances are enlarged and time is compressed so you can follow it; the orbit tilt is exaggerated.", "Arte y modelo de animación: arte generado original de la animación «Understanding Eclipses» de la lección. Las superficies del Sol, la Tierra, la Luna y la corona son ilustraciones generadas, no fotografías. Los tamaños y distancias están ampliados y el tiempo comprimido para poder seguirlo; la inclinación de la órbita está exagerada.")}</p>
+  </div>`);
+  host.append(root);
+  const canvas = root.querySelector("canvas"), g = canvas.getContext("2d", { willReadFrequently: true }), K = mkKit(g), panel = root.querySelector(".ob-panel"), msg = root.querySelector(".ob-msg"), tools = root.querySelector(".ob-tools");
+  tools.append(muteButton(api.lang));
+  const wb = $(`<button type="button" class="ob-full ob-watch">▶ ${L("Watch the animation", "Ver la animación")}</button>`); wb.onclick = () => cinema(0); tools.append(wb);
+  if (host.requestFullscreen) { const fs = $(`<button type="button" class="ob-full">⛶ ${L("Full screen", "Pantalla completa")}</button>`); fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.(); tools.append(fs); }
+  const head = document.querySelector(".site-head");
+  host.style.setProperty("--ob-top", head && getComputedStyle(head).position === "sticky" ? head.offsetHeight + "px" : "0px");
+
+  /* ---------- cinema: the six animated chapters of the source animation ---------- */
+  const SCENES = [
+    [L("Solar eclipse", "Eclipse solar"), L("At new moon the Moon lines up between the Sun and Earth, and its shadow falls on part of Earth.", "En luna nueva la Luna se alinea entre el Sol y la Tierra y su sombra cae sobre una parte de la Tierra."), "#ffbb5f"],
+    [L("One shadow, two views", "Una sombra, dos vistas"), L("Where you stand in the Moon’s shadow decides what you see: all of the Sun covered, or a crescent left.", "El lugar donde estás en la sombra de la Luna decide lo que ves: todo el Sol tapado o un creciente."), "#62e7f4"],
+    [L("Solar totality", "Totalidad solar"), L("For a brief time the Moon covers the Sun’s bright face and the white corona appears.", "Por un breve tiempo la Luna tapa la cara brillante del Sol y aparece la corona blanca."), "#ffbb5f"],
+    [L("Lunar eclipse", "Eclipse lunar"), L("At full moon Earth’s shadow falls on the Moon. Earth, not the Moon, casts the shadow.", "En luna llena la sombra de la Tierra cae sobre la Luna. La sombra la proyecta la Tierra, no la Luna."), "#ff946a"],
+    [L("Why does the Moon turn red?", "¿Por qué la Luna se pone roja?"), L("Earth’s atmosphere scatters blue light and bends some red light into the shadow, so the Moon glows copper.", "La atmósfera terrestre dispersa la luz azul y desvía algo de luz roja hacia la sombra, y la Luna brilla cobriza."), "#ff946a"],
+    [L("Why not every month?", "¿Por qué no cada mes?"), L("The Moon’s orbit is tilted about 5° to Earth’s orbital plane, so most months the shadows miss.", "La órbita de la Luna está inclinada unos 5° respecto al plano orbital de la Tierra, así que casi todos los meses las sombras fallan."), "#9fb4ff"],
+  ];
+  function cinema(start = 0) {
+    let k = start;
+    const ov = $(`<div class="ob-cin" role="dialog" aria-modal="true" aria-label="${L("Watch the animation", "Ver la animación")}">
+      <div class="ob-cin__box"><video playsinline muted></video><div class="ob-cin__cap"><b></b><span></span></div>
+      <div class="ob-cin__bar"></div><div class="ob-cin__row"><button type="button" class="ob-btn" data-c="prev">◀ ${L("Previous", "Anterior")}</button><button type="button" class="ob-btn" data-c="pp">⏸</button><button type="button" class="ob-btn" data-c="next">${L("Next", "Siguiente")} ▶</button><button type="button" class="ob-btn ob-btn--go" data-c="close" style="--c:#62e7f4">✕ ${L("Close", "Cerrar")}</button></div></div></div>`);
+    document.body.append(ov);
+    const v = ov.querySelector("video"), cap = ov.querySelector(".ob-cin__cap"), bar = ov.querySelector(".ob-cin__bar");
+    bar.innerHTML = SCENES.map(() => "<i></i>").join("");
+    const play = () => { const s = SCENES[k]; v.src = `art/scene${k + 1}.mp4`; v.play().catch(() => {});
+      cap.firstElementChild.textContent = s[0]; cap.lastElementChild.textContent = s[1]; cap.style.setProperty("--c", s[2]);
+      bar.querySelectorAll("i").forEach((e, j) => { e.style.background = j <= k ? s[2] : ""; }); };
+    const close = () => { v.pause(); ov.remove(); document.removeEventListener("keydown", key); if (!st.explored.watch) { st.explored.watch = true; st.xp += 20; api.save(); renderTop(); } };
+    const key = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", key);
+    v.onended = () => { if (k < 5) { k++; play(); } else ov.querySelector('[data-c="pp"]').textContent = "↻"; };
+    ov.onclick = e => { const a = e.target.closest("[data-c]")?.dataset.c; if (!a) return; sfx.play("click");
+      if (a === "close") close(); else if (a === "next") { k = Math.min(5, k + 1); play(); } else if (a === "prev") { k = Math.max(0, k - 1); play(); }
+      else if (a === "pp") { if (v.ended) { k = 0; play(); e.target.textContent = "⏸"; } else if (v.paused) { v.play(); e.target.textContent = "⏸"; } else { v.pause(); e.target.textContent = "▶"; } } };
+    play(); ov.querySelector('[data-c="close"]').focus();
+  }
+
+  const say = (t, kind = "") => { msg.textContent = t; msg.className = "ob-msg " + kind; };
+  const good = t => { sfx.play("correct"); say(t, "good"); };
+  const bad = (t, btn) => { sfx.play("wrong"); say(t, "bad"); if (btn) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } };
+  const pop = (t, x, y, c = [113, 244, 192]) => { rt.pops.push({ t, x, y, c, age: 0 }); rt.dirty = true; };
+  const gain = n => { st.xp += n; renderTop(); };
+  function renderTop() {
+    const done = MISSIONS.filter(m => st.explored[m.key]).length;
+    const ranks = [L("Sky watcher", "Observador del cielo"), L("Shadow tracker", "Rastreador de sombras"), L("Eclipse chaser", "Cazador de eclipses"), L("Umbra scout", "Explorador de la umbra"), L("Corona hunter", "Cazador de la corona"), L("Astronomer", "Astrónomo")];
+    const x = root.querySelector(".ob-xp"); x.children[0].textContent = ranks[done]; x.children[1].firstElementChild.style.width = (done / 5 * 100) + "%"; x.children[2].textContent = st.xp + " XP";
+    root.querySelectorAll(".ob-tab").forEach((t, i) => t.classList.toggle("done", !!st.explored[MISSIONS[i].key]));
+    const b = root.querySelector(".ob-banner"); b.hidden = done < 5;
+    b.textContent = L("All five missions complete! You can explain solar eclipses, lunar eclipses and why they are rare. Now try the quiz below and download your evidence.", "¡Las cinco misiones completadas! Ya sabes explicar los eclipses solares, los lunares y por qué son raros. Ahora haz el cuestionario y descarga tu evidencia.");
+  }
+  function complete(i) { const key = MISSIONS[i].key; if (st.explored[key]) return; st.explored[key] = true; st.xp += 100; sfx.play("levelup"); api.save(); renderTop();
+    pop(L("MISSION COMPLETE!", "¡MISIÓN CUMPLIDA!"), 1100, 330); say(i < 4 ? L("Mission complete! Open the next mission above.", "¡Misión cumplida! Abre la siguiente misión arriba.") : L("Mission complete!", "¡Misión cumplida!"), "good"); }
+  const goal = (k, done, t) => `<div class="ob-goal ${done ? "done" : ""}" data-g="${k}"><i></i><span>${t}</span></div>`;
+  const tick = (k, done) => panel.querySelector(`[data-g="${k}"]`)?.classList.toggle("done", !!done);
+  const tabs = root.querySelector(".ob-tabs");
+  MISSIONS.forEach((m, i) => { const b = $(`<button type="button" role="tab" class="ob-tab" style="--c:${m.c}" aria-label="${L("Mission", "Misión")} ${i + 1}: ${m.name()}"><b>0${i + 1}</b>${m.name()}</button>`); b.onclick = () => { sfx.play("click"); open(i); }; tabs.append(b); });
+  const byId = id => panel.querySelector("#" + id);
+  const quiz = (correct, onRight, wrongHint) => {
+    panel.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q;
+      if (i === correct) { b.setAttribute("aria-pressed", "true"); panel.querySelectorAll("[data-q]").forEach(x => x.disabled = true); onRight(); } else bad(wrongHint[i] || wrongHint.default || "", b); });
+  };
+  const choiceRow = (opts, done) => `<div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-q="${i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>`;
+  const slider = (id, label, val, min, max, step = 1) => `<label class="ob-label" for="${id}">${label}</label><input id="${id}" class="ob-range" type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+  const playBtn = () => `<button type="button" class="ob-btn" id="play" aria-pressed="${rt.play}">${L("▶ Play it", "▶ Reproducir")}</button>`;
+  const wirePlay = (get, set) => { const b = byId("play"); if (!b) return; b.onclick = () => { rt.play = !rt.play; b.setAttribute("aria-pressed", rt.play); if (rt.play && get() >= .999) set(0); rt.freeze = false; sfx.play("click"); rt.dirty = true; }; };
+  function open(i) {
+    st.tab = i; api.save(); const m = MISSIONS[i]; rt.play = false; rt.close = false; rt.dirty = true;
+    root.querySelectorAll(".ob-tab").forEach((t, j) => t.setAttribute("aria-selected", j === i));
+    panel.style.setProperty("--c", m.c); say(""); [m1, m2, m3, m4, m5][i]();
+  }
+  const head3 = (k, title, body) => `<div class="ob-kicker">${L("Mission", "Misión")} ${k} / 5</div><h3>${title}</h3><p>${body}</p>`;
+  const setU = (key, v, sl) => { st[key].u = v; const e = byId(sl); if (e) e.value = Math.round(v * 1000); rt.dirty = true; };
+
+  /* ---------- Mission 1: line them up ---------- */
+  function m1() {
+    const s = st.m1;
+    panel.innerHTML = head3(1, L("Line them up", "Aliníalos"), L("Slide the Moon across the line between the Sun and Earth. Watch where its shadow goes and what the person on Earth sees.", "Desliza la Luna por la línea entre el Sol y la Tierra. Observa adónde va su sombra y qué ve la persona en la Tierra.")) +
+      goal("par", s.par, L("Find a partial eclipse", "Encuentra un eclipse parcial")) + goal("tot", s.tot, L("Find a total eclipse", "Encuentra un eclipse total")) + goal("pick", s.pick, L("Say when it can happen", "Di cuándo puede ocurrir")) +
+      slider("u1", L("Where is the Moon?", "¿Dónde está la Luna?"), Math.round(s.u * 1000), 0, 1000) +
+      `<div class="ob-row">${playBtn()}</div><p class="ob-label">${L("Gold lines mark the darkest shadow (umbra). Blue lines mark the lighter shadow (penumbra).", "Las líneas doradas marcan la sombra más oscura (umbra). Las azules, la sombra más clara (penumbra).")}</p>`;
+    byId("u1").oninput = e => { s.u = e.target.value / 1000; rt.play = false; byId("play").setAttribute("aria-pressed", "false"); rt.dirty = true; api.save(); };
+    wirePlay(() => s.u, v => setU("m1", v, "u1")); if (s.par && s.tot) addPick1();
+  }
+  function addPick1() {
+    const s = st.m1; if (byId("pk1")) return;
+    panel.append($(`<div id="pk1" class="stack"><p class="ob-label">${L("You made the Moon pass between the Sun and Earth. At which Moon phase does a solar eclipse happen?", "Hiciste pasar la Luna entre el Sol y la Tierra. ¿En qué fase lunar ocurre un eclipse solar?")}</p>${choiceRow([L("At full moon, when the Moon is far from the Sun", "En luna llena, cuando la Luna está lejos del Sol"), L("At new moon, when the Moon is between us and the Sun", "En luna nueva, cuando la Luna está entre nosotros y el Sol"), L("At first quarter, when half the Moon is lit", "En cuarto creciente, cuando la mitad de la Luna está iluminada")], s.pick)}</div>`));
+    quiz(1, () => { s.pick = true; tick("pick", true); gain(30); good(L("Yes. The Moon is between the Sun and Earth, so its lit side faces away from us: new moon.", "Sí. La Luna está entre el Sol y la Tierra, así que su cara iluminada mira hacia el otro lado: luna nueva.")); api.save(); complete(0); },
+      { 0: L("At full moon the Moon is on the far side of Earth. Look at where it sits in your diagram when it blocks the Sun.", "En luna llena la Luna está al otro lado de la Tierra. Mira dónde está en tu diagrama cuando tapa el Sol."), default: L("Look at your diagram: for the Moon to block the Sun it must sit on the Sun’s side of Earth.", "Mira tu diagrama: para tapar el Sol, la Luna debe estar del lado del Sol.") });
+  }
+  /* ---------- Mission 2: two places, one shadow ---------- */
+  function m2() {
+    const s = st.m2;
+    panel.innerHTML = head3(2, L("Two places, one shadow", "Dos lugares, una sombra"), L("The Moon’s shadow lands on Earth as a small footprint. Drag the blue dot (or use the sliders) to stand in different parts of it.", "La sombra de la Luna cae sobre la Tierra como una pequeña huella. Arrastra el punto azul (o usa los controles) para estar en distintas partes.")) +
+      goal("tot", s.tot, L("Stand where the Sun is fully covered", "Colócate donde el Sol quede totalmente tapado")) + goal("par", s.par, L("Stand where only a crescent is left", "Colócate donde solo quede un creciente")) + goal("out", s.out, L("Stand outside the shadow", "Colócate fuera de la sombra")) +
+      slider("u2", L("Shadow moves across Earth", "La sombra cruza la Tierra"), Math.round(s.u * 1000), 0, 1000) + slider("ox", L("You: left ↔ right", "Tú: izquierda ↔ derecha"), s.ox, -300, 300) + slider("oy", L("You: up ↕ down", "Tú: arriba ↕ abajo"), s.oy, -300, 300) +
+      `<div class="ob-row">${playBtn()}</div><div class="ob-read"><div><small>${L("Your view", "Tu vista")}</small><b id="r2">–</b></div><div><small>${L("Which shadow", "Qué sombra")}</small><b class="g" id="w2">–</b></div></div>`;
+    byId("u2").oninput = e => { s.u = e.target.value / 1000; rt.play = false; rt.dirty = true; api.save(); };
+    byId("ox").oninput = e => { s.ox = +e.target.value; rt.dirty = true; api.save(); }; byId("oy").oninput = e => { s.oy = +e.target.value; rt.dirty = true; api.save(); };
+    wirePlay(() => s.u, v => setU("m2", v, "u2")); if (s.tot && s.par && s.out) addPick2();
+  }
+  function addPick2() {
+    const s = st.m2; if (byId("pk2")) return;
+    panel.append($(`<div id="pk2" class="stack"><p class="ob-label">${L("Why do people in different places see different eclipses during the same event?", "¿Por qué personas en lugares distintos ven eclipses distintos en el mismo suceso?")}</p>${choiceRow([L("The Moon’s shadow has a dark centre and a lighter edge, so the Sun is covered by different amounts", "La sombra de la Luna tiene un centro oscuro y un borde más claro, así que el Sol queda tapado en cantidades distintas"), L("The Moon is closer to some people, so it looks bigger and always covers the whole Sun", "La Luna está más cerca de unas personas, así que se ve mayor y siempre tapa todo el Sol"), L("Clouds in some places hide the Sun, which makes the eclipse look smaller there", "Las nubes de algunos lugares ocultan el Sol, y por eso el eclipse se ve menor allí")], s.pick)}</div>`));
+    quiz(0, () => { s.pick = true; tick("pick", true); gain(30); good(L("Right. Inside the umbra the Moon hides the whole Sun. In the penumbra it hides only part, so you see a crescent.", "Correcto. Dentro de la umbra la Luna oculta todo el Sol. En la penumbra solo oculta una parte, así que ves un creciente.")); api.save(); complete(1); },
+      { default: L("Look at your own two views. The same shadow gave different pictures, so the shadow itself must have different parts.", "Mira tus dos vistas. La misma sombra dio imágenes distintas, así que la sombra debe tener partes diferentes.") });
+  }
+  /* ---------- Mission 3: totality ---------- */
+  function m3() {
+    const s = st.m3;
+    panel.innerHTML = head3(3, L("Totality and the corona", "Totalidad y corona"), L("Scrub through the eclipse from the ground. Slow down near totality: that is when the Sun’s hidden outer layer appears.", "Recorre el eclipse desde el suelo. Ve despacio cerca de la totalidad: es cuando aparece la capa exterior oculta del Sol.")) +
+      goal("tot", s.tot, L("Cover the Sun completely", "Tapa el Sol por completo")) + goal("cor", s.cor, L("See the white corona", "Ve la corona blanca")) + goal("ring", s.ring, L("Catch the diamond-ring flash (as totality begins)", "Atrapa el destello del anillo de diamante (al empezar la totalidad)")) +
+      slider("u3", L("Time through the eclipse", "Tiempo durante el eclipse"), Math.round(s.u * 1000), 0, 1000) + `<div class="ob-row">${playBtn()}</div>` +
+      `<div class="ob-read"><div><small>${L("What you see", "Lo que ves")}</small><b id="r3">–</b></div><div><small>${L("Corona visible", "Corona visible")}</small><b class="g" id="c3">–</b></div></div>`;
+    byId("u3").oninput = e => { s.u = e.target.value / 1000; rt.play = false; rt.dirty = true; api.save(); };
+    wirePlay(() => s.u, v => setU("m3", v, "u3")); if (s.tot && s.cor && s.ring) addPick3();
+  }
+  function addPick3() {
+    const s = st.m3; if (byId("pk3")) return;
+    panel.append($(`<div id="pk3" class="stack"><p class="ob-label">${L("The corona is always there. Why can we only see it during totality?", "La corona siempre está ahí. ¿Por qué solo podemos verla durante la totalidad?")}</p>${choiceRow([L("The corona only forms when the Moon passes in front of the Sun and shields it", "La corona solo se forma cuando la Luna pasa delante del Sol y lo protege"), L("The Moon hides the far brighter surface of the Sun, so the faint outer glow stands out", "La Luna oculta la superficie mucho más brillante del Sol, y así destaca el tenue resplandor exterior"), L("Earth’s shadow dims the sky and lets the Sun’s outer glow shine through", "La sombra de la Tierra oscurece el cielo y deja pasar el resplandor exterior del Sol")], s.pick)}</div>`));
+    quiz(1, () => { s.pick = true; tick("pick", true); gain(40); good(L("Yes. The corona is the Sun’s faint outer atmosphere. The bright photosphere normally drowns it out; the Moon blocks that glare.", "Sí. La corona es la tenue atmósfera exterior del Sol. La fotosfera brillante normalmente la tapa; la Luna bloquea ese resplandor.")); api.save(); complete(2); },
+      { 0: L("The corona is always around the Sun. Think about what the Moon changes: how much glare reaches your eyes.", "La corona siempre rodea al Sol. Piensa en lo que cambia la Luna: cuánto resplandor llega a tus ojos."), default: L("Earth’s shadow falls on the Moon in a lunar eclipse, not in a solar one. Look at which object is in front of the Sun.", "La sombra de la Tierra cae sobre la Luna en un eclipse lunar, no en uno solar. Mira qué objeto está delante del Sol.") });
+  }
+  /* ---------- Mission 4: lunar eclipse ---------- */
+  function m4() {
+    const s = st.m4;
+    panel.innerHTML = head3(4, L("The Blood Moon", "La Luna roja"), L("At full moon the Moon can slide into Earth’s shadow. Move it through the shadow, then test what Earth’s atmosphere is doing.", "En luna llena la Luna puede entrar en la sombra de la Tierra. Muévela por la sombra y prueba qué hace la atmósfera de la Tierra.")) +
+      goal("pen", s.pen, L("Reach the penumbral stage", "Llega a la fase penumbral")) + goal("par", s.par, L("Reach a partial eclipse", "Llega a un eclipse parcial")) + goal("tot", s.tot, L("Reach totality", "Llega a la totalidad")) + goal("atm", s.noAtm && s.onAtm, L("Switch Earth’s atmosphere off, then on", "Apaga la atmósfera de la Tierra y vuelve a encenderla")) +
+      slider("u4", L("Moon crosses Earth’s shadow", "La Luna cruza la sombra de la Tierra"), Math.round(s.u * 1000), 0, 1000) +
+      `<div class="ob-row">${playBtn()}<button type="button" class="ob-btn" id="atm" aria-pressed="${!rt.atm}">${rt.atm ? L("Switch atmosphere OFF", "Apagar la atmósfera") : L("Switch atmosphere ON", "Encender la atmósfera")}</button><button type="button" class="ob-btn" id="zoom" aria-pressed="${rt.close}">${L("Zoom to the Moon", "Acercar a la Luna")}</button></div>` +
+      `<div class="ob-read"><div><small>${L("Stage", "Fase")}</small><b class="e" id="r4">–</b></div><div><small>${L("Atmosphere", "Atmósfera")}</small><b class="g" id="a4">${rt.atm ? L("ON", "SÍ") : L("OFF", "NO")}</b></div></div>`;
+    byId("u4").oninput = e => { s.u = e.target.value / 1000; rt.play = false; rt.dirty = true; api.save(); };
+    byId("atm").onclick = e => { rt.atm = !rt.atm; if (!rt.atm) s.noAtm = true; else if (s.noAtm) s.onAtm = true; e.target.setAttribute("aria-pressed", !rt.atm); e.target.textContent = rt.atm ? L("Switch atmosphere OFF", "Apagar la atmósfera") : L("Switch atmosphere ON", "Encender la atmósfera"); byId("a4").textContent = rt.atm ? L("ON", "SÍ") : L("OFF", "NO"); sfx.play("click"); rt.dirty = true; api.save();
+      if (!rt.atm) say(L("No atmosphere: the Moon inside the umbra goes almost black. Slide it into the shadow to see.", "Sin atmósfera: la Luna dentro de la umbra se vuelve casi negra. Deslízala a la sombra para verlo."));
+      else if (s.noAtm) { if (!byId("atm")) return; tick("atm", true); gain(30); good(L("With the atmosphere on, copper-red light bends round Earth into the shadow. That is what lights the Moon.", "Con la atmósfera encendida, la luz roja cobriza se curva alrededor de la Tierra hacia la sombra. Eso es lo que ilumina la Luna.")); check4(); } };
+    byId("zoom").onclick = e => { rt.close = !rt.close; e.target.setAttribute("aria-pressed", rt.close); sfx.play("click"); rt.dirty = true; };
+    wirePlay(() => s.u, v => setU("m4", v, "u4")); if (s.pen && s.par && s.tot && s.noAtm && s.onAtm) addPick4();
+  }
+  function check4() { const s = st.m4; if (s.pen && s.par && s.tot && s.noAtm && s.onAtm) addPick4(); }
+  function addPick4() {
+    const s = st.m4; if (byId("pk4")) return;
+    panel.append($(`<div id="pk4" class="stack"><p class="ob-label">${L("Inside Earth’s darkest shadow the Moon still glows copper red. What lights it?", "Dentro de la sombra más oscura de la Tierra la Luna aún brilla roja cobriza. ¿Qué la ilumina?")}</p>${choiceRow([L("Sunlight bent and reddened by Earth’s atmosphere, which then reaches the Moon", "Luz solar desviada y enrojecida por la atmósfera de la Tierra, que luego llega a la Luna"), L("Light from the Moon’s own hot surface, which glows red like a coal", "Luz de la propia superficie caliente de la Luna, que brilla roja como un carbón"), L("Light reflected from Earth’s oceans, which are lit by the Moon", "Luz reflejada por los océanos de la Tierra, que están iluminados por la Luna")], s.pick)}</div>`));
+    quiz(0, () => { s.pick = true; tick("atm", true); gain(40); good(L("Yes. Blue light is scattered away; red light is bent into the shadow. Sunrises and sunsets all around Earth light the Moon.", "Sí. La luz azul se dispersa; la roja se curva hacia la sombra. Los amaneceres y atardeceres de toda la Tierra iluminan la Luna.")); api.save(); complete(3); },
+      { default: L("You switched the atmosphere off and the red went away. So the answer must involve the atmosphere.", "Apagaste la atmósfera y el rojo desapareció. Así que la respuesta debe implicar la atmósfera.") });
+  }
+  /* ---------- Mission 5: why not every month ---------- */
+  const INCL = 21 * RAD;
+  const nuOf = day => (-90 + day * 180 / 173.31) * RAD;
+  const verdict = () => { const s = st.m5, a = TAU * s.t, sinB = Math.abs(Math.sin(a - nuOf(s.day)));
+    const full = Math.abs(((s.t % 1) + 1) % 1) < .035 || Math.abs(((s.t % 1) + 1) % 1 - 1) < .035, nw = Math.abs(s.t - .5) < .035;
+    if (!full && !nw) return { kind: "none", beta: Math.asin(Math.sin(5.145 * RAD) * Math.sin(a - nuOf(s.day))) / RAD };
+    const thr = nw ? .292 : .195, beta = Math.asin(Math.sin(5.145 * RAD) * Math.sin(a - nuOf(s.day))) / RAD;
+    return { kind: nw ? "new" : "full", hit: rt.flat || sinB < thr, beta: rt.flat ? 0 : beta };
+  };
+  const tally = (day0, flat) => { let n = 0; for (let k = 0; k < 25; k++) { const full = k % 2 === 0, a = full ? 0 : PI, nu = (-90 + day0 * 180 / 173.31 + k * 14.765 * 360 / 346.62) * RAD, sb = Math.abs(Math.sin(a - nu)); if (flat || sb < (full ? .195 : .292)) n++; } return n; };
+  function m5() {
+    const s = st.m5;
+    panel.innerHTML = head3(5, L("Why not every month?", "¿Por qué no cada mes?"), L("If the Moon circles Earth every month, why isn’t there an eclipse every new and full moon? Test the Moon’s tilted orbit.", "Si la Luna rodea la Tierra cada mes, ¿por qué no hay un eclipse en cada luna nueva y llena? Prueba la órbita inclinada de la Luna.")) +
+      goal("miss", s.miss, L("Find a new or full moon with NO eclipse", "Encuentra una luna nueva o llena SIN eclipse")) + goal("hit", s.hit, L("Find a new or full moon WITH an eclipse", "Encuentra una luna nueva o llena CON eclipse")) + goal("flat", s.flat, L("Flatten the orbit and see what changes", "Aplana la órbita y observa qué cambia")) + goal("year", s.year, L("Run a whole year of moons", "Haz correr un año entero de lunas")) +
+      slider("t5", L("Moon’s place in its orbit", "Posición de la Luna en su órbita"), Math.round(s.t * 1000), 0, 1000) + slider("d5", L("Time of year (moves the line of nodes)", "Época del año (mueve la línea de nodos)"), s.day, 0, 347) +
+      `<div class="ob-row"><button type="button" class="ob-btn" id="gnew">${L("Go to new moon", "Ir a luna nueva")}</button><button type="button" class="ob-btn" id="gfull">${L("Go to full moon", "Ir a luna llena")}</button><button type="button" class="ob-btn" id="flat" aria-pressed="${rt.flat}">${rt.flat ? L("Tilt the orbit again", "Inclinar de nuevo") : L("Flatten the orbit", "Aplanar la órbita")}</button><button type="button" class="ob-btn ob-btn--go" id="yr">${L("Run a year of moons", "Un año de lunas")}</button></div>` +
+      `<div class="ob-read"><div><small>${L("Moon phase", "Fase")}</small><b id="p5">–</b></div><div><small>${L("Height above plane", "Altura sobre el plano")}</small><b class="g" id="h5">–</b></div><div style="grid-column:1/-1"><small>${L("Eclipse?", "¿Eclipse?")}</small><b class="e" id="v5">–</b></div></div><div class="ob-log" id="log5"></div>`;
+    byId("t5").oninput = e => { s.t = e.target.value / 1000; rt.dirty = true; api.save(); }; byId("d5").oninput = e => { s.day = +e.target.value; rt.dirty = true; api.save(); };
+    byId("gnew").onclick = () => { s.t = .5; byId("t5").value = 500; rt.dirty = true; sfx.play("click"); api.save(); }; byId("gfull").onclick = () => { s.t = 0; byId("t5").value = 0; rt.dirty = true; sfx.play("click"); api.save(); };
+    byId("flat").onclick = e => { rt.flat = !rt.flat; e.target.setAttribute("aria-pressed", rt.flat); e.target.textContent = rt.flat ? L("Tilt the orbit again", "Inclinar de nuevo") : L("Flatten the orbit", "Aplanar la órbita"); sfx.play("click"); rt.dirty = true;
+      if (rt.flat && !s.flat) { s.flat = true; tick("flat", true); gain(25); good(L("With a flat orbit the Moon would pass through the shadow every new and full moon: an eclipse every month. The tilt is what stops that.", "Con una órbita plana la Luna pasaría por la sombra en cada luna nueva y llena: un eclipse cada mes. La inclinación es lo que lo impide.")); api.save(); check5(); } };
+    byId("yr").onclick = e => { const a = tally(s.day, false), b = tally(s.day, true); sfx.play("click"); byId("log5").innerHTML = `<span>${L(`Tilted orbit: ${a} of 25 new and full moons had an eclipse.`, `Órbita inclinada: ${a} de 25 lunas nuevas y llenas tuvieron eclipse.`)}</span><span>${L(`Flat orbit: all ${b} would have one.`, `Órbita plana: las ${b} tendrían uno.`)}</span>`;
+      if (!s.year) { s.year = true; tick("year", true); gain(25); good(L(`Only ${a} of 25 events lined up with the node. Eclipses come in seasons about six months apart.`, `Solo ${a} de 25 eventos coincidieron con el nodo. Los eclipses llegan en temporadas separadas unos seis meses.`)); api.save(); check5(); } };
+    if (s.miss && s.hit && s.flat && s.year) addPick5();
+  }
+  function check5() { const s = st.m5; if (s.miss && s.hit && s.flat && s.year) addPick5(); }
+  function addPick5() {
+    const s = st.m5; if (byId("pk5")) return;
+    panel.append($(`<div id="pk5" class="stack"><p class="ob-label">${L("What is the main reason we do not see an eclipse at every new and full moon?", "¿Cuál es la razón principal por la que no vemos un eclipse en cada luna nueva y llena?")}</p>${choiceRow([L("The Moon’s orbit is tilted, so the Moon usually passes above or below the shadow line", "La órbita de la Luna está inclinada, así que normalmente pasa por encima o por debajo de la línea de sombra"), L("The Moon is too small to ever cast a shadow that reaches Earth in most months", "La Luna es demasiado pequeña para proyectar una sombra que llegue a la Tierra la mayoría de los meses"), L("Earth’s shadow shrinks and grows each month, so it often fails to reach the Moon", "La sombra de la Tierra se encoge y crece cada mes, así que a menudo no llega a la Luna")], s.pick)}</div>`));
+    quiz(0, () => { s.pick = true; tick("year", true); gain(40); good(L("Yes. An eclipse needs a new or full moon near a node, where the Moon crosses Earth’s orbital plane.", "Sí. Un eclipse necesita luna nueva o llena cerca de un nodo, donde la Luna cruza el plano orbital de la Tierra.")); api.save(); complete(4); },
+      { default: L("You flattened the orbit and eclipses became monthly. So what you changed, the tilt, must be the reason.", "Aplanaste la órbita y los eclipses fueron mensuales. Así que lo que cambiaste, la inclinación, debe ser la razón.") });
+  }
+
+  /* ---------- pointer: drag your place on Earth (mission 2) ---------- */
+  const toSrc = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width + OFFX, (e.clientY - r.top) * CH / r.height]; };
+  let sh = { X: 1103, Y: 437 };
+  const moveObs = e => { const [x, y] = toSrc(e); let ox = x - sh.X, oy = y - sh.Y; const ex = x - 1103, ey = y - 437, d = Math.hypot(ex, ey); if (d > 290) { const k = 290 / d; ox = 1103 + ex * k - sh.X; oy = 437 + ey * k - sh.Y; }
+    st.m2.ox = Math.round(ox); st.m2.oy = Math.round(oy); const a = byId("ox"), b = byId("oy"); if (a) a.value = st.m2.ox; if (b) b.value = st.m2.oy; rt.dirty = true; api.save(); };
+  canvas.addEventListener("pointerdown", e => { if (st.tab !== 1) return; rt.drag = true; canvas.setPointerCapture(e.pointerId); moveObs(e); });
+  canvas.addEventListener("pointermove", e => { if (rt.drag) moveObs(e); });
+  canvas.addEventListener("pointerup", () => { rt.drag = false; }); canvas.addEventListener("pointercancel", () => { rt.drag = false; });
+
+  /* ---------- drawing ---------- */
+  function backdrop(black) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = black ? "#010308" : "#030914"; g.fillRect(0, 0, CW, CH); if (!black) { const sp = img("space.jpg"); g.setTransform(1, 0, 0, 1, -OFFX, 0); if (sp.complete) g.drawImage(sp, 0, 0); } else g.setTransform(1, 0, 0, 1, -OFFX, 0); }
+  const setText = (id, v) => { const e = byId(id); if (e && e.textContent !== v) e.textContent = v; };
+  const note = s => K.text(s, 1100, 868, 23, MUTED, "center", "normal");
+  function scene() {
+    const tab = st.tab;
+    if (tab === 0) { backdrop(); const s = st.m1, stt = spaceSolar(K, g, s.u); note(L("Shadow boundaries shown. Sizes and distances are not to scale.", "Se muestran los límites de la sombra. Tamaños y distancias sin escala."));
+      if (stt === "Partial eclipse" && !s.par) { s.par = true; tick("par", true); gain(20); good(L("A partial eclipse: the Moon covers only part of the Sun, so you are in the lighter shadow, the penumbra.", "Un eclipse parcial: la Luna tapa solo una parte del Sol, así que estás en la sombra más clara, la penumbra.")); api.save(); if (s.tot) addPick1(); }
+      if (stt === "Total eclipse" && !s.tot) { s.tot = true; tick("tot", true); gain(30); good(L("Totality! The Moon exactly covers the Sun and the observer is inside the darkest shadow, the umbra.", "¡Totalidad! La Luna cubre justo el Sol y el observador está dentro de la sombra más oscura, la umbra.")); api.save(); if (s.par) addPick1(); } }
+    if (tab === 1) { backdrop(); const s = st.m2, r = shadowOnEarth(K, g, s.u, s.ox, s.oy); sh = r; note(L("The umbra is the darkest core. The penumbra is the lighter outer shadow.", "La umbra es el núcleo más oscuro. La penumbra es la sombra exterior más clara."));
+      const d = Math.hypot(s.ox / 71.5, s.oy / 71.5), ratio = 183 / 143, stt = solarState(d, ratio), outside = d >= ratio + 1;
+      setText("r2", solarName(stt)); setText("w2", stt === "Total eclipse" ? L("Umbra", "Umbra") : stt === "Partial eclipse" ? L("Penumbra", "Penumbra") : L("None", "Ninguna"));
+      const hit = (k, t) => { if (!s[k]) { s[k] = true; tick(k, true); gain(20); good(t); api.save(); if (s.tot && s.par && s.out) addPick2(); } };
+      if (stt === "Total eclipse") hit("tot", L("In the umbra the Moon covers the whole Sun: totality.", "En la umbra la Luna cubre todo el Sol: totalidad."));
+      else if (stt === "Partial eclipse") hit("par", L("In the penumbra only part of the Sun is covered: a crescent.", "En la penumbra solo se cubre una parte del Sol: un creciente."));
+      else if (outside) hit("out", L("Outside the shadow nothing blocks the Sun: you see no eclipse at all.", "Fuera de la sombra nada tapa el Sol: no ves ningún eclipse.")); }
+    if (tab === 2) { backdrop(true); const s = st.m3, [dx, dy] = solarOffset(s.u), r = sunView(K, g, 1112, 421, 205, dx, dy, 1.045, true), stt = solarState(Math.hypot(dx, dy), 1.045);
+      K.caption(solarName(stt), 1112, 812, PALE, 33); K.text(L("The Moon and Sun look almost the same size from Earth.", "Desde la Tierra la Luna y el Sol parecen casi del mismo tamaño."), 1100, 868, 23, MUTED, "center", "normal");
+      setText("r3", solarName(stt)); setText("c3", r && r.strength > .5 ? L("YES", "SÍ") : L("no", "no"));
+      if (r) { if (stt === "Total eclipse" && !s.tot) { s.tot = true; tick("tot", true); gain(20); good(L("Total eclipse: the Moon covers the Sun’s entire bright face.", "Eclipse total: la Luna cubre toda la cara brillante del Sol.")); api.save(); }
+        if (r.strength > .6 && !s.cor) { s.cor = true; tick("cor", true); gain(30); good(L("The white glow is the corona, the Sun’s outer atmosphere, normally hidden by glare.", "El resplandor blanco es la corona, la atmósfera exterior del Sol, normalmente oculta por el brillo.")); api.save(); }
+        if (r.k > .4 && !s.ring) { s.ring = true; tick("ring", true); gain(30); good(L("The diamond ring: the last sliver of the bright Sun shines through a gap at the Moon’s edge.", "El anillo de diamante: la última rendija del Sol brillante pasa por un hueco en el borde de la Luna.")); api.save(); }
+        if (s.tot && s.cor && s.ring) addPick3(); } }
+    if (tab === 3) { backdrop(); const s = st.m4; let stt;
+      if (rt.close) { const [x, y, r, um, pn] = lunarSystem(s.u), sep = (y - 431) / r; stt = moonStage(Math.abs(sep), um / r, pn / r); moonView(K, g, 1106, 420, 282, sep, -.47, um / r, pn / r, rt.atm); K.caption(moonName(stt), 1106, 797, PALE, 33); note(L("The camera follows the Moon. Earth’s shadow passes over it.", "La cámara sigue a la Luna. La sombra de la Tierra pasa sobre ella.")); }
+      else { stt = spaceLunar(K, g, s.u, rt.atm); note(L("Shadow boundaries shown. Sizes and distances are not to scale.", "Se muestran los límites de la sombra. Tamaños y distancias sin escala.")); }
+      setText("r4", moonName(stt));
+      const hit = (k, t) => { if (!s[k]) { s[k] = true; tick(k, true); gain(20); good(t); api.save(); check4(); } };
+      if (stt === "Penumbral eclipse") hit("pen", L("Penumbral: the Moon is in the faint outer shadow, so it dims only slightly.", "Penumbral: la Luna está en la sombra exterior tenue, así que solo se atenúa un poco."));
+      if (stt === "Partial eclipse") hit("par", L("Partial: part of the Moon is inside the dark umbra and looks bitten.", "Parcial: parte de la Luna está dentro de la umbra oscura y parece mordida."));
+      if (stt === "Total eclipse") hit("tot", L("Total: the whole Moon is inside the umbra, yet it is not black.", "Total: toda la Luna está dentro de la umbra, pero no está negra.")); }
+    if (tab === 4) { backdrop(); const s = st.m5, incl = rt.flat ? 0 : INCL; tiltScene(K, g, s.t, incl, nuOf(s.day), (rt.spin % 1));
+      note(L("The tilt and sizes are exaggerated to show the crossings.", "La inclinación y los tamaños están exagerados para mostrar los cruces."));
+      const v = verdict(); setText("p5", v.kind === "new" ? L("New moon", "Luna nueva") : v.kind === "full" ? L("Full moon", "Luna llena") : L("In between", "Intermedia")); setText("h5", Math.abs(v.beta).toFixed(1) + "° " + (v.beta >= 0 ? L("above", "sobre") : L("below", "bajo")));
+      setText("v5", v.kind === "none" ? L("Needs a new or full moon", "Necesita luna nueva o llena") : v.hit ? (v.kind === "new" ? L("YES: solar eclipse", "SÍ: eclipse solar") : L("YES: lunar eclipse", "SÍ: eclipse lunar")) : L("NO: the Moon misses the shadow", "NO: la Luna falla la sombra"));
+      if (v.kind !== "none") { if (!v.hit && !s.miss) { s.miss = true; tick("miss", true); gain(25); good(L("No eclipse: at this time of year the Moon is well above or below the plane at this moon phase, so the shadow misses it.", "Sin eclipse: en esta época del año la Luna está muy por encima o por debajo del plano en esta fase, así que la sombra la falla.")); api.save(); check5(); }
+        if (v.hit && !rt.flat && !s.hit) { s.hit = true; tick("hit", true); gain(25); good(L("An eclipse! The Moon is near a node, so it crosses Earth’s orbital plane right when it is new or full.", "¡Un eclipse! La Luna está cerca de un nodo, así que cruza el plano orbital de la Tierra justo cuando es nueva o llena.")); api.save(); check5(); } } }
+    for (const p of rt.pops) { p.age += .016; K.text(p.t, p.x, p.y - (reduced() ? 0 : p.age * 45), 44, p.c); }
+    rt.pops = rt.pops.filter(p => p.age < 1.5);
+  }
+
+  let last = performance.now(), visible = true, acc = 0;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  (function loop(now) {
+    if (!canvas.isConnected) return;
+    const dt = Math.min(.05, ((now || last) - last) / 1000); last = now || last;
+    if (visible) {
+      rt.T += dt;
+      if (rt.play && !rt.freeze) { const k = ["m1", "m2", "m3", "m4"][st.tab]; if (k) { const sid = ["u1", "u2", "u3", "u4"][st.tab]; st[k].u = Math.min(1, st[k].u + dt / (st.tab === 2 ? 14 : 9)); const e = byId(sid); if (e) e.value = Math.round(st[k].u * 1000); if (st[k].u >= 1) { rt.play = false; const b = byId("play"); if (b) b.setAttribute("aria-pressed", "false"); } rt.dirty = true; } }
+      if (st.tab === 4 && !reduced()) { rt.spin += dt * .05; acc += dt; if (acc > .05) { acc = 0; rt.dirty = true; } }
+      if (rt.dirty || rt.pops.length) { rt.dirty = false; g.setTransform(1, 0, 0, 1, -OFFX, 0); scene(); if (rt.pops.length) rt.dirty = true; }
+    }
+    requestAnimationFrame(loop);
+  })();
+  Object.values(IMG).forEach(i => { if (!i.complete) i.addEventListener("load", () => { rt.dirty = true; }); });
+
+  renderTop(); open(st.tab);
+  window.__eclipses = { st, rt, open, scene };    // handy for testing
+
+  /* optional surprise game after the simulation (its own questions, never the assessed ones) */
+  const q = (en, es, o, oes, answer, hook, hookEs) => ({ q: L(en, es), options: getLang() === "es" ? oes : o, answer, hook: L(hook, hookEs) });
+  const bonus = mysteryCard({ lang: api.lang, questions: [
+    q("Which body casts the shadow in a solar eclipse?", "¿Qué cuerpo proyecta la sombra en un eclipse solar?", ["Earth", "The Moon", "The Sun", "Mars"], ["La Tierra", "La Luna", "El Sol", "Marte"], 1, "The Moon passes between the Sun and Earth.", "La Luna pasa entre el Sol y la Tierra."),
+    q("What do you see from the darkest part of the Moon’s shadow, the umbra?", "¿Qué ves desde la parte más oscura de la sombra de la Luna, la umbra?", ["A total eclipse", "A crescent Sun", "A full Moon", "No change"], ["Un eclipse total", "Un Sol en creciente", "Una luna llena", "Ningún cambio"], 0, "Umbra = the Sun is fully covered.", "Umbra = el Sol queda totalmente tapado."),
+    q("What is the white glow around the Sun during totality?", "¿Qué es el resplandor blanco alrededor del Sol durante la totalidad?", ["The Moon’s atmosphere", "A comet’s tail", "The corona", "Earth’s shadow"], ["La atmósfera de la Luna", "La cola de un cometa", "La corona", "La sombra de la Tierra"], 2, "The Sun’s faint outer atmosphere.", "La tenue atmósfera exterior del Sol."),
+    q("Why does the Moon glow copper red in a total lunar eclipse?", "¿Por qué la Luna brilla roja cobriza en un eclipse lunar total?", ["Earth’s atmosphere bends red light into the shadow", "The Moon heats up", "The Sun turns red", "Mars lights it"], ["La atmósfera de la Tierra desvía luz roja hacia la sombra", "La Luna se calienta", "El Sol se pone rojo", "Marte la ilumina"], 0, "Blue is scattered, red is bent inwards.", "El azul se dispersa, el rojo se desvía hacia dentro."),
+    { type: "order", q: L("Put the lunar eclipse stages in order", "Ordena las fases del eclipse lunar"), items: getLang() === "es" ? ["Luna llena", "Penumbral", "Parcial", "Total"] : ["Full Moon", "Penumbral", "Partial", "Total"] },
+    { type: "match", q: L("Match each word to its meaning", "Une cada palabra con su significado"), pairs: getLang() === "es" ? [["Umbra", "Sombra más oscura"], ["Penumbra", "Sombra exterior más clara"], ["Nodo", "Donde la Luna cruza el plano orbital"]] : [["Umbra", "Darkest part of a shadow"], ["Penumbra", "Lighter outer shadow"], ["Node", "Where the Moon crosses the orbital plane"]] },
+  ] });
+  setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(bonus), 0);
+}
+
+mountExternalActivity({ simulation: mkSim }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>

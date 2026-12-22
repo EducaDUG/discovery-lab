@@ -4,7 +4,7 @@
    Types: "full" | "simulation-only" | "external" | "lab" (hand-built pages). */
 import { getLang } from "./i18n.js?v=10";
 import { speak, stopSpeaking } from "./accessibility.js?v=21";
-import "./sim-logo.js?v=15";
+import "./sim-logo.js?v=16";
 
 const CSS = `
 .dl-first-btn{display:inline-flex;align-items:center;gap:.55em;margin:.9rem .6rem 0 0;padding:.62em 1.2em;border-radius:999px;cursor:pointer;
