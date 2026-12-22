@@ -50,6 +50,7 @@ function pdfSafe(s) {
     .replace(/[‘’′]/g, "'")
     .replace(/[“”″]/g, '"')
     .replace(/[•]/g, "-")
+    .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]\s?/gu, "") /* jsPDF cannot draw emoji: drop them, not "??" */
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
 }
 
