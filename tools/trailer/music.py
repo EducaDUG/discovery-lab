@@ -46,8 +46,12 @@ STYLES = {
     "garden-bloom":     "flowers, pollination, growth, gardens (98 bpm warm major: rising harp-like plucks, glock petals, soft kick and shaker)",
     "bee-post":         "pollination, bees, delivery, nature missions (116 bpm buzzy bright: ukulele off-beats, hopping marimba delivery motif, glock replies, claps)",
     "workshop-tinker":  "building, engineering, design and test, workshops for young children (112 bpm bouncy major: stacking marimba steps, tick-tock hats, ukulele chops, glock sparkle)",
+    "eclipse-hush":     "eclipses, shadows, the Moon, awe and wonder, astronomy events (92 bpm: low pad that swells like a corona, soft timpani heartbeat, marimba arc, glock shimmer in the second half)",
     "trap-hype":        "competitions, sport, health, challenges, teenagers (140 half-time, 808 glides, hat rolls)",
 }
+
+import music_more
+STYLES.update(music_more.DESC)
 
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
@@ -541,8 +545,26 @@ def _style(name, M, total, key):
                 M.add(s + j * beat / 2, M.marimba(root + 12 + wave_[(j + i) % 6], 0.4), 0.07)
             if i >= 1:   # sonar ping and its echo
                 M.add(s + beat, M.glock(root + 31, 1.0), 0.09); M.add(s + 2.5 * beat, M.glock(root + 31, 1.0), 0.04)
+    elif name == "eclipse-hush":
+        beat, bar, nb = bars(92); r = key + 12; roots = [0, -4, -2, -7]; arc = [0, 3, 7, 10, 12, 10, 7, 3]   # minor arc: the Moon slides across the Sun
+        for i in range(nb):
+            root = r + roots[i % 4]; s = i * bar
+            M.add(s, M.pad([root - 12, root - 5, root + 3, root + 10], bar, 0.55), 0.07 + 0.01 * (i % 4))
+            M.add(s, M.bass(root - 24, beat * 2.2, 1.2), 0.15)
+            M.add(s, M.kick(0.35, 44, 60), 0.26); M.add(s + 2 * beat, M.kick(0.3, 44, 60), 0.18)
+            if i: M.add(s + 3 * beat, M.shaker(), 0.05)
+            for j in range(8):
+                M.add(s + j * beat / 2, M.marimba(root + 12 + arc[(j + i) % 8], 0.35), 0.075)
+            if i >= 3:   # the corona appears: bright glock shimmer
+                for t0, n in ((0, 24), (1.5, 28), (3, 31)): M.add(s + t0 * beat, M.glock(root + n, 0.9), 0.07)
     else:
-        raise ValueError("unknown music style " + name)
+        music_more.build(name, M, total, key)
+
+
+def _soften(style, M):
+    """The 2026-12 styles get a gentle top-end roll-off so noise hats and saws never sound harsh."""
+    if style in music_more.DESC:
+        M.buf = np.convolve(M.buf, np.ones(3) / 3, "same")
 
 
 def render(sim, prefer, total, starts, out, style=None):
@@ -551,7 +573,7 @@ def render(sim, prefer, total, starts, out, style=None):
     seed = int(hashlib.md5(sim.encode()).hexdigest()[:8], 16)
     key = 45 + seed % 7                        # each sim gets its own key, so even a repeated style differs
     M = Mix(total, seed)
-    _style(style, M, total, key)
+    _style(style, M, total, key); _soften(style, M)
     for s in starts[1:]:                       # whoosh into every transition
         t = M.tt(0.6); nz = np.convolve(M.rng.standard_normal(len(t)), np.ones(6) / 6, "same")
         M.add(max(0, s - 0.35), np.sin(np.pi * t / 0.6) ** 2 * nz, 0.22)
@@ -569,7 +591,7 @@ if __name__ == "__main__":   # preview every style: python music.py <outdir>
     import sys
     d = sys.argv[1] if len(sys.argv) > 1 else "."
     for s in STYLES:
-        M = Mix(20, 7); _style(s, M, 20, 48); x = M.buf / (np.abs(M.buf).max() + 1e-9) * 0.9
+        M = Mix(20, 7); _style(s, M, 20, 48); _soften(s, M); x = M.buf / (np.abs(M.buf).max() + 1e-9) * 0.9
         with wave.open(os.path.join(d, s + ".wav"), "w") as wv:
             wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((x * 32000).astype(np.int16).tobytes())
         print(s)
