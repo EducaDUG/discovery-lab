@@ -95,6 +95,7 @@ Q = {  # key (path suffix) -> photo search
     "sim-gene-quest": "peppered moth", "module-2-ecosystems": "forest stream ecosystem", "sim-ecosystem-ranger": "gray wolf forest",
     "module-3-digestive-system": "fresh bread vegetables table", "sim-digestive-journey": "eating apple orchard",
     "high-school": "science laboratory glassware", "high-school/biology": "rainforest leaves", "earth-science": "Grand Canyon",
+    "earth-science/term-a": "Earth from space blue marble", "earth-science/term-b": "volcano eruption lava night",
     "module-2-the-universe": "Milky Way night sky", "sim-stellar-forge": "Orion Nebula Hubble", "module-4-atmosphere-and-humidity": "cumulus clouds blue sky",
     "sim-dew-point-chasers": "spider web morning dew", "ext-precipitation-simulator-noaa": "heavy rain storm clouds",
     "environmental-science": "river valley forest aerial", "environmental-science/guide-revision-guide": "field notebook leaf",
