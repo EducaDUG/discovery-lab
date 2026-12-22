@@ -6,6 +6,7 @@
 import { createCellArt } from "./cells-art.js?v=1";
 import { CELLS, JOBS, PHOTOS, LABS, PHOTO_CREDITS } from "./cells-data.js?v=3";
 import { L, T, esc, reduced, shuffle, burstAt, floatText, shake, clamp } from "./kit.js?v=1";
+import { drawLab } from "./labart.js?v=2";
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
 
 const es = () => getLang() === "es";
@@ -253,7 +254,7 @@ export function station5(box, ctx) {
       <div class="sc-graphwrap"><p class="sc-gt">${L("Your results so far", "Tus resultados hasta ahora")}</p><svg class="sc-graph" viewBox="0 0 420 170" role="img" aria-label="${L("Scatter graph of your runs", "Gráfico de dispersión de tus pruebas")}"></svg></div>`;
     const cv = body.querySelector("canvas"), g = cv.getContext("2d"), vEl = body.querySelector("#sc-v"), lEl = body.querySelector("#sc-l"), feed = body.querySelector(".sc-feed"), fill = body.querySelector(".sc-meter__fill");
     const scaleMax = ex.id === "muscle" ? 140 : ex.id === "root" ? 150 : 60;
-    const model = () => ex.model(+vEl.value, lEl ? +lEl.value : 100);
+    const model = (e = ex, v = +vEl.value, li = lEl ? +lEl.value : 100) => e.model(v, li);
     const readout = () => { const r = model(); body.querySelector("#sc-vv").textContent = `${vEl.value}${ex.unit ? " " + ex.unit : ""}`; if (lEl) body.querySelector("#sc-lv").textContent = lEl.value + "%"; body.querySelector("#sc-out").textContent = r.out; const e = body.querySelector("#sc-ex"); if (e) e.textContent = r.area.toLocaleString(); fill.style.width = clamp(r.out / scaleMax * 100, 0, 100) + "%"; fill.classList.toggle("ok", r.out >= ex.demand); };
     vEl.addEventListener("input", readout); lEl && lEl.addEventListener("input", readout); readout();
     function graph() {
@@ -265,8 +266,8 @@ export function station5(box, ctx) {
     graph();
     /* cosmetic drawing */
     let ph = 0;
-    stopLoop = loop(dt => { ph += dt; drawLab(g, ex, +vEl.value, lEl ? +lEl.value : 100, ph, running ? Math.min(1, (performance.now() - runStart) / 2600) : -1, model().out >= ex.demand, c); });
-    if (reduced()) drawLab(g, ex, +vEl.value, lEl ? +lEl.value : 100, 1, -1, false, c);
+    stopLoop = loop(dt => { ph += dt; drawLab(g, ex, +vEl.value, lEl ? +lEl.value : 100, ph, running ? Math.min(1, (performance.now() - runStart) / 2600) : -1, model().out >= ex.demand, c, (e, v, li) => model(e, v, li).out); });
+    if (reduced()) drawLab(g, ex, +vEl.value, lEl ? +lEl.value : 100, 1, -1, false, c, (e, v, li) => model(e, v, li).out);
     body.querySelector("#sc-run").addEventListener("click", ev => {
       if (running) return; running = true; runStart = performance.now(); ev.target.disabled = true; feed.textContent = L("Running the test...", "Ejecutando la prueba...");
       const v = +vEl.value, light = lEl ? +lEl.value : null;
@@ -286,38 +287,3 @@ export function station5(box, ctx) {
   return () => stopLoop && stopLoop();
 }
 
-/* ---- drawing for the lab canvases (cosmetic) ---- */
-function drawLab(g, ex, v, light, ph, prog, met, cell) {
-  const W = 720, H = 340; g.clearRect(0, 0, W, H);
-  const rg = (x, y, r, a, b) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
-  const running = prog >= 0, p = running ? prog : 0;
-  g.lineCap = g.lineJoin = "round";
-  if (ex.id === "root") {
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2b1d14"); bg.addColorStop(1, "#4a3022"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 90; i++) { const x = (i * 97) % W, y = 120 + (i * 53) % 220, r = 3 + (i * 7) % 9; g.fillStyle = `hsl(25 ${30 + i % 20}% ${18 + i % 14}%)`; g.beginPath(); g.ellipse(x, y, r, r * .7, i, 0, 7); g.fill(); }
-    const len = 20 + v * 1.45; g.fillStyle = "#2b7a58"; g.strokeStyle = "#b9ed85"; g.lineWidth = 4; g.beginPath(); g.roundRect(230, 24, 260, 96, 26); g.fill(); g.stroke();
-    g.fillStyle = "#e0b8ff"; g.beginPath(); g.arc(300, 72, 20, 0, 7); g.fill(); g.fillStyle = "#6a3fb0"; g.beginPath(); g.arc(300, 72, 9, 0, 7); g.fill();
-    g.fillStyle = "#2b7a58"; g.beginPath(); g.moveTo(340, 118); g.lineTo(380, 118); g.lineTo(366, 118 + len); g.lineTo(354, 118 + len); g.closePath(); g.fill(); g.strokeStyle = "#b9ed85"; g.stroke();
-    const n = Math.min(46, Math.round(model(ex, v, light) / 3));
-    for (let i = 0; i < n; i++) { const f = ((ph * .5 + i / n) % 1), side = i % 2 ? 1 : -1, sx = 360 + side * (60 + (i * 37) % 200), sy = 130 + (i * 61) % 190; const ty = 118 + Math.min(len, 20 + (i * 13) % Math.max(20, len)); const x = sx + (360 + side * 8 - sx) * f, y = sy + (ty - sy) * f; g.fillStyle = rg(x, y, 8, "#e6ffff", "#27b6ea"); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
-    g.fillStyle = "#e8f4fb"; g.font = "600 14px system-ui"; g.fillText(L("soil water", "agua del suelo"), 22, 320); g.fillText(L("root hair", "pelo radicular"), 400, 118 + len * .6);
-  } else if (ex.id === "muscle") {
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a0f1f"); bg.addColorStop(1, "#2d1430"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const squeeze = met && running ? Math.sin(ph * 9) * 6 : 0; g.fillStyle = "#c93d6e"; g.strokeStyle = "#ffadc0"; g.lineWidth = 4; g.beginPath(); g.roundRect(60, 70 - squeeze, 440, 150 + squeeze * 2, 44); g.fill(); g.stroke();
-    for (let i = 0; i < 18; i++) { g.fillStyle = "#ffffff18"; g.fillRect(70 + i * 24, 80, 9, 130); }
-    for (let i = 0; i < v; i++) { const x = 100 + (i % 7) * 58, y = 112 + Math.floor(i / 7) * 62, pulse = 1 + (running ? Math.sin(ph * 8 + i) * .08 : 0); g.save(); g.translate(x, y); g.scale(pulse, pulse); g.fillStyle = rg(0, 0, 30, "#ffd27a", "#e8731f"); g.strokeStyle = "#ffe6b0"; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 26, 14, .3, 0, 7); g.fill(); g.stroke(); g.strokeStyle = "#a84b12"; g.beginPath(); g.moveTo(-14, 0); g.bezierCurveTo(-6, -8, -2, 8, 4, -6); g.stroke(); g.restore(); }
-    for (let i = 0; i < Math.min(30, v * 2); i++) { const f = (ph * .6 + i / 30) % 1; g.fillStyle = `rgba(255,236,120,${1 - f})`; g.beginPath(); g.arc(120 + f * 420 + (i * 13) % 20, 245 + Math.sin(i + ph * 3) * 8, 4, 0, 7); g.fill(); }
-    g.fillStyle = "#e8f4fb"; g.font = "600 14px system-ui"; g.fillText(L("mitochondria release energy", "las mitocondrias liberan energía"), 60, 300);
-    g.fillStyle = "#ffffff22"; g.beginPath(); g.roundRect(530, 60, 150, 220, 14); g.fill(); const lift = clamp(model(ex, v, light) / 140, 0, 1) * 150; g.fillStyle = met ? "#7dffb4" : "#ffd75e"; g.fillRect(556, 240 - lift, 100, 22); g.fillStyle = "#e8f4fb"; g.fillText(L("lifts the weight", "levanta el peso"), 546, 300);
-  } else {
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#143018"); bg.addColorStop(1, "#0c2214"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(255,243,170,${.16 * light / 100})`; g.beginPath(); g.moveTo(80 + i * 90, 0); g.lineTo(130 + i * 90, 0); g.lineTo(250 + i * 70, H); g.lineTo(190 + i * 70, H); g.closePath(); g.fill(); }
-    g.fillStyle = "#2f8a45"; g.strokeStyle = "#cfffa0"; g.lineWidth = 4; g.beginPath(); g.roundRect(230, 50, 200, 250, 44); g.fill(); g.stroke();
-    g.fillStyle = "#143d2b"; g.beginPath(); g.roundRect(270, 90, 120, 170, 30); g.fill();
-    for (let i = 0; i < v; i++) { const side = i % 2, k = Math.floor(i / 2), x = side ? 410 : 250, y = 70 + (k * 12) % 220; g.fillStyle = rg(x, y, 16, `hsl(${100 + (i * 7) % 20} 80% ${50 + light * .1}%)`, "#0d5a2b"); g.beginPath(); g.ellipse(x, y, 16, 9, .2, 0, 7); g.fill(); }
-    const n = Math.min(28, Math.round(model(ex, v, light) / 2)); for (let i = 0; i < n; i++) { const f = (ph * .45 + i / n) % 1; g.fillStyle = `rgba(255,200,121,${1 - f})`; const x = 330 + Math.sin(i * 3) * 40 + f * 190, y = 200 - f * 170 + Math.cos(i) * 12; g.beginPath(); for (let a = 0; a < 6; a++) g.lineTo(x + Math.cos(a * 1.047) * 7, y + Math.sin(a * 1.047) * 7); g.fill(); }
-    g.fillStyle = "#e8f4fb"; g.font = "600 14px system-ui"; g.fillText(L("sunlight", "luz del sol"), 40, 30); g.fillText(L("sugars leave the cell", "los azúcares salen de la célula"), 440, 300);
-  }
-  if (running) { g.fillStyle = "#04202c99"; g.fillRect(0, H - 8, W, 8); g.fillStyle = met ? "#7dffb4" : "#ffd75e"; g.fillRect(0, H - 8, W * p, 8); }
-}
-function model(ex, v, light) { return ex.model(v, light).out; }
