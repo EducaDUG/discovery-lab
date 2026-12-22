@@ -85,6 +85,12 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .ob-pred.is-open{border:2px solid var(--c);background:#0d2447;box-shadow:0 0 0 4px rgba(98,231,244,.18);}
 .ob-step{margin:0 0 6px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;color:var(--c);letter-spacing:.04em;}
 .ob-step b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#04122b;}
+.ob-q{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin-left:6px;border-radius:50%;border:2px solid var(--c,#62e7f4);background:transparent;color:var(--c,#62e7f4);font-weight:800;cursor:pointer;vertical-align:middle;}
+.ob-help{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:#0b2a4d;border:1px solid #2b5785;font-size:.86rem;line-height:1.45;}
+.ob-help[hidden]{display:none;}
+.ob-help code{background:#04122b;padding:1px 6px;border-radius:6px;color:#ffd27a;}
+.ob-how{margin:0;padding-left:1.2rem;font-size:.88rem;line-height:1.55;} .ob-how li.on{color:#62e7f4;font-weight:800;}
+.ob-step2{margin:4px 0;display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;color:var(--c);} .ob-step2 b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#04122b;flex:none;}
 .ob-lock{margin:8px 0 0;font-size:.8rem;opacity:.8;}
 .needpred:disabled{opacity:.38;}
 .ob-cin__img{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;object-fit:contain;}
@@ -276,6 +282,8 @@ function mkSim(host, api) {
   const lockUntil = (ok, ids) => ids.forEach(i => { const e = byId(i) || panel.querySelector(i); if (e) e.disabled = !ok; });
   const predRow = (qid, text, opts, done, picked) => `<div class="ob-pred ${done ? "is-done" : "is-open"}" id="${qid}"><p class="ob-step"><b>${done ? "✓" : "1"}</b> ${done ? L("Prediction saved. Now step 2: test it with the controls below.", "Predicción guardada. Ahora el paso 2: pruébala con los controles de abajo.") : L("START HERE: tap your prediction", "EMPIEZA AQUÍ: toca tu predicción")}</p><p class="ob-label">${L("I predict", "Predigo")}: ${text}</p><div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-p="${i}" aria-pressed="${picked === i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>${done ? "" : `<p class="ob-lock">${L("The controls unlock after you choose.", "Los controles se desbloquean al elegir.")}</p>`}</div>`;
   const GO = () => ({});
+  const qbtn = (id, html) => `<button type="button" class="ob-q" data-help="${id}" aria-expanded="false" aria-label="${L("Explain this", "Explícalo")}">?</button></span><div class="ob-help" id="${id}" hidden>${html}</div>`;
+  const wireHelp = () => panel.querySelectorAll("[data-help]").forEach(b => b.onclick = () => { const h = byId(b.dataset.help), o = h.hidden; h.hidden = !o; b.setAttribute("aria-expanded", o); sfx.play("click"); });
 
   const wirePred = (id, key, after) => {
     panel.querySelectorAll(`#${id} [data-p]`).forEach(b => b.onclick = () => {
@@ -302,12 +310,13 @@ function mkSim(host, api) {
   function m1() {
     const s = st.m1, done = s.pred >= 0;
     panel.innerHTML = head3(1, L("Echo locator", "Localizador de ecos"), L("A dolphin sends a click and listens for the echo. The delay tells it how far away a fish is. Time the echo yourself.", "Un delfín envía un clic y escucha el eco. El retardo le dice a qué distancia está un pez. Mide tú el eco."), "dolphin") +
-      goal("near", s.near, L("Ping a fish 20 m away or closer", "Envía un clic a un pez a 20 m o menos")) + goal("far", s.far, L("Ping a fish 30 m away or farther", "Envía un clic a un pez a 30 m o más")) + goal("hid", s.found >= 3, L("Find 3 hidden fish from the delay alone", "Halla 3 peces ocultos solo con el retardo")) +
       predRow("pr1", L("if a fish is twice as far away, the echo delay will be…", "si un pez está al doble de distancia, el retardo del eco será…"), [L("half as long", "la mitad"), L("the same", "igual"), L("twice as long", "el doble")], done, s.pred) +
-      `<div class="ob-row"><button type="button" class="ob-btn needpred" id="mR" aria-pressed="${s.mode === "range"}" ${done ? "" : "disabled"}>${L("Choose the range", "Elegir la distancia")}</button><button type="button" class="ob-btn needpred" id="mH" aria-pressed="${s.mode === "hidden"}" ${done ? "" : "disabled"}>${L("Hidden fish", "Pez oculto")}</button></div><div id="m1c" class="stack"></div>` +
+      `<p class="ob-step2"><b>2</b> ${L("Test it. Start with the practice range, then try the hidden-fish challenge (step 3).", "Pruébalo. Empieza con la distancia de práctica y luego el reto del pez oculto (paso 3).")}</p><div class="ob-row"><button type="button" class="ob-btn needpred" id="mR" aria-pressed="${s.mode === "range"}" ${done ? "" : "disabled"}>${L("2 · Practise: set the range", "2 · Práctica: elige la distancia")}</button><button type="button" class="ob-btn needpred" id="mH" aria-pressed="${s.mode === "hidden"}" ${done ? "" : "disabled"}>${L("3 · Challenge: hidden fish", "3 · Reto: pez oculto")}</button></div><div id="m1c" class="stack"></div>` +
       `<div class="ob-read"><div><small>${L("Echo delay", "Retardo del eco")}</small><b id="dl1">–</b></div><div><small>${L("Sound speed", "Velocidad del sonido")}</small><b class="g">1,500 m/s</b></div><div style="grid-column:1/-1"><small>${L("Round trip of the click", "Recorrido de ida y vuelta")}</small><b class="e" id="rt1">–</b></div></div>` +
-      `<p class="ob-label">${L("The picture is slowed down 72 times so you can see the click travel. The click arrow is turquoise and the echo is gold.", "La imagen va 72 veces más lenta para que veas viajar el clic. La flecha del clic es turquesa y la del eco, dorada.")}</p>`;
+      `<p class="ob-label">${L("The picture is slowed down 72 times so you can see the click travel. The click arrow is turquoise and the echo is gold.", "La imagen va 72 veces más lenta para que veas viajar el clic. La flecha del clic es turquesa y la del eco, dorada.")}</p>` +
+      goal("near", s.near, L("Ping a fish 20 m away or closer", "Envía un clic a un pez a 20 m o menos")) + goal("far", s.far, L("Ping a fish 30 m away or farther", "Envía un clic a un pez a 30 m o más")) + goal("hid", s.found >= 3, L("Find 3 hidden fish from the delay alone", "Halla 3 peces ocultos solo con el retardo"));
     wirePred("pr1", "m1", () => { unlock(true); });
+    wireHelp();
     byId("mR").onclick = () => { s.mode = "range"; byId("mR").setAttribute("aria-pressed", true); byId("mH").setAttribute("aria-pressed", false); sfx.play("click"); c1(); api.save(); };
     byId("mH").onclick = () => { s.mode = "hidden"; byId("mH").setAttribute("aria-pressed", true); byId("mR").setAttribute("aria-pressed", false); sfx.play("click"); c1(); api.save(); };
     c1(); if (s.near && s.far && s.found >= 3) addPick1();
@@ -315,24 +324,24 @@ function mkSim(host, api) {
   function c1() {
     const s = st.m1, c = byId("m1c"), ok = s.pred >= 0; rt.ping = null; clearTimeout(rt.timer); setText("dl1", "–"); setText("rt1", "–"); rt.dirty = true;
     if (s.mode === "range") {
-      c.innerHTML = slider("d1", `${L("How far away is the fish?", "¿A qué distancia está el pez?")} <b id="dv1">${s.d} m</b>`, s.d, 10, 60, 5, !ok) + `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="send1" ${ok ? "" : "disabled"}>${L("Send click", "Enviar clic")}</button></div>`;
-      byId("d1").oninput = e => { s.d = +e.target.value; byId("dv1").textContent = s.d + " m"; rt.ping = null; setText("dl1", "–"); setText("rt1", "–"); rt.dirty = true; api.save(); };
+      c.innerHTML = `<span class="ob-label">${L("Step 2a: drag to place the fish, then press Send click.", "Paso 2a: arrastra para colocar el pez y pulsa Enviar clic.")}${qbtn("hp0", L("The <b>range</b> is how far away the fish is. A dolphin cannot see it, so it clicks and times the echo: the longer the delay, the farther the fish. Try a near fish and a far one and compare the delays.", "La <b>distancia</b> es lo lejos que está el pez. El delfín no lo ve, así que hace un clic y mide el eco: cuanto más largo el retardo, más lejos el pez. Prueba un pez cercano y uno lejano y compara los retardos."))}` + slider("d1", `${L("How far away is the fish?", "¿A qué distancia está el pez?")} <b id="dv1">${s.d} m</b>`, s.d, 10, 60, 5, !ok) + `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="send1" ${ok ? "" : "disabled"}>${L("Send click", "Enviar clic")}</button></div>`;
+      wireHelp(); byId("d1").oninput = e => { s.d = +e.target.value; byId("dv1").textContent = s.d + " m"; rt.ping = null; setText("dl1", "–"); setText("rt1", "–"); rt.dirty = true; api.save(); };
       byId("send1").onclick = () => send1(s.d, false);
       byId("d1").classList.add("needpred");
     } else {
       const k = Math.min(s.found, 2), tgt = s.hid[k];
       c.innerHTML = s.found >= 3 ? `<p class="ob-label">${L("All three hidden fish found. Well measured!", "¡Los tres peces ocultos encontrados! Buena medición.")}</p>` :
-        `<p class="ob-label">${L(`Hidden fish ${s.found + 1} of 3: send a click, read the delay, then work out the range.`, `Pez oculto ${s.found + 1} de 3: envía un clic, lee el retardo y calcula la distancia.`)}</p><div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="send1" ${ok ? "" : "disabled"}>${L("Send click", "Enviar clic")}</button></div>` +
+        `<p class="ob-label"><b>${L(`Hidden fish ${s.found + 1} of 3`, `Pez oculto ${s.found + 1} de 3`)}</b></p><ol class="ob-how"><li>${L("Press <b>Send click</b> and wait for the gold echo.", "Pulsa <b>Enviar clic</b> y espera el eco dorado.")}</li><li>${L("Read the <b>echo delay</b> in the box below.", "Lee el <b>retardo del eco</b> en el recuadro de abajo.")}</li><li>${L("Work out the range: <b>delay × 1,500 ÷ 2</b>.", "Calcula la distancia: <b>retardo × 1.500 ÷ 2</b>.")}<span>${qbtn("hp1", L("The click travels to the fish <b>and back</b>, so the delay covers the distance twice.<br><b>Worked example</b> (a different fish): delay <code>40 ms</code> = 0.040 s. Round trip = 0.040 × 1,500 = <code>60 m</code>. The fish is half of that: <code>30 m</code>.<br>Tip: 1 ms of delay is 1.5 m of round trip, so halve it to 0.75 m of range per millisecond.", "El clic va hasta el pez <b>y vuelve</b>, así que el retardo cubre la distancia dos veces.<br><b>Ejemplo resuelto</b> (otro pez): retardo <code>40 ms</code> = 0,040 s. Ida y vuelta = 0,040 × 1.500 = <code>60 m</code>. El pez está a la mitad: <code>30 m</code>.<br>Truco: 1 ms de retardo son 1,5 m de ida y vuelta, es decir 0,75 m de distancia por milisegundo."))}</li><li>${L("Move the slider to your answer, then press <b>Check my range</b>.", "Mueve el deslizador a tu respuesta y pulsa <b>Comprobar mi distancia</b>.")}</li></ol><div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="send1" ${ok ? "" : "disabled"}>${L("Send click", "Enviar clic")}</button></div>` +
         slider("e1", `${L("Your range estimate", "Tu estimación de la distancia")} <b id="ev1">${rt.est ?? 30} m</b>`, rt.est ?? 30, 5, 60, 1, !ok) + `<div class="ob-row"><button type="button" class="ob-btn needpred" id="chk1" ${ok ? "" : "disabled"}>${L("Check my range", "Comprobar mi distancia")}</button></div>`;
       if (s.found < 3) {
         byId("e1").classList.add("needpred");
         byId("e1").oninput = e => { rt.est = +e.target.value; byId("ev1").textContent = rt.est + " m"; rt.dirty = true; };
-        byId("send1").onclick = () => send1(tgt, true);
+        byId("send1").onclick = () => send1(tgt, true); wireHelp();
         byId("chk1").onclick = e => {
           if (!rt.ping || !rt.ping.done) return bad(L("Send a click first and wait for the echo.", "Envía primero un clic y espera el eco."), e.target);
           const est = rt.est ?? 30;
           if (Math.abs(est - tgt) <= 1.5) { s.found++; s.got.push(tgt); rt.est = null; gain(30); rt.flash = { t0: performance.now(), x: xOf(tgt), y: Y0 }; burst(xOf(tgt, 60), Y0, 26, GOLD); pop(`+30  ${tgt} m`, xOf(tgt), Y0 - 90); good(L(`Yes: ${rt.ping.delayMs.toFixed(0)} ms is a ${(rt.ping.delayMs * 1.5).toFixed(0)} m round trip, so the fish is ${tgt} m away.`, `Sí: ${rt.ping.delayMs.toFixed(0)} ms son ${(rt.ping.delayMs * 1.5).toFixed(0)} m de ida y vuelta, así que el pez está a ${tgt} m.`)); rt.ping = null; api.save(); tick("hid", s.found >= 3); c1(); if (s.found >= 3) { sfx.play("win"); chk1all(); } }
-          else bad(est > tgt ? L("Too far. Remember the click goes out AND back, so halve the total distance.", "Demasiado lejos. Recuerda que el clic va y vuelve: divide el recorrido total entre dos.") : L("Too close. Distance travelled = delay × speed of sound. The fish is half of that.", "Demasiado cerca. Distancia recorrida = retardo × velocidad del sonido. El pez está a la mitad de eso."), e.target);
+          else { const dm = rt.ping.delayMs, rtm = (dm * 1.5).toFixed(0); bad(est > tgt ? L(`Too far. Your delay was ${dm.toFixed(0)} ms, so the round trip is ${dm.toFixed(0)} × 1.5 = ${rtm} m. The click goes out AND back, so halve it.`, `Demasiado lejos. Tu retardo fue ${dm.toFixed(0)} ms, así que ida y vuelta = ${dm.toFixed(0)} × 1,5 = ${rtm} m. El clic va y vuelve: divídelo entre dos.`) : L(`Too close. Your delay was ${dm.toFixed(0)} ms, so the round trip is ${dm.toFixed(0)} × 1.5 = ${rtm} m. The fish is half of that.`, `Demasiado cerca. Tu retardo fue ${dm.toFixed(0)} ms, así que ida y vuelta = ${dm.toFixed(0)} × 1,5 = ${rtm} m. El pez está a la mitad.`), e.target); }
         };
       }
     }
