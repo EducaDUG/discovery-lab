@@ -1,15 +1,15 @@
-A dolphin finds a fish in the dark by timing an echo. 🐬
+A dolphin can find a fish in the dark just by timing an echo. 🐬
 
-In my spare time I built Marine Mammal Adaptations, a free simulation for high school Marine Science.
+In my spare time I built Marine Mammal Adaptations, a free simulation for high school Marine Science, because I wanted students to work these ideas out rather than just read them.
 
-🔊 Send a click, time the echo and work out how far away the fish is.
+🔊 Send a click, time the echo and judge how far away the fish is.
 💧 Compare the water's drag at three swim speeds.
-🐋 Plan a sperm whale dive on one breath and see if there is enough oxygen to get back.
+🐋 Plan a sperm whale dive on one breath. Is there enough oxygen to get back?
 🦦 Thick blubber or groomed fur: which loses heat more slowly?
 
-I love that every number on screen comes from a simple model, so students predict first, test it, then explain what they found.
+Every step starts with a prediction. Students commit to an idea, test it, then explain what they found, and keep their own readings in a lab notebook that goes into a PDF.
 
-The artwork comes from a lesson animation, so the science looks as good as it teaches. Each quiz marks itself and produces a PDF for any learning platform.
+Quizzes mark themselves, which leaves more time for the conversations that actually help a learner.
 
 Give it a go: https://morehumaned.com/dl/marine-mammal
 
