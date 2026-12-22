@@ -45,9 +45,9 @@ export async function mountSkyGlider(host, opts) {
   camera.position.set(0, 3, 14);
   function tick(dtMs) {
     const dt = Math.min(dtMs, 50) / 1000; clock += dt; st.quality.frame(dtMs); hero.update(dt);
-    tx += ((keys.r || 0) - (keys.l || 0)) * 10 * dt; ty += ((keys.u || 0) - (keys.d || 0)) * 7 * dt; tx = Math.max(-8, Math.min(8, tx)); ty = Math.max(-4.5, Math.min(4.5, ty));
+    tx += ((keys.r || 0) - (keys.l || 0)) * 13 * dt; ty += ((keys.u || 0) - (keys.d || 0)) * 9 * dt; tx = Math.max(-8, Math.min(8, tx)); ty = Math.max(-4.5, Math.min(4.5, ty));
     gx += (tx - gx) * Math.min(1, dt * 5); gy += (ty - gy) * Math.min(1, dt * 5);
-    if (!finished) z -= (slow ? 5 : 10) * dt;
+    if (!finished) z -= (slow ? 3 : 6) * dt;
     glider.position.set(gx, gy, z); glider.rotation.z = (tx - gx) * -0.12; glider.rotation.x = (ty - gy) * 0.08;
     camera.position.lerp(new THREE.Vector3(gx * 0.6, gy * 0.6 + 3.2, z + 11), 1 - Math.pow(0.004, dt)); camera.lookAt(gx * 0.5, gy * 0.5 + 0.5, z - 14);
     if (qNext < N && gates[qNext].z + 55 > z) setQ(qNext);
