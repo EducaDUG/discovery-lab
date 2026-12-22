@@ -82,3 +82,21 @@ Used as supplied: 15 transparent layer PNGs, 10 looping GIFs, 10 stills, 6 habit
 ## Reuse
 - Ship a 16:9 canvas stage: plate, layers by anchor, code ambient on top, a loop viewer for the supplied GIFs (still image when reduced motion).
 - Tie each visual to the model function the quiz relies on.
+
+# Whale Lab (`Whale_Lab.zip`, Astra, Marine Science, 2026-12-22)
+
+Used as supplied: 4 portraits (AI-generated illustrations, credited as such), 16 transparent layers, 4 habitat plates, 10 loops and stills, `models.mjs` (echo delay, biosonar click position, expected prey per gulp, ruler length, dive depth) and the dated Red List record. Vendored in `sim-whale-lab/art/`.
+
+## What makes it look so good
+1. **Portraits as the first-impression layer**: one cinematic, consistently lit picture per species (backlit surface rays for the humpback, deep blue for the blue whale), cropped to the same 3:2 frame so a 2x2 sorting board looks designed, not pasted.
+2. **Same recipe as Marine Adaptations**: painted plate + cut-out layers placed by manifest anchors + code motion. The new idea here is *data-sized sprites*: lengths are drawn from `exampleMetres` and a 26 units/m ruler, so the picture is the measurement.
+3. **A school as a sunflower pattern**: 60 fish placed at `r = R*sqrt((i+.5)/60)`, angle `i*2.39996`, so any patch area keeps an even spread; the fish nearest the mouth are the ones removed when the gulp lands. The picture and `expectedPrey()` agree.
+4. **Echo as travelling sprites** driven by `clickPosition(range, elapsed)` (phase outbound / returning / done), so animation time and the quiz number come from one function.
+5. **Dive profile as the answer key drawn first**: the curve comes from `depthM(fraction)`, the dot just reads it.
+
+## Techniques added for the 3D Drive (no supplied art; learned and recorded)
+- **Real light profile drives the look**: light percent = exp(-K depth) from a per-ocean attenuation constant; fog colour/density, hemisphere and sun intensity all follow it (with a floor and a gentle power so the whale stays readable), so the reading and the picture cannot disagree.
+- **One lathe per species** with a radius profile table, vertex-colour countershading (dark back, pale belly), a CPU tail wave bent along the body, and separate flippers/flukes/jaw/throat pouch for feeding animations.
+- **A fill light that follows the camera** keeps a dark animal readable at depth without breaking the "it is getting dark" story.
+- **Moored sensor buoy with sensors at 25/100/200/300 m** gives a fixed physical landmark and a data reward.
+- **Two readouts, one source**: the HUD, the notebook and the PDF rows are all built from the same `readings(region, depth)` call.

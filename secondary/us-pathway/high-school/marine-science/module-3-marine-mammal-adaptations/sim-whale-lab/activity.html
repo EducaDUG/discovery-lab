@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="physics" data-age-band="secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whale Lab — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../engine/style.css?v=39">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23073a55'/><path d='M10 38c10-14 26-16 44-6-8 2-12 8-14 14-6-6-18-8-30-8z' fill='%237ef5ed'/><circle cx='44' cy='30' r='2.4' fill='%23073a55'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+.simonly{--aqua:#62e7f4;--gold:#ffbb5f;--mint:#71f4c0;--ember:#ff946a;padding:0 !important;border-radius:22px;border:1px solid #173357;background:#030b17;color:#eef5ff;box-shadow:0 24px 60px -22px rgba(10,80,160,.6);overflow:clip;}
+.simonly *{box-sizing:border-box;}
+.ob-top{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #15304f;}
+.ob-xp{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-xpbar{width:9rem;height:9px;border-radius:9px;background:#132a47;overflow:hidden;}
+.ob-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .5s;}
+.ob-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.ob-full{min-width:44px;min-height:44px;border-radius:999px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;font:inherit;font-weight:800;padding:0 14px;}
+.ob-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px;}
+.ob-tab{min-height:52px;border-radius:14px;border:1px solid #1d3b60;background:#08182f;color:#b9d2ef;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;padding:6px 4px;line-height:1.2;}
+.ob-tab b{display:block;font-size:.66rem;letter-spacing:.14em;color:var(--c);}
+.ob-tab[aria-selected=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#08182f);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-tab.done b::after{content:" ✓";color:var(--mint);}
+.ob-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+.ob-stagewrap{position:relative;align-self:start;background:#030b17;}
+.ob-stage{display:block;width:100%;aspect-ratio:1000/900;touch-action:none;}
+.ob-msg{position:absolute;left:10px;right:10px;bottom:10px;padding:.6em .9em;border-radius:14px;background:rgba(3,14,30,.88);border:1px solid #27527f;font-weight:700;font-size:.92rem;pointer-events:none;}
+.ob-msg.good{border-color:var(--mint);color:var(--mint);} .ob-msg.bad{border-color:var(--gold);color:#ffd9a3;}
+.ob-msg:empty{display:none;}
+.ob-panel{padding:16px;display:flex;flex-direction:column;gap:12px;border-left:1px solid #15304f;min-width:0;}
+.ob-panel h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.9rem;color:#fff;line-height:1.1;}
+.ob-kicker{font-size:.72rem;font-weight:900;letter-spacing:.2em;color:var(--c);text-transform:uppercase;}
+.ob-panel p{margin:0;color:#c9dcec;line-height:1.55;}
+.ob-row{display:flex;flex-wrap:wrap;gap:8px;}
+.ob-btn{flex:1 1 8rem;min-height:48px;border-radius:14px;border:1px solid #2b5785;background:#0d2443;color:#eef5ff;font:inherit;font-weight:900;cursor:pointer;padding:.5em .8em;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.ob-btn--go{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));color:#041427;border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 40%,transparent);}
+.ob-btn:disabled{opacity:.4;cursor:default;box-shadow:none;}
+.ob-btn[aria-pressed=true]{background:var(--c);color:#041427;border-color:var(--c);}
+.ob-btn.shake{animation:obshake .4s;border-color:var(--gold);}
+@keyframes obshake{20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.ob-goal{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:#08182f;border:1px dashed #2b5785;font-weight:700;font-size:.9rem;}
+.ob-goal i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid #4c78a8;}
+.ob-goal.done{border-style:solid;border-color:var(--mint);color:var(--mint);} .ob-goal.done i{background:var(--mint);border-color:var(--mint);}
+.ob-range{width:100%;accent-color:var(--c,#62e7f4);min-height:36px;}
+.ob-label{font-weight:800;font-size:.85rem;color:#a9c6ea;}
+.ob-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.ob-read div{padding:8px 10px;border-radius:12px;background:#08182f;border:1px solid #1d3b60;}
+.ob-read small{display:block;font-size:.7rem;color:#8fb0d6;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+.ob-read b{font-family:Consolas,"Courier New",monospace;font-size:1.2rem;color:var(--aqua);}
+.ob-read b.g{color:var(--gold);} .ob-read b.e{color:var(--ember);}
+.ob-log{font-size:.85rem;color:#c9dcec;display:grid;gap:4px;}
+.ob-log span{padding:5px 9px;border-radius:9px;background:#0b213f;border:1px solid #1d3b60;}
+.ob-banner{margin:0 12px 12px;padding:14px 18px;border-radius:16px;border:1px solid var(--mint);background:#06241f;color:#c9fbe8;font-weight:800;text-align:center;}
+.ob-banner[hidden]{display:none;}
+.ob-note{font-size:.75rem;color:#7f9cc0;padding:0 16px 12px;margin:0;}
+.simonly:fullscreen{overflow:auto;border-radius:0;}
+@media(min-width:861px){.simonly:fullscreen .ob-stage{max-height:calc(100vh - 160px);object-fit:contain;}}
+@media(max-width:860px){.ob-main{grid-template-columns:1fr;}.ob-panel{border-left:none;border-top:1px solid #15304f;}
+  .ob-stagewrap{position:sticky;top:var(--ob-top,0px);z-index:4;}.ob-stage{max-height:42vh;object-fit:contain;margin:0 auto;}
+  .ob-tab{font-size:0;min-height:46px;}.ob-tab b{font-size:.85rem;letter-spacing:0;}.ob-msg{font-size:.8rem;}}
+[data-reduced-motion=on] .ob-btn.shake{animation:none;border-width:3px;}
+.ob-watch{border-color:var(--aqua);}
+.ob-cin{position:fixed;inset:0;z-index:9999;background:rgba(2,9,20,.92);display:grid;place-items:center;padding:12px;}
+.ob-cin__box{width:min(96vw,calc((100vh - 230px)*16/9),980px);color:#fff;}
+.ob-cin video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;}
+.ob-cin__q{margin:8px 0;padding:12px 14px;border-radius:14px;border:2px solid #62e7f4;background:#0d2447;} .ob-cin__q p{margin:0 0 8px;font-weight:700;} .ob-cin__q .ob-row{flex-wrap:wrap;} .ob-cin__fb{margin-top:8px;font-size:.9rem;}
+.ob-cin__ic{width:44px;height:44px;float:right;margin-left:10px;} .ob-ic{width:1.6em;height:1.6em;vertical-align:middle;margin-right:6px;}
+.ob-src{margin:14px 0;padding:10px 14px;border-radius:12px;border:1px solid #cdd7e3;background:#fff;} .ob-src summary{cursor:pointer;font-weight:700;} .ob-src li{margin:4px 0;font-size:.9rem;}
+.ob-cin__cap{padding:8px 4px;border-left:4px solid var(--c);padding-left:12px;margin:8px 0}
+.ob-cin__cap b{display:block;font-size:1.15rem;color:var(--c)}
+.ob-cin__bar{display:flex;gap:6px;margin:4px 0 8px}.ob-cin__bar i{flex:1;height:5px;border-radius:3px;background:#2b4559}
+.ob-cin__row{display:flex;gap:8px;flex-wrap:wrap}.ob-cin .ob-btn{min-height:44px}
+.ob-stage{aspect-ratio:16/9;}
+.ob-gif{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;}
+.ob-gif[hidden]{display:none;}
+.ob-headrow{display:flex;gap:12px;align-items:center;}
+.ob-av{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--c);}
+.ob-steps{display:grid;gap:8px;}
+.ob-btn.is-done{border-color:var(--mint);color:var(--mint);}
+.ob-pred{padding:10px 12px;border-radius:14px;border:1px dashed var(--c);background:#08182f;}
+.ob-pred.is-open{border:2px solid var(--c);background:#0d2447;box-shadow:0 0 0 4px rgba(98,231,244,.18);}
+.ob-step{margin:0 0 6px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;color:var(--c);letter-spacing:.04em;}
+.ob-step b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#04122b;}
+.ob-nb{margin:12px 0;padding:10px 12px;border-radius:14px;border:1px solid #2b5785;background:#07182f;} .ob-nb summary{cursor:pointer;font-weight:800;color:var(--c,#62e7f4);} .ob-nb table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0;} .ob-nb th,.ob-nb td{padding:4px 6px;border-bottom:1px solid #1d3f68;text-align:right;} .ob-nb th{color:#9fc3ea;font-weight:700;} .ob-nb svg{width:100%;height:auto;display:block;background:#04122b;border-radius:10px;} .ob-nb .ob-label{margin:6px 0 0;}
+.ob-q{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin-left:6px;border-radius:50%;border:2px solid var(--c,#62e7f4);background:transparent;color:var(--c,#62e7f4);font-weight:800;cursor:pointer;vertical-align:middle;}
+.ob-help{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:#0b2a4d;border:1px solid #2b5785;font-size:.86rem;line-height:1.45;}
+.ob-help[hidden]{display:none;}
+.ob-help code{background:#04122b;padding:1px 6px;border-radius:6px;color:#ffd27a;}
+.ob-how{margin:0;padding-left:1.2rem;font-size:.88rem;line-height:1.55;} .ob-how li.on{color:#62e7f4;font-weight:800;}
+.ob-step2{margin:4px 0;display:flex;gap:8px;align-items:center;font-weight:800;font-size:.85rem;color:var(--c);} .ob-step2 b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#04122b;flex:none;}
+.ob-lock{margin:8px 0 0;font-size:.8rem;opacity:.8;}
+.needpred:disabled{opacity:.38;}
+.ob-cin__img{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;object-fit:contain;}
+.stack{display:grid;gap:10px;}
+.ob-msg{position:static;margin:8px 10px 10px;}
+.ob-main{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);}
+@media(min-width:861px){.ob-stagewrap{position:sticky;top:calc(var(--ob-top,0px) + 8px);}}
+.ob-tabs{grid-template-columns:repeat(6,minmax(0,1fr));}
+.ob-tab{font-size:.74rem;}
+.dr-whales{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.dr-wcard{border:2px solid #1d3b60;border-radius:12px;background:#08182f;color:#cfe4fb;padding:0;overflow:hidden;cursor:pointer;font:inherit;font-weight:800;font-size:.7rem;min-height:44px;touch-action:manipulation;}
+.dr-wcard img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;}
+.dr-wcard span{display:block;padding:4px 2px;line-height:1.15;}
+.dr-wcard[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent);color:#fff;}
+.dr-prof{width:100%;background:#061428;border:1px solid #1d3b60;border-radius:12px;}
+.dr-view{position:relative;width:100%;aspect-ratio:16/9;background:#021524;overflow:hidden;}
+.dr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;}
+.dr-hud{position:absolute;left:8px;top:8px;right:8px;pointer-events:none;display:flex;flex-direction:column;gap:6px;color:#eaf6ff;text-shadow:0 1px 3px #000;}
+.dr-top{display:flex;gap:10px;align-items:baseline;font-weight:800;} .dr-top b{font-family:Georgia,serif;font-size:1.15rem;} .dr-top span{font-size:.8rem;color:#9fe3ff;}
+.dr-depth{position:absolute;right:0;top:34px;width:16px;height:min(48vh,300px);border-radius:9px;background:linear-gradient(#4fd0ee,#1b6fa0 25%,#0b2f58 60%,#02060e);border:1px solid #9fc3ea;}
+.dr-depth i{position:absolute;left:-3px;right:-3px;top:0;border-top:3px solid #ffd070;transition:height .2s;height:0;box-sizing:content-box;}
+.dr-depth i::after{content:"";position:absolute;right:-1px;bottom:-4px;width:8px;height:8px;border-radius:50%;background:#ffd070;}
+.dr-depth span{position:absolute;right:20px;top:-18px;font-size:.78rem;font-weight:800;white-space:nowrap;}
+.dr-meters{display:flex;gap:12px;align-items:center;font-size:.72rem;} .dr-meters small{display:block;color:#9fe3ff;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.dr-meters u{display:block;width:110px;height:9px;border-radius:9px;background:#0a2038;border:1px solid #2b5785;text-decoration:none;overflow:hidden;} .dr-meters u i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#71f4c0,#62e7f4);}
+.dr-meters b{font-size:1.2rem;color:#ffd070;}
+.dr-act{font-size:.8rem;font-weight:700;background:rgba(3,14,30,.6);border-radius:10px;padding:4px 8px;width:fit-content;max-width:75%;}
+.dr-echo{font-size:.82rem;background:rgba(3,14,30,.78);border:1px solid #62e7f4;border-radius:10px;padding:6px 10px;width:fit-content;max-width:78%;}
+.dr-toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);max-width:86%;padding:8px 14px;border-radius:14px;background:rgba(3,14,30,.9);border:1px solid #71f4c0;color:#c9fbe8;font-weight:800;font-size:.86rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.dr-toast.on{opacity:1;}
+.dr-pick{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(14,70,110,.55),rgba(2,10,22,.9));color:#fff;padding:20px;}
+.dr-pick[hidden]{display:none;} .dr-pick h4{margin:0 0 6px;font-family:Georgia,serif;font-size:1.5rem;} .dr-pick p{margin:0 0 12px;color:#c9dcec;}
+.dr-ctl{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px;pointer-events:none;}
+.dr-ctl[hidden]{display:none;}
+.dr-joy{pointer-events:auto;touch-action:none;width:96px;height:96px;border-radius:50%;background:rgba(3,14,30,.45);border:2px solid rgba(159,195,234,.7);display:grid;place-items:center;}
+.dr-joy i{width:38px;height:38px;border-radius:50%;background:rgba(98,231,244,.8);box-shadow:0 0 12px #62e7f4;}
+.dr-btns{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:70%;}
+.dr-btns button{min-width:52px;min-height:44px;border-radius:12px;border:1px solid #62e7f4;background:rgba(3,14,30,.62);color:#fff;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer;touch-action:manipulation;padding:0 8px;}
+.dr-keys{position:absolute;left:8px;bottom:104px;margin:0;font-size:.66rem;color:#b9d6ee;text-shadow:0 1px 2px #000;pointer-events:none;max-width:44%;}
+.dr-fb{position:absolute;inset:0;background:#06213a;color:#fff;padding:20px;display:grid;align-content:center;gap:8px;}
+.dr-slot{display:flex;gap:6px;flex-wrap:wrap;}
+.ob-sel{min-height:44px;border-radius:12px;border:1px solid #2b5785;background:#0d2443;color:#eef5ff;font:inherit;padding:0 8px;}
+.rl-row{padding:8px;border-radius:12px;background:#08182f;border:1px solid #1d3b60;display:grid;gap:6px;}
+.rl-row a{color:#7ef5ed;font-weight:800;}
+.rl-key{font-size:.82rem;color:#ffd9a3;}
+@media(max-width:860px){.dr-keys{display:none;}.dr-view{aspect-ratio:4/3;}.dr-whales{grid-template-columns:repeat(2,minmax(0,1fr));}.ob-tab{min-height:44px;}.dr-depth{height:150px;}}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountExternalActivity } from "../../../../../../engine/external-activity.js?v=16";
+import { getLang } from "../../../../../../engine/i18n.js?v=10";
+import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
+import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
+import { echoDelayMs, clickPosition, expectedPrey, rulerLengthM, exampleMetres, depthM } from "./models.mjs?v=1";
+import { mountDrive } from "./drive.js?v=1";
+
+const L = (en, es) => getLang() === "es" ? es : en;
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||
+  (document.documentElement.getAttribute("data-reduced-motion") !== "off" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const sat = x => Math.max(0, Math.min(1, x));
+const TAU = Math.PI * 2;
+const FOAM = "#e5fffc", AQUA = "#7ef5ed", GOLD = "#ffd070", CORAL = "#ff9165";
+const CW = 1280, CH = 720;
+const hash = (i, k = 0) => { const s = Math.sin(i * 14.815 + k * 381.618 + 5.72) * 9273.413; return s - Math.floor(s); };
+
+/* =====================================================================
+   Built on the supplied Whale Lab pack: the four portraits (AI-generated illustrations),
+   the transparent layers, illustrated habitat plates, the ten animated loops and stills,
+   the classroom models and the conservation record, used as supplied. The page animates
+   the layers over the plates with code, and the Drive mission adds a 3D ocean.
+   ===================================================================== */
+const LAY = { // [width, height, anchorX, anchorY] from the supplied manifest
+  blue: [1248, 320, .5, .5], "blue-open": [1248, 488, .5, .5], humpback: [1248, 512, .5, .5], sperm: [1216, 348, .5, .5], orca: [1256, 680, .5, .5],
+  krill: [376, 152, .5, .5], herring: [464, 232, .5, .5], salmon: [736, 328, .5, .5], squid: [416, 244, .5, .5], click: [200, 280, .5, .5], echo: [200, 280, .5, .5],
+  "fluke-a": [952, 290, .5, .5], "fluke-b": [952, 290, .5, .5], "fluke-c": [952, 290, .5, .5], baleen: [418, 610, .5, .5], tooth: [192, 328, .5, .5]
+};
+const IMG = {};
+const img = p => IMG[p] || (IMG[p] = Object.assign(new Image(), { src: "art/" + p }));
+["blue", "humpback", "sperm", "orca", "herring", "squid", "krill", "salmon", "click", "echo"].forEach(k => img(`layers/${k}.png`));
+["surface", "offshore", "deep", "kelp"].forEach(k => img(`habitats/${k}.jpg`));
+["blue", "humpback", "sperm", "orca"].forEach(k => img(`portraits/${k}.jpg`));
+["blowholes", "filter", "fluke-id", "dive-profile"].forEach(k => img(`stills/${k}.jpg`));
+
+const WN = () => ({ blue: L("Blue whale", "Ballena azul"), humpback: L("Humpback whale", "Ballena jorobada"), sperm: L("Sperm whale", "Cachalote"), orca: L("Orca", "Orca") });
+const GROUP = { blue: "M", humpback: "M", sperm: "O", orca: "O" };
+const SCI = { blue: "Balaenoptera musculus", humpback: "Megaptera novaeangliae", sperm: "Physeter macrocephalus", orca: "Orcinus orca" };
+const MISSIONS = [
+  { key: "sort", c: "#62e7f4", av: "blue", name: () => L("Sort the whales", "Clasifica las ballenas") },
+  { key: "feed", c: "#7ef5ed", av: "humpback", name: () => L("How they feed", "Cómo se alimentan") },
+  { key: "sound", c: "#9fb4ff", av: "sperm", name: () => L("Sound and depth", "Sonido y profundidad") },
+  { key: "measure", c: "#ffbb5f", av: "orca", name: () => L("Measure and match", "Mide y empareja") },
+  { key: "redlist", c: "#ff946a", av: "blue", name: () => L("Red List", "Lista Roja") },
+  { key: "drive", c: "#71f4c0", av: "orca", name: () => L("Drive a whale", "Conduce una ballena") }
+];
+
+/* ---- the supplied loops, with one prediction question each (from the supplied practice items) ---- */
+const SCENES = [
+  ["lunge", L("A mouthful of krill", "Un bocado de krill"), L("The lower jaw drops and the folded throat expands, making room for prey and water. The next scene shows how the whale separates them.", "La mandíbula inferior baja y la garganta plegada se expande, dejando sitio para presas y agua. La siguiente escena muestra cómo las separa."),
+    [L("What enters a blue whale's mouth during a feeding lunge?", "¿Qué entra en la boca de una ballena azul durante una embestida para comer?"), [L("Krill alone", "Solo krill"), L("Krill and a large volume of seawater", "Krill y un gran volumen de agua de mar"), L("Only seawater", "Solo agua de mar")], 1, L("The whale takes in a whole patch of prey along with the water around it.", "La ballena engulle un grupo entero de presas junto con el agua que las rodea.")]],
+  ["filter", L("Inside a baleen filter", "Dentro de un filtro de barbas"), L("Keratin plates hang from the upper jaw. Their fringes trap krill as water flows out. The whale then swallows the prey.", "Placas de queratina cuelgan de la mandíbula superior. Sus flecos atrapan el krill mientras el agua sale. Luego la ballena traga las presas."),
+    [L("Which material makes up baleen?", "¿De qué material están hechas las barbas?"), [L("Enamel", "Esmalte"), L("Bone", "Hueso"), L("Keratin", "Queratina")], 2, L("Keratin also forms human hair and nails. The frayed inner edges of baleen form a filter.", "La queratina también forma el pelo y las uñas humanas. Los bordes deshilachados de las barbas forman un filtro.")]],
+  ["bubble-net", L("A net made of bubbles", "Una red hecha de burbujas"), L("A curtain of bubbles helps concentrate fish. A lunge through the tightly packed school takes in more fish per mouthful. Some humpbacks do this alone and others work together.", "Una cortina de burbujas ayuda a concentrar los peces. Una embestida por el banco apretado atrapa más peces por bocado. Algunas jorobadas lo hacen solas y otras en grupo."),
+    [L("How do bubbles help feeding humpbacks?", "¿Cómo ayudan las burbujas a las jorobadas al comer?"), [L("They digest fish.", "Digieren los peces."), L("They concentrate fish into a smaller area.", "Concentran los peces en un área menor."), L("They trap oxygen for the whale to breathe.", "Atrapan oxígeno para que la ballena respire.")], 1, L("A denser school puts more fish in the path of the feeding whale.", "Un banco más denso pone más peces en el camino de la ballena que come.")]],
+  ["fluke-id", L("A whale seen twice", "Una ballena vista dos veces"), L("C matches. Look for the isolated small pale area on the left and the broader pale area close to the centre on the right. Compare the spots as well as the shape.", "Coincide la C. Busca la pequeña zona pálida aislada a la izquierda y la zona pálida más ancha cerca del centro a la derecha. Compara las manchas además de la forma."),
+    [L("What would a reliable fluke match at two locations establish?", "¿Qué establecería una coincidencia fiable de aletas caudales en dos lugares?"), [L("The animal followed a straight line.", "El animal siguió una línea recta."), L("The same individual visited both places.", "El mismo individuo visitó ambos lugares."), L("Both sites support the same number of whales.", "Ambos sitios mantienen el mismo número de ballenas.")], 1, L("Matching two sightings gives two positions. The exact route between them remains unknown.", "Emparejar dos avistamientos da dos posiciones. La ruta exacta entre ellas sigue siendo desconocida.")]],
+  ["biosonar", L("Finding squid in darkness", "Buscando calamares en la oscuridad"), L("The click travels to the squid and back. At the same sound speed, twice the range means twice the delay. A 40 ms round trip at 1,500 m/s gives a range of 30 m.", "El clic viaja hasta el calamar y vuelve. Con la misma velocidad del sonido, el doble de distancia es el doble de retardo. Un viaje de ida y vuelta de 40 ms a 1.500 m/s da una distancia de 30 m."),
+    [L("An echo returns in 40 milliseconds. At 1,500 metres per second, how far away is the squid?", "Un eco vuelve en 40 milisegundos. A 1.500 metros por segundo, ¿a qué distancia está el calamar?"), [L("30 m", "30 m"), L("60 m", "60 m"), L("120 m", "120 m")], 0, L("0.040 × 1,500 gives 60 m of travel. Half of that is the distance to the squid.", "0,040 × 1.500 da 60 m de recorrido. La mitad es la distancia al calamar.")]],
+  ["dive-profile", L("Reading a dive profile", "Leer un perfil de inmersión"), L("The marker reaches about 600 m in the middle section. A flat line here means the depth changes little. The whale might still be swimming horizontally.", "El marcador llega a unos 600 m en el tramo central. Una línea plana significa que la profundidad cambia poco. La ballena aún podría nadar en horizontal."),
+    [L("What is the greatest depth on the displayed dive profile?", "¿Cuál es la mayor profundidad del perfil de inmersión mostrado?"), [L("400 m", "400 m"), L("600 m", "600 m"), L("800 m", "800 m")], 1, L("Read the lowest point against the depth labels. Depth increases downwards.", "Lee el punto más bajo con las marcas de profundidad. La profundidad aumenta hacia abajo.")]],
+  ["pursuit", L("A salmon in sight", "Un salmón a la vista"), L("This scene represents a Southern Resident orca pursuing salmon. Different populations have different diets, including marine mammals in some groups.", "Esta escena representa a una orca Residente del Sur persiguiendo salmones. Distintas poblaciones tienen dietas distintas, incluidos mamíferos marinos en algunos grupos."),
+    [L("Which pair matches the feeding example?", "¿Qué pareja coincide con el ejemplo de alimentación?"), [L("Southern Resident orca and krill", "Orca Residente del Sur y krill"), L("Southern Resident orca and baleen", "Orca Residente del Sur y barbas"), L("Southern Resident orca and salmon", "Orca Residente del Sur y salmón")], 2, L("Southern Residents favour Chinook salmon. Other orca populations eat different prey.", "Las Residentes del Sur prefieren el salmón Chinook. Otras poblaciones de orcas comen otras presas.")]],
+  ["grip", L("Teeth that grip", "Dientes que sujetan"), L("Conical teeth help secure slippery prey. The two rows of teeth grip an individual fish. A baleen fringe works differently.", "Los dientes cónicos ayudan a sujetar presas resbaladizas. Las dos hileras de dientes agarran un pez. Un fleco de barbas funciona de otra forma."),
+    [L("What advantage do conical teeth give an orca?", "¿Qué ventaja dan los dientes cónicos a una orca?"), [L("They filter out krill.", "Filtran el krill."), L("They grip slippery prey.", "Sujetan presas resbaladizas."), L("They push water out of the blowhole.", "Empujan agua fuera del espiráculo.")], 1, L("The pointed teeth help hold an individual fish.", "Los dientes puntiagudos ayudan a sujetar un pez.")]],
+  ["lengths", L("Four whales, one scale", "Cuatro ballenas, una escala"), L("A is a 24 m blue whale. B is a 16 m sperm whale, C a 15 m humpback and D an 8 m orca. The length ratio of A to D is 3 to 1.", "A es una ballena azul de 24 m. B es un cachalote de 16 m, C una jorobada de 15 m y D una orca de 8 m. La proporción de longitud entre A y D es de 3 a 1."),
+    [L("How many 8 m orcas would span the length of the illustrated 24 m blue whale?", "¿Cuántas orcas de 8 m cubrirían la longitud de la ballena azul ilustrada de 24 m?"), [L("3", "3"), L("4", "4"), L("2", "2")], 0, L("Divide 24 by 8. These are example lengths for individual animals.", "Divide 24 entre 8. Son longitudes de ejemplo de animales individuales.")]],
+  ["blowholes", L("One opening or two?", "¿Uno o dos orificios?"), L("The blue whale on the left has two blowholes. The orca on the right has one. Both surface to breathe air through their blowholes.", "La ballena azul de la izquierda tiene dos espiráculos. La orca de la derecha tiene uno. Ambas salen a la superficie a respirar aire por sus espiráculos."),
+    [L("You clearly see two blowholes on one whale. Which group does this suggest?", "Ves con claridad dos espiráculos en una ballena. ¿Qué grupo sugiere esto?"), [L("Baleen whales", "Ballenas con barbas"), L("Toothed whales", "Ballenas con dientes"), L("Neither group", "Ninguno de los dos grupos")], 0, L("Baleen whales have two external blowholes. Toothed whales have one.", "Las ballenas con barbas tienen dos espiráculos externos. Las ballenas con dientes tienen uno.")]]
+];
+const SCENE_BG = { lunge: "offshore", filter: "offshore", "bubble-net": "surface", "fluke-id": "surface", biosonar: "deep", "dive-profile": "deep", pursuit: "kelp", grip: "kelp", lengths: "offshore", blowholes: "surface" };
+const SOURCES = [
+  ["NOAA Fisheries", "Blue whale, diet and body size", "https://www.fisheries.noaa.gov/species/blue-whale"],
+  ["Whale and Dolphin Conservation", "Baleen, keratin and expandable throats", "https://uk.whales.org/whales-dolphins/what-is-baleen/"],
+  ["NOAA Fisheries", "Humpback whale, bubble feeding and fluke identification", "https://www.fisheries.noaa.gov/species/humpback-whale"],
+  ["NOAA Fisheries", "Killer whale, feeding specialisation and dolphin family", "https://www.fisheries.noaa.gov/species/killer-whale"],
+  ["Whale and Dolphin Conservation", "How dolphins use teeth to grip prey", "https://uk.whales.org/whales-dolphins/how-many-teeth-do-dolphins-have/"],
+  ["NOAA Fisheries", "Sperm whale diet, body shape and example dive depths", "https://www.fisheries.noaa.gov/feature-story/sperm-whales-revealing-mysteries-deep"],
+  ["University of Rhode Island, Discovery of Sound in the Sea", "Toothed whale echolocation and returning echoes", "https://dosits.org/animals/advanced-topics-animals/marine-mammal-hearing-attenuation/"],
+  ["NOAA Ocean Service", "Approximate underwater sound speed", "https://oceanservice.noaa.gov/facts/sound.html"],
+  ["NSW Department of Planning, Industry and Environment", "Marine Wildlife Management Manual: single and paired blowholes", "https://www.environment.nsw.gov.au/sites/default/files/marine-wildlife-management-manual-2021-policies-procedures-marine-wildlife-management.pdf#page=71"],
+  ["IUCN SSC Cetacean Specialist Group", "Global species, subspecies and subpopulation assessments", "https://iucn-csg.org/red-list-status-of-cetaceans/"],
+  ["IUCN SSC Cetacean Specialist Group", "Sperm whale Red List assessment update in 2025", "https://iucn-csg.org/red-list-updates-published-for-sperm-whales-and-lahilles-bottlenose-dolphins/"],
+  ["Convention on Migratory Species", "Blue whale global IUCN category", "https://www.cms.int/species/balaenoptera-musculus"],
+  ["IUCN Red List", "Arabian Sea humpback subpopulation, 2008 assessment", "https://iucn-csg.org/wp-content/uploads/2024/03/IUCN-Red-List-Megaptera-novaeangliae-Arabian-Sea-population.pdf#page=1"],
+  ["Mackenzie (1981), Journal of the Acoustical Society of America", "Nine-term equation for sound speed in the oceans (used in the Drive mission)", "https://doi.org/10.1121/1.385258"],
+  ["NOAA Ocean Service", "The ocean's layers: sunlit, twilight and midnight zones", "https://oceanservice.noaa.gov/facts/light_travel.html"]
+];
+const RECS = [
+  { id: "blue", code: "EN", yr: 2018, url: "https://www.iucnredlist.org/species/2477/156923585" },
+  { id: "humpback", code: "LC", yr: 2018, url: "https://www.iucnredlist.org/species/13006/50362794" },
+  { id: "sperm", code: "VU", yr: 2025, url: "https://www.iucnredlist.org/species/41755/50382216" }
+];
+const CAT = { LC: () => L("Least Concern", "Preocupación menor"), NT: () => L("Near Threatened", "Casi amenazada"), VU: () => L("Vulnerable", "Vulnerable"), EN: () => L("Endangered", "En peligro"), CR: () => L("Critically Endangered", "En peligro crítico"), DD: () => L("Data Deficient", "Datos insuficientes") };
+
+function mkSim(host, api) {
+  const st = api.state;
+  st.tab ??= 0; st.explored ??= {}; st.xp ??= 0;
+  st.log ??= { prey: [], echo: [], dive: [], len: [] };
+  st.m1 ??= { pred: -1, sel: -1, tag: [null, null, null, null], order: [], ev: {}, tries: 0, solved: false, q: false };
+  if (!st.m1.order.length) { const a = ["blue", "humpback", "sperm", "orca"]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } st.m1.order = a; }
+  st.m2 ??= { pred: -1, area: 12, g12: false, g6: false, pairs: {}, who: "", q: false };
+  st.m3 ??= { pred: -1, part: "echo", rng: 15, tested: {}, hid: [], hi: 0, found: 0, prog: 500, seen: {}, qa: false, qb: false };
+  if (!st.m3.hid.length) { const pool = [18, 21, 24, 27, 33, 36, 39, 42, 48]; const a = []; while (a.length < 3) { const v = pool[Math.floor(Math.random() * pool.length)]; if (!a.includes(v)) a.push(v); } st.m3.hid = a; }
+  st.m4 ??= { pred: -1, part: "len", row: "A", meas: {}, fl: -1, flok: false, q: false };
+  st.m5 ??= { rec: {}, key: {}, ext: -1 };
+  st.drive ??= {};
+  const rt = { T: 0, pops: [], parts: [], dirty: true, ping: null, gulp: null, punch: 0, shake: 0, show: null, drive: null };
+  const OR = ["blue", "humpback", "sperm", "orca"];
+
+  const $ = html => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const root = $(`<div>
+    <div class="ob-top"><div class="ob-xp"><span></span><div class="ob-xpbar"><i></i></div><b></b></div><div class="ob-tools"></div></div>
+    <div class="ob-tabs" role="tablist"></div>
+    <div class="ob-main"><div class="ob-stagewrap"><canvas class="ob-stage" width="${CW}" height="${CH}" role="img" aria-label="${L("Whales shown over illustrated ocean habitats", "Ballenas sobre hábitats oceánicos ilustrados")}"></canvas><div class="dr-host" hidden></div><div class="ob-msg" aria-live="polite"></div></div><div class="ob-panel"></div></div>
+    <div class="ob-banner" hidden></div>
+    <p class="ob-note">${L("Artwork: the animated scenes, layers and habitat plates are original vector drawings supplied for this lesson. The four whale portraits are AI-generated illustrations, not photographs. The 3D ocean is built for this lab. Lengths, the dive and ocean profiles are simplified classroom models; the Red List answers were checked on 22 December 2026, so use the live record if it has changed.", "Arte: las escenas animadas, las capas y los fondos son dibujos vectoriales originales preparados para esta lección. Los cuatro retratos de ballenas son ilustraciones generadas con IA, no fotografías. El océano 3D está hecho para este laboratorio. Las longitudes, la inmersión y los perfiles del océano son modelos escolares simplificados; las respuestas de la Lista Roja se comprobaron el 22 de diciembre de 2026: usa el registro vivo si ha cambiado.")}</p>
+  </div>`);
+  host.append(root);
+  const canvas = root.querySelector("canvas"), g = canvas.getContext("2d"), panel = root.querySelector(".ob-panel"), msg = root.querySelector(".ob-msg"), tools = root.querySelector(".ob-tools"), drHost = root.querySelector(".dr-host");
+  tools.append(muteButton(api.lang));
+  const wb = $(`<button type="button" class="ob-full ob-watch">▶ ${L("Watch the loops", "Ver las animaciones")}</button>`); wb.onclick = () => cinema(0); tools.append(wb);
+  if (host.requestFullscreen) { const fs = $(`<button type="button" class="ob-full">⛶ ${L("Full screen", "Pantalla completa")}</button>`); fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen?.(); tools.append(fs); }
+  const head = document.querySelector(".site-head");
+  host.style.setProperty("--ob-top", head && getComputedStyle(head).position === "sticky" ? head.offsetHeight + "px" : "0px");
+
+  /* ---------- drawing kit ---------- */
+  const ready = im => im.complete && im.naturalWidth;
+  const bg = n => { const im = img(`habitats/${n}.jpg`); if (ready(im)) g.drawImage(im, 0, 0, CW, CH); else { g.fillStyle = "#0a3e5a"; g.fillRect(0, 0, CW, CH); } };
+  const put = (id, x, y, w, o = {}) => {
+    const [W, H, ax, ay] = LAY[id], im = img(`layers/${id}.png`); if (!ready(im)) return; const k = w / W;
+    g.save(); g.globalAlpha = o.a ?? 1; g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(o.flip ? -1 : 1, 1);
+    g.drawImage(im, -ax * W * k, -ay * H * k, W * k, H * k); g.restore();
+  };
+  const glow = (x, y, r, c = [126, 245, 237], a = .6) => {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore();
+  };
+  const text = (s, x, y, px = 26, c = "#f2f8fc", align = "center", wt = 700) => { g.save(); g.font = `${wt} ${px}px "Segoe UI",system-ui,sans-serif`; g.textAlign = align; g.textBaseline = "middle"; g.lineWidth = 5; g.strokeStyle = "rgba(2,12,26,.8)"; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); g.restore(); };
+  const ambient = (t, n = 46) => {
+    g.save();
+    for (let i = 0; i < n; i++) { const sp = .6 + hash(i, 3) * 1.6, x = ((hash(i, 1) * CW + t * 7 * sp) % (CW + 40)) - 20, y = hash(i, 2) * CH + Math.sin(t * .5 + i) * 10; g.globalAlpha = .06 + hash(i, 4) * .22; g.fillStyle = FOAM; g.beginPath(); g.arc(x, y, .6 + hash(i, 5) * 1.8, 0, TAU); g.fill(); }
+    g.restore();
+    const a = .035 + .02 * Math.sin(t * .6); g.save(); g.globalCompositeOperation = "lighter"; const gr = g.createLinearGradient(0, 0, CW, CH); gr.addColorStop(0, `rgba(191,255,255,${a})`); gr.addColorStop(.5, "rgba(191,255,255,0)"); gr.addColorStop(1, `rgba(191,255,255,${a * .5})`); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); g.restore();
+  };
+  const burst = (x, y, n = 18, c = FOAM, sp = 220) => { if (reduced()) n = Math.min(n, 5); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = sp * (.3 + Math.random() * .8); rt.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: .6 + Math.random() * .5, age: 0, r: 2 + Math.random() * 4, c }); } rt.dirty = true; };
+  const bubbles = (x, y, n = 8) => { for (let i = 0; i < n; i++) rt.parts.push({ x: x + (Math.random() - .5) * 60, y, vx: (Math.random() - .5) * 20, vy: -(60 + Math.random() * 90), life: 1.2 + Math.random(), age: 0, r: 3 + Math.random() * 6, c: "#bfffff", ring: true }); rt.dirty = true; };
+  const pop = (t, x, y, c = "#71f4c0") => { rt.pops.push({ t, x, y, c, age: 0 }); rt.dirty = true; };
+  const roundRect = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+
+  /* ---------- UI helpers ---------- */
+  const say = (t, kind = "") => { msg.textContent = t; msg.className = "ob-msg " + kind; };
+  const good = t => { sfx.play("correct"); say(t, "good"); };
+  const bad = (t, btn) => { sfx.play("wrong"); say(t, "bad"); if (btn) { btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } rt.shake = .35; rt.dirty = true; };
+  const gain = n => { st.xp += n; renderTop(); };
+  function renderTop() {
+    const done = MISSIONS.filter(m => st.explored[m.key]).length;
+    const ranks = [L("Beach watcher", "Observador de playa"), L("Boat crew", "Tripulante"), L("Spotter", "Avistador"), L("Researcher", "Investigador"), L("Whale scientist", "Científico de ballenas"), L("Ocean guardian", "Guardián del océano"), L("Marine biologist", "Biólogo marino")];
+    const x = root.querySelector(".ob-xp"); x.children[0].textContent = ranks[done]; x.children[1].firstElementChild.style.width = (done / 6 * 100) + "%"; x.children[2].textContent = st.xp + " XP";
+    root.querySelectorAll(".ob-tab").forEach((t, i) => t.classList.toggle("done", !!st.explored[MISSIONS[i].key]));
+    const b = root.querySelector(".ob-banner"); b.hidden = done < 6;
+    b.textContent = L("All six missions complete! You can tell baleen from toothed whales, explain how each one feeds, read an echo and a dive, and describe how the ocean changes with depth. Now try the quiz below and download your evidence.", "¡Las seis misiones completadas! Sabes distinguir las ballenas con barbas de las de dientes, explicar cómo se alimenta cada una, leer un eco y una inmersión, y describir cómo cambia el océano con la profundidad. Ahora haz el cuestionario de abajo y descarga tu evidencia.");
+  }
+  function complete(i) { const key = MISSIONS[i].key; if (st.explored[key]) return; st.explored[key] = true; st.xp += 100; sfx.play("levelup"); api.save(); renderTop(); burst(CW / 2, 300, 40, GOLD, 380);
+    pop(L("MISSION COMPLETE!", "¡MISIÓN CUMPLIDA!"), CW / 2, 250); say(i < 5 ? L("Mission complete! Open the next mission above.", "¡Misión cumplida! Abre la siguiente misión arriba.") : L("Mission complete!", "¡Misión cumplida!"), "good"); }
+  const goal = (k, done, t) => `<div class="ob-goal ${done ? "done" : ""}" data-g="${k}"><i></i><span>${t}</span></div>`;
+  const tick = (k, done) => panel.querySelector(`[data-g="${k}"]`)?.classList.toggle("done", !!done);
+  const byId = id => panel.querySelector("#" + id);
+  const tabs = root.querySelector(".ob-tabs");
+  MISSIONS.forEach((m, i) => { const b = $(`<button type="button" role="tab" class="ob-tab" style="--c:${m.c}" aria-label="${L("Mission", "Misión")} ${i + 1}: ${m.name()}"><b>0${i + 1}</b>${m.name()}</button>`); b.onclick = () => { sfx.play("click"); open(i); }; tabs.append(b); });
+  const choiceRow = (opts, done, cls = "") => `<div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn ${cls}" data-q="${i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>`;
+  const slider = (id, label, val, min, max, step = 1, dis = false) => `<label class="ob-label" for="${id}">${label}</label><input id="${id}" class="ob-range" type="range" min="${min}" max="${max}" step="${step}" value="${val}" ${dis ? "disabled" : ""}>`;
+  const head3 = (k, title, body, av) => `<div class="ob-headrow"><img class="ob-av" src="art/portraits/${av}.jpg" alt=""><div><div class="ob-kicker">${L("Mission", "Misión")} ${k} / 6</div><h3>${title}</h3></div></div><p>${body}</p>`;
+  const setText = (id, v) => { const e = byId(id); if (e && e.textContent !== v) e.textContent = v; };
+  const qbtn = (id, html) => `<button type="button" class="ob-q" data-help="${id}" aria-expanded="false" aria-label="${L("Explain this", "Explícalo")}">?</button></span><div class="ob-help" id="${id}" hidden>${html}</div>`;
+  const wireHelp = () => panel.querySelectorAll("[data-help]").forEach(b => b.onclick = () => { const h = byId(b.dataset.help), o = h.hidden; h.hidden = !o; b.setAttribute("aria-expanded", o); sfx.play("click"); });
+  const predRow = (qid, text, opts, done, picked) => `<div class="ob-pred ${done ? "is-done" : "is-open"}" id="${qid}"><p class="ob-step"><b>${done ? "✓" : "1"}</b> ${done ? L("Prediction saved. Now step 2: test it with the controls below.", "Predicción guardada. Ahora el paso 2: pruébala con los controles de abajo.") : L("START HERE: tap your prediction", "EMPIEZA AQUÍ: toca tu predicción")}</p><p>${text}</p><div class="ob-row">${opts.map((o, i) => `<button type="button" class="ob-btn" data-p="${i}" aria-pressed="${picked === i}" ${done ? "disabled" : ""}>${o}</button>`).join("")}</div>${done ? "" : `<p class="ob-lock">🔒 ${L("The controls unlock after you predict.", "Los controles se desbloquean cuando predices.")}</p>`}</div>`;
+  const wirePred = (id, key, after) => panel.querySelectorAll(`#${id} [data-p]`).forEach(b => b.onclick = () => {
+    const i = +b.dataset.p; st[key].pred = i; api.save(); sfx.play("click");
+    panel.querySelectorAll(`#${id} [data-p]`).forEach(x => { x.disabled = true; x.setAttribute("aria-pressed", +x.dataset.p === i); });
+    const box = panel.querySelector(`#${id}`); box.className = "ob-pred is-done"; box.querySelector(".ob-step").innerHTML = `<b>✓</b> ${L("Prediction saved. Now step 2: test it with the controls below.", "Predicción guardada. Ahora el paso 2: pruébala con los controles de abajo.")}`; box.querySelector(".ob-lock")?.remove();
+    after(); say(L("Prediction saved. Now test it with the controls.", "Predicción guardada. Ahora compruébala con los controles."), "good"); });
+  const unlock = ok => panel.querySelectorAll(".needpred").forEach(e => { e.disabled = !ok; });
+  const steps = list => `<ol class="ob-how">${list.map(([tx, id, help]) => `<li>${tx}${id ? `<span>${qbtn(id, help)}` : ""}</li>`).join("")}</ol>`;
+  const cleanups = [];
+
+  /* ---------- lab notebook ---------- */
+  const NB = {
+    1: { key: "prey", title: () => L("Prey log", "Registro de presas"), cols: () => [L("Patch area", "Área del banco"), L("Fish per gulp", "Peces por bocado")], x: 0, y: 1, xl: () => L("patch area (sq units)", "área del banco (u²)"), yl: () => L("fish per gulp", "peces por bocado"), tip: () => L("Halve the area and the catch per gulp doubles: the points curve down.", "Con la mitad del área, el doble de peces por bocado: los puntos bajan en curva.") },
+    2: { key: "echo", title: () => L("Echo log", "Registro de ecos"), cols: () => [L("Range (m)", "Distancia (m)"), L("Delay (ms)", "Retardo (ms)")], x: 0, y: 1, xl: () => L("range (m)", "distancia (m)"), yl: () => L("delay (ms)", "retardo (ms)"), line: true, tip: () => L("The points sit on a straight line through zero: double the range, double the delay.", "Los puntos están sobre una recta por el cero: el doble de distancia, el doble de retardo.") }
+  };
+  const logRow = (key, row) => { const a = st.log[key]; if (!a.some(r => r.every((v, i) => v === row[i]))) { a.push(row); if (a.length > 24) a.shift(); syncLog(); api.save(); nbFill(); } };
+  const syncLog = () => {
+    const out = [];
+    out.push({ title: L("Prey log", "Registro de presas"), cols: [L("Patch area", "Área del banco"), L("Fish per gulp", "Peces por bocado")], rows: [...st.log.prey].sort((p, q) => p[0] - q[0]) });
+    out.push({ title: L("Echo log", "Registro de ecos"), cols: [L("Range (m)", "Distancia (m)"), L("Delay (ms)", "Retardo (ms)")], rows: [...st.log.echo].sort((p, q) => p[0] - q[0]) });
+    out.push({ title: L("Dive profile readings", "Lecturas del perfil de inmersión"), cols: [L("Progress %", "Progreso %"), L("Depth (m)", "Profundidad (m)")], rows: [...st.log.dive].sort((p, q) => p[0] - q[0]) });
+    out.push({ title: L("Length measurements", "Medidas de longitud"), cols: [L("Whale", "Ballena"), L("Measured (m)", "Medida (m)")], rows: st.log.len });
+    const d = st.drive; if (d.rows?.length) out.push({ title: L("Ocean readings from the Drive mission", "Lecturas del océano en la misión de conducción"), cols: [L("Ocean", "Océano"), L("Depth m", "Prof. m"), L("Temp C", "Temp C"), L("Salinity", "Salinidad"), L("O2 mL/L", "O2 mL/L"), L("Light %", "Luz %"), L("Sound m/s", "Sonido m/s")], rows: [...d.rows].sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1])) });
+    if (d.echoRows?.length) out.push({ title: L("Sperm whale clicks in the Drive mission", "Clics del cachalote en la misión de conducción"), cols: [L("Range m", "Dist. m"), L("Delay ms", "Retardo ms"), L("Sound m/s", "Sonido m/s")], rows: d.echoRows });
+    const rl = RECS.filter(r => st.m5.rec[r.id]).map(r => [WN()[r.id], st.m5.rec[r.id], st.m5.key[r.id] ? L("checked", "comprobado") : L("not yet checked", "sin comprobar")]);
+    if (rl.length) out.push({ title: L("Red List records (student)", "Registros de la Lista Roja (estudiante)"), cols: [L("Whale", "Ballena"), L("Category recorded", "Categoría anotada"), L("Key", "Clave")], rows: rl });
+    st.labLog = out.filter(t => t.rows.length);
+  };
+  function nbFill() {
+    const box = byId("nb"); if (!box) return; const m = NB[st.tab]; if (!m) { box.hidden = true; return; } box.hidden = false;
+    const rows = [...st.log[m.key]].sort((p, q) => p[m.x] - q[m.x]), cols = m.cols();
+    const xs = rows.map(r => r[m.x]), ys = rows.map(r => r[m.y]), W = 300, H = 150, pl = 34, pb = 24, mx = Math.max(1, ...xs) * 1.1, my = Math.max(1, ...ys) * 1.1;
+    const px = v => pl + v / mx * (W - pl - 10), py = v => H - pb - v / my * (H - pb - 10);
+    const pts = rows.map(r => `<circle cx="${px(r[m.x]).toFixed(1)}" cy="${py(r[m.y]).toFixed(1)}" r="4" fill="#ffd27a"/>`).join("");
+    const ln = rows.length > 1 ? `<polyline fill="none" stroke="#62e7f4" stroke-width="2" points="${rows.map(r => px(r[m.x]).toFixed(1) + "," + py(r[m.y]).toFixed(1)).join(" ")}"/>` : "";
+    box.innerHTML = `<summary>${L("Lab notebook", "Cuaderno de laboratorio")}: ${m.title()} (${rows.length})</summary>` + (rows.length ? `<table><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</table>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.xl()} / ${m.yl()}"><line x1="${pl}" y1="${H - pb}" x2="${W - 8}" y2="${H - pb}" stroke="#4c78a8"/><line x1="${pl}" y1="8" x2="${pl}" y2="${H - pb}" stroke="#4c78a8"/>${ln}${pts}<text x="${W / 2}" y="${H - 6}" fill="#9fc3ea" font-size="11" text-anchor="middle">${m.xl()}</text><text x="10" y="${H / 2}" fill="#9fc3ea" font-size="11" text-anchor="middle" transform="rotate(-90 10 ${H / 2})">${m.yl()}</text></svg>
+      ${rows.length >= 3 ? `<p class="ob-label">${m.tip()}</p>` : `<p class="ob-label">${L("Take at least 3 readings to see the pattern.", "Toma al menos 3 lecturas para ver el patrón.")}</p>`}` : `<p class="ob-label">${L("Nothing logged yet. Every trial you run is recorded here automatically.", "Aún no hay nada. Cada prueba que hagas se anota aquí automáticamente.")}</p>`);
+  }
+  function nbMount() { const old = byId("nb"); if (old) old.remove(); const d = document.createElement("details"); d.className = "ob-nb"; d.id = "nb"; d.open = true; panel.append(d); nbFill(); }
+
+  function open(i) {
+    cleanups.splice(0).forEach(f => f()); st.tab = i; api.save(); const m = MISSIONS[i];
+    rt.ping = null; rt.gulp = null; rt.show = null; rt.dirty = true;
+    root.querySelectorAll(".ob-tab").forEach((t, j) => t.setAttribute("aria-selected", j === i));
+    panel.style.setProperty("--c", m.c); say("");
+    const isDrive = i === 5; canvas.hidden = isDrive; drHost.hidden = !isDrive;
+    if (isDrive) { rt.drive = mountDrive({ stage: drHost, panel, st, L, THREEURL: "../../../../../../engine/vendor/three.min.js", api, sfx, muteButton, reduced, hooks: { say, gain, save: () => api.save(), sync: syncLog, complete: () => complete(5) } }); cleanups.push(() => { rt.drive?.dispose(); rt.drive = null; drHost.innerHTML = ""; }); renderTop(); return; }
+    [m1, m2, m3, m4, m5][i](); wireHelp(); nbMount();
+    const needs = [st.m1, st.m2, st.m3, st.m4][i]; if (needs && needs.pred < 0) say(L("Start with step 1: tap your prediction in the highlighted box.", "Empieza por el paso 1: toca tu predicción en el recuadro resaltado."), "good");
+  }
+  const posterOn = (n) => { const im = img(`stills/${n}.jpg`); if (ready(im)) { g.drawImage(im, 0, 0, CW, CH); return true; } return false; };
+
+  /* ================= Mission 1: sort the whales ================= */
+  const CELL = i => [[135, 22], [650, 22], [135, 372], [650, 372]].map(([x, y]) => ({ x, y, w: 495, h: 330 }))[i];
+  function m1() {
+    const s = st.m1, done = s.pred >= 0, nm = WN();
+    panel.innerHTML = head3(1, L("Sort the whales", "Clasifica las ballenas"), L("Four whales, two groups: baleen whales and toothed whales. Sort them, then use the evidence to check your thinking.", "Cuatro ballenas, dos grupos: ballenas con barbas y ballenas con dientes. Clasifícalas y usa las pruebas para comprobar tu razonamiento."), "blue") +
+      predRow("p1", L("How many of these four whales have baleen plates as adults?", "¿Cuántas de estas cuatro ballenas tienen barbas de adultas?"), ["1", "2", "3"], done, s.pred) +
+      steps([[L("Tap a whale picture to select it.", "Toca una imagen para seleccionarla.")], [L("Press <b>Baleen</b> or <b>Toothed</b> to give it a group.", "Pulsa <b>Con barbas</b> o <b>Con dientes</b> para darle un grupo."), "hq1", L("<b>Baleen whales</b> (Mysticeti) filter small prey through plates of keratin. <b>Toothed whales</b> (Odontoceti) have teeth and catch individual prey. Size does not decide the group.", "Las <b>ballenas con barbas</b> (misticetos) filtran presas pequeñas con placas de queratina. Las <b>ballenas con dientes</b> (odontocetos) tienen dientes y cazan presas individuales. El tamaño no decide el grupo.")], [L("Press <b>Check my sorting</b>. If it is not right, use the evidence buttons and try again.", "Pulsa <b>Comprobar</b>. Si no es correcto, usa las pruebas y vuelve a intentarlo.")], [L("Answer the question that appears.", "Responde la pregunta que aparece.")]]) +
+      `<div class="ob-label">${L("Selected", "Seleccionada")}: <b id="m1sel">–</b></div>
+       <div class="ob-row"><button type="button" class="ob-btn needpred" data-grp="M" ${done ? "" : "disabled"}>${L("Baleen whale", "Con barbas")}</button><button type="button" class="ob-btn needpred" data-grp="O" ${done ? "" : "disabled"}>${L("Toothed whale", "Con dientes")}</button></div>
+       <div class="ob-row"><button type="button" class="ob-btn needpred" id="m1e1" ${done ? "" : "disabled"}>${L("Evidence: blowholes", "Prueba: espiráculos")}</button><button type="button" class="ob-btn needpred" id="m1e2" ${done ? "" : "disabled"}>${L("Evidence: the mouth", "Prueba: la boca")}</button><button type="button" class="ob-btn" id="m1bk" hidden>${L("Back to the whales", "Volver a las ballenas")}</button></div>
+       <div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="m1chk" ${done ? "" : "disabled"}>${L("Check my sorting", "Comprobar")}</button></div>` +
+      goal("a", s.tag.every(t => t), L("Give all four whales a group", "Da un grupo a las cuatro ballenas")) + goal("b", s.solved, L("Sort all four correctly", "Clasifica las cuatro correctamente")) + goal("c", s.q, L("Answer the blowhole question", "Responde la pregunta de los espiráculos")) + `<div id="m1q"></div>`;
+    wirePred("p1", "m1", () => unlock(true));
+    const upd = () => { setText("m1sel", s.sel >= 0 ? L(`Whale ${s.sel + 1}`, `Ballena ${s.sel + 1}`) : "–"); tick("a", s.tag.every(t => t)); rt.dirty = true; };
+    panel.querySelectorAll("[data-grp]").forEach(b => b.onclick = () => { if (s.sel < 0) { bad(L("Tap a whale picture first.", "Toca primero una imagen."), b); return; } s.tag[s.sel] = b.dataset.grp; api.save(); sfx.play("click"); upd(); });
+    byId("m1e1").onclick = () => { rt.show = "blowholes"; s.ev.top = true; byId("m1bk").hidden = false; rt.dirty = true; sfx.play("click"); };
+    byId("m1e2").onclick = () => { rt.show = "filter"; s.ev.mouth = true; byId("m1bk").hidden = false; rt.dirty = true; sfx.play("click"); };
+    byId("m1bk").onclick = () => { rt.show = null; byId("m1bk").hidden = true; rt.dirty = true; };
+    byId("m1chk").onclick = () => {
+      if (!s.tag.every(t => t)) { bad(L("Give all four whales a group first.", "Da primero un grupo a las cuatro."), byId("m1chk")); return; }
+      s.tries++; const wrong = s.tag.filter((t, i) => t !== GROUP[s.order[i]]).length;
+      if (!wrong) { s.solved = true; api.save(); gain(30); tick("b", true); good(L("All four are right! The blue and humpback whales have baleen. The sperm whale and the orca have teeth, and an orca is also a dolphin.", "¡Las cuatro bien! La azul y la jorobada tienen barbas. El cachalote y la orca tienen dientes, y la orca también es un delfín.")); burst(CW / 2, 360, 30, GOLD); showQ(); rt.dirty = true; }
+      else { api.save(); bad(L(`${4 - wrong} of 4 are right. Use the evidence buttons (blowholes, mouth) and then change the ones you doubt.`, `${4 - wrong} de 4 están bien. Usa las pruebas (espiráculos, boca) y cambia las que dudes.`), byId("m1chk")); }
+    };
+    function showQ() {
+      const box = byId("m1q"); if (!s.solved) return;
+      box.innerHTML = `<div class="ob-label">${L("You clearly see two blowholes on one whale. Which group does this suggest?", "Ves con claridad dos espiráculos en una ballena. ¿Qué grupo sugiere esto?")}</div>` + choiceRow([L("Toothed whales", "Ballenas con dientes"), L("Baleen whales", "Ballenas con barbas"), L("Neither group", "Ninguno de los dos")], s.q);
+      box.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q; if (i === 1) { s.q = true; api.save(); box.querySelectorAll("[data-q]").forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); tick("c", true); good(L("Yes. Baleen whales have two external blowholes and toothed whales have one.", "Sí. Las ballenas con barbas tienen dos espiráculos externos y las de dientes, uno.")); complete(0); } else bad(i === 0 ? L("Toothed whales have a single blowhole. Look at the blowhole picture again.", "Las ballenas con dientes tienen un solo espiráculo. Mira otra vez la imagen de los espiráculos.") : L("Both groups have blowholes, so that cannot be the clue.", "Ambos grupos tienen espiráculos; esa no puede ser la pista."), b); });
+    }
+    showQ(); upd();
+  }
+  function sceneSort(now) {
+    bg("surface"); const s = st.m1, nm = WN(), t = rt.T;
+    if (rt.show) { posterOn(rt.show); g.fillStyle = "rgba(2,12,26,.72)"; g.fillRect(0, CH - 74, CW, 74); text(rt.show === "blowholes" ? L("Top view: two blowholes (left) or one (right). Which head belongs to a baleen whale?", "Vista superior: dos espiráculos (izquierda) o uno (derecha). ¿Qué cabeza es de una ballena con barbas?") : L("Keratin plates hang from the upper jaw and trap krill as water flows out.", "Placas de queratina cuelgan de la mandíbula superior y atrapan krill mientras sale el agua."), CW / 2, CH - 37, 24); return; }
+    ambient(t);
+    s.order.forEach((id, i) => {
+      const c = CELL(i), im = img(`portraits/${id}.jpg`), sel = s.sel === i;
+      g.save(); roundRect(c.x, c.y, c.w, c.h, 18); g.clip(); if (ready(im)) g.drawImage(im, c.x, c.y, c.w, c.h); else { g.fillStyle = "#0a2a44"; g.fillRect(c.x, c.y, c.w, c.h); } g.restore();
+      g.save(); roundRect(c.x, c.y, c.w, c.h, 18); g.lineWidth = sel ? 8 : 3; g.strokeStyle = sel ? GOLD : "rgba(159,195,234,.65)"; g.stroke(); g.restore();
+      if (sel) glow(c.x + c.w / 2, c.y + c.h / 2, 260, [255, 208, 112], .12 + .05 * Math.sin(t * 4));
+      g.fillStyle = "rgba(3,14,30,.85)"; g.beginPath(); g.arc(c.x + 30, c.y + 30, 22, 0, TAU); g.fill(); text(String(i + 1), c.x + 30, c.y + 31, 26);
+      const tg = s.tag[i]; if (tg) { const solved = s.solved, ok = tg === GROUP[id], col = !solved && s.tries ? "#ffd070" : tg === "M" ? "#7ef5ed" : "#ffbb5f"; g.fillStyle = "rgba(3,14,30,.88)"; roundRect(c.x + c.w - 210, c.y + 12, 198, 42, 12); g.fill(); text((tg === "M" ? L("BALEEN", "BARBAS") : L("TOOTHED", "DIENTES")), c.x + c.w - 111, c.y + 34, 22, col); }
+      if (s.solved) { g.fillStyle = "rgba(3,14,30,.78)"; g.fillRect(c.x, c.y + c.h - 62, c.w, 62); text(nm[id], c.x + c.w / 2, c.y + c.h - 40, 26, "#fff"); text(SCI[id], c.x + c.w / 2, c.y + c.h - 16, 17, "#9fd8ff", "center", 600); }
+    });
+  }
+
+  /* ================= Mission 2: how whales feed ================= */
+  const FEED = { blue: "krill", humpback: "herring", sperm: "squid", orca: "salmon" };
+  const FEEDHOOK = () => ({ blue: L("Blue whales gulp krill and filter the water out through baleen.", "Las ballenas azules engullen krill y filtran el agua con las barbas."), humpback: L("Some humpbacks blow bubbles to pack fish together, then lunge and filter.", "Algunas jorobadas soplan burbujas para juntar los peces, y luego embisten y filtran."), sperm: L("Sperm whales hunt squid in deep, dark water using echolocation.", "Los cachalotes cazan calamares en aguas profundas y oscuras con ecolocalización."), orca: L("Southern Resident orcas favour salmon. Other orca groups eat other prey, so one example does not describe all orcas.", "Las orcas Residentes del Sur prefieren el salmón. Otros grupos comen otras presas, así que un ejemplo no describe a todas.") });
+  function m2() {
+    const s = st.m2, done = s.pred >= 0, nm = WN();
+    const prey = () => ({ krill: L("Krill", "Krill"), herring: L("Herring", "Arenques"), squid: L("Squid", "Calamares"), salmon: L("Salmon", "Salmón") });
+    panel.innerHTML = head3(2, L("How whales feed", "Cómo se alimentan las ballenas"), L("A humpback blows bubbles to squeeze a school of fish, then lunges through it. Test how packing the school changes the catch, then match each whale to its food.", "Una jorobada sopla burbujas para apretar un banco de peces y luego embiste. Prueba cómo cambia la captura al apretar el banco y empareja cada ballena con su comida."), "humpback") +
+      predRow("p2", L("If the school is squeezed to half its area, the catch per gulp will…", "Si el banco se aprieta a la mitad de su área, la captura por bocado…"), [L("stay the same", "se queda igual"), L("double", "se duplica"), L("halve", "se reduce a la mitad")], done, s.pred) +
+      steps([[L("Tap your prediction.", "Toca tu predicción.")], [L("Set the <b>patch area</b>, then press <b>Gulp</b>. Try 12, then 6.", "Fija el <b>área del banco</b> y pulsa <b>Bocado</b>. Prueba 12 y luego 6."), "hq2", L("There are 60 fish spread evenly over the patch. The mouth covers 3 square units. Fish caught = 60 × mouth ÷ patch area. At 12 that is 60 × 3 ÷ 12 = 15; at 6 it is 30.", "Hay 60 peces repartidos por igual en el banco. La boca cubre 3 unidades cuadradas. Peces atrapados = 60 × boca ÷ área del banco. Con 12 son 60 × 3 ÷ 12 = 15; con 6, 30.")], [L("Match each whale to its main food.", "Empareja cada ballena con su comida principal.")]]) +
+      slider("m2a", L("Patch area (square units)", "Área del banco (unidades cuadradas)"), s.area, 3, 24, 1, !done) +
+      `<div class="ob-read"><div><small>${L("Fish in patch", "Peces en el banco")}</small><b>60</b></div><div><small>${L("Mouth area", "Área de la boca")}</small><b>3</b></div><div><small>${L("Patch area", "Área del banco")}</small><b id="m2ar">${s.area}</b></div><div><small>${L("Caught per gulp", "Capturados por bocado")}</small><b class="g" id="m2per">–</b></div></div>
+       <div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="m2gulp" ${done ? "" : "disabled"}>${L("Gulp", "Bocado")}</button><button type="button" class="ob-btn needpred" id="m2net" ${done ? "" : "disabled"}>${L("Blow a bubble net", "Soplar red de burbujas")}</button></div>
+       <div class="ob-label">${L("Match whale to food", "Empareja ballena y comida")}</div>
+       <div class="ob-row" id="m2w">${OR.map(k => `<button type="button" class="ob-btn needpred ${s.pairs[k] ? "is-done" : ""}" data-w="${k}" aria-pressed="${s.who === k}" ${done ? "" : "disabled"}>${nm[k]}</button>`).join("")}</div>
+       <div class="ob-row" id="m2p">${Object.values(FEED).map(p => `<button type="button" class="ob-btn needpred" data-f="${p}" ${done ? "" : "disabled"}><img class="ob-ic" src="art/vectors/${p}.svg" alt="">${prey()[p]}</button>`).join("")}</div>` +
+      goal("a", s.g12, L("Gulp with the patch at 12", "Da un bocado con el banco en 12")) + goal("b", s.g6, L("Gulp with the patch at 6 or less", "Da un bocado con el banco en 6 o menos")) + goal("c", OR.every(k => s.pairs[k]), L("Match all four whales to their food", "Empareja las cuatro ballenas con su comida"));
+    wirePred("p2", "m2", () => unlock(true));
+    const per = () => Math.min(60, Math.round(expectedPrey(60, s.area, 3)));
+    const inp = byId("m2a"); inp.oninput = () => { s.area = +inp.value; setText("m2ar", String(s.area)); rt.dirty = true; };
+    const check = () => { tick("a", s.g12); tick("b", s.g6); tick("c", OR.every(k => s.pairs[k])); if (s.g12 && s.g6 && OR.every(k => s.pairs[k])) complete(1); };
+    byId("m2gulp").onclick = () => {
+      const p = per(); setText("m2per", String(p)); rt.gulp = { t0: performance.now(), per: p, area: s.area }; logRow("prey", [s.area, p]); sfx.play("click"); gain(5);
+      if (s.area === 12) s.g12 = true; if (s.area <= 6) s.g6 = true; api.save();
+      let extra = ""; if (s.g12 && s.g6) extra = " " + (s.pred === 1 ? L("Half the area gave double the catch, as you predicted.", "La mitad del área dio el doble de captura, como predijiste.") : L("Half the area gave double the catch. Your prediction was different, so check the formula again.", "La mitad del área dio el doble de captura. Tu predicción fue distinta: revisa la fórmula."));
+      good(L(`${p} fish in one gulp (60 × 3 ÷ ${s.area}).`, `${p} peces de un bocado (60 × 3 ÷ ${s.area}).`) + extra); burst(840, 360, 22, GOLD); bubbles(900, 460, 10); check();
+    };
+    byId("m2net").onclick = () => { s.area = 6; inp.value = 6; setText("m2ar", "6"); rt.dirty = true; bubbles(900, 520, 30); sfx.play("levelup"); say(L("Bubble net! The school is squeezed to 6 square units. Now press Gulp.", "¡Red de burbujas! El banco se aprieta a 6 unidades cuadradas. Ahora pulsa Bocado."), "good"); };
+    panel.querySelectorAll("#m2w [data-w]").forEach(b => b.onclick = () => { s.who = b.dataset.w; panel.querySelectorAll("#m2w [data-w]").forEach(x => x.setAttribute("aria-pressed", x.dataset.w === s.who)); sfx.play("click"); say(L(`${nm[s.who]} chosen. Now tap its food.`, `${nm[s.who]} elegida. Ahora toca su comida.`)); });
+    panel.querySelectorAll("#m2p [data-f]").forEach(b => b.onclick = () => {
+      if (!s.who) { bad(L("Pick a whale first.", "Elige primero una ballena."), b); return; }
+      if (FEED[s.who] === b.dataset.f) { s.pairs[s.who] = true; panel.querySelector(`#m2w [data-w="${s.who}"]`).classList.add("is-done"); good(FEEDHOOK()[s.who]); gain(10); burst(CW / 2, 300, 16, AQUA); s.who = ""; api.save(); check(); }
+      else bad(L("Not quite. Think about how that whale feeds: filtering, hunting one by one, or using sound.", "No exactamente. Piensa cómo se alimenta esa ballena: filtrando, cazando una a una o usando el sonido."), b);
+    });
+    check(); setText("m2per", s.g12 || s.g6 ? String(per()) : "–");
+  }
+  function sceneFeed(now) {
+    bg("offshore"); const s = st.m2, t = rt.T; ambient(t);
+    const tg = Math.sqrt(s.area / 12) * 190; rt.R = rt.R == null ? tg : rt.R + (tg - rt.R) * .18; const R = rt.R, cx = 900, cy = 360;
+    const gl = rt.gulp, el = gl ? (performance.now() - gl.t0) / 1000 : 9, lunge = gl ? Math.sin(sat(el / 1.2) * Math.PI) : 0;
+    const wx = 330 + lunge * 250 * (reduced() ? 0 : 1);
+    put("humpback", wx, 390, 640, { rot: -.04 * lunge });
+    // the school: 60 fish spread evenly (sunflower pattern), the nearest ones to the mouth are the ones caught
+    const caught = gl ? gl.per : 0;
+    for (let i = 0; i < 60; i++) { const a = i * 2.39996, r = R * Math.sqrt((i + .5) / 60), x = cx + Math.cos(a) * r + Math.sin(t * 1.4 + i) * 3, y = cy + Math.sin(a) * r * .8 + Math.cos(t * 1.2 + i) * 3, isC = gl && i < caught && el > .5, gone = isC && el > 1.1; if (gone && el < 3.2) continue; g.save(); g.globalAlpha = isC ? Math.max(0, 1 - (el - .5) * .8) : 1; put("herring", x, y, 56, { rot: Math.atan2(Math.cos(a), -Math.sin(a)) * .15 }); g.restore(); if (isC && el < 1.4) glow(x, y, 26, [255, 208, 112], .8); }
+    g.save(); g.setLineDash([10, 9]); g.strokeStyle = "rgba(255,208,112,.85)"; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, Math.sqrt(3 / 12) * 190, Math.sqrt(3 / 12) * 190 * .8, 0, 0, TAU); g.stroke(); g.restore();
+    text(L("gold ring = mouth (3 square units)", "anillo dorado = boca (3 unidades cuadradas)"), cx, cy + (R + 14) * .8 + 30, 20, GOLD);
+    g.save(); g.setLineDash([4, 8]); g.strokeStyle = "rgba(191,255,255,.5)"; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, R + 14, (R + 14) * .8, 0, 0, TAU); g.stroke(); g.restore();
+    text(L(`patch: ${s.area} square units`, `banco: ${s.area} unidades cuadradas`), cx, cy - (R + 14) * .8 - 22, 22, "#bfffff");
+    if (gl && el < 2.2) text(`+${gl.per}`, cx, cy - 60 - el * 40, 56, GOLD);
+  }
+
+  /* ================= Mission 3: sound and depth ================= */
+  const EX0 = 540, EX1 = 1200, EY = 350, ERNG = 50;
+  const exOf = d => EX0 + d / ERNG * (EX1 - EX0);
+  function m3() {
+    const s = st.m3, done = s.pred >= 0;
+    panel.innerHTML = head3(3, L("Sound and depth", "Sonido y profundidad"), L("A sperm whale finds squid in the dark with clicks and dives far below the light. Time an echo to find a squid, then read a dive.", "Un cachalote encuentra calamares en la oscuridad con clics y bucea muy por debajo de la luz. Mide un eco para hallar un calamar y lee una inmersión."), "sperm") +
+      `<div class="ob-row"><button type="button" class="ob-btn" data-part="echo" aria-pressed="${s.part === "echo"}">${L("Echo", "Eco")}</button><button type="button" class="ob-btn" data-part="dive" aria-pressed="${s.part === "dive"}">${L("Dive profile", "Perfil de inmersión")}</button></div><div id="m3body"></div>`;
+    panel.querySelectorAll("[data-part]").forEach(b => b.onclick = () => { s.part = b.dataset.part; api.save(); sfx.play("click"); rt.ping = null; rt.dirty = true; panel.querySelectorAll("[data-part]").forEach(x => x.setAttribute("aria-pressed", x.dataset.part === s.part)); body(); });
+    body();
+    function body() { s.part === "echo" ? echoPart() : divePart(); wireHelp(); }
+    function overall() { const a = [15, 30, 45].every(r => s.tested[r]) && s.found >= 2, b = s.qa && s.qb; tick("e1", [15, 30, 45].every(r => s.tested[r])); tick("e2", s.found >= 2); tick("d1", Object.keys(s.seen).length >= 3); tick("d2", s.qa && s.qb); if (a && b) complete(2); }
+    function echoPart() {
+      const box = byId("m3body"), d = s.pred >= 0;
+      box.innerHTML = predRow("p3", L("If the squid moves from 15 m to 30 m away, the echo delay will…", "Si el calamar pasa de 15 m a 30 m de distancia, el retardo del eco…"), [L("halve", "se reduce a la mitad"), L("stay the same", "se queda igual"), L("double", "se duplica")], d, s.pred) +
+        steps([[L("Tap your prediction.", "Toca tu predicción.")], [L("Pick a distance and press <b>Send click</b>. Do 15, 30 and 45 m.", "Elige una distancia y pulsa <b>Enviar clic</b>. Haz 15, 30 y 45 m."), "hq3", L("The click goes to the squid and back. Delay = 2 × distance ÷ speed. Sound in seawater travels about 1,500 m/s, so 30 m gives 2 × 30 ÷ 1,500 = 0.040 s = 40 ms.", "El clic va al calamar y vuelve. Retardo = 2 × distancia ÷ velocidad. El sonido en agua de mar viaja a unos 1.500 m/s, así que 30 m dan 2 × 30 ÷ 1.500 = 0,040 s = 40 ms.")], [L("Then press <b>Challenge: hidden squid</b>. Use only the delay to find the range.", "Luego pulsa <b>Reto: calamar oculto</b>. Usa solo el retardo para hallar la distancia.")]]) +
+        `<div class="ob-row">${[15, 30, 45].map(r => `<button type="button" class="ob-btn needpred ${s.tested[r] ? "is-done" : ""}" data-r="${r}" aria-pressed="${s.rng === r && !s.hmode}" ${d ? "" : "disabled"}>${r} m</button>`).join("")}<button type="button" class="ob-btn ob-btn--go needpred" id="m3send" ${d ? "" : "disabled"}>${L("Send click", "Enviar clic")}</button></div>
+         <div class="ob-read"><div><small>${L("Range", "Distancia")}</small><b id="m3r">${s.hmode ? "?" : s.rng + " m"}</b></div><div><small>${L("Echo delay", "Retardo del eco")}</small><b class="g" id="m3d">–</b></div></div>
+         <div class="ob-row"><button type="button" class="ob-btn needpred" id="m3h" ${d ? "" : "disabled"}>${L("Challenge: hidden squid", "Reto: calamar oculto")}</button></div><div id="m3hb"></div>` +
+        goal("e1", [15, 30, 45].every(r => s.tested[r]), L("Send clicks at 15, 30 and 45 m", "Envía clics a 15, 30 y 45 m")) + goal("e2", s.found >= 2, L("Find 2 hidden squid from the delay alone", "Encuentra 2 calamares ocultos solo con el retardo")) + goal("d1", Object.keys(s.seen).length >= 3, L("Read the dive profile at 3 moments", "Lee el perfil de inmersión en 3 momentos")) + goal("d2", s.qa && s.qb, L("Answer both dive questions", "Responde las dos preguntas de la inmersión"));
+      wirePred("p3", "m3", () => unlock(true));
+      panel.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { s.rng = +b.dataset.r; s.hmode = false; panel.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.r === s.rng)); setText("m3r", s.rng + " m"); rt.ping = null; rt.dirty = true; sfx.play("click"); });
+      byId("m3send").onclick = () => {
+        if (s.hmode) { say(L("Use the hidden-squid box below to answer.", "Usa el cuadro del calamar oculto para responder."), "bad"); return; }
+        const dl = echoDelayMs(s.rng); rt.ping = { t0: performance.now(), range: s.rng, delay: dl }; setText("m3d", dl + " ms"); s.tested[s.rng] = true; logRow("echo", [s.rng, dl]); sfx.play("click"); gain(5); api.save();
+        const nd = [15, 30, 45].every(r => s.tested[r]); good(L(`${s.rng} m → ${dl} ms (2 × ${s.rng} ÷ 1,500).`, `${s.rng} m → ${dl} ms (2 × ${s.rng} ÷ 1.500).`) + (nd ? " " + (s.pred === 2 ? L("Double the range, double the delay, as you predicted.", "El doble de distancia, el doble de retardo, como predijiste.") : L("Double the range gave double the delay.", "El doble de distancia dio el doble de retardo.")) : "")); overall();
+      };
+      byId("m3h").onclick = () => { s.hmode = true; const hid = s.hid[s.hi % 3], dl = echoDelayMs(hid); rt.hid = hid; setText("m3r", "?"); setText("m3d", dl + " ms"); panel.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", "false")); rt.ping = { t0: performance.now(), range: hid, delay: dl, hidden: true }; rt.dirty = true;
+        byId("m3hb").innerHTML = `${slider("m3g", L("Your range estimate (m)", "Tu estimación de distancia (m)"), 30, 5, 50, 1)}<div class="ob-row"><span class="ob-label" id="m3gv">30 m</span><button type="button" class="ob-btn ob-btn--go" id="m3ck">${L("Check", "Comprobar")}</button></div>`;
+        const gi = byId("m3g"); gi.oninput = () => setText("m3gv", gi.value + " m");
+        byId("m3ck").onclick = () => { const gs = +gi.value, ok = Math.abs(gs - hid) <= 2, dl2 = echoDelayMs(hid); if (ok) { s.found++; s.hi++; good(L(`Yes: ${dl2} ms ÷ 2 × 1,500 gives ${hid} m. The squid was ${hid} m away.`, `Sí: ${dl2} ms ÷ 2 × 1.500 da ${hid} m. El calamar estaba a ${hid} m.`)); logRow("echo", [hid, dl2]); gain(15); burst(exOf(hid), EY, 20, GOLD); byId("m3hb").innerHTML = ""; s.hmode = false; api.save(); overall(); } else bad(L(`${gs} m would give ${echoDelayMs(gs)} ms, but you heard ${dl2} ms. Remember: range = delay × 1,500 ÷ 2000.`, `${gs} m darían ${echoDelayMs(gs)} ms, pero oíste ${dl2} ms. Recuerda: distancia = retardo × 1.500 ÷ 2000.`), byId("m3ck")); };
+      };
+      overall();
+    }
+    function divePart() {
+      const box = byId("m3body"), qa = s.qa, qb = s.qb;
+      box.innerHTML = `<p>${L("The gold dot is the whale. Slide along the dive and read the depth. Depth increases downwards.", "El punto dorado es la ballena. Desliza a lo largo de la inmersión y lee la profundidad. La profundidad aumenta hacia abajo.")}</p>` +
+        slider("m3p", L("Time along the dive", "Tiempo a lo largo de la inmersión"), s.prog, 0, 1000, 10) + `<div class="ob-read"><div><small>${L("Depth now", "Profundidad ahora")}</small><b id="m3dp">${Math.round(depthM(s.prog / 1000))} m</b></div><div><small>${L("Readings", "Lecturas")}</small><b id="m3rc">${Object.keys(s.seen).length}</b></div></div>
+        <div class="ob-label">${L("What is the greatest depth on this dive?", "¿Cuál es la mayor profundidad de esta inmersión?")}</div>${choiceRow(["800 m", "400 m", "600 m"], qa)}
+        <div class="ob-label">${L("A dive trace stays flat at 600 m. Which statement is supported?", "Una traza de inmersión se mantiene plana a 600 m. ¿Qué afirmación está respaldada?")}</div><div class="ob-row" id="m3qb">${[L("The depth changes little.", "La profundidad cambia poco."), L("The whale stops moving altogether.", "La ballena se queda completamente quieta."), L("The whale breathes underwater.", "La ballena respira bajo el agua.")].map((o, i) => `<button type="button" class="ob-btn" data-b="${i}" ${qb ? "disabled" : ""}>${o}</button>`).join("")}</div>` +
+        goal("d1", Object.keys(s.seen).length >= 3, L("Read the dive profile at 3 moments", "Lee el perfil de inmersión en 3 momentos")) + goal("d2", s.qa && s.qb, L("Answer both dive questions", "Responde las dos preguntas de la inmersión")) + goal("e1", [15, 30, 45].every(r => s.tested[r]), L("Send clicks at 15, 30 and 45 m", "Envía clics a 15, 30 y 45 m")) + goal("e2", s.found >= 2, L("Find 2 hidden squid from the delay alone", "Encuentra 2 calamares ocultos solo con el retardo"));
+      const pi = byId("m3p"); pi.oninput = () => { s.prog = +pi.value; const dp = Math.round(depthM(s.prog / 1000)); s.seen[Math.round(s.prog / 100)] = true; setText("m3dp", dp + " m"); setText("m3rc", String(Object.keys(s.seen).length)); if (Object.keys(s.seen).length >= 3) logRow("dive", [Math.round(s.prog / 10), dp]); else st.log.dive.push([Math.round(s.prog / 10), dp]); rt.dirty = true; overall(); api.save(); };
+      box.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q; if (i === 2) { s.qa = true; box.querySelectorAll("[data-q]").forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); good(L("Yes, about 600 m. Read the lowest point against the depth labels.", "Sí, unos 600 m. Lee el punto más bajo con las marcas de profundidad.")); gain(10); api.save(); overall(); } else bad(L("Read the lowest point of the curve against the depth numbers on the left.", "Lee el punto más bajo de la curva con los números de profundidad de la izquierda."), b); });
+      box.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { const i = +b.dataset.b; if (i === 0) { s.qb = true; box.querySelectorAll("[data-b]").forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); good(L("Yes. The graph shows depth over time. A flat line means the depth changes little, even if the whale is swimming sideways.", "Sí. La gráfica muestra profundidad en el tiempo. Una línea plana significa que la profundidad cambia poco, aunque la ballena nade en horizontal.")); gain(10); api.save(); overall(); } else bad(i === 1 ? L("The graph shows depth only. A whale could still be swimming horizontally.", "La gráfica solo muestra profundidad. La ballena podría nadar en horizontal.") : L("Whales are mammals: they must come up to breathe air.", "Las ballenas son mamíferos: deben subir a respirar aire."), b); });
+      overall();
+    }
+  }
+  function sceneSound(now) {
+    const s = st.m3, t = rt.T; bg("deep"); ambient(t);
+    if (s.part === "echo") {
+      const rg = rt.ping?.range ?? (s.hmode ? rt.hid : s.rng), hidden = s.hmode;
+      put("sperm", 300, EY - 10, 440, { rot: -.03 + Math.sin(t * .6) * .015 });
+      g.strokeStyle = "rgba(159,195,234,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(EX0, 640); g.lineTo(EX1, 640); g.stroke();
+      for (let d = 0; d <= ERNG; d += 5) { g.beginPath(); g.moveTo(exOf(d), 632); g.lineTo(exOf(d), 648); g.stroke(); if (d % 10 === 0) text(d + " m", exOf(d), 670, 20, "#bfe2ff"); }
+      const sx = exOf(rg); const bob = Math.sin(t * 1.3) * 6; if (!hidden || rt.ping) put("squid", sx, EY + bob, 170); else { text("?", sx, EY, 60, GOLD); }
+      glow(sx, EY + bob, 70, [190, 120, 255], .22);
+      const pg = rt.ping; if (pg) { const el = performance.now() - pg.t0, ps = clickPosition(pg.range, el), x = exOf(ps.metresFromWhale); if (ps.phase === "outbound") put("click", x, EY, 70); else if (ps.phase === "returning") put("echo", x, EY, 70); else if (el < pg.delay * 96 + 1400) { glow(EX0 - 120, EY, 90, [126, 245, 237], .55); text(pg.delay + " ms", 330, EY - 150, 44, GOLD); } if (!reduced() || el < 6000) rt.dirty = true; }
+      text(L("Sound in seawater: about 1,500 m/s. Delay = 2 × range ÷ speed.", "Sonido en agua de mar: unos 1.500 m/s. Retardo = 2 × distancia ÷ velocidad."), CW / 2, 60, 24, "#cfe4fb");
+    } else {
+      // dive profile graph
+      const gx0 = 170, gx1 = 1200, gy0 = 110, gy1 = 610, dmax = 800, X = f => gx0 + f * (gx1 - gx0), Y = d => gy0 + d / dmax * (gy1 - gy0);
+      g.fillStyle = "rgba(3,16,32,.72)"; roundRect(60, 40, 1160, 640, 22); g.fill();
+      g.strokeStyle = "rgba(159,195,234,.25)"; g.lineWidth = 1.5; g.fillStyle = "#bfe2ff"; g.font = "600 20px 'Segoe UI',sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
+      for (let d = 0; d <= dmax; d += 200) { g.beginPath(); g.moveTo(gx0, Y(d)); g.lineTo(gx1, Y(d)); g.stroke(); g.fillText(d + " m", gx0 - 12, Y(d)); }
+      g.strokeStyle = "#4c78a8"; g.lineWidth = 3; g.beginPath(); g.moveTo(gx0, gy0 - 10); g.lineTo(gx0, gy1 + 10); g.stroke();
+      g.fillStyle = "rgba(255,208,112,.12)"; g.fillRect(gx0, Y(0), gx1 - gx0, 4);
+      g.strokeStyle = AQUA; g.lineWidth = 6; g.lineJoin = "round"; g.beginPath(); for (let i = 0; i <= 120; i++) { const f = i / 120, d = depthM(f); i ? g.lineTo(X(f), Y(d)) : g.moveTo(X(f), Y(d)); } g.stroke();
+      const f = s.prog / 1000, d = depthM(f); g.setLineDash([8, 7]); g.strokeStyle = "rgba(255,208,112,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(f), Y(0)); g.lineTo(X(f), Y(d)); g.lineTo(gx0, Y(d)); g.stroke(); g.setLineDash([]);
+      glow(X(f), Y(d), 40, [255, 208, 112], .8); g.fillStyle = GOLD; g.beginPath(); g.arc(X(f), Y(d), 12, 0, TAU); g.fill(); g.strokeStyle = "#04122b"; g.lineWidth = 3; g.stroke();
+      text(Math.round(d) + " m", X(f) + 30, Y(d) - 26, 30, GOLD); text(L("time →", "tiempo →"), (gx0 + gx1) / 2, 650, 22, "#9fc3ea"); text(L("A fictional sperm-whale dive", "Una inmersión ficticia de cachalote"), (gx0 + gx1) / 2, 76, 26, "#e5fffc");
+    }
+  }
+
+  /* ================= Mission 4: measure and match ================= */
+  const KM = 1280 / 960, PXM = 26 * KM, X0M = 155 * KM, LROW = { A: ["blue", 130], B: ["sperm", 268], C: ["humpback", 400], D: ["orca", 540] };
+  function m4() {
+    const s = st.m4, done = s.pred >= 0, nm = WN();
+    panel.innerHTML = head3(4, L("Measure and match", "Mide y empareja"), L("Whales come in very different sizes. Measure four whales on one scale, then match a whale's tail to an earlier sighting.", "Las ballenas tienen tamaños muy distintos. Mide cuatro ballenas en una misma escala y empareja la cola de una ballena con un avistamiento anterior."), "orca") +
+      predRow("p4", L("Which two whales on the ruler differ in length by only about 1 m?", "¿Qué dos ballenas de la regla se diferencian en solo 1 m de longitud?"), [L("Blue whale and orca", "Ballena azul y orca"), L("Sperm whale and humpback", "Cachalote y jorobada"), L("Blue whale and humpback", "Ballena azul y jorobada")], done, s.pred) +
+      `<div class="ob-row"><button type="button" class="ob-btn" data-part="len" aria-pressed="${s.part === "len"}">${L("Length ruler", "Regla de longitud")}</button><button type="button" class="ob-btn" data-part="fl" aria-pressed="${s.part === "fl"}">${L("Tail match", "Emparejar colas")}</button></div><div id="m4b"></div>`;
+    wirePred("p4", "m4", () => { unlock(true); });
+    panel.querySelectorAll("[data-part]").forEach(b => b.onclick = () => { s.part = b.dataset.part; api.save(); rt.dirty = true; sfx.play("click"); panel.querySelectorAll("[data-part]").forEach(x => x.setAttribute("aria-pressed", x.dataset.part === s.part)); body(); });
+    body();
+    function body() { s.part === "len" ? lenPart() : flPart(); wireHelp(); }
+    function overall() { const l = ["A", "B", "C", "D"].every(k => s.meas[k]?.ok); tick("l1", l); tick("l2", s.q); tick("f1", s.flok); if (l && s.q && s.flok) complete(3); }
+    function lenPart() {
+      const box = byId("m4b"), d = s.pred >= 0;
+      box.innerHTML = steps([[L("Tap your prediction first.", "Toca primero tu predicción.")], [L("Choose a row (A to D), then <b>tap the ruler picture</b> where that whale's nose ends.", "Elige una fila (A a D) y <b>toca la imagen</b> donde termina el morro de esa ballena."), "hq4", L("The ruler starts at 0 m under the tails. Each tick is 1 m. Tap straight above the number where the nose ends, in the picture. You need to be within 1 m.", "La regla empieza en 0 m bajo las colas. Cada marca es 1 m. Toca justo encima del número donde acaba el morro, en la imagen. Basta con acertar a 1 m.")], [L("Then answer the ratio question.", "Luego responde la pregunta de proporción.")]]) +
+        `<div class="ob-row">${["A", "B", "C", "D"].map(k => `<button type="button" class="ob-btn needpred ${s.meas[k]?.ok ? "is-done" : ""}" data-row="${k}" aria-pressed="${s.row === k}" ${d ? "" : "disabled"}>${k}${s.meas[k] ? " · " + s.meas[k].m + " m" : ""}</button>`).join("")}</div><div class="ob-label" id="m4h">${L("Row", "Fila")} ${s.row}: ${L("tap the ruler picture where the nose ends.", "toca la imagen donde acaba el morro.")}</div>` +
+        `<div class="ob-label">${L("How many 8 m orcas would span the 24 m blue whale?", "¿Cuántas orcas de 8 m cubrirían la ballena azul de 24 m?")}</div>${choiceRow(["2", "3", "4"], s.q)}` +
+        goal("l1", ["A", "B", "C", "D"].every(k => s.meas[k]?.ok), L("Measure all four whales (within 1 m)", "Mide las cuatro ballenas (con error de 1 m)")) + goal("l2", s.q, L("Answer the ratio question", "Responde la pregunta de proporción")) + goal("f1", s.flok, L("Match the tail (Tail match tab)", "Empareja la cola (pestaña Emparejar colas)"));
+      box.querySelectorAll("[data-row]").forEach(b => b.onclick = () => { s.row = b.dataset.row; box.querySelectorAll("[data-row]").forEach(x => x.setAttribute("aria-pressed", x.dataset.row === s.row)); setText("m4h", `${L("Row", "Fila")} ${s.row}: ${L("tap the ruler picture where the nose ends.", "toca la imagen donde acaba el morro.")}`); rt.dirty = true; sfx.play("click"); });
+      box.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q; if (i === 1) { s.q = true; box.querySelectorAll("[data-q]").forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); good(L("Yes: 24 ÷ 8 = 3. These are example lengths for individual animals, not species averages.", "Sí: 24 ÷ 8 = 3. Son longitudes de ejemplo de animales concretos, no promedios de la especie.")); gain(10); api.save(); overall(); } else bad(L("Divide the blue whale's length by the orca's.", "Divide la longitud de la ballena azul entre la de la orca."), b); });
+      overall();
+    }
+    function flPart() {
+      const box = byId("m4b"), d = s.pred >= 0;
+      box.innerHTML = `<p>${L("The big picture is a tail seen earlier. Which of A, B or C is the same whale? Choose, then pick the two clues that prove it.", "La imagen grande es una cola vista antes. ¿Cuál de A, B o C es la misma ballena? Elige y marca las dos pistas que lo prueban.")}</p>
+        <div class="ob-row">${["A", "B", "C"].map((k, i) => `<button type="button" class="ob-btn needpred ${s.flok && s.fl === i ? "is-done" : ""}" data-fl="${i}" aria-pressed="${s.fl === i}" ${d ? "" : "disabled"}>${k}</button>`).join("")}</div>
+        <div class="ob-label">${L("Clues (pick two)", "Pistas (elige dos)")}</div>
+        <label class="ob-goal"><input type="checkbox" data-cl="1" ${s.flok ? "disabled" : ""}> <span>${L("An isolated small pale patch on the left", "Una pequeña mancha pálida aislada a la izquierda")}</span></label>
+        <label class="ob-goal"><input type="checkbox" data-cl="2" ${s.flok ? "disabled" : ""}> <span>${L("A broader pale patch near the centre on the right", "Una mancha pálida más ancha cerca del centro a la derecha")}</span></label>
+        <label class="ob-goal"><input type="checkbox" data-cl="3" ${s.flok ? "disabled" : ""}> <span>${L("The colour of the water behind the tail", "El color del agua detrás de la cola")}</span></label>
+        <label class="ob-goal"><input type="checkbox" data-cl="4" ${s.flok ? "disabled" : ""}> <span>${L("How big the picture is on the screen", "Lo grande que se ve la imagen en pantalla")}</span></label>
+        <div class="ob-row"><button type="button" class="ob-btn ob-btn--go needpred" id="m4c" ${d ? "" : "disabled"}>${L("Check my match", "Comprobar")}</button></div>` +
+        goal("l1", ["A", "B", "C", "D"].every(k => s.meas[k]?.ok), L("Measure all four whales (within 1 m)", "Mide las cuatro ballenas (con error de 1 m)")) + goal("l2", s.q, L("Answer the ratio question", "Responde la pregunta de proporción")) + goal("f1", s.flok, L("Match the tail", "Empareja la cola"));
+      box.querySelectorAll("[data-fl]").forEach(b => b.onclick = () => { s.fl = +b.dataset.fl; box.querySelectorAll("[data-fl]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.fl === s.fl)); rt.dirty = true; sfx.play("click"); });
+      byId("m4c").onclick = () => { if (s.fl < 0) { bad(L("Choose A, B or C first.", "Elige primero A, B o C."), byId("m4c")); return; } const cl = [...box.querySelectorAll("[data-cl]")].filter(c => c.checked).map(c => c.dataset.cl).sort().join(""); if (s.fl !== 2) { bad(L("That tail has a different pattern. Compare the pale patches on both sides of the notch.", "Esa cola tiene otro patrón. Compara las manchas pálidas a ambos lados de la muesca."), byId("m4c")); return; } if (cl !== "12") { bad(L("C is right, but check your clues: the proof is in the pale patches, not the picture or the water.", "C es correcta, pero revisa tus pistas: la prueba está en las manchas pálidas, no en la imagen ni en el agua."), byId("m4c")); return; } s.flok = true; api.save(); gain(25); good(L("Match! A reliable match at two places shows the same whale visited both, but not the route it took.", "¡Coinciden! Una coincidencia fiable en dos lugares demuestra que la misma ballena visitó ambos, pero no la ruta que siguió.")); burst(CW / 2, 300, 26, GOLD); tick("f1", true); overall(); rt.dirty = true; };
+      overall();
+    }
+  }
+  function sceneMeasure(now) {
+    const s = st.m4, t = rt.T;
+    if (s.part === "fl") { if (!posterOn("fluke-id")) { bg("surface"); } if (s.fl >= 0) { const c = [[45, 410, 387, 270], [447, 410, 387, 270], [850, 410, 387, 270]][s.fl]; g.strokeStyle = GOLD; g.lineWidth = 6; roundRect(c[0], c[1], c[2], c[3], 22); g.stroke(); } return; }
+    bg("offshore"); ambient(t);
+    for (const [k, [id, y]] of Object.entries(LROW)) { const len = exampleMetres[id], w = len * PXM, sel = s.row === k; if (sel) { g.fillStyle = "rgba(255,208,112,.10)"; g.fillRect(60, y - 70, CW - 120, 140); } put(id, X0M + w / 2, y, w * 1.02, {}); text(k, 90, y, 36, sel ? GOLD : "#fff"); const m = s.meas[k]; if (m) { const x = X0M + m.raw * PXM; g.strokeStyle = m.ok ? "#71f4c0" : "#ff946a"; g.lineWidth = 4; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(x, y - 60); g.lineTo(x, 622); g.stroke(); g.setLineDash([]); text(m.m + " m", x, y - 72, 22, m.ok ? "#71f4c0" : "#ff946a"); } }
+    g.strokeStyle = "#e5fffc"; g.lineWidth = 4; g.beginPath(); g.moveTo(X0M, 640); g.lineTo(X0M + 25 * PXM, 640); g.stroke();
+    for (let m = 0; m <= 25; m++) { g.lineWidth = m % 5 ? 2 : 4; g.beginPath(); g.moveTo(X0M + m * PXM, 640); g.lineTo(X0M + m * PXM, m % 5 ? 654 : 668); g.stroke(); if (m % 5 === 0) text(m + " m", X0M + m * PXM, 696, 24, "#fff"); }
+  }
+
+  /* ================= Mission 5: Red List ================= */
+  function m5() {
+    const s = st.m5, nm = WN();
+    const allKey = RECS.every(r => s.key[r.id]);
+    panel.innerHTML = head3(5, L("Red List detective", "Detective de la Lista Roja"), L("The IUCN Red List says how close a species is to extinction. Look up three whales, record what you find, then compare with the dated key.", "La Lista Roja de la UICN indica lo cerca que está una especie de la extinción. Busca tres ballenas, anota lo que encuentres y compáralo con la clave fechada."), "blue") +
+      steps([[L("Open each record (a new tab) and read the <b>global</b> category.", "Abre cada registro (en una pestaña nueva) y lee la categoría <b>global</b>."), "hq5", L("Categories run from Least Concern (LC) and Near Threatened (NT) to Vulnerable (VU), Endangered (EN) and Critically Endangered (CR). VU, EN and CR together are called <b>threatened</b>. No internet? Press the key button after you choose.", "Las categorías van de Preocupación menor (LC) y Casi amenazada (NT) a Vulnerable (VU), En peligro (EN) y En peligro crítico (CR). VU, EN y CR juntas se llaman <b>amenazadas</b>. ¿Sin internet? Pulsa el botón de la clave cuando elijas.")], [L("Choose the category, then press <b>Compare with key</b>.", "Elige la categoría y pulsa <b>Comparar con la clave</b>.")], [L("Answer the subpopulation question.", "Responde la pregunta de la subpoblación.")]]) +
+      RECS.map(r => `<div class="rl-row"><b>${nm[r.id]} <i>(${SCI[r.id]})</i></b><a href="${r.url}" target="_blank" rel="noopener">${L("Open the IUCN record ↗", "Abrir el registro de la UICN ↗")}</a>
+        <select class="ob-sel" data-rec="${r.id}" aria-label="${nm[r.id]}"><option value="">${L("Choose category…", "Elige categoría…")}</option>${Object.keys(CAT).map(c => `<option value="${c}" ${s.rec[r.id] === c ? "selected" : ""}>${c} · ${CAT[c]()}</option>`).join("")}</select>
+        <button type="button" class="ob-btn" data-key="${r.id}">${L("Compare with key", "Comparar con la clave")}</button><div class="rl-key" id="rk-${r.id}"></div></div>`).join("") +
+      `<div class="ob-label">${L("Why can a global category differ from the category for one subpopulation?", "¿Por qué la categoría global puede diferir de la de una subpoblación?")}</div>` + choiceRow([L("Subpopulations are never counted by scientists.", "Los científicos nunca cuentan las subpoblaciones."), L("Its size and isolation can differ from those of the species worldwide.", "Su tamaño y aislamiento pueden diferir de los de la especie en todo el mundo."), L("A category depends on the length of the whale.", "La categoría depende de la longitud de la ballena.")], s.ext === 1) +
+      goal("a", RECS.every(r => s.rec[r.id]), L("Record a category for all three whales", "Anota una categoría para las tres ballenas")) + goal("b", allKey, L("Compare all three with the key", "Compara las tres con la clave")) + goal("c", s.ext === 1, L("Answer the subpopulation question", "Responde la pregunta de la subpoblación"));
+    const ov = () => { tick("a", RECS.every(r => s.rec[r.id])); tick("b", RECS.every(r => s.key[r.id])); tick("c", s.ext === 1); if (RECS.every(r => s.key[r.id]) && s.ext === 1) complete(4); rt.dirty = true; };
+    const show = r => { if (!s.key[r.id]) return; const mine = s.rec[r.id], same = mine === r.code; byId("rk-" + r.id).innerHTML = (same ? "✓ " : "") + L(`Key (checked 22 Dec 2026): ${r.code} · ${CAT[r.code]()}, assessed ${r.yr}. `, `Clave (comprobada el 22 dic 2026): ${r.code} · ${CAT[r.code]()}, evaluada en ${r.yr}. `) + (same ? L("Your record matches.", "Tu registro coincide.") : L("Yours differs. If the live record is newer, trust the official record and note the date.", "El tuyo difiere. Si el registro vivo es más reciente, confía en el oficial y anota la fecha.")) + " " + (["VU", "EN", "CR"].includes(r.code) ? L("Threatened.", "Amenazada.") : L("Not in the threatened group.", "Fuera del grupo de amenazadas.")); };
+    panel.querySelectorAll("[data-rec]").forEach(sl => sl.onchange = () => { s.rec[sl.dataset.rec] = sl.value; api.save(); syncLog(); sfx.play("click"); ov(); });
+    panel.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const r = RECS.find(x => x.id === b.dataset.key); if (!s.rec[r.id]) { bad(L("Choose a category first, so you can compare.", "Elige primero una categoría para poder comparar."), b); return; } s.key[r.id] = true; api.save(); syncLog(); sfx.play("correct"); gain(10); show(r); ov(); });
+    RECS.forEach(show);
+    panel.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const i = +b.dataset.q; if (i === 1) { s.ext = 1; api.save(); panel.querySelectorAll("[data-q]").forEach(x => x.disabled = true); b.setAttribute("aria-pressed", "true"); good(L("Yes. The Arabian Sea humpbacks were assessed as Endangered in 2008 because that group is small and isolated, even though humpbacks worldwide are Least Concern.", "Sí. Las jorobadas del mar Arábigo se evaluaron como En peligro en 2008 porque ese grupo es pequeño y aislado, aunque las jorobadas del mundo son de Preocupación menor.")); gain(20); ov(); } else bad(i === 0 ? L("Scientists do assess subpopulations separately.", "Los científicos sí evalúan las subpoblaciones por separado.") : L("Categories use population size, trends and threats, not body length.", "Las categorías usan el tamaño de la población, las tendencias y las amenazas, no la longitud."), b); });
+    ov();
+  }
+  function sceneRed(now) {
+    bg("surface"); const s = st.m5, nm = WN(), t = rt.T; ambient(t);
+    RECS.forEach((r, i) => { const x = 40 + i * 410, y = 120, w = 390, h = 260, im = img(`portraits/${r.id}.jpg`); g.save(); roundRect(x, y, w, h, 18); g.clip(); if (ready(im)) g.drawImage(im, x, y, w, h); g.restore(); g.save(); roundRect(x, y, w, h, 18); g.lineWidth = 3; g.strokeStyle = "rgba(159,195,234,.7)"; g.stroke(); g.restore();
+      text(nm[r.id], x + w / 2, y + h + 34, 28); const mine = s.rec[r.id], thr = ["VU", "EN", "CR"].includes(mine), col = !mine ? "#4c78a8" : thr ? "#ff946a" : mine === "DD" ? "#9fb4ff" : "#71f4c0"; g.fillStyle = "rgba(3,14,30,.85)"; roundRect(x + w / 2 - 110, y + h + 56, 220, 64, 16); g.fill(); g.strokeStyle = col; g.lineWidth = 4; g.stroke(); text(mine || "?", x + w / 2, y + h + 88, 38, col);
+      if (s.key[r.id]) text(r.code === mine ? L("matches the key", "coincide con la clave") : L(`key: ${r.code}`, `clave: ${r.code}`), x + w / 2, y + h + 148, 22, r.code === mine ? "#71f4c0" : "#ffd070"); });
+    text(L("Threatened = Vulnerable, Endangered or Critically Endangered", "Amenazada = Vulnerable, En peligro o En peligro crítico"), CW / 2, 56, 26, "#e5fffc");
+  }
+
+  const SCENEFN = [sceneSort, sceneFeed, sceneSound, sceneMeasure, sceneRed];
+  const scene = now => SCENEFN[st.tab]?.(now);
+  function frame(now, dt) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (rt.shake > 0) { rt.shake -= dt; g.translate((Math.random() - .5) * 8 * rt.shake / .35, (Math.random() - .5) * 8 * rt.shake / .35); }
+    scene(now);
+    for (const p of rt.parts) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.ring ? -10 : 380) * dt; const a = 1 - p.age / p.life; if (a <= 0) continue; g.save(); g.globalAlpha = a; if (p.ring) { g.strokeStyle = p.c; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke(); } else { g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); } g.restore(); }
+    rt.parts = rt.parts.filter(p => p.age < p.life);
+    for (const p of rt.pops) { p.age += dt; text(p.t, p.x, p.y - (reduced() ? 0 : p.age * 45), 40, p.c); }
+    rt.pops = rt.pops.filter(p => p.age < 1.5);
+  }
+  let last = performance.now(), visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  (function loop(now) {
+    if (!canvas.isConnected) return;
+    const dt = Math.min(.05, ((now || last) - last) / 1000); last = now || last; rt.T += dt;
+    if (visible && st.tab < 5) { const live = !reduced() || rt.ping || rt.gulp || rt.parts.length || rt.pops.length || rt.shake > 0; if (rt.dirty || live) { rt.dirty = false; frame(performance.now(), dt); } }
+    requestAnimationFrame(loop);
+  })();
+  Object.values(IMG).forEach(i => { if (!i.complete) i.addEventListener("load", () => { rt.dirty = true; }); });
+
+  const toCanvas = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; };
+  canvas.addEventListener("click", e => {
+    const [x, y] = toCanvas(e);
+    if (st.tab === 0 && !rt.show) { const i = [0, 1, 2, 3].find(k => { const c = CELL(k); return x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h; }); if (i == null) { say(L("Tap one of the four whale pictures.", "Toca una de las cuatro imágenes de ballenas."), "bad"); return; } st.m1.sel = i; api.save(); sfx.play("click"); setText("m1sel", L(`Whale ${i + 1}`, `Ballena ${i + 1}`)); rt.dirty = true; if (st.m1.pred < 0) say(L("Start with step 1: tap your prediction first.", "Empieza por el paso 1: toca primero tu predicción."), "bad"); }
+    else if (st.tab === 3 && st.m4.part === "len") { const s = st.m4; if (s.pred < 0) { say(L("Tap your prediction first (step 1).", "Toca primero tu predicción (paso 1)."), "bad"); rt.shake = .3; return; } const raw = Math.min(25, Math.max(0, (x - X0M) / PXM)), m = Math.round(raw * 2) / 2, ex = exampleMetres[LROW[s.row][0]], ok = Math.abs(m - ex) <= 1; s.meas[s.row] = { m, raw, ok }; const wh = WN()[LROW[s.row][0]]; logRow("len", [s.row + " · " + wh, m]); api.save(); sfx.play(ok ? "correct" : "wrong"); if (ok) { gain(10); burst(x, 560, 12, "#71f4c0"); } say(ok ? L(`${s.row}: about ${m} m. That is the ${wh}, ${ex} m in this example.`, `${s.row}: unos ${m} m. Es la ${wh}, de ${ex} m en este ejemplo.`) : L(`${m} m is not quite right for ${s.row}. Look straight down from the nose to the ruler.`, `${m} m no es exacto para ${s.row}. Mira en vertical desde el morro hasta la regla.`), ok ? "good" : "bad"); const b = panel.querySelector(`[data-row="${s.row}"]`); if (b) { b.textContent = `${s.row} · ${m} m`; b.classList.toggle("is-done", ok); } tick("l1", ["A", "B", "C", "D"].every(k => s.meas[k]?.ok)); if (ok) { const nxt = ["A", "B", "C", "D"].find(k => !s.meas[k]?.ok); if (nxt) panel.querySelector(`[data-row="${nxt}"]`)?.click(); } if (["A", "B", "C", "D"].every(k => s.meas[k]?.ok) && s.q && s.flok) complete(3); rt.dirty = true; }
+    else if (st.tab === 3 && st.m4.part === "fl") { const k = [[45, 432], [447, 835], [850, 1237]].findIndex(([a, b]) => x >= a && x <= b && y >= 410 && y <= 680); if (k >= 0) { st.m4.fl = k; panel.querySelectorAll("[data-fl]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.fl === k)); sfx.play("click"); rt.dirty = true; } }
+  });
+
+  /* ================= the ten supplied loops ================= */
+  function cinema(start = 0) {
+    let k = start, playing = !reduced();
+    const ov = $(`<div class="ob-cin" role="dialog" aria-modal="true" aria-label="${L("Watch the loops", "Ver las animaciones")}">
+      <div class="ob-cin__box"><img class="ob-cin__img" alt=""><div class="ob-cin__q" hidden></div><div class="ob-cin__cap"><b></b><span></span></div>
+      <div class="ob-cin__bar"></div><div class="ob-cin__row"><button type="button" class="ob-btn" data-c="prev">◀ ${L("Previous", "Anterior")}</button><button type="button" class="ob-btn" data-c="pp"></button><button type="button" class="ob-btn" data-c="next">${L("Next", "Siguiente")} ▶</button><button type="button" class="ob-btn ob-btn--go" data-c="close" style="--c:#62e7f4">✕ ${L("Close", "Cerrar")}</button></div></div></div>`);
+    document.body.append(ov);
+    const im = ov.querySelector("img"), cap = ov.querySelector(".ob-cin__cap"), bar = ov.querySelector(".ob-cin__bar"), pp = ov.querySelector('[data-c="pp"]'), seen = new Set(), qb = ov.querySelector(".ob-cin__q"), ans = new Set();
+    bar.innerHTML = SCENES.map(() => "<i></i>").join("");
+    const paint = () => bar.querySelectorAll("i").forEach((e, j) => { e.style.background = seen.has(j) ? "#62e7f4" : ""; });
+    const ask = () => { const pq = SCENES[k][3]; qb.hidden = false; cap.hidden = true;
+      qb.innerHTML = `<p>${L("Predict first", "Predice primero")}: ${pq[0]}</p><div class="ob-row">${pq[1].map((o, j) => `<button type="button" class="ob-btn" data-a="${j}">${o}</button>`).join("")}</div><div class="ob-row"><button type="button" class="ob-btn" data-a="skip">${L("Just watch", "Solo mirar")}</button></div>`;
+      qb.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; sfx.play("click"); ans.add(k); if (a === "skip") { qb.hidden = true; show(); return; }
+        const ok = +a === pq[2]; sfx.play(ok ? "correct" : "wrong"); if (ok) { st.xp += 5; api.save(); renderTop(); }
+        qb.innerHTML = `<p>${ok ? "✓ " + L("Yes!", "¡Sí!") : L("Not quite.", "Casi.")} ${pq[1][pq[2]]}</p><p class="ob-cin__fb">${pq[4]}</p><div class="ob-row"><button type="button" class="ob-btn ob-btn--go" data-a="go">${L("Watch the animation", "Ver la animación")}</button></div>`;
+        qb.querySelector("[data-a=go]").onclick = () => { qb.hidden = true; show(); }; qb.querySelector("[data-a=go]").focus(); }); };
+    const show = () => { const sc = SCENES[k]; const box = ov.querySelector(".ob-cin__box"); box.style.backgroundImage = `linear-gradient(rgba(4,18,43,.78),rgba(4,18,43,.9)),url(art/habitats/${SCENE_BG[sc[0]]}.jpg)`; box.style.backgroundSize = "cover";
+      if (!ans.has(k)) { im.src = `art/stills/${sc[0]}.jpg`; im.alt = sc[1]; cap.firstElementChild.textContent = sc[1]; cap.lastElementChild.textContent = ""; seen.add(k); paint(); ask(); return; }
+      qb.hidden = true; cap.hidden = false; im.src = playing ? `art/loops/${sc[0]}.gif` : `art/stills/${sc[0]}.jpg`; im.alt = sc[1]; cap.firstElementChild.textContent = sc[1]; cap.lastElementChild.textContent = sc[2]; seen.add(k); paint(); pp.textContent = playing ? L("⏸ Pause", "⏸ Pausa") : L("▶ Play", "▶ Reproducir"); };
+    const close = () => { ov.remove(); document.removeEventListener("keydown", key); if (!st.explored.watch && seen.size >= 5) { st.explored.watch = true; st.xp += 20; api.save(); renderTop(); } };
+    const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") { k = (k + 1) % SCENES.length; show(); } else if (e.key === "ArrowLeft") { k = (k + SCENES.length - 1) % SCENES.length; show(); } };
+    document.addEventListener("keydown", key);
+    ov.onclick = e => { const a = e.target.closest("[data-c]")?.dataset.c; if (!a) return; sfx.play("click"); if (a === "close") close(); else if (a === "next") { k = (k + 1) % SCENES.length; show(); } else if (a === "prev") { k = (k + SCENES.length - 1) % SCENES.length; show(); } else if (a === "pp") { playing = !playing; show(); } };
+    show(); ov.querySelector('[data-c="close"]').focus();
+  }
+
+  renderTop(); syncLog(); open(st.tab);
+  window.__whale = { st, rt, open, scene, complete };
+
+  /* optional surprise game after the simulation (its own questions, never the assessed ones) */
+  const q = (en, es, o, oes, answer, hook, hookEs) => ({ q: L(en, es), options: getLang() === "es" ? oes : o, answer, hook: L(hook, hookEs) });
+  const bonus = mysteryCard({ lang: api.lang, questions: [
+    q("Which part of a baleen whale traps small prey while water flows out?", "¿Qué parte de una ballena con barbas atrapa presas pequeñas mientras sale el agua?", ["Keratin plates", "Cone-shaped teeth", "The blowhole", "The fluke"], ["Placas de queratina", "Dientes cónicos", "El espiráculo", "La aleta caudal"], 0, "Baleen is keratin, like hair and nails.", "Las barbas son de queratina, como el pelo y las uñas."),
+    q("Which whale hunts squid deep in dark water using clicks?", "¿Qué ballena caza calamares en aguas profundas y oscuras con clics?", ["Blue whale", "Humpback whale", "Sperm whale", "Beluga"], ["Ballena azul", "Ballena jorobada", "Cachalote", "Beluga"], 2, "Echoes let it find prey where there is no light.", "Los ecos le permiten hallar presas donde no hay luz."),
+    q("As a whale dives deeper, what happens to the pressure around it?", "Cuando una ballena bucea más hondo, ¿qué pasa con la presión a su alrededor?", ["It stays the same", "It decreases", "It increases", "It switches off"], ["Se mantiene igual", "Disminuye", "Aumenta", "Se apaga"], 2, "Pressure rises by about one atmosphere every 10 metres.", "La presión sube cerca de una atmósfera cada 10 metros."),
+    q("What is a thermocline?", "¿Qué es una termoclina?", ["A layer where temperature changes quickly with depth", "A whale's body temperature", "A cold ocean current at the surface", "A kind of krill"], ["Una capa donde la temperatura cambia rápido con la profundidad", "La temperatura corporal de una ballena", "Una corriente fría en la superficie", "Un tipo de krill"], 0, "It sits between warm surface water and cold deep water.", "Está entre el agua cálida de la superficie y el agua fría de las profundidades."),
+    { type: "order", q: L("Put a humpback bubble-net feed in order", "Ordena una alimentación con red de burbujas"), items: getLang() === "es" ? ["Sopla burbujas en círculo", "Los peces se juntan en un banco apretado", "Embiste con la boca abierta", "Filtra el agua con las barbas"] : ["Blow a ring of bubbles", "Fish pack into a tight school", "Lunge with the mouth open", "Filter the water through baleen"] },
+    { type: "match", q: L("Match each whale to its main prey", "Une cada ballena con su presa principal"), pairs: getLang() === "es" ? [["Ballena azul", "Krill"], ["Jorobada", "Arenques"], ["Cachalote", "Calamares"], ["Orca Residente", "Salmón"]] : [["Blue whale", "Krill"], ["Humpback", "Herring"], ["Sperm whale", "Squid"], ["Resident orca", "Salmon"]] }
+  ] });
+  setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(bonus), 0);
+  const srcBox = $(`<details class="ob-src"><summary>${L("Sources behind this lab", "Fuentes de este laboratorio")}</summary><ul>${SOURCES.map(([p, tp, u]) => `<li>${p}: <a href="${u}" target="_blank" rel="noopener">${tp}</a></li>`).join("")}</ul></details>`);
+  setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(srcBox), 0);
+}
+
+mountExternalActivity({ simulation: mkSim }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
