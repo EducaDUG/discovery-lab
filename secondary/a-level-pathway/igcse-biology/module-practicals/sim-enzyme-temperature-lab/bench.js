@@ -103,7 +103,12 @@ export function mountBench(host) {
   S.add(bath);
   const starchTube = makeTube(.5), enzTube = makeTube(.5);
   starchTube.setColour(0xf4f1e6); enzTube.setColour(0xf0e2b4);
-  const TP = { out: [[.0, .45, .85], [.45, .45, .85]], in: [[.0, .14, -.28], [.45, .14, -.28]] };
+  const TP = { out: [[.0, .1, .85], [.45, .1, .85]], in: [[.0, .14, -.28], [.45, .14, -.28]] };
+  /* wooden test-tube rack so the tubes stand on the bench until they go into the bath */
+  const woodM = std(0x9a6b3c, .7);
+  S.add(mesh(new T.BoxGeometry(.9, .04, .3), woodM, .225, .2, .85), mesh(new T.BoxGeometry(.9, .04, .3), woodM, .225, .05, .85));
+  [[-.2], [.65]].forEach(p => S.add(mesh(new T.BoxGeometry(.04, .21, .3), woodM, p[0] + .0, .105, .85)));
+  [0, .45].forEach(x => S.add(mesh(new T.CylinderGeometry(.095, .095, .005, 20), std(0x4a301a, .8), x, .222, .85, false)));
   starchTube.group.position.set(...TP.out[0]); enzTube.group.position.set(...TP.out[1]);
   S.add(starchTube.group, enzTube.group);
   /* labels on a small rack */

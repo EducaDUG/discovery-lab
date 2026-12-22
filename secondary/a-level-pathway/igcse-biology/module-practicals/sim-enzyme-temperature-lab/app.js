@@ -4,7 +4,7 @@ import { mountActivity } from "../../../../../engine/engine.js?v=37";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
-import { mountBench } from "./bench.js?v=5";
+import { mountBench } from "./bench.js?v=6";
 
 /* ------------------------------------------------------------------ model */
 const ANCH = [[10, 9.5], [20, 5.5], [30, 3.2], [40, 1.8], [50, 3.0], [60, 8.0]];
