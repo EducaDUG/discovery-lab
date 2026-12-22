@@ -70,6 +70,9 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .ob-cin{position:fixed;inset:0;z-index:9999;background:rgba(2,9,20,.92);display:grid;place-items:center;padding:12px;}
 .ob-cin__box{width:min(96vw,calc((100vh - 230px)*16/9),980px);color:#fff;}
 .ob-cin video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#030b17;display:block;}
+.ob-cin__q{margin:8px 0;padding:12px 14px;border-radius:14px;border:2px solid #62e7f4;background:#0d2447;} .ob-cin__q p{margin:0 0 8px;font-weight:700;} .ob-cin__q .ob-row{flex-wrap:wrap;} .ob-cin__fb{margin-top:8px;font-size:.9rem;}
+.ob-cin__ic{width:44px;height:44px;float:right;margin-left:10px;} .ob-ic{width:1.6em;height:1.6em;vertical-align:middle;margin-right:6px;}
+.ob-src{margin:14px 0;padding:10px 14px;border-radius:12px;border:1px solid #cdd7e3;background:#fff;} .ob-src summary{cursor:pointer;font-weight:700;} .ob-src li{margin:4px 0;font-size:.9rem;}
 .ob-cin__cap{padding:8px 4px;border-left:4px solid var(--c);padding-left:12px;margin:8px 0}
 .ob-cin__cap b{display:block;font-size:1.15rem;color:var(--c)}
 .ob-cin__bar{display:flex;gap:6px;margin:4px 0 8px}.ob-cin__bar i{flex:1;height:5px;border-radius:3px;background:#2b4559}
@@ -180,6 +183,35 @@ const MISSIONS = [
 ];
 
 /* ---- the supplied loops, with the questions their captions answer ---- */
+const PRACT = {
+  "echo-near": [L("A click returns after 20 milliseconds. Sound travels at 1,500 m/s. How far away is the fish?", "Un clic vuelve a los 20 milisegundos. El sonido viaja a 1.500 m/s. ¿A qué distancia está el pez?"), [L("30 m", "30 m"), L("15 m", "15 m"), L("7.5 m", "7,5 m")], 1, L("In 0.020 seconds the click travels 30 m in total. The fish is halfway along that round trip.", "En 0,020 s el clic recorre 30 m en total. El pez está a la mitad de ese viaje de ida y vuelta.")],
+  "echo-far": [L("The fish moves from 15 m to 30 m away. The original echo delay was 20 ms. What is the new delay?", "El pez pasa de 15 m a 30 m. El retardo original era 20 ms. ¿Cuál es el nuevo retardo?"), [L("40 ms", "40 ms"), L("10 ms", "10 ms"), L("20 ms", "20 ms")], 0, L("At a constant sound speed the journey in each direction takes twice as long.", "Con velocidad del sonido constante, el viaje en cada sentido dura el doble.")],
+  "streamlining": [L("Which feature tends to reduce drag as a dolphin moves through the water?", "¿Qué rasgo tiende a reducir la resistencia cuando un delfín se mueve en el agua?"), [L("A wider flat face", "Una cara plana más ancha"), L("An upright tail stroke alone", "Solo una cola en posición vertical"), L("A smooth body that tapers towards the tail", "Un cuerpo liso que se afina hacia la cola")], 2, L("A streamlined outline helps water flow around the body and reduces resistance.", "Un contorno aerodinámico ayuda a que el agua fluya alrededor del cuerpo y reduce la resistencia.")],
+  "half-brain-sleep": [L("One brain hemisphere shows slow waves while the other remains more alert. What might this help the dolphin do?", "Un hemisferio cerebral muestra ondas lentas mientras el otro sigue más alerta. ¿Qué podría ayudar a hacer al delfín?"), [L("Breathe underwater", "Respirar bajo el agua"), L("Rest while continuing to surface for air", "Descansar y seguir subiendo a respirar"), L("Stop using oxygen", "Dejar de usar oxígeno")], 1, L("Resting one hemisphere at a time helps the dolphin stay responsive enough to breathe at the surface.", "Descansar un hemisferio cada vez ayuda al delfín a seguir lo bastante alerta para respirar en la superficie.")],
+  "oxygen-dive": [L("Which pair stores oxygen that supports long dives?", "¿Qué pareja guarda el oxígeno que permite inmersiones largas?"), [L("Haemoglobin in blood and myoglobin in muscles", "Hemoglobina en la sangre y mioglobina en los músculos"), L("Blubber and whiskers", "Grasa y bigotes"), L("The dorsal hump and flukes", "La joroba dorsal y las aletas de la cola")], 0, L("Both proteins bind oxygen. During a dive the whale draws on stores in its blood and muscles.", "Las dos proteínas se unen al oxígeno. En la inmersión la ballena usa las reservas de su sangre y sus músculos.")],
+  "blubber": [L("Two equal areas of tissue have the same temperature difference across them. Which loses heat more slowly?", "Dos áreas iguales de tejido tienen la misma diferencia de temperatura. ¿Cuál pierde calor más despacio?"), [L("The side with thinner blubber", "El lado con grasa más fina"), L("Both lose heat at the same rate.", "Las dos pierden calor al mismo ritmo."), L("The side with thicker blubber", "El lado con grasa más gruesa")], 2, L("Thicker blubber increases thermal resistance. Less heat travels through it in the same time.", "Más grasa aumenta la resistencia térmica. Pasa menos calor en el mismo tiempo.")],
+  "hind-flippers": [L("Which movement provides most of a harbour seal's swimming thrust?", "¿Qué movimiento da a la foca común la mayor parte de su impulso al nadar?"), [L("Sweeping its foreflippers like wings", "Mover las aletas delanteras como alas"), L("Sweeping the hind flippers from side to side", "Barrer de lado a lado con las aletas traseras"), L("Moving the whiskers up and down", "Mover los bigotes arriba y abajo")], 1, L("Harbour seals use paired hind flippers for thrust. Their shorter foreflippers help them steer.", "Las focas comunes usan las aletas traseras emparejadas para el impulso. Las delanteras, más cortas, ayudan a girar.")],
+  "whisker-trail": [L("A fish disappears into murky water. Which clue could a harbour seal detect with its whiskers?", "Un pez desaparece en agua turbia. ¿Qué pista podría detectar una foca con sus bigotes?"), [L("The fish's colour", "El color del pez"), L("Light reflected by its scales", "La luz reflejada por sus escamas"), L("Water movement left by the fish", "El movimiento del agua que deja el pez")], 2, L("The fish leaves a wake. Deflections of the whiskers give the seal information about the moving water.", "El pez deja una estela. Las desviaciones de los bigotes dan a la foca información sobre el agua en movimiento.")],
+  "stone-anvil": [L("In this feeding sequence, what acts as the anvil?", "En esta secuencia de alimentación, ¿qué hace de yunque?"), [L("The stone resting on the chest", "La piedra apoyada en el pecho"), L("The moving shell", "La concha en movimiento"), L("The otter's fur", "El pelo de la nutria")], 0, L("The stone provides a hard surface. The otter strikes the shell against it.", "La piedra ofrece una superficie dura. La nutria golpea la concha contra ella.")],
+  "fur-air": [L("What does grooming help retain close to an otter's skin?", "¿Qué ayuda a retener el acicalado cerca de la piel de la nutria?"), [L("A layer of warm seawater", "Una capa de agua de mar tibia"), L("A layer of air", "Una capa de aire"), L("A layer of blubber", "Una capa de grasa")], 1, L("Groomed fur traps air, which slows heat transfer to the surrounding water.", "El pelo acicalado atrapa aire, que frena la transferencia de calor al agua.")],
+};
+const ICON = { "echo-near": "dolphin", "echo-far": "fish", "streamlining": "dolphin", "half-brain-sleep": "dolphin", "oxygen-dive": "whale", "blubber": "blubber-thick", "hind-flippers": "seal", "whisker-trail": "seal", "stone-anvil": "stone", "fur-air": "fur-groomed" };
+const BACK = { "stone-anvil": "kelp-forest", "fur-air": "kelp-forest", "hind-flippers": "shore", "whisker-trail": "shore", "oxygen-dive": "depth", "blubber": "open-water", "echo-near": "blue", "echo-far": "blue", "streamlining": "open-water", "half-brain-sleep": "surface" };
+const SOURCES = [
+  ["University of Rhode Island, Discovery of Sound in the Sea", "Using sound to locate prey", "https://dosits.org/animals/use-of-sound/marine-mammals-feeding/"],
+  ["NOAA Ocean Service", "Sound speed in seawater", "https://oceanservice.noaa.gov/facts/sound.html"],
+  ["NOAA", "Cetacean body shape and drag", "https://repository.library.noaa.gov/view/noaa/35695/noaa_35695_DS1.pdf#page=8"],
+  ["NASA Glenn Research Center", "The drag equation", "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/"],
+  ["Whale and Dolphin Conservation", "Unihemispheric sleep", "https://uk.whales.org/whales-dolphins/how-do-dolphins-sleep/"],
+  ["Branstetter et al., PLOS ONE (2012)", "Dolphin vigilance experiment", "https://pubmed.ncbi.nlm.nih.gov/23082170/"],
+  ["University of Western Australia", "Challenges of diving to depth", "https://www.uwa.edu.au/study/-/media/faculties/science/docs/challenges-of-diving-to-depth.pdf#page=2"],
+  ["NOAA Education", "Blubber in whales and seals", "https://www.noaa.gov/office-education/outreach-communication/hands-on-science-activities/how-marine-mammals-stay-warm"],
+  ["OpenStax College Physics 2e", "Conduction and insulation", "https://openstax.org/books/college-physics-2e/pages/14-5-conduction"],
+  ["NOAA Ocean Today", "Harbour seal anatomy and propulsion", "https://oceantoday.noaa.gov/sealanatomy/"],
+  ["Dehnhardt et al., Science (2001)", "Hydrodynamic trail-following in harbor seals", "https://pubmed.ncbi.nlm.nih.gov/11441183/"],
+  ["US Fish and Wildlife Service", "Southern sea otter adaptations", "https://www.fws.gov/species/southern-sea-otter-enhydra-lutris-nereis"],
+  ["Monterey Bay Aquarium", "Stones and shelled prey", "https://www.montereybayaquarium.org/wallpaper/southern-sea-otter-enrichment-wallpaper"],
+];
 const SCENES = [
   ["echo-near", L("The nearer fish", "El pez cercano"), L("The click goes out, reflects from the fish and travels back. Follow the arrowhead and compare with the distant fish at the same playback speed.", "El clic sale, se refleja en el pez y vuelve. Sigue la punta de flecha y compara con el pez lejano a la misma velocidad de reproducción.")],
   ["echo-far", L("The distant fish", "El pez lejano"), L("With the same speed of sound, doubling the distance doubles the echo delay. Timing measures the whole journey.", "Con la misma velocidad del sonido, duplicar la distancia duplica el retardo del eco. El tiempo mide todo el recorrido.")],
@@ -295,11 +327,35 @@ function mkSim(host, api) {
   };
   const unlock = ok => panel.querySelectorAll(".needpred").forEach(e => { e.disabled = !ok; });
 
+  const HOW = () => [null,
+    [[L("Open <b>Speed test</b> and tap your prediction.", "Abre <b>Prueba de velocidad</b> y toca tu predicción.")],
+     [L("Tap <b>1×</b>, <b>1.5×</b> and <b>2×</b> and watch the drag bars grow.", "Toca <b>1×</b>, <b>1,5×</b> y <b>2×</b> y mira crecer las barras de resistencia."), "hq2", L("Drag grows with the <b>square</b> of speed. Double the speed and the drag is 2 × 2 = <b>4 times</b> as big. At 1.5× it is 1.5 × 1.5 = 2.25 times.", "La resistencia crece con el <b>cuadrado</b> de la velocidad. Al doble de velocidad, 2 × 2 = <b>4 veces</b> más resistencia. A 1,5× son 1,5 × 1,5 = 2,25 veces.")],
+     [L("Open <b>Seal stroke</b>, choose a job (thrust or steering) and tap the flippers that do it.", "Abre <b>Brazada de la foca</b>, elige una tarea (impulso o giro) y toca las aletas que la hacen."), "hs2", L("<b>Thrust</b> pushes the seal forward: the paired hind flippers sweep sideways. <b>Steering</b> changes direction: the short foreflippers do that.", "El <b>impulso</b> empuja a la foca hacia delante: las aletas traseras emparejadas barren de lado. <b>Girar</b> cambia la dirección: lo hacen las aletas delanteras, cortas.")],
+     [L("Answer the question that appears.", "Responde la pregunta que aparece.")]],
+    [[L("Tap your prediction.", "Toca tu predicción.")],
+     [L("Choose an <b>effort</b> and a <b>dive length</b>, then press <b>Start the dive</b>.", "Elige un <b>esfuerzo</b> y una <b>duración</b> y pulsa <b>Empezar la inmersión</b>."), "hq3", L("The whale starts with 100 oxygen units and needs <b>20 left</b> when it surfaces. Oxygen used = steps × cost per step. Example: 10 steps at 5 = 50 used, 50 left, so it is safe. 12 steps at 8 = 96 used, only 4 left, so it is not.", "El cachalote empieza con 100 unidades de oxígeno y necesita que le <b>queden 20</b> al salir. Oxígeno gastado = pasos × coste por paso. Ejemplo: 10 pasos a 5 = 50 gastadas, quedan 50: es seguro. 12 pasos a 8 = 96 gastadas, quedan 4: no es seguro.")],
+     [L("Watch the oxygen gauge. If it runs low, press <b>Breathe at the surface</b>.", "Mira el medidor de oxígeno. Si baja mucho, pulsa <b>Respirar en la superficie</b>.")],
+     [L("Answer the question that appears.", "Responde la pregunta que aparece.")]],
+    [[L("Open <b>Blubber</b>. Choose thin or thick <b>before</b> you see the arrows.", "Abre <b>Grasa</b>. Elige fina o gruesa <b>antes</b> de ver las flechas.")],
+     [L("Drag the <b>thickness</b> slider and watch the heat arrows shrink.", "Arrastra el deslizador de <b>grosor</b> y mira cómo se acortan las flechas de calor."), "hq4", L("Blubber is an insulating layer. The thicker it is, the slower heat escapes: <b>2× thickness gives half the heat flow</b>, 4× gives a quarter.", "La grasa es una capa aislante. Cuanto más gruesa, más despacio escapa el calor: <b>el doble de grosor da la mitad de flujo de calor</b>, el cuádruple da una cuarta parte.")],
+     [L("Open <b>Otter fur</b>, then <b>Groom</b> and <b>Mat</b> the coat.", "Abre <b>Pelo de nutria</b>, y luego <b>acicala</b> y <b>apelmaza</b> el pelaje."), "hf4", L("A sea otter has almost no blubber. Its dense fur traps tiny <b>air bubbles</b>, and air is a poor conductor of heat. A matted coat loses the air, so heat escapes faster.", "La nutria marina casi no tiene grasa. Su pelo denso atrapa pequeñas <b>burbujas de aire</b>, y el aire conduce mal el calor. Un pelaje apelmazado pierde el aire y el calor escapa más rápido.")],
+     [L("Answer the question that appears.", "Responde la pregunta que aparece.")]],
+    [[L("Tap the <b>stone</b> that works as an anvil on the picture.", "Toca la <b>piedra</b> que sirve de yunque en la imagen.")],
+     [L("Tap the three feeding steps in the <b>right order</b>. For the strike, press when the marker is in the green zone.", "Toca los tres pasos de la alimentación en el <b>orden correcto</b>. Para el golpe, pulsa cuando el marcador esté en la zona verde."), "hq5", L("A marker sweeps along a bar. Press the button (or <b>Space</b>) when it is inside the <b>green zone</b>. Too early or too late misses. You can try again as many times as you like.", "Un marcador recorre una barra. Pulsa el botón (o la <b>barra espaciadora</b>) cuando esté dentro de la <b>zona verde</b>. Demasiado pronto o tarde falla. Puedes intentarlo las veces que quieras.")],
+     [L("Answer the question that appears.", "Responde la pregunta que aparece.")]]];
+  function guide(i) {
+    panel.querySelectorAll(".ob-goal").forEach(g => panel.append(g));
+    const steps = HOW()[i], p = panel.querySelector(".ob-headrow + p"); if (!steps || !p) return;
+    const ol = document.createElement("div");
+    ol.innerHTML = `<ol class="ob-how">${steps.map(([tx, id, help]) => `<li>${tx}${id ? `<span>${qbtn(id, help)}` : ""}</li>`).join("")}</ol>`;
+    p.after(ol); wireHelp();
+  }
   function open(i) {
     st.tab = i; api.save(); const m = MISSIONS[i];
     clearTimeout(rt.timer); rt.ping = null; rt.dive = null; rt.recov = null; rt.gif = false; gif.hidden = true; rt.dirty = true;
     root.querySelectorAll(".ob-tab").forEach((t, j) => t.setAttribute("aria-selected", j === i));
     panel.style.setProperty("--c", m.c); say(""); [m1, m2, m3, m4, m5][i]();
+    guide(i);
     if (i === 0 || i === 2) { const pr = panel.querySelector(".ob-pred"), p = panel.querySelector(".ob-headrow + p"); if (pr && p) p.after(pr); }
     const needs = [st.m1, st.m2, st.m3][i]; if (needs && needs.pred < 0) say(L("Start with step 1: tap your prediction in the highlighted box.", "Empieza por el paso 1: toca tu predicción en el recuadro resaltado."), "good");
   }
@@ -473,7 +529,7 @@ function mkSim(host, api) {
     const s = st.m4, c = byId("m4c"); rt.dirty = true;
     if (s.part === "blubber") {
       c.innerHTML = `<p class="ob-label">${L("Same area, same temperature difference. Which layer loses heat more slowly? Choose before you see the arrows.", "Misma área, misma diferencia de temperatura. ¿Qué capa pierde calor más despacio? Elige antes de ver las flechas.")}</p>` +
-        `<div class="ob-row"><button type="button" class="ob-btn" data-b="0" aria-pressed="${s.chosen === 0}">${L("Thin layer", "Capa fina")}</button><button type="button" class="ob-btn" data-b="1" aria-pressed="${s.chosen === 1}">${L("Thick layer", "Capa gruesa")}</button></div>` +
+        `<div class="ob-row"><button type="button" class="ob-btn" data-b="0" aria-pressed="${s.chosen === 0}">${`<img class="ob-ic" src="art/vectors/blubber-thin.svg" alt="">` + L("Thin layer", "Capa fina")}</button><button type="button" class="ob-btn" data-b="1" aria-pressed="${s.chosen === 1}">${`<img class="ob-ic" src="art/vectors/blubber-thick.svg" alt="">` + L("Thick layer", "Capa gruesa")}</button></div>` +
         (s.revealed ? slider("th4", `${L("Blubber thickness", "Grosor de la grasa")}: <b id="tv4">${s.thick}×</b>`, s.thick, 1, 4, .5) + `<div class="ob-read"><div><small>${L("Relative heat flow", "Flujo de calor relativo")}</small><b class="e" id="hf4">${relativeHeatFlow(s.thick).toFixed(2)}×</b></div><div><small>${L("Compared with 1×", "Comparado con 1×")}</small><b class="g" id="cm4">${L("model", "modelo")}</b></div></div>` : "");
       c.querySelectorAll("[data-b]").forEach(b => b.onclick = () => {
         const i = +b.dataset.b; s.chosen = i; sfx.play("click"); c.querySelectorAll("[data-b]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.b === i));
@@ -486,7 +542,7 @@ function mkSim(host, api) {
         api.save(); if (m4all()) addPick4(); };
     } else {
       c.innerHTML = `<p class="ob-label">${L("A sea otter has almost no blubber. Its fur has to do the work. Groom the matted coat and watch the air come back.", "La nutria marina casi no tiene grasa. Su pelo tiene que hacer el trabajo. Acicala el pelaje apelmazado y mira cómo vuelve el aire.")}</p>` +
-        `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="gr4" ${s.coat === "groomed" ? "disabled" : ""}>${L("Groom the coat", "Acicalar el pelaje")}</button><button type="button" class="ob-btn" id="mt4" ${s.coat === "matted" ? "disabled" : ""}>${L("Mat it again", "Apelmazar de nuevo")}</button></div>` +
+        `<div class="ob-row"><button type="button" class="ob-btn ob-btn--go" id="gr4" ${s.coat === "groomed" ? "disabled" : ""}>${`<img class="ob-ic" src="art/vectors/fur-groomed.svg" alt="">` + L("Groom the coat", "Acicalar el pelaje")}</button><button type="button" class="ob-btn" id="mt4" ${s.coat === "matted" ? "disabled" : ""}>${`<img class="ob-ic" src="art/vectors/fur-matted.svg" alt="">` + L("Mat it again", "Apelmazar de nuevo")}</button></div>` +
         `<div class="ob-read"><div><small>${L("Coat", "Pelaje")}</small><b id="ct4">${s.coat === "groomed" ? L("Groomed", "Acicalado") : L("Matted", "Apelmazado")}</b></div><div><small>${L("Heat loss", "Pérdida de calor")}</small><b class="e" id="hl4">${s.coat === "groomed" ? L("LOW", "BAJA") : L("HIGH", "ALTA")}</b></div></div><p class="ob-label">${L("Bubbles stand for trapped air. Arrow length shows relative heat transfer, not a measured rate.", "Las burbujas representan el aire atrapado. La longitud de la flecha muestra la transferencia relativa de calor, no una tasa medida.")}</p>`;
       byId("gr4").onclick = () => { if (rt.groom) return; rt.groom = { t0: performance.now(), to: "groomed" }; sfx.play("whoosh"); bubbles(560, 560, 18); setTimeout(() => { s.coat = "groomed"; rt.groom = null; if (!s.groomed) { s.groomed = true; gain(30); } burst(640, 540, 20, "#bfffff"); good(L("Groomed: air is trapped between the hairs and acts as insulation, so heat loss is low.", "Acicalado: el aire queda atrapado entre los pelos y actúa de aislante, así que la pérdida de calor es baja.")); api.save(); c4(); check4(); }, 1500); };
       byId("mt4").onclick = () => { s.coat = "matted"; if (s.groomed && !s.rematted) { s.rematted = true; gain(30); } sfx.play("thud"); burst(640, 560, 10, "#d9a373", 120); bad(L("Matted: the air is gone, so heat moves through the wet fur much faster. This is why otters groom for hours.", "Apelmazado: el aire se fue, así que el calor atraviesa el pelo mojado mucho más rápido. Por eso las nutrias se acicalan durante horas."));
@@ -742,12 +798,21 @@ function mkSim(host, api) {
   function cinema(start = 0) {
     let k = start, playing = !reduced();
     const ov = $(`<div class="ob-cin" role="dialog" aria-modal="true" aria-label="${L("Watch the loops", "Ver las animaciones")}">
-      <div class="ob-cin__box"><img class="ob-cin__img" alt=""><div class="ob-cin__cap"><b></b><span></span></div>
+      <div class="ob-cin__box"><img class="ob-cin__img" alt=""><div class="ob-cin__q" hidden></div><div class="ob-cin__cap"><b></b><span></span></div>
       <div class="ob-cin__bar"></div><div class="ob-cin__row"><button type="button" class="ob-btn" data-c="prev">◀ ${L("Previous", "Anterior")}</button><button type="button" class="ob-btn" data-c="pp"></button><button type="button" class="ob-btn" data-c="next">${L("Next", "Siguiente")} ▶</button><button type="button" class="ob-btn ob-btn--go" data-c="close" style="--c:#62e7f4">✕ ${L("Close", "Cerrar")}</button></div></div></div>`);
     document.body.append(ov);
     const im = ov.querySelector("img"), cap = ov.querySelector(".ob-cin__cap"), bar = ov.querySelector(".ob-cin__bar"), pp = ov.querySelector('[data-c="pp"]'), seen = new Set();
     bar.innerHTML = SCENES.map(() => "<i></i>").join("");
-    const show = () => { const sc = SCENES[k]; im.src = playing ? `art/loops/${sc[0]}.gif` : `art/stills/${sc[0]}.jpg`; im.alt = sc[1]; cap.firstElementChild.textContent = sc[1]; cap.lastElementChild.textContent = sc[2]; cap.style.setProperty("--c", "#62e7f4"); seen.add(k);
+    const qb = ov.querySelector(".ob-cin__q"), ans = new Set();
+    const ask = () => { const sc = SCENES[k], pq = PRACT[sc[0]]; qb.hidden = false; cap.hidden = true;
+      qb.innerHTML = `<p>${L("Predict first", "Predice primero")}: ${pq[0]}</p><div class="ob-row">${pq[1].map((o, j) => `<button type="button" class="ob-btn" data-a="${j}">${o}</button>`).join("")}</div><div class="ob-row"><button type="button" class="ob-btn" data-a="skip">${L("Just watch", "Solo mirar")}</button></div>`;
+      qb.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; sfx.play("click"); if (a === "skip") { ans.add(k); qb.hidden = true; show(); return; }
+        const ok = +a === pq[2]; ans.add(k); sfx.play(ok ? "correct" : "wrong"); if (ok) { st.xp += 5; api.save(); renderTop(); }
+        qb.innerHTML = `<p>${ok ? "✓ " + L("Yes!", "¡Sí!") : L("Not quite.", "Casi.")} ${pq[1][pq[2]]}</p><p class="ob-cin__fb">${pq[3]}</p><div class="ob-row"><button type="button" class="ob-btn ob-btn--go" data-a="go">${L("Watch the animation", "Ver la animación")}</button></div>`;
+        qb.querySelector("[data-a=go]").onclick = () => { qb.hidden = true; show(); }; qb.querySelector("[data-a=go]").focus(); }); };
+    const show = () => { const sc = SCENES[k]; const pq = PRACT[sc[0]]; ov.querySelector(".ob-cin__box").style.backgroundImage = `linear-gradient(rgba(4,18,43,.78),rgba(4,18,43,.9)),url(art/habitats/${BACK[sc[0]]}.jpg)`; ov.querySelector(".ob-cin__box").style.backgroundSize = "cover";
+      if (pq && !ans.has(k)) { im.src = `art/stills/${sc[0]}.jpg`; im.alt = sc[1]; cap.firstElementChild.textContent = sc[1]; cap.lastElementChild.textContent = ""; seen.add(k); bar.querySelectorAll("i").forEach((e, j) => { e.style.background = seen.has(j) ? "#62e7f4" : ""; }); ask(); return; }
+      qb.hidden = true; cap.hidden = false; im.src = playing ? `art/loops/${sc[0]}.gif` : `art/stills/${sc[0]}.jpg`; im.alt = sc[1]; cap.firstElementChild.innerHTML = `<img class="ob-cin__ic" src="art/vectors/${ICON[sc[0]]}.svg" alt="">` + sc[1]; cap.lastElementChild.textContent = sc[2]; cap.style.setProperty("--c", "#62e7f4"); seen.add(k);
       bar.querySelectorAll("i").forEach((e, j) => { e.style.background = seen.has(j) ? "#62e7f4" : ""; }); pp.textContent = playing ? L("⏸ Pause", "⏸ Pausa") : L("▶ Play", "▶ Reproducir"); };
     const close = () => { ov.remove(); document.removeEventListener("keydown", key); if (!st.explored.watch && seen.size >= 5) { st.explored.watch = true; st.xp += 20; api.save(); renderTop(); } };
     const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") { k = (k + 1) % SCENES.length; show(); } else if (e.key === "ArrowLeft") { k = (k + SCENES.length - 1) % SCENES.length; show(); } };
@@ -771,6 +836,8 @@ function mkSim(host, api) {
     { type: "match", q: L("Match each animal to its adaptation", "Une cada animal con su adaptación"), pairs: getLang() === "es" ? [["Delfín", "Ecolocalización"], ["Cachalote", "Reservas de oxígeno"], ["Foca", "Impulso con aletas traseras"], ["Nutria", "Aire atrapado en el pelo"]] : [["Dolphin", "Echolocation"], ["Sperm whale", "Oxygen stores"], ["Seal", "Hind-flipper thrust"], ["Sea otter", "Air trapped in fur"]] }
   ] });
   setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(bonus), 0);
+  const srcBox = $(`<details class="ob-src"><summary>${L("Sources behind this lab", "Fuentes de este laboratorio")}</summary><ul>${SOURCES.map(([p, tp, u]) => `<li>${p}: <a href="${u}" target="_blank" rel="noopener">${tp}</a></li>`).join("")}</ul></details>`);
+  setTimeout(() => (host.parentElement?.querySelector(".ext-about") || host).before(srcBox), 0);
 }
 
 mountExternalActivity({ simulation: mkSim }).catch(e => {
