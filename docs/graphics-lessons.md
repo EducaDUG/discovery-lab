@@ -125,3 +125,10 @@ rig whose attachment points are recomputed each frame from the joint angle, so t
 them); (5) ACES tone mapping, soft spotlight shadows, a warm rim light, additive dust motes and a gradient sky dome for depth;
 (6) HTML labels projected from 3D points with fixed pixel offsets so they never stack. Game feel: hold-to-contract buttons with
 physical press depth and a glow, joint physics on a wall-clock interval (rAF only draws).
+
+## Cocoa Cabin Lab (own design, no supplied art, 2026-12-23)
+- **Dual-view rendering**: one scene, two looks. A single `thermalAmt` (0..1) eases every heat-carrying material between its normal colour and a heat-map ramp (blue, cyan, green, yellow, orange, red, white) while lights and the rest of the room fade to near black, so the data layer pops.
+- **Show surface temperature, not core**: an insulated mug's outside reads cool in thermal view while its cocoa stays hot, which makes "insulator" visible instead of told.
+- **Canvas textures for cheap richness**: plank grain, wall boards, knit wool with a stripe, crumpled foam foil and kraft paper, all drawn on 128-256 px canvases.
+- **Warm interior lighting needs strong fill**: dark brown textures under one warm key looked black; hemisphere ~1.25, key ~2.1 and brighter albedos fixed it.
+- **Labels only where they help**: world-space sprites read fine in the overview but become giant in close-ups, so hide them per camera preset.

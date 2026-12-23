@@ -1,5 +1,5 @@
 /* Shows the simulation's own logo to the right of its title (loaded by first-time.js). */
-import { logoSvg } from "./logos.js?v=31";
+import { logoSvg } from "./logos.js?v=32";
 
 const parts = location.pathname.split("/").filter(Boolean);
 const folder = parts[parts.length - (parts.at(-1)?.endsWith(".html") ? 2 : 1)] || "";
