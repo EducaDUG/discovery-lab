@@ -2323,3 +2323,17 @@ Every time, also **study how the graphics are made and record it** in `docs/grap
 
 ### 25.2 Trailers mention the scientific method (Diego, 2026-12-23, standing rule)
 Every trailer voice-over says that Discovery Lab simulations follow the steps of the scientific method (for example "Like every Discovery Lab simulation, you follow the scientific method."), in English and Spanish, within the narration budget. Also keep trailer background music low (about volume 0.2 before ducking).
+
+---
+
+## 34. Game originality: a studio, not a template (Diego, 2026-12-23, standing rule)
+
+Whenever Diego asks for a video game or interactive gaming experience, treat it as a new creative challenge. A reskin (new content, characters, textures or colours on an existing loop) is NOT a new game. Reuse engineering (renderer, physics, loaders, accessibility, audio, utilities); reinvent experiences. This adds to, and where stricter overrides, the format-rotation/Mystery rules in section 24 and section 4's library: do not default to the kit's pick-an-answer games or to `mysteryCard` just because they exist.
+
+1. **Before designing:** read `GAME_INNOVATION_REGISTRY.md` (and `engine/game/formats.json`, memory logs). List the mechanics, interaction patterns, camera, visual styles, progression and HUD already used.
+2. **Concept round:** write at least five substantially different concepts (different genre/mechanic/interaction model), score each for originality, educational fit, immersion, fun and feasibility, compare against the registry, and pick the strongest, not the easiest or the one with reusable code. Show the shortlist and the choice to Diego in a few lines.
+3. **Learning is the mechanic.** The concept drives the rules, physics and consequences (natural selection by shaping survival, energy by running a city grid, anatomy by travelling through a working system). Never a multiple-choice quiz in a game costume when a mechanic would teach it; multiple valid solutions, emergent outcomes and immediate feedback preferred. Evidence for the PDF comes from logged play. Scientific accuracy is not traded for fun.
+4. **Distinct art direction per game** (photoreal, cinematic, scientific visualisation, isometric, first/third person, top-down, micro/macro, cutaway, futuristic UI, procedural worlds), chosen for the subject. AAA-inspired within browser limits: WebGL2/WebGPU, PBR, custom shaders, dynamic light/shadow, volumetrics, particles, post-processing, skeletal animation, camera inertia, FOV effects, spatial audio, adaptive quality. Every effect must earn its place.
+5. **Process:** concept, originality check, art direction, prototype, vertical slice, graphics and animation pass, physics/controls/feel pass, educational integration, real-browser play test (look at actual screenshots/play, not just code), performance pass, final originality and quality review. A game that merely functions is not done.
+6. **Registry:** add a full entry to `GAME_INNOVATION_REGISTRY.md` (template inside) in the same commit as every new game, including similarities and what must not be repeated. If the proposal is substantially similar to a registry entry, redesign before building.
+7. **Unchanged guardrails:** mute button, keyboard route, reduced motion, non-WebGL fallback, Spanish, no fail state, no flashing, phone/tablet layout, kit/`formats.json` logging and `sync-game-kit.sh` for kit modules.
