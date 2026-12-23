@@ -1,7 +1,7 @@
 /* Bones in Motion - Orient, Observation and the Investigate shell (tabs, points, finish card, bonus). */
 import { L, ES, WORDS, SK, centre } from "./bones-data.js?v=1";
 import { h, btn, css, ask, wordRow, wordCard, passportBar, stamp, pop, burst, reduced } from "./bones-ui.js?v=2";
-import { skeletonStage, STATIONS, PTS } from "./bones-stations.js?v=1";
+import { skeletonStage, STATIONS, PTS } from "./bones-stations.js?v=2";
 import { mysteryCard } from "../../../../../../../../engine/game/mystery.js?v=29";
 
 let styled = false;
