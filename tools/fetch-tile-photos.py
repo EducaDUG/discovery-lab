@@ -66,6 +66,7 @@ Q = {  # key (path suffix) -> photo search
     "module-23-all-about-bees": "honeycomb bees hive",
     "module-24-how-animals-work-together": "dolphins swimming together",
     "module-25-follow-the-food-chain": "Vulpes vulpes",
+    "module-26-fitting-into-the-food-chain": "Procyon lotor",
     "primary/science": "science laboratory glassware", "primary-1-science": "seedling sprouting soil",
     "primary-1-science/term-1": "magnifying glass leaf nature", "primary-1-science/term-2": "fresh fruit vegetables market",
     "term-2/module-1": "bean seedling germination", "term-2/module-2": "butterfly on flower", "term-2/module-3": "playground slide park",

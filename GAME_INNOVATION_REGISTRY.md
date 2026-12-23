@@ -82,6 +82,20 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Concepts considered:** Meadow Keeper sandbox (chosen core), Be the Hawk dive (chosen as the playable job), Track Detective first-person clue trail, Chain Relay (play each link in turn), Mouth Maker jaw lab. Merged the first two; the others kept for later modules.
 - **Known gaps:** rabbit, mouse and hawk are simple procedural shapes without skeletal animation; no bonus mystery game; trailers and YouTube upload follow separately.
 
+### Night Forager: Moonlit Raccoon Forage plus Zoo Diet Tests (Leap Science, Fitting into the Food Chain, 2026-12-23)
+- **Educational objectives:** an omnivore eats both plants and animals; classify animals as herbivore, carnivore or omnivore from what they actually eat; where food for people comes from (wheat, hen, cow, apple tree); a personal food chain runs plant, (animal), me; people are omnivores; early counting and addition. Ages 7-8.
+- **Genre / core loop:** third-person forager. The student walks a raccoon round a moonlit 3D garden and eats glowing plant foods (round or tall shapes, green rings) and animal foods (wiggly or oval shapes, square red rings) until the diet bars show 3 of each. Three photo-based jobs follow: feed a zoo (every animal is offered a plant bowl and a meat bowl and reacts), pick a lunch box and trace each food to its source, and build the chain behind one food.
+- **Primary / secondary mechanics:** free movement with food respawn; diet-bar bookkeeping; a do-it-yourself diet experiment where the animal's real behaviour (eats or turns away) is the evidence for its badge; source matching with real photos; ordered chain building ending in "me".
+- **Camera:** fixed-direction follow camera (up arrow always walks away from the screen) so steering never reverses; aspect-fitted for phones.
+- **Art direction:** moonlit garden, deep blue sky with stars and a big moon, fireflies drifting, warm lantern glow, soil rows, stone path, pond with moon reflection, ACES, soft shadows.
+- **Controls:** arrow keys or WASD, drag on the garden, on-screen pad; panels are tap buttons.
+- **Progression:** XP ranks (Night Pup to Omnivore Expert), four job chips, finish card, free play; no fail state, no timer.
+- **Distinctive innovations:** the raccoon is the lesson (the student IS the omnivore); classification comes from watching real refusals and acceptances, not from reading a label; shapes plus ring style mean colour is never the only clue.
+- **Similarities to previous games:** mission-chip HUD and photo jobs of Meadow Chain; unlike it, the main play is a controlled avatar rather than a placement sandbox. No lanes, conveyor, timer wrapper or answer-as-object; mysteryCard not used.
+- **Do not repeat without transformation:** "walk and collect two kinds of thing" as the next sim's only loop; photo bowls with two buttons as the only classification tool.
+- **Concepts considered:** Night Forager (chosen), Lunch Truck (sandwich assembly line), Zoo Keeper tycoon, Picnic Raid (stealth), Farm-to-Fork trail (walk backwards through the supply chain).
+- **Known gaps:** raccoon and foods are built from primitives; bread, egg and milk use emoji icons next to real source photos; no bonus mystery game; no trailers yet.
+
 ### Cap & Trade Market: Find the Price of Pollution (Renewable Energy, Assessing Technologies & The Future Grid, 2026-12-23)
 - **Educational objectives:** a cap limits total emissions; permits are tradable; firms with cheap abatement cut more and sell, firms with costly abatement buy, so the same cap is met for less money and total emissions still equal the cap; a market finds a price where buyers and sellers balance; a loose cap gives a $0 price and fails; a rising carbon price makes clean technology cheaper; Kyoto Protocol and EU ETS context. Ages 14-18.
 - **Genre / core loop:** policy-market sandbox. Student is regulator: set the cap, slide the permit price until a see-saw balances (or auto-find it), compare cost with and without trading, then run up to ten years of a tightening cap. No quiz inside the play.
