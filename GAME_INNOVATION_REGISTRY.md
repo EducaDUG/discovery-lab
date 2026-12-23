@@ -81,3 +81,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** "place animals and watch counts" as the only loop for the next ecosystem sim; a corner photo-hotspot panel as the only comparison tool.
 - **Concepts considered:** Meadow Keeper sandbox (chosen core), Be the Hawk dive (chosen as the playable job), Track Detective first-person clue trail, Chain Relay (play each link in turn), Mouth Maker jaw lab. Merged the first two; the others kept for later modules.
 - **Known gaps:** rabbit, mouse and hawk are simple procedural shapes without skeletal animation; no bonus mystery game; trailers and YouTube upload follow separately.
+
+### Cap & Trade Market: Find the Price of Pollution (Renewable Energy, Assessing Technologies & The Future Grid, 2026-12-23)
+- **Educational objectives:** a cap limits total emissions; permits are tradable; firms with cheap abatement cut more and sell, firms with costly abatement buy, so the same cap is met for less money and total emissions still equal the cap; a market finds a price where buyers and sellers balance; a loose cap gives a $0 price and fails; a rising carbon price makes clean technology cheaper; Kyoto Protocol and EU ETS context. Ages 14-18.
+- **Genre / core loop:** policy-market sandbox. Student is regulator: set the cap, slide the permit price until a see-saw balances (or auto-find it), compare cost with and without trading, then run up to ten years of a tightening cap. No quiz inside the play.
+- **Primary / secondary mechanics:** `cap-model.js` pure rules (linear marginal abatement cost per firm, bisection clearing price, innovation that cuts costs when the price is high); price-discovery see-saw; yearly cap schedule with chart; wind turbines grow on the hills as clean tech gets cheaper.
+- **Camera:** orbitable valley view (drag, wheel, arrow keys), gentle sway.
+- **Art direction:** sunny valley, PBR, ACES, soft shadows, four factories with smoke particles, glass towers (height = emissions; pink = buyer, blue = seller), glowing allowance rings, gold permit orbs flying from sellers to buyers, per-firm labels.
+- **Controls:** range sliders plus +/- buttons, buttons for auto-price and next year, select for yearly cut; canvas keyboard orbit.
+- **Progression:** XP and ranks, six mission chips, finish card; no fail state; no sound.
+- **Distinctive innovations:** the student discovers price discovery physically (the see-saw tilts with demand minus supply); the saving from trading appears as a measured number from the student's own cap; the loose-cap failure is a one-slider experiment.
+- **Similarities to previous games:** direct-manipulation sandbox like Bone Budget and Pip's Heat Wand; the slider-driven stat panel pattern should not be the next sim's only loop.
+- **Do not repeat without transformation:** "sliders plus a table plus a chart" as the only interaction for the next economics sim; make agents (firms) individually controllable or negotiating next time.
+- **Concepts considered:** Be a trader at one firm (rejected: narrower), Carbon auction card duel (rejected: pick-an-answer), Policy sandbox with market (chosen), Smog city builder, Permit stock-exchange floor.
+- **Known gaps:** no real photos in this sim; factories are simple primitives; trailers, YouTube upload and LinkedIn draft not yet produced.
