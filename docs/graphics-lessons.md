@@ -114,3 +114,14 @@ Source: supplied Bones.zip (skeleton, skull, brain, backdrop PNGs; `arm.js` vect
 - **The latent-heat plateau is visible**: temperature holds at 0 and 100 while the state changes.
 - **Particle lens**: the same object in 2D: a wiggling lattice for solid, sliding particles for liquid, fast random ones for gas, extra links for cooked egg; blue to red by temperature.
 - **Reversibility by design**: egg cooking is one-way in the model, everything else follows energy both ways, so the final argument comes from real evidence.
+
+## Muscle Pairs (Lesson 25, 2026-12-23): live-modelled limb instead of the supplied plates
+The supplied Bones art (flat 2D plates) was kept for Bones in Motion; this second lab was built with NO supplied art, so it uses
+a procedural, physically driven 3D limb. Techniques: (1) a spindle muscle from `LatheGeometry` with a canvas-painted fibre texture
+(vertical bezier strokes, dark and light) and `MeshPhysicalMaterial` clearcoat, so it reads as wet muscle; (2) muscle thickness derives
+from live length (`sqrt(rest/length)` bulge), so contraction visibly fattens it and an emissive pulse shows effort; (3) a two-bone
+rig whose attachment points are recomputed each frame from the joint angle, so tendons stretch between real attachment sites;
+(4) invisible, generously sized pick spheres parented to the limb group (never to a non-uniformly scaled mesh, which squashes
+them); (5) ACES tone mapping, soft spotlight shadows, a warm rim light, additive dust motes and a gradient sky dome for depth;
+(6) HTML labels projected from 3D points with fixed pixel offsets so they never stack. Game feel: hold-to-contract buttons with
+physical press depth and a glow, joint physics on a wall-clock interval (rAF only draws).

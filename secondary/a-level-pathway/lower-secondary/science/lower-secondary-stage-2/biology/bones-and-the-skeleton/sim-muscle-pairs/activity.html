@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="biology" data-age-band="lower-secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscle Pairs: The Robot Arm Workshop — Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../../../engine/style.css?v=39">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='8' width='48' height='48' rx='14' fill='%23d9372b'/><path d='M20 44c8-4 10-14 8-24 8 4 14 12 16 24z' fill='%23fff'/></svg>">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+/* ---- Robot Arm Workshop: dark glass HUD over a real-time 3D limb ---- */
+.simonly{--c1:#ff5a4d;--c2:#35d0ff;--ok:#2bf0a0;--bad:#ff5468;--gold:#ffd54a;
+  padding:0 !important;overflow:hidden;border-radius:22px;border:1px solid #2a2438;background:#0a0710;color:#f1ebff;
+  box-shadow:0 20px 60px -20px rgba(200,40,60,.5);}
+.simonly *{box-sizing:border-box;}
+.mp-top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(180deg,#1a1224,#120c1c);border-bottom:1px solid #2c2140;}
+.mp-rank{display:flex;align-items:center;gap:12px;min-width:15rem;}
+.mp-rank__badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;color:#1a0a08;background:linear-gradient(135deg,#ff8a5c,#ffd54a);box-shadow:0 0 18px rgba(255,120,80,.55);}
+.mp-rank__name{font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:.78rem;color:#c9b6ee;}
+.mp-xpbar{height:9px;width:11rem;border-radius:9px;background:#241a36;overflow:hidden;margin-top:5px;}
+.mp-xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5a4d,#ffd54a);transition:width .5s;}
+.mp-xp{font-family:var(--font-data);font-size:.8rem;color:#e6dcff;font-weight:700;}
+.mp-miss{display:flex;gap:7px;flex-wrap:wrap;}
+.mp-m{display:inline-flex;align-items:center;gap:.45em;padding:.38em .85em;border-radius:999px;font-size:.76rem;font-weight:800;background:#1b1329;color:#a592cf;border:1px solid #3a2c55;}
+.mp-m::before{content:"";width:.8em;height:.8em;border-radius:50%;border:2px solid #6a5a95;}
+.mp-m.done{background:rgba(43,240,160,.12);color:var(--ok);border-color:rgba(43,240,160,.5);}
+.mp-m.done::before{background:var(--ok);border-color:var(--ok);}
+.mp-view{position:relative;height:clamp(320px,56vh,560px);background:radial-gradient(ellipse at 50% 25%,#2a1830,#0a0710 72%);overflow:hidden;touch-action:pan-y;}
+.mp-view canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;}
+.mp-view canvas:active{cursor:grabbing;}
+.mp-lab{position:absolute;transform:translate(-50%,-50%);padding:.18em .6em;border-radius:999px;font-weight:900;font-size:.72rem;white-space:nowrap;pointer-events:none;
+  background:rgba(10,6,18,.82);border:1px solid var(--lc,#ffffff66);color:#fff;box-shadow:0 0 10px color-mix(in srgb,var(--lc,#fff) 40%,transparent);}
+.mp-lab[hidden]{display:none;}
+.mp-nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#c9b6ee;font-weight:700;}
+.mp-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:.7em 1em;border-radius:14px;font-weight:800;font-size:.92rem;background:rgba(10,6,18,.8);border:1px solid #3a2c55;backdrop-filter:blur(8px);color:#eee4ff;pointer-events:none;}
+.mp-msg.good{border-color:rgba(43,240,160,.6);color:var(--ok);} .mp-msg.bad{border-color:rgba(255,84,104,.7);color:#ff8d9c;}
+.mp-hint{position:absolute;right:12px;top:10px;font-size:.7rem;font-weight:700;color:#9a88c4;pointer-events:none;text-align:right;}
+.mp-pop{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-weight:900;font-size:1.5rem;color:var(--gold);text-shadow:0 0 14px rgba(255,213,74,.8);pointer-events:none;animation:mppop 1.1s ease-out forwards;}
+@keyframes mppop{0%{opacity:0;transform:translate(-50%,10px);}15%{opacity:1;}100%{opacity:0;transform:translate(-50%,-50px);}}
+.mp-banner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,4,16,.74);backdrop-filter:blur(3px);z-index:3;}
+.mp-banner div{text-align:center;padding:1.4rem 2rem;border-radius:22px;border:1px solid var(--ok);background:#120a20;box-shadow:0 0 40px rgba(43,240,160,.35);max-width:90%;}
+.mp-banner h3{margin:0 0 .3em;font-size:1.6rem;color:var(--ok);} .mp-banner p{margin:0 0 .9em;color:#e6dcff;font-weight:700;}
+.mp-cmd{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2;min-width:min(26rem,90%);text-align:center;padding:.6em 1.2em;border-radius:16px;
+  background:rgba(10,6,18,.88);border:2px solid var(--cc,#ffd54a);box-shadow:0 0 26px color-mix(in srgb,var(--cc,#ffd54a) 50%,transparent);}
+.mp-cmd[hidden]{display:none;}
+.mp-cmd b{display:block;font-size:1.15rem;letter-spacing:.02em;color:var(--cc,#ffd54a);} .mp-cmd small{color:#c9b6ee;font-weight:700;}
+.mp-cmd .mp-prog{height:6px;border-radius:6px;background:#2a1f40;margin-top:.5em;overflow:hidden;} .mp-cmd .mp-prog i{display:block;height:100%;width:0;background:var(--cc,#ffd54a);}
+.mp-dock{padding:10px 14px 6px;background:#120c1c;}
+.mp-limbs{display:flex;gap:8px;margin-bottom:10px;}
+.mp-limb{flex:1;min-height:44px;border-radius:14px;border:1px solid #3a2c55;background:#1b1329;color:#c9b6ee;font:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;}
+.mp-limb[aria-selected=true]{color:#fff;border-color:var(--gold);background:linear-gradient(180deg,#3a2a18,#1b1329);box-shadow:0 0 16px rgba(255,213,74,.35);}
+.mp-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mp-hold{position:relative;min-height:84px;border-radius:18px;border:2px solid var(--mc);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 22%,#1b1329),#1b1329);color:#fff;font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 6px 0 color-mix(in srgb,var(--mc) 40%,#000);padding:.5em .8em;text-align:left;transition:transform .08s,box-shadow .08s,background .15s;}
+.mp-hold b{display:block;font-size:1.05rem;} .mp-hold small{display:block;color:#d8caf5;font-weight:700;font-size:.78rem;margin-top:.2em;}
+.mp-hold kbd{position:absolute;right:10px;top:8px;font-size:.7rem;font-weight:900;background:#000a;border:1px solid #ffffff55;border-radius:6px;padding:.1em .45em;color:#fff;}
+.mp-hold.on{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--mc) 40%,#000),0 0 28px color-mix(in srgb,var(--mc) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 55%,#1b1329),color-mix(in srgb,var(--mc) 25%,#1b1329));}
+.mp-state{display:inline-block;margin-top:.35em;padding:.1em .6em;border-radius:999px;font-size:.7rem;font-weight:900;background:#0008;border:1px solid #ffffff44;}
+.mp-read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:8px;margin:12px 0 4px;}
+.mp-tile{border-radius:14px;border:1px solid #3a2c55;background:#1b1329;padding:.5em .8em;}
+.mp-tile b{display:block;font-family:var(--font-data);font-size:1.5rem;line-height:1.1;color:var(--tc,#ffd54a);} .mp-tile small{color:#b8a6e0;font-weight:700;font-size:.72rem;}
+.mp-tile i{display:block;height:6px;border-radius:6px;background:#2a1f40;margin-top:.3em;overflow:hidden;} .mp-tile i em{display:block;height:100%;background:var(--tc,#ffd54a);transition:width .12s;}
+.mp-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.mp-tool{min-height:44px;padding:.4em 1em;border-radius:12px;border:1px solid #3a2c55;background:#1b1329;color:#e6dcff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;touch-action:manipulation;}
+.mp-tool[aria-pressed=true]{border-color:var(--ok);background:rgba(43,240,160,.14);color:var(--ok);}
+.mp-tool--go{border-color:var(--gold);background:linear-gradient(135deg,#ffb340,#ff6a3d);color:#1a0a00;box-shadow:0 4px 0 #8a3a10;}
+.mp-q{margin:10px 14px 4px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:#17110a;}
+.mp-q[hidden]{display:none;}
+.mp-q p{margin:0 0 .6em;font-weight:800;color:#ffe9a8;} .mp-q button{display:block;width:100%;text-align:left;margin:.3em 0;min-height:44px;padding:.5em .9em;border-radius:12px;border:1px solid #5a4a2a;background:#241a0e;color:#fff;font:inherit;font-weight:700;cursor:pointer;}
+.mp-q button.ok{border-color:var(--ok);background:rgba(43,240,160,.15);} .mp-q button.no{border-color:var(--bad);background:rgba(255,84,104,.12);}
+.mp-q small{display:block;margin-top:.5em;color:#cdbfe8;font-weight:700;}
+.mp-fact{margin:12px 14px 14px;padding:10px 14px;border-radius:14px;background:#17130a;border:1px dashed #d9a21b;display:flex;gap:12px;align-items:center;}
+.mp-fact button{font:inherit;font-weight:900;background:#d9a21b;color:#1c1400;border:none;border-radius:10px;padding:.6em 1em;cursor:pointer;min-height:44px;}
+.mp-fact p{margin:0;font-weight:700;color:#ffdf8a;font-size:.9rem;}
+@media(max-width:560px){.mp-pair{gap:8px;}.mp-hold b{font-size:.92rem;}}
+[data-reduced-motion=on] .mp-pop{animation:none;}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span>Discovery Lab — <a href="../../../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script type="module">
+import { mountExternalActivity } from "../../../../../../../../engine/external-activity.js?v=16";
+import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
+const L = (en, es) => getLang() === "es" ? es : en;
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const RAD = Math.PI / 180;
+
+/* ---------------- limb definitions (arm and leg share one rig) ---------------- */
+const LIMBS = {
+  arm: { id: "arm", L1: 1.0, L2: 0.95, rb: 0.055, r: 0.12, s: 1, max: 145, Lt1: 0.28, Lt2: 0.2,
+    fl: { name: () => L("Biceps", "Bíceps"), col: "#ff5a4d" }, ex: { name: () => L("Triceps", "Tríceps"), col: "#35d0ff" },
+    b1: () => L("Humerus", "Húmero"), b2: () => L("Radius + ulna", "Radio + cúbito"), joint: () => L("Elbow", "Codo"),
+    tf: () => L("Biceps tendon", "Tendón del bíceps"), te: () => L("Triceps tendon", "Tendón del tríceps"),
+    bendTxt: () => L("bend the elbow", "doblar el codo"), straightTxt: () => L("straighten the elbow", "estirar el codo") },
+  leg: { id: "leg", L1: 1.2, L2: 1.15, rb: 0.075, r: 0.17, s: -1, max: 130, Lt1: 0.34, Lt2: 0.26,
+    fl: { name: () => L("Hamstring", "Isquiotibiales"), col: "#ff9a3c" }, ex: { name: () => L("Quadriceps", "Cuádriceps"), col: "#35d0ff" },
+    b1: () => L("Femur", "Fémur"), b2: () => L("Tibia + fibula", "Tibia + peroné"), joint: () => L("Knee", "Rodilla"),
+    tf: () => L("Hamstring tendon", "Tendón de isquiotibiales"), te: () => L("Quadriceps tendon", "Tendón del cuádriceps"),
+    bendTxt: () => L("bend the knee", "doblar la rodilla"), straightTxt: () => L("straighten the knee", "estirar la rodilla") }
+};
+function pose(d, th) {
+  const t = th * RAD, s = d.s, c = Math.cos(t), sn = Math.sin(t);
+  const E = [0, -d.L1, 0], dir = [0, -c, s * sn], n = [0, sn, s * c];
+  const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  const O1 = [0, -0.10 * d.L1, s * d.r * 0.9], I1 = add(add(E, dir, 0.2 * d.L2), n, d.r);
+  const O2 = [0, -0.08 * d.L1, -s * d.r * 0.9], I2 = add(add(E, dir, -0.07), n, -1.5 * d.r);
+  const end = add(E, dir, d.L2);
+  const tip = (O, I, Lt) => { const v = [I[0] - O[0], I[1] - O[1], I[2] - O[2]]; const len = Math.hypot(...v); const u = v.map(x => x / len); return { B: add(I, u, -Lt), len: len - Lt, u }; };
+  return { E, dir, n, end, O1, I1, O2, I2, f: tip(O1, I1, d.Lt1), e: tip(O2, I2, d.Lt2) };
+}
+
+const RANKS = [[0, L("Apprentice", "Aprendiz")], [60, L("Mechanic", "Mecánico")], [150, L("Engineer", "Ingeniero")], [260, L("Robot Master", "Maestro de robots")]];
+const rankOf = (xp) => { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); return i; };
+
+/* ---------------- 3D scene ---------------- */
+function loadThree() { return window.THREE ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script");
+  s.src = "../../../../../../../../engine/vendor/three.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on";
+
+function fibreTexture() {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 256; const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 128, 0); grd.addColorStop(0, "#8a1f1f"); grd.addColorStop(.5, "#d4483b"); grd.addColorStop(1, "#8a1f1f"); g.fillStyle = grd; g.fillRect(0, 0, 128, 256);
+  for (let i = 0; i < 150; i++) { const x = Math.random() * 128, a = Math.random() * .25; g.strokeStyle = Math.random() < .5 ? `rgba(60,0,0,${a})` : `rgba(255,170,150,${a})`; g.lineWidth = .6 + Math.random() * 1.4;
+    g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (Math.random() - .5) * 6, 80, x + (Math.random() - .5) * 6, 170, x + (Math.random() - .5) * 3, 256); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function boneTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"); g.fillStyle = "#e9c98f"; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 700; i++) { g.fillStyle = Math.random() < .5 ? "rgba(150,100,50,.25)" : "rgba(255,240,200,.3)"; g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function glowTex(col) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, col); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+
+async function initScene(view, ctl) {
+  try { await loadThree(); } catch { return null; }
+  if (!window.THREE) return null;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); } catch { return null; }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const cv = renderer.domElement; view.prepend(cv);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x120a1c, 0.09);
+  /* gradient backdrop dome */
+  { const c = document.createElement("canvas"); c.width = 4; c.height = 256; const g = c.getContext("2d"); const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, "#07040d"); gr.addColorStop(.55, "#2a1432"); gr.addColorStop(1, "#4a2030"); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const dome = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false })); scene.add(dome); }
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+  scene.add(new THREE.HemisphereLight(0xffd9c8, 0x2a1840, .75));
+  const key = new THREE.SpotLight(0xfff0e0, 2.1, 0, .6, .5); key.position.set(3, 3.2, 3.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0004; scene.add(key); scene.add(key.target); key.target.position.set(0, -1, 0);
+  const rim = new THREE.PointLight(0x6aa8ff, 1.3, 14); rim.position.set(-3, 1, -3); scene.add(rim);
+  const warm = new THREE.PointLight(0xff6a4d, .9, 10); warm.position.set(2, -2.5, 2); scene.add(warm);
+  /* floor + stage ring */
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.MeshStandardMaterial({ color: 0x1c1326, roughness: .55, metalness: .3 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.65; floor.receiveShadow = true; scene.add(floor);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.62, 64), new THREE.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: .8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = -2.64; scene.add(ring);
+  /* mounting pillar so the limb reads as 'fixed to the body' */
+  const steel = new THREE.MeshStandardMaterial({ color: 0x6a6f86, roughness: .35, metalness: .85 });
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 2.6, 28), steel); pillar.position.set(-1.0, -1.35, 0); pillar.castShadow = true; scene.add(pillar);
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(.5, .34, .5), steel); clamp.position.set(-.5, .08, 0); clamp.castShadow = true; scene.add(clamp);
+  /* dust motes */
+  const N = 140, pp = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pp[i * 3] = (Math.random() - .5) * 7; pp[i * 3 + 1] = -2.5 + Math.random() * 4.5; pp[i * 3 + 2] = (Math.random() - .5) * 7; }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: .05, map: glowTex("rgba(255,220,200,1)"), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust);
+
+  const fibre = fibreTexture(), bone = boneTexture();
+  const limb = new THREE.Group(); scene.add(limb);
+  /* shared geometries */
+  const lathePts = []; for (let i = 0; i <= 20; i++) { const t = i / 20; lathePts.push(new THREE.Vector2(.07 + .93 * Math.pow(Math.sin(Math.PI * t), .65), t)); }
+  const muscleGeo = new THREE.LatheGeometry(lathePts, 28);
+  const mkMuscle = (col) => { const m = new THREE.Mesh(muscleGeo, new THREE.MeshPhysicalMaterial({ map: fibre, color: 0xffffff, roughness: .5, metalness: 0, clearcoat: .6, clearcoatRoughness: .35, emissive: new THREE.Color(col), emissiveIntensity: 0 })); m.castShadow = true; return m; };
+  const mkTendon = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 14), new THREE.MeshStandardMaterial({ color: 0xb6f3ff, roughness: .25, metalness: .1, emissive: 0x2a9cc0, emissiveIntensity: .6 })); m.castShadow = true; return m; };
+  const mkBone = (rb, len) => { const g = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(rb * .8, rb * 1.05, len, 20), new THREE.MeshStandardMaterial({ map: bone, roughness: .6 })); sh.position.y = -len / 2; sh.castShadow = true; g.add(sh);
+    [0, -len].forEach(y => { const k = new THREE.Mesh(new THREE.SphereGeometry(rb * 1.7, 20, 14), new THREE.MeshStandardMaterial({ map: bone, roughness: .55 })); k.position.y = y; k.castShadow = true; g.add(k); }); return g; };
+  let rig = null, rig_pf = null, rig_pe = null;
+  const labels = {}; const labHost = $(`<div></div>`); view.append(labHost);
+  function lab(id, col) { const e = $(`<span class="mp-lab" style="--lc:${col}" hidden></span>`); labHost.append(e); labels[id] = e; return e; }
+  ["b1", "b2", "mf", "me", "tf", "te", "jt"].forEach(id => lab(id, id === "mf" ? "#ff5a4d" : id === "me" ? "#35d0ff" : id.startsWith("t") ? "#b6f3ff" : "#e9c98f"));
+  const pickables = [];
+  const OFF = { b1: -62, b2: 70, mf: -58, me: 62, tf: -66, te: 72, jt: 64 }, OFFY = { b1: 0, b2: 0, mf: -6, me: -6, tf: 6, te: 6, jt: -4 };
+  function build(d) {
+    while (limb.children.length) limb.remove(limb.children[0]); pickables.length = 0;
+    const g1 = mkBone(d.rb, d.L1); limb.add(g1);
+    const fore = new THREE.Group(); fore.position.set(0, -d.L1, 0); const g2 = mkBone(d.rb * .85, d.L2); fore.add(g2);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(d.rb * 2.4, 20, 14), new THREE.MeshStandardMaterial({ color: 0xb98a6a, roughness: .7 })); hand.scale.set(1, 1.2, .6); hand.position.y = -d.L2 - d.rb; hand.castShadow = true; fore.add(hand);
+    limb.add(fore);
+    const fm = mkMuscle(d.fl.col), em = mkMuscle(d.ex.col); limb.add(fm, em);
+    const ft = mkTendon(), et = mkTendon(); limb.add(ft, et);
+    const pick = (tag) => { const p = new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 10), new THREE.MeshBasicMaterial({ visible: false })); p.userData.tag = tag; limb.add(p); pickables.push(p); return p; };
+    const fg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex("rgba(120,230,255,1)"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); fg.scale.set(.7, .7, .7); limb.add(fg);
+    rig_pf = pick("f"); rig_pe = pick("e");
+    /* attachment dots */
+    const dots = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(d.rb * .9, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4e3c0, roughness: .5 })); limb.add(m); return m; });
+    rig = { d, g1, fore, fm, em, ft, et, fg, dots, rest: null };
+    rig.rest = pose(d, 0); rig.L0f = rig.rest.f.len; rig.L0e = rig.rest.e.len;
+  }
+  const place = (m, A, B, rad, thick) => { const v = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]); const len = v.length(); m.position.set(A[0], A[1], A[2]); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); m.scale.set(rad, len, thick || rad); return len; };
+  const placeTendon = (m, A, B, rad) => { const v = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]); const len = v.length(); m.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); m.scale.set(rad, len, rad); };
+  const color = new THREE.Color();
+  function update(th, af, ae, t) {
+    if (!rig) return null; const d = rig.d, P = pose(d, th);
+    rig.fore.rotation.x = -d.s * th * RAD;
+    const upM = (m, Pm, L0, act, base) => {
+      const len = place(m, Pm.O, Pm.B, 1, 1);
+      const bulge = Math.min(1.9, Math.sqrt(L0 / Math.max(.05, len))) * (1 + .3 * act) * d.r * .85; m.scale.set(bulge, len, bulge);
+      m.material.emissiveIntensity = act * .85 + (act > .5 ? .15 * Math.sin(t * 22) : 0);
+      color.set(0xffffff).lerp(new THREE.Color(0xffb6a0), act * .35); m.material.color.copy(color); return len;
+    };
+    const lf = upM(rig.fm, { O: P.O1, B: P.f.B }, rig.L0f, af), le = upM(rig.em, { O: P.O2, B: P.e.B }, rig.L0e, ae);
+    placeTendon(rig.ft, P.f.B, P.I1, d.rb * .55); placeTendon(rig.et, P.e.B, P.I2, d.rb * .55);
+    [P.O1, P.O2, P.I1, P.I2].forEach((p, i) => rig.dots[i].position.set(p[0], p[1], p[2]));
+    rig.fg.position.set(P.I1[0], P.I1[1], P.I1[2]);
+    { const mp = (A, B) => [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2]; const m1 = mp(P.f.B, P.I1), m2 = mp(P.e.B, P.I2); rig_pf.position.set(m1[0], m1[1], m1[2]); rig_pe.position.set(m2[0], m2[1], m2[2]); }
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    rig.pts = { b1: [0, -d.L1 * .55, -.02], b2: mid(P.E, P.end), mf: mid(P.O1, P.f.B), me: mid(P.O2, P.e.B), tf: mid(P.f.B, P.I1), te: mid(P.e.B, P.I2), jt: P.E };
+    rig.pts.b1 = [d.r * -.0, -d.L1 * .5, d.s * -d.r * 1.8]; rig.pts.mf[2] += d.s * d.r * 1.4; rig.pts.me[2] -= d.s * d.r * 1.4;
+    return { pf: lf / rig.L0f, pe: le / rig.L0e };
+  }
+  /* camera orbit */
+  const cam = { az: 80 * RAD, pol: 84 * RAD, r: 4.5, tx: 0, ty: -1.0, tz: 0, want: null };
+  const presets = { side: { az: 90 * RAD, pol: 84 * RAD, r: 4.5, ty: -1.0 }, front: { az: 0, pol: 84 * RAD, r: 4.5, ty: -1.0 }, close: { az: 62 * RAD, pol: 80 * RAD, r: 2.6, ty: -0.85 } };
+  function setPreset(k) { cam.want = presets[k]; cam.idleOff = true; }
+  let drag = null, userMoved = 0;
+  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, tr: 0, id: e.pointerId }; cam.want = null; try { cv.setPointerCapture(e.pointerId); } catch {} });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.tr += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+    cam.az -= dx * .008; cam.pol = Math.max(.5, Math.min(2.4, cam.pol - dy * .006)); userMoved = performance.now(); });
+  cv.addEventListener("pointerup", e => { if (drag && drag.tr < 8) pickAt(e); drag = null; });
+  cv.addEventListener("pointercancel", () => { drag = null; });
+  cv.addEventListener("wheel", e => { e.preventDefault(); cam.r = Math.max(2.2, Math.min(9, cam.r * (1 + Math.sign(e.deltaY) * .08))); }, { passive: false });
+  const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
+  function pickAt(e) { const b = cv.getBoundingClientRect(); mv.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(mv, camera);
+    const h = ray.intersectObjects(pickables, false)[0]; if (h) ctl.onPick(h.object.userData.tag); else ctl.onPick(null); }
+  function size() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); cv.style.width = w + "px"; cv.style.height = h + "px"; camera.aspect = w / h; camera.fov = w / h < 1 ? 52 : 38; camera.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(view); size();
+  const v3 = new THREE.Vector3();
+  function proj(p) { v3.set(p[0], p[1], p[2]); limb.localToWorld(v3); v3.project(camera); return [(v3.x * .5 + .5) * view.clientWidth, (-v3.y * .5 + .5) * view.clientHeight, v3.z < 1]; }
+  let t0 = performance.now(), running = true, ex = { th: 0, af: 0, ae: 0, names: true, flash: 0 };
+  const api = {
+    build, setPreset, ex, pickAt,
+    stats: null,
+    frame(th, af, ae, namesOn, hiTendon) {
+      const t = (performance.now() - t0) / 1000; ex.names = namesOn;
+      if (cam.want) { ["az", "pol", "r", "ty"].forEach(k => cam[k] += (cam.want[k] - cam[k]) * .08); }
+      else if (!reduced() && performance.now() - userMoved > 3000 && !drag) cam.az += Math.sin(t * .35) * .0007;
+      camera.position.set(cam.tx + cam.r * Math.sin(cam.pol) * Math.sin(cam.az), cam.ty + cam.r * Math.cos(cam.pol), cam.tz + cam.r * Math.sin(cam.pol) * Math.cos(cam.az));
+      camera.lookAt(cam.tx, cam.ty, cam.tz);
+      api.stats = update(th, af, ae, t);
+      if (rig) { rig.fg.material.opacity = hiTendon ? .5 + .4 * Math.sin(t * 5) : 0; rig.fg.scale.setScalar(hiTendon ? .6 + .15 * Math.sin(t * 5) : .5);
+        const lb = { b1: rig.d.b1(), b2: rig.d.b2(), mf: rig.d.fl.name(), me: rig.d.ex.name(), tf: rig.d.tf(), te: rig.d.te(), jt: rig.d.joint() };
+        for (const k in labels) { const e = labels[k]; if (!namesOn || !rig.pts) { e.hidden = true; continue; } const [x, y, ok] = proj(rig.pts[k]); e.hidden = !ok; if (ok) { e.style.left = (x + (OFF[k] || 0)) + "px"; e.style.top = (y + (OFFY[k] || 0)) + "px"; if (e.textContent !== lb[k]) e.textContent = lb[k]; } } }
+      const a = dust.geometry.attributes.position; if (!reduced()) { for (let i = 0; i < N; i++) { a.array[i * 3 + 1] += .002 + (i % 5) * .0004; if (a.array[i * 3 + 1] > 2) a.array[i * 3 + 1] = -2.5; } a.needsUpdate = true; }
+      ring.material.opacity = .55 + .25 * Math.sin(t * 1.5);
+      renderer.render(scene, camera);
+    },
+    stop() { running = false; }
+  };
+  return api;
+}
+
+/* ---------------- activity ---------------- */
+function mkSim(host, api) {
+  const st = api.state; st.xp ??= 0; st.explored ??= {}; st.limb ??= "arm"; st.qa ??= {}; st.robot ??= { best: 0 };
+  const labels = () => ({ bend: L("Bend: used the flexor muscle", "Doblar: usó el músculo flexor"), straight: L("Straighten: used its partner", "Estirar: usó su compañero"),
+    lock: L("Both together: muscles only pull", "Los dos a la vez: los músculos solo tiran"), tendon: L("Found a tendon in 3D", "Encontró un tendón en 3D"),
+    leg: L("Leg: same pair idea at the knee", "Pierna: la misma idea en la rodilla"), robot: L("Robot Arm: finished the round", "Brazo robot: terminó la ronda") });
+  const rt = { th: 0, om: 0, af: 0, ae: 0, hf: false, he: false, both: false, seenBend: false, seenStraight: false, seenLegBend: false, seenLegStr: false, names: true, hi: false, scene: null, robot: null, lastHold: 0 };
+  const root = $(`<div class="simonly"></div>`);
+  const top = $(`<div class="mp-top"></div>`); root.append(top);
+  const view = $(`<div class="mp-view"></div>`); root.append(view);
+  const msg = $(`<div class="mp-msg" role="status" aria-live="polite"></div>`); view.append(msg);
+  const hint = $(`<div class="mp-hint">${L("Drag to turn · scroll to zoom · tap the glowing tendon", "Arrastra para girar · rueda para acercar · toca el tendón brillante")}</div>`); view.append(hint);
+  const cmd = $(`<div class="mp-cmd" hidden><b></b><small></small><div class="mp-prog"><i></i></div></div>`); view.append(cmd);
+  const dock = $(`<div class="mp-dock"></div>`); root.append(dock);
+  const qbox = $(`<div class="mp-q" hidden></div>`); root.append(qbox);
+
+  function renderTop() {
+    const r = rankOf(st.xp), next = RANKS[r + 1] ? RANKS[r + 1][0] : null, base = RANKS[r][0]; const lab = labels();
+    top.innerHTML = `<div class="mp-rank"><div class="mp-rank__badge">${r + 1}</div><div><div class="mp-rank__name">${RANKS[r][1]}</div><div class="mp-xpbar"><i style="width:${next ? Math.min(100, (st.xp - base) / (next - base) * 100) : 100}%"></i></div><div class="mp-xp">${st.xp} XP${next ? " / " + next : ""}</div></div></div>
+      <div class="mp-miss">${Object.entries(lab).map(([k, l]) => `<span class="mp-m ${st.explored[k] ? "done" : ""}">${l}</span>`).join("")}</div>`;
+  }
+  function say(t, kind) { msg.textContent = t; msg.className = "mp-msg " + (kind || ""); }
+  function pop(t) { const p = $(`<div class="mp-pop">${t}</div>`); view.append(p); setTimeout(() => p.remove(), 1200); }
+  function gain(n) { const b = rankOf(st.xp); st.xp += n; pop("+" + n + " XP"); renderTop(); api.save(); if (rankOf(st.xp) > b) say(L(`Rank up: ${RANKS[rankOf(st.xp)][1]}!`, `¡Subes de rango: ${RANKS[rankOf(st.xp)][1]}!`), "good"); }
+  function mark(k) {
+    if (st.explored[k]) return false; st.explored[k] = true; gain(30); renderTop();
+    if (Object.keys(labels()).every(x => st.explored[x]) && !view.querySelector(".mp-banner")) {
+      const b = $(`<div class="mp-banner"><div><h3>${L("Workshop complete!", "¡Taller completado!")}</h3><p>${L(`You are a ${RANKS[rankOf(st.xp)][1]} with ${st.xp} XP. Muscles work in pairs: one pulls, the other relaxes.`, `Eres ${RANKS[rankOf(st.xp)][1]} con ${st.xp} XP. Los músculos trabajan en pareja: uno tira y el otro se relaja.`)}</p><button class="mp-tool mp-tool--go">${L("Keep playing", "Seguir jugando")}</button></div></div>`);
+      b.querySelector("button").addEventListener("click", () => b.remove()); view.append(b); }
+    return true;
+  }
+  /* quick check */
+  function quick(key, q, opts, why) {
+    if (st.qa[key]) return; qbox.hidden = false; qbox.innerHTML = ""; qbox.append($(`<p>${q}</p>`));
+    const order = opts.map((o, i) => [o, i === 0]).sort(() => Math.random() - .5); let done = false;
+    order.forEach(([o, ok]) => { const b = $(`<button type="button">${o}</button>`); b.addEventListener("click", () => { if (done) return;
+      if (ok) { done = true; b.classList.add("ok"); st.qa[key] = true; gain(10); qbox.append($(`<small>${why}</small>`)); api.save(); setTimeout(() => { qbox.hidden = true; }, 3800); }
+      else { b.classList.add("no"); b.disabled = true; say(L("Not quite. Look at the arm again and try another.", "Casi. Mira otra vez el brazo e inténtalo con otra."), "bad"); } }); qbox.append(b); });
+    qbox.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+  }
+
+  /* dock */
+  const D = () => LIMBS[st.limb];
+  const limbs = $(`<div class="mp-limbs"><button class="mp-limb" data-l="arm" role="tab">${L("Arm (elbow)", "Brazo (codo)")}</button><button class="mp-limb" data-l="leg" role="tab">${L("Leg (knee)", "Pierna (rodilla)")}</button></div>`); dock.append(limbs);
+  const pair = $(`<div class="mp-pair"></div>`); dock.append(pair);
+  const hF = $(`<button class="mp-hold" type="button" style="--mc:#ff5a4d"><kbd>1 / ←</kbd><b></b><small></small><span class="mp-state"></span></button>`);
+  const hE = $(`<button class="mp-hold" type="button" style="--mc:#35d0ff"><kbd>2 / →</kbd><b></b><small></small><span class="mp-state"></span></button>`);
+  pair.append(hF, hE);
+  const read = $(`<div class="mp-read"></div>`); dock.append(read);
+  read.innerHTML = `<div class="mp-tile" style="--tc:#ffd54a"><b data-r="ang">0°</b><small>${L("Joint angle", "Ángulo de la articulación")}</small></div>
+    <div class="mp-tile" style="--tc:#ff5a4d"><b data-r="pf">100%</b><small data-r="nf"></small><i><em data-r="bf" style="width:100%"></em></i></div>
+    <div class="mp-tile" style="--tc:#35d0ff"><b data-r="pe">100%</b><small data-r="ne"></small><i><em data-r="be" style="width:100%"></em></i></div>`;
+  const tools = $(`<div class="mp-tools"></div>`); dock.append(tools);
+  const tNames = $(`<button class="mp-tool" type="button" aria-pressed="true">${L("Names", "Nombres")}</button>`);
+  const tBoth = $(`<button class="mp-tool" type="button" aria-pressed="false">${L("Pull both at once (test)", "Tirar de los dos (prueba)")}</button>`);
+  const tTend = $(`<button class="mp-tool" type="button" aria-pressed="false">${L("Light up the tendons", "Iluminar los tendones")}</button>`);
+  const tSide = $(`<button class="mp-tool" type="button">${L("Side view", "Vista lateral")}</button>`), tFront = $(`<button class="mp-tool" type="button">${L("Front view", "Vista frontal")}</button>`), tClose = $(`<button class="mp-tool" type="button">${L("Close-up", "Primer plano")}</button>`);
+  const tRobot = $(`<button class="mp-tool mp-tool--go" type="button">🤖 ${L("Robot Arm game", "Juego del brazo robot")}</button>`);
+  tools.append(tNames, tBoth, tTend, tSide, tFront, tClose, tRobot);
+  const fact = $(`<div class="mp-fact"><button type="button">${L("Fun fact", "Dato curioso")}</button><p hidden>${L("The Achilles tendon, at your heel, is the thickest tendon in your body. It lets your calf muscle lift your whole weight when you stand on tiptoe.", "El tendón de Aquiles, en el talón, es el tendón más grueso del cuerpo. Permite que el músculo de la pantorrilla levante todo tu peso cuando te pones de puntillas.")}</p></div>`);
+  fact.querySelector("button").addEventListener("click", () => { fact.querySelector("p").hidden = false; fact.querySelector("button").hidden = true; gain(5); });
+  root.append(fact);
+
+  function paintLimb() {
+    const d = D(); limbs.querySelectorAll(".mp-limb").forEach(b => b.setAttribute("aria-selected", String(b.dataset.l === st.limb)));
+    hF.style.setProperty("--mc", d.fl.col); hF.querySelector("b").textContent = d.fl.name(); hF.querySelector("small").textContent = L("Hold to contract: ", "Mantén para contraer: ") + d.bendTxt();
+    hE.querySelector("b").textContent = d.ex.name(); hE.querySelector("small").textContent = L("Hold to contract: ", "Mantén para contraer: ") + d.straightTxt();
+    read.querySelector("[data-r=nf]").textContent = d.fl.name() + L(" length", " longitud"); read.querySelector("[data-r=ne]").textContent = d.ex.name() + L(" length", " longitud");
+    if (rt.scene) rt.scene.build(d);
+  }
+  limbs.addEventListener("click", e => { const b = e.target.closest(".mp-limb"); if (!b || b.dataset.l === st.limb) return; st.limb = b.dataset.l; rt.th = 0; rt.om = 0; paintLimb(); api.save();
+    say(st.limb === "leg" ? L("The leg works the same way. Here the HAMSTRING (back) bends the knee and the QUADRICEPS (front) straightens it.", "La pierna funciona igual. Aquí los ISQUIOTIBIALES (atrás) doblan la rodilla y el CUÁDRICEPS (delante) la estira.") : L("Back to the arm. Hold a muscle button and watch.", "De vuelta al brazo. Mantén un botón de músculo y mira."), "good"); });
+
+  /* hold buttons */
+  function bindHold(btn, key) {
+    const set = (on) => { rt[key] = on; btn.classList.toggle("on", on); };
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); set(true); try { btn.setPointerCapture(e.pointerId); } catch {} });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, () => set(false)));
+    btn.addEventListener("click", e => { if (e.detail === 0) { set(true); setTimeout(() => set(false), 700); } });
+    return set;
+  }
+  const setF = bindHold(hF, "hf"), setE = bindHold(hE, "he");
+  const keyMap = { "1": "hf", ArrowLeft: "hf", "2": "he", ArrowRight: "he" };
+  const kd = (e, on) => { if (e.target.closest("input,textarea,select")) return; const k = keyMap[e.key]; if (!k) return; e.preventDefault(); (k === "hf" ? setF : setE)(on); };
+  addEventListener("keydown", e => kd(e, true)); addEventListener("keyup", e => kd(e, false));
+  tNames.addEventListener("click", () => { rt.names = !rt.names; tNames.setAttribute("aria-pressed", String(rt.names)); });
+  tBoth.addEventListener("click", () => { rt.both = !rt.both; tBoth.setAttribute("aria-pressed", String(rt.both)); if (rt.both) say(L("Both muscles are pulling. Watch what the joint does.", "Los dos músculos tiran. Mira qué hace la articulación."), ""); });
+  tTend.addEventListener("click", () => { rt.hi = !rt.hi; tTend.setAttribute("aria-pressed", String(rt.hi)); if (rt.hi) { say(L("The glowing cord is a TENDON. Tap it in the 3D picture!", "La cuerda brillante es un TENDÓN. ¡Tócala en la imagen 3D!"), "good"); rt.scene && rt.scene.setPreset("close"); } });
+  tSide.addEventListener("click", () => rt.scene && rt.scene.setPreset("side")); tFront.addEventListener("click", () => rt.scene && rt.scene.setPreset("front")); tClose.addEventListener("click", () => rt.scene && rt.scene.setPreset("close"));
+
+  function tendonFound(tag) {
+    const d = D(); if (tag === null) { say(L("Tap the bright cord near the joint: that is the tendon.", "Toca la cuerda brillante cerca de la articulación: ese es el tendón."), ""); return; }
+    mark("tendon"); say((tag === "f" ? d.tf() : d.te()) + L(": a tough cord joining the muscle to a bone.", ": una cuerda resistente que une el músculo con un hueso."), "good");
+    quick("tendon", L("A tendon joins…", "Un tendón une…"), [L("a muscle to a bone", "un músculo con un hueso"), L("one bone to another bone", "un hueso con otro hueso"), L("one muscle to another muscle", "un músculo con otro músculo")], L("Yes. Ligaments join bone to bone; tendons join muscle to bone.", "Sí. Los ligamentos unen hueso con hueso; los tendones unen músculo con hueso."));
+  }
+
+  /* robot arm game: act out the commands (wall-clock timers only) */
+  const CMDS = ["f", "e", "f", "h", "e", "f", "e", "h", "f", "e"];
+  function robotStart() {
+    qbox.hidden = true; const R = rt.robot = { i: 0, score: 0, streak: 0, t0: Date.now(), holdT: 0 }; st.limb = "arm"; paintLimb(); rt.th = 0; rt.om = 0; robotNext();
+  }
+  function robotNext() {
+    const R = rt.robot; if (!R) return; if (R.i >= CMDS.length) { robotEnd(); return; }
+    R.c = CMDS[R.i]; R.t0 = Date.now(); R.holdT = 0; const d = LIMBS.arm;
+    const txt = { f: [L("BICEPS CONTRACTS!", "¡EL BÍCEPS SE CONTRAE!"), L("TRICEPS RELAXES. Bend the arm past 110°.", "El tríceps se relaja. Dobla el brazo más de 110°."), "#ff5a4d"],
+      e: [L("TRICEPS CONTRACTS!", "¡EL TRÍCEPS SE CONTRAE!"), L("BICEPS RELAXES. Straighten the arm below 20°.", "El bíceps se relaja. Estira el brazo por debajo de 20°."), "#35d0ff"],
+      h: [L("HOLD IT STEADY!", "¡MANTÉN FIRME!"), L("Move to about 90°, then pull BOTH muscles to lock it still for 1.5 seconds.", "Llega a unos 90° y tira de LOS DOS músculos para bloquearlo quieto durante 1,5 segundos."), "#ffd54a"] }[R.c];
+    cmd.hidden = false; cmd.style.setProperty("--cc", txt[2]); cmd.querySelector("b").textContent = `${R.i + 1}/${CMDS.length}  ${txt[0]}`; cmd.querySelector("small").textContent = txt[1]; cmd.querySelector(".mp-prog i").style.width = "0%";
+    say(L("Robot Arm: act out the command!", "Brazo robot: ¡representa la orden!"), "");
+  }
+  function robotCheck() {
+    const R = rt.robot; if (!R) return; let ok = false;
+    if (R.c === "f") ok = rt.th >= 110; else if (R.c === "e") ok = rt.th <= 20;
+    else { if (Math.abs(rt.th - 90) < 13) R.holdT += 1; else R.holdT = 0; cmd.querySelector(".mp-prog i").style.width = Math.min(100, R.holdT / 45 * 100) + "%"; ok = R.holdT >= 45; }
+    if (ok) { const secs = (Date.now() - R.t0) / 1000; const bonus = secs < 3 ? 8 : 4; R.streak++; R.score += bonus + Math.min(R.streak, 5); pop(`+${bonus + Math.min(R.streak, 5)}`); R.i++; st.robot.i = R.i; api.save(); robotNext(); }
+  }
+  function robotEnd() {
+    const R = rt.robot; rt.robot = null; cmd.hidden = true; st.robot.best = Math.max(st.robot.best || 0, R.score); gain(R.score); mark("robot");
+    say(L(`Round complete! ${R.score} XP earned acting like a robot arm. Biceps contracts, triceps relaxes, and back again.`, `¡Ronda completa! ${R.score} XP por actuar como un brazo robot. El bíceps se contrae, el tríceps se relaja, y vuelta.`), "good");
+  }
+  tRobot.addEventListener("click", robotStart);
+
+  /* physics on wall-clock setInterval, drawing on rAF */
+  let last = performance.now();
+  const tick = () => {
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; const d = D();
+    const tf = rt.hf ? 1 : 0, te = rt.he ? 1 : 0; let tgtF = tf, tgtE = te;
+    if (!rt.both) { if (tf && !te) tgtE = 0; if (te && !tf) tgtF = 0; } else { tgtF = Math.max(tgtF, 1); tgtE = Math.max(tgtE, 1); }
+    rt.af += (tgtF - rt.af) * (1 - Math.exp(-dt / .12)); rt.ae += (tgtE - rt.ae) * (1 - Math.exp(-dt / .12));
+    const locked = rt.af > .35 && rt.ae > .35;
+    if (locked) { rt.om *= Math.exp(-dt * 12); }
+    else { const acc = 520 * (rt.af - rt.ae) - 300 * Math.sin(rt.th * RAD) - 4.5 * rt.om; rt.om += acc * dt; rt.th += rt.om * dt; }
+    if (rt.th < 0) { rt.th = 0; rt.om = Math.abs(rt.om) * .15; } if (rt.th > d.max) { rt.th = d.max; rt.om = -Math.abs(rt.om) * .15; }
+    /* missions */
+    if (rt.th > 95 && rt.af > .3 && !locked) { if (st.limb === "arm") { if (!rt.seenBend) { rt.seenBend = true; mark("bend"); say(L("The biceps CONTRACTS (gets shorter) and pulls the forearm up. The triceps relaxes and stretches.", "El bíceps SE CONTRAE (se acorta) y sube el antebrazo. El tríceps se relaja y se estira."), "good");
+        quick("bend", L("While the biceps contracts, the triceps…", "Mientras el bíceps se contrae, el tríceps…"), [L("relaxes and gets stretched", "se relaja y se estira"), L("contracts as well to help", "también se contrae para ayudar"), L("disappears for a moment", "desaparece un momento")], L("A partner muscle relaxes while the other contracts. That is an antagonistic pair.", "El músculo compañero se relaja mientras el otro se contrae. Eso es una pareja antagonista.")); }
+      } else if (!rt.seenLegBend) { rt.seenLegBend = true; say(L("Knee bent! Now straighten it with the other muscle.", "¡Rodilla doblada! Ahora estírala con el otro músculo."), "good"); } }
+    if (rt.th < 25 && rt.ae > .3 && !locked) { if (st.limb === "arm") { if (rt.seenBend && !rt.seenStraight) { rt.seenStraight = true; mark("straight"); say(L("Muscles can only PULL. To straighten the arm you need the partner muscle, the triceps.", "Los músculos solo pueden TIRAR. Para estirar el brazo necesitas al músculo compañero, el tríceps."), "good");
+        quick("straight", L("Why do we need TWO muscles at the elbow?", "¿Por qué necesitamos DOS músculos en el codo?"), [L("A muscle can only pull, so one must pull each way", "Un músculo solo puede tirar, así que uno debe tirar en cada sentido"), L("One muscle is a spare in case the other breaks", "Un músculo es de repuesto por si el otro se rompe"), L("Two muscles look more balanced from the outside", "Dos músculos se ven más equilibrados por fuera")], L("Right: pulling is the only thing muscles do, so joints use pairs.", "Exacto: tirar es lo único que hacen los músculos, por eso las articulaciones usan parejas.")); }
+      } else if (rt.seenLegBend && !rt.seenLegStr) { rt.seenLegStr = true; mark("leg"); say(L("Same idea in the leg: the hamstring and quadriceps are a pair too.", "La misma idea en la pierna: los isquiotibiales y el cuádriceps también son una pareja."), "good");
+        quick("leg", L("Which muscle straightens your knee?", "¿Qué músculo estira tu rodilla?"), [L("the quadriceps, at the front of the thigh", "el cuádriceps, en la parte delantera del muslo"), L("the hamstring, at the back of the thigh", "los isquiotibiales, en la parte trasera del muslo"), L("the biceps, in the upper arm", "el bíceps, en la parte superior del brazo")], L("The quadriceps pulls the shin forward and straightens the knee; the hamstring bends it.", "El cuádriceps tira de la espinilla hacia delante y estira la rodilla; los isquiotibiales la doblan.")); } }
+    if (locked && !rt.lockHit) { rt.lockT = (rt.lockT || 0) + dt; if (rt.lockT > .8) { rt.lockHit = true; mark("lock"); say(L("Both muscles pulling: the joint locks stiff and goes nowhere. Pulling both ways cancels out, so movement needs one to relax.", "Los dos músculos tiran: la articulación se bloquea y no va a ninguna parte. Tirar en los dos sentidos se anula, así que para moverse uno debe relajarse."), "good");
+        quick("lock", L("Both muscles pull at once. What happens to the joint?", "Los dos músculos tiran a la vez. ¿Qué le pasa a la articulación?"), [L("it stays stiff and does not move", "se queda rígida y no se mueve"), L("it bends twice as fast as before", "se dobla el doble de rápido que antes"), L("it spins all the way round and round", "gira y gira dando vueltas completas")], L("Equal pulls cancel out. That is why the relaxed partner matters.", "Tirones iguales se anulan. Por eso importa que el compañero se relaje.")); } }
+    if (!locked) rt.lockT = 0;
+    if (rt.robot) robotCheck();
+  };
+  setInterval(tick, 33);
+  /* state labels */
+  function paintStatus(pf, pe) {
+    const s = (a, p) => a > .55 ? L("CONTRACTING", "CONTRAYÉNDOSE") : p > 1.08 ? L("STRETCHED", "ESTIRADO") : L("RELAXED", "RELAJADO");
+    hF.querySelector(".mp-state").textContent = s(rt.af, pf); hE.querySelector(".mp-state").textContent = s(rt.ae, pe);
+    read.querySelector("[data-r=ang]").textContent = Math.round(rt.th) + "°";
+    read.querySelector("[data-r=pf]").textContent = Math.round(pf * 100) + "%"; read.querySelector("[data-r=pe]").textContent = Math.round(pe * 100) + "%";
+    read.querySelector("[data-r=bf]").style.width = Math.min(100, pf * 100) + "%"; read.querySelector("[data-r=be]").style.width = Math.min(100, pe * 100) + "%";
+  }
+  host.append(root); renderTop(); paintLimb(); say(L("Welcome to the Robot Arm Workshop. Hold the red button (or press 1) to bend the arm.", "Bienvenido al Taller del brazo robot. Mantén el botón rojo (o pulsa 1) para doblar el brazo."), "");
+  initScene(view, { onPick: tendonFound }).then(s => { rt.scene = s; if (s) { s.build(D()); const loop = () => { const sc = s.stats; s.frame(rt.th, rt.af, rt.ae, rt.names, rt.hi); if (sc) paintStatus(sc.pf, sc.pe); requestAnimationFrame(loop); }; loop(); }
+    else { view.prepend($(`<div class="mp-nogl">${L("3D view is not available on this device, but every control below still works.", "La vista 3D no está disponible en este dispositivo, pero todos los controles funcionan.")}</div>`)); setInterval(() => paintStatus(1 - rt.th / 400, 1 + rt.th / 600), 120); } })
+    .catch(e => console.error("3D scene failed", e));
+}
+
+mountExternalActivity({ simulation: mkSim }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
