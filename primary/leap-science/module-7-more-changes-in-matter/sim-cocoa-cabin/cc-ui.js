@@ -19,7 +19,7 @@ export function mkSim(host, api) {
   const R = st.run;
   const root = document.createElement("div"); root.className = "cc";
   root.innerHTML = `
-    <div class="cc-top"><div class="cc-rank"><span class="cc-av" aria-hidden="true">🧑‍🔬</span><div><b id="rname"></b><div class="cc-bar"><i id="xpbar"></i></div><small id="xp"></small></div></div><div class="cc-quests" id="quests" role="group" aria-label="${L("Missions", "Misiones")}"></div><span id="mute"></span></div>
+    <div class="cc-top"><div class="cc-rank"><span class="cc-av" aria-hidden="true">🧑‍🔬</span><div><b id="rname"></b><div class="cc-bar"><i id="xpbar"></i></div><small id="xp"></small></div></div><div class="cc-jobs cc-quests" id="quests" role="group" aria-label="${L("Missions", "Misiones")}"></div><span id="mute"></span></div>
     <div class="cc-game">
       <div class="cc-view" id="view">
         <button type="button" class="cc-thermal" id="thermal" aria-pressed="false">🔥 ${L("Thermal vision", "Visión térmica")} <kbd>T</kbd></button>
