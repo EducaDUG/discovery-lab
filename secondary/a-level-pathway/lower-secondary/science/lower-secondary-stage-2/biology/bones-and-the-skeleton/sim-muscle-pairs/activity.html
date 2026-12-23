@@ -125,12 +125,12 @@ const RAD = Math.PI / 180;
 
 /* ---------------- limb definitions (arm and leg share one rig) ---------------- */
 const LIMBS = {
-  arm: { id: "arm", L1: 1.0, L2: 0.95, rb: 0.055, r: 0.12, s: 1, max: 145, Lt1: 0.28, Lt2: 0.2,
+  arm: { id: "arm", L1: 1.0, L2: 0.95, rb: 0.085, r: 0.2, s: 1, max: 145, Lt1: 0.28, Lt2: 0.2,
     fl: { name: () => L("Biceps", "Bíceps"), col: "#ff5a4d" }, ex: { name: () => L("Triceps", "Tríceps"), col: "#35d0ff" },
     b1: () => L("Humerus", "Húmero"), b2: () => L("Radius + ulna", "Radio + cúbito"), joint: () => L("Elbow", "Codo"),
     tf: () => L("Biceps tendon", "Tendón del bíceps"), te: () => L("Triceps tendon", "Tendón del tríceps"),
     bendTxt: () => L("bend the elbow", "doblar el codo"), straightTxt: () => L("straighten the elbow", "estirar el codo") },
-  leg: { id: "leg", L1: 1.2, L2: 1.15, rb: 0.075, r: 0.17, s: -1, max: 130, Lt1: 0.34, Lt2: 0.26,
+  leg: { id: "leg", L1: 1.2, L2: 1.15, rb: 0.11, r: 0.26, s: -1, max: 130, Lt1: 0.34, Lt2: 0.26,
     fl: { name: () => L("Hamstring", "Isquiotibiales"), col: "#ff9a3c" }, ex: { name: () => L("Quadriceps", "Cuádriceps"), col: "#35d0ff" },
     b1: () => L("Femur", "Fémur"), b2: () => L("Tibia + fibula", "Tibia + peroné"), joint: () => L("Knee", "Rodilla"),
     tf: () => L("Hamstring tendon", "Tendón de isquiotibiales"), te: () => L("Quadriceps tendon", "Tendón del cuádriceps"),
@@ -193,8 +193,6 @@ async function initScene(view, ctl) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.62, 64), new THREE.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: .8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = -2.64; scene.add(ring);
   /* mounting pillar so the limb reads as 'fixed to the body' */
   const steel = new THREE.MeshStandardMaterial({ color: 0x6a6f86, roughness: .35, metalness: .85 });
-  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 2.6, 28), steel); pillar.position.set(-1.0, -1.35, 0); pillar.castShadow = true; scene.add(pillar);
-  const clamp = new THREE.Mesh(new THREE.BoxGeometry(.5, .34, .5), steel); clamp.position.set(-.5, .08, 0); clamp.castShadow = true; scene.add(clamp);
   /* dust motes */
   const N = 140, pp = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pp[i * 3] = (Math.random() - .5) * 7; pp[i * 3 + 1] = -2.5 + Math.random() * 4.5; pp[i * 3 + 2] = (Math.random() - .5) * 7; }
   const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
@@ -209,7 +207,7 @@ async function initScene(view, ctl) {
   const mkTendon = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 1, 14), new THREE.MeshStandardMaterial({ color: 0xb6f3ff, roughness: .25, metalness: .1, emissive: 0x2a9cc0, emissiveIntensity: .6 })); m.castShadow = true; return m; };
   const mkBone = (rb, len) => { const g = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(rb * .8, rb * 1.05, len, 20), new THREE.MeshStandardMaterial({ map: bone, roughness: .6 })); sh.position.y = -len / 2; sh.castShadow = true; g.add(sh);
     [0, -len].forEach(y => { const k = new THREE.Mesh(new THREE.SphereGeometry(rb * 1.7, 20, 14), new THREE.MeshStandardMaterial({ map: bone, roughness: .55 })); k.position.y = y; k.castShadow = true; g.add(k); }); return g; };
-  let rig = null, rig_pf = null, rig_pe = null;
+  let rig = null, rig_pf = null, rig_pe = null, arrows = null;
   const labels = {}; const labHost = $(`<div></div>`); view.append(labHost);
   function lab(id, col) { const e = $(`<span class="mp-lab" style="--lc:${col}" hidden></span>`); labHost.append(e); labels[id] = e; return e; }
   ["b1", "b2", "mf", "me", "tf", "te", "jt"].forEach(id => lab(id, id === "mf" ? "#ff5a4d" : id === "me" ? "#35d0ff" : id.startsWith("t") ? "#b6f3ff" : "#e9c98f"));
@@ -228,6 +226,8 @@ async function initScene(view, ctl) {
     rig_pf = pick("f"); rig_pe = pick("e");
     /* attachment dots */
     const dots = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(d.rb * .9, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4e3c0, roughness: .5 })); limb.add(m); return m; });
+    const mkArrow = (col) => { const g = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9 })); sh.position.y = .5; const hd = new THREE.Mesh(new THREE.ConeGeometry(.09, .2, 14), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9 })); hd.position.y = 1.1; g.add(sh, hd); g.visible = false; limb.add(g); return g; };
+    arrows = { f: mkArrow(0xff6a5a), e: mkArrow(0x5ad8ff) };
     rig = { d, g1, fore, fm, em, ft, et, fg, dots, rest: null };
     rig.rest = pose(d, 0); rig.L0f = rig.rest.f.len; rig.L0e = rig.rest.e.len;
   }
@@ -247,6 +247,8 @@ async function initScene(view, ctl) {
     placeTendon(rig.ft, P.f.B, P.I1, d.rb * .55); placeTendon(rig.et, P.e.B, P.I2, d.rb * .55);
     [P.O1, P.O2, P.I1, P.I2].forEach((p, i) => rig.dots[i].position.set(p[0], p[1], p[2]));
     rig.fg.position.set(P.I1[0], P.I1[1], P.I1[2]);
+    { const setA = (g, I, O, act) => { g.visible = act > .15; if (!g.visible) return; const v = new THREE.Vector3(O[0] - I[0], O[1] - I[1], O[2] - I[2]); const len = v.length(); g.position.set(I[0], I[1], I[2]); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); const k = .25 + .55 * act; g.scale.set(1, k, 1); g.children.forEach(c => { c.material.opacity = .5 + .5 * act; }); g.children[1].scale.set(1, 1 / k, 1); g.children[1].position.y = 1 + .1 / k; };
+      setA(arrows.f, P.I1, P.O1, af); setA(arrows.e, P.I2, P.O2, ae); }
     { const mp = (A, B) => [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2]; const m1 = mp(P.f.B, P.I1), m2 = mp(P.e.B, P.I2); rig_pf.position.set(m1[0], m1[1], m1[2]); rig_pe.position.set(m2[0], m2[1], m2[2]); }
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     rig.pts = { b1: [0, -d.L1 * .55, -.02], b2: mid(P.E, P.end), mf: mid(P.O1, P.f.B), me: mid(P.O2, P.e.B), tf: mid(P.f.B, P.I1), te: mid(P.e.B, P.I2), jt: P.E };
@@ -254,8 +256,8 @@ async function initScene(view, ctl) {
     return { pf: lf / rig.L0f, pe: le / rig.L0e };
   }
   /* camera orbit */
-  const cam = { az: 80 * RAD, pol: 84 * RAD, r: 4.5, tx: 0, ty: -1.0, tz: 0, want: null };
-  const presets = { side: { az: 90 * RAD, pol: 84 * RAD, r: 4.5, ty: -1.0 }, front: { az: 0, pol: 84 * RAD, r: 4.5, ty: -1.0 }, close: { az: 62 * RAD, pol: 80 * RAD, r: 2.6, ty: -0.85 } };
+  const cam = { az: 80 * RAD, pol: 84 * RAD, r: 4.8, tx: 0, ty: -0.95, tz: 0, want: null };
+  const presets = { side: { az: 90 * RAD, pol: 84 * RAD, r: 4.8, ty: -0.95 }, front: { az: 0, pol: 84 * RAD, r: 4.8, ty: -0.95 }, close: { az: 62 * RAD, pol: 78 * RAD, r: 2.2, ty: -0.8 } };
   function setPreset(k) { cam.want = presets[k]; cam.idleOff = true; }
   let drag = null, userMoved = 0;
   cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, tr: 0, id: e.pointerId }; cam.want = null; try { cv.setPointerCapture(e.pointerId); } catch {} });

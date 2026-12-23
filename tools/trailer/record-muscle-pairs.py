@@ -61,7 +61,19 @@ async def smooth(sel, off=-70, frames=18):
 HOLD = r"""(a)=>{const b=document.querySelectorAll('.mp-hold')[a[0]]; b.dispatchEvent(new PointerEvent(a[1]?'pointerdown':'pointerup',{bubbles:true,pointerId:1}))}"""
 async def hold(i, on): await js(HOLD, [i, on])
 async def tool(t, wait=600):
-    await js(r"""(t)=>{const b=[...document.querySelectorAll('.mp-tool')].find(x=>x.offsetParent&&x.innerText.trim().toLowerCase().includes(t.toLowerCase()));b&&b.click()}""", t); await tick(wait)
+    ok = await js(r"""(t)=>{const b=[...document.querySelectorAll('.mp-tool')].find(x=>x.textContent.trim().toLowerCase().includes(t.toLowerCase()));if(!b)return false;b.click();return true}""", t)
+    if not ok: print("tool miss", t, flush=True)
+    await tick(wait)
+async def orbit(dx, frames=40, dy=0):
+    await js("(a)=>{window.__o=a}", [dx, dy])
+    for i in range(frames):
+        await js("""(a)=>{const c=document.querySelector('.mp-view canvas');const b=c.getBoundingClientRect();const x=b.left+b.width/2+(window.__ox||0);window.__ox=(window.__ox||0)+a[0]/%d;}""" % frames, [dx, dy]) if False else None
+    return
+async def drag(x0, y0, x1, y1, frames=24):
+    x1 = x0 + (x1 - x0) * 0.28; y1 = y0 + (y1 - y0) * 0.2
+    for ev, x, y in [("pointerdown", x0, y0)] + [("pointermove", x0 + (x1 - x0) * i / frames, y0 + (y1 - y0) * i / frames) for i in range(1, frames + 1)] + [("pointerup", x1, y1)]:
+        await js("(a)=>{const c=document.querySelector('.mp-view canvas');c.dispatchEvent(new PointerEvent(a[0],{bubbles:true,pointerId:3,clientX:a[1],clientY:a[2]}))}", [ev, x, y])
+        if ev == "pointermove": await frame()
 async def view_top():
     await js("()=>{const e=document.querySelector('.mp-view');scrollTo(0,e.getBoundingClientRect().top+scrollY-95)}"); await tick(500)
 async def answer_quick(rx):
@@ -76,29 +88,25 @@ async def main():
         PG = await ctx.new_page(); CDP = await ctx.new_cdp_session(PG)
         await PG.goto(URL, wait_until="domcontentloaded", timeout=90000)
         await tick(3500)
-        await view_top(); CAP[0] = True
+        await js("""()=>{const st=document.createElement('style');st.id='fs';st.textContent='body *{visibility:hidden!important}.mp-view,.mp-view *{visibility:visible!important}.mp-msg,.mp-hint,.mp-pop{display:none!important}.mp-view{position:fixed!important;inset:0!important;height:100vh!important;width:100vw!important;z-index:9999}.mp-view canvas{width:100vw!important;height:100vh!important}.mp-dock{left:-9999px!important}';document.head.append(st);scrollTo(0,0)}""")
+        await tick(800); CAP[0] = True
         mark("whole")
         # cold-open material: one bend seen from three camera angles
         await tool("Front" if not ES else "frontal", 500); await hold(0, True); await tick(1400); await hold(0, False); await tick(600)
-        await tool("Close" if not ES else "Primer", 700); await hold(1, True); await tick(1500); await hold(1, False); await tick(500)
-        await tool("Side" if not ES else "lateral", 700); await hold(0, True); await tick(1500); await hold(0, False); await tick(900)
+        await tool("Front" if not ES else "frontal", 700); await hold(1, True); await drag(500, 300, 760, 340, 40); await hold(1, False); await tick(300)
+        await tool("Side" if not ES else "lateral", 700); await hold(0, True); await drag(800, 320, 520, 280, 44); await hold(0, False); await tick(500)
         s = await CDP.send("Page.captureScreenshot", {"format": "jpeg", "quality": 92}); open(OUT + "/thumb.jpg", "wb").write(base64.b64decode(s["data"]))
-        mark("bend"); await hold(1, True); await tick(1500); await hold(1, False); await tick(500)
-        await hold(0, True); await tick(1700); await hold(0, False)
-        await answer_quick("relaxes and|relaja"); await tick(900)
-        mark("straight"); await hold(1, True); await tick(2000); await hold(1, False); await tick(500)
-        await answer_quick("can only pull|solo puede tirar"); await tick(900)
-        mark("lock"); await tool("Pull both" if not ES else "Tirar de los dos", 400); await hold(0, True); await tick(1500); await hold(0, False); await tick(2200)
+        mark("bend"); await hold(1, True); await drag(560, 300, 700, 330, 36); await hold(1, False); await tick(300)
+        await hold(0, True); await drag(700, 330, 520, 300, 40); await hold(0, False); await tick(600)
+        mark("straight"); await tool("Front" if not ES else "frontal", 500); await hold(1, True); await tick(1800); await hold(1, False); await tick(700)
+        mark("lock"); await tool("Pull both" if not ES else "Tirar de los dos", 400); await hold(0, True); await tick(1500); await hold(0, False); await drag(520, 340, 760, 300, 50); await tick(900)
         await tool("Pull both" if not ES else "Tirar de los dos", 300)
-        await answer_quick("stays stiff|rígida"); await tick(500)
         await tool("Light up" if not ES else "Iluminar", 900)
         mark("tendon"); await tick(900)
-        for k in range(3):
-            await js("()=>{const e=document.querySelector('.mp-view');scrollTo(0,e.getBoundingClientRect().top+scrollY-95)}")
-            await tick(250)
+        await drag(520, 330, 800, 300, 60); await tick(600)
         await tool("Light up" if not ES else "Iluminar", 300)
         await js("()=>document.querySelectorAll('.mp-limb')[1].click()"); await tick(700)
-        mark("leg"); await hold(0, True); await tick(1500); await hold(0, False); await tick(300); await hold(1, True); await tick(1700); await hold(1, False); await tick(800)
+        mark("leg"); await tool("Side" if not ES else "lateral", 500); await hold(0, True); await drag(560, 300, 700, 320, 40); await hold(0, False); await tick(300); await hold(1, True); await tick(1700); await hold(1, False); await tick(800)
         await js("()=>document.querySelectorAll('.mp-limb')[0].click()"); await tick(600)
         await tool("Robot Arm" if not ES else "brazo robot", 700)
         mark("robot")
@@ -109,8 +117,9 @@ async def main():
             await frame()
             if st == 'done': break
         await js("()=>{[0,1].forEach(i=>document.querySelectorAll('.mp-hold')[i].dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1})))}"); await tick(1400)
-        await js("()=>{const b=document.querySelector('.mp-banner button');b&&b.click()}"); await tick(300)
+        mark("robotend"); await js("()=>{const b=document.querySelector('.mp-banner button');b&&b.click()}"); await tick(300)
         CAP[0] = False
+        await js("()=>document.getElementById('fs').remove()")
         await js("()=>{const h=[...document.querySelectorAll('h2,h3,.eyebrow')].find(x=>/check|comprob/i.test(x.innerText));(h||document.querySelector('input[type=radio]')).scrollIntoView({block:'start'});scrollBy(0,-90)}"); await tick(600)
         CAP[0] = True; mark("quiz")
         names = await js("()=>[...new Set([...document.querySelectorAll('input[type=radio],input[type=checkbox]')].map(i=>i.name))]")
