@@ -39,10 +39,10 @@ const CSS = `
 .ct-tab td{padding:6px;text-align:right;border-bottom:1px solid #18284a}.ct-tab .tot td{font-weight:900;border-top:2px solid var(--line)}
 .ct-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 .ct-buy{color:var(--pink);font-weight:800}.ct-sell{color:#a7b1ff;font-weight:800}
-.ct-seesaw{display:flex;align-items:center;gap:12px;margin:8px 0 4px;flex-wrap:wrap}.ct-beam{flex:1;min-width:14rem;height:54px;position:relative}
-.ct-beam i{position:absolute;left:50%;top:26px;width:86%;height:8px;margin-left:-43%;background:linear-gradient(90deg,#7b8cff,#ff5da2);border-radius:6px;transition:transform .4s}
-.ct-beam b{position:absolute;left:calc(50% - 10px);top:34px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #ffd54a}
-.ct-beam span{position:absolute;top:0;font-size:.74rem;font-weight:800}.ct-beam .l{left:2%;color:#a7b1ff}.ct-beam .r{right:2%;color:var(--pink)}
+.ct-seesaw{display:block;align-items:center;gap:12px;margin:8px 0 4px;flex-wrap:wrap}.ct-beam{width:100%;max-width:22rem;margin:0 auto;height:64px;position:relative;overflow:hidden}
+.ct-beam i{position:absolute;left:50%;top:30px;width:80%;height:8px;margin-left:-40%;background:linear-gradient(90deg,#7b8cff,#ff5da2);border-radius:6px;transition:transform .4s}
+.ct-beam b{position:absolute;left:calc(50% - 10px);top:38px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #ffd54a}
+.ct-beam span{position:absolute;top:2px;font-size:.74rem;font-weight:800}.ct-beam .l{left:2%;color:#a7b1ff}.ct-beam .r{right:2%;color:var(--pink)}
 .ct-go{padding:.7em 1.3em;border-radius:14px;border:0;background:linear-gradient(135deg,#7b8cff,#2bf0a0);color:#06121f;font-weight:900;min-height:46px}.ct-go[disabled]{opacity:.5}.ct-go.alt{background:#16233f;color:var(--ink);border:1px solid var(--line)}
 .ct-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:10px;margin-top:12px}.ct-c{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#0f1a31}.ct-c small{color:var(--mut);display:block;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.ct-c big{font-size:1.4rem;font-weight:900}.ct-c.win{border-color:#1f7a58;background:#0f3a2c}
 .ct-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ct-row select{background:#16233f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.55em .8em;font:inherit;min-height:44px}
@@ -50,7 +50,7 @@ const CSS = `
 .ct-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;margin-top:8px;color:var(--mut)}
 .ct-log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.ct-log li{background:#101b30;border-left:4px solid #7b8cff;padding:7px 10px;border-radius:8px;font-size:.84rem}
 .ct-fin{margin:12px 0 0;padding:12px;border-radius:12px;background:#0f3a2c;border:1px solid #1f7a58}
-.nt,.mk{overflow-x:auto}.ct-nogl{padding:14px;color:var(--mut);font-size:.9rem}
+.nt,.mk{overflow-x:auto}.ct-rw{margin:0 0 10px;color:var(--mut);font-size:.86rem}.ct-rw summary{cursor:pointer;font-weight:800}.ct-nogl{padding:14px;color:var(--mut);font-size:.9rem}
 @media(max-width:640px){.ct-slide{grid-template-columns:1fr 6rem}.ct-slide input{grid-column:1/-1}.ct-stage{aspect-ratio:4/3}.ct-note{font-size:.8rem}.ct-box{min-width:9rem}}
 `;
 
@@ -72,7 +72,7 @@ export function mkSim(host, api) {
 
   <div class="ct-sec"><h3>1 · ${L("Be the regulator: set the cap", "Sé el regulador: fija el tope")}</h3>
     <p class="s">${L("The cap is the total amount the four factories may emit. Each gets permits for its share. First, no trading: every firm must cut its own emissions.", "El tope es la cantidad total que pueden emitir las cuatro fábricas. Cada una recibe permisos por su parte. Primero, sin comercio: cada empresa debe reducir sola sus emisiones.")}</p>
-    <p class="s"><b>${L("Real world:", "En el mundo real:")}</b> ${L("The Kyoto Protocol (1997) is a legally binding agreement in which industrialised countries promised to cut greenhouse gas emissions. Its market ideas inspired the EU Emissions Trading System, which works just like this valley.", "El Protocolo de Kioto (1997) es un acuerdo jurídicamente vinculante en el que los países industrializados prometieron reducir los gases de efecto invernadero. Sus ideas de mercado inspiraron el Sistema de Comercio de Emisiones de la UE, que funciona igual que este valle.")}</p>
+    <details class="ct-rw"><summary>${L("Real world: Kyoto and the EU", "En el mundo real: Kioto y la UE")}</summary><p class="s">    ${L("The Kyoto Protocol (1997) is a legally binding agreement in which industrialised countries promised to cut greenhouse gas emissions. Its market ideas inspired the EU Emissions Trading System, which works just like this valley.", "El Protocolo de Kioto (1997) es un acuerdo jurídicamente vinculante en el que los países industrializados prometieron reducir los gases de efecto invernadero. Sus ideas de mercado inspiraron el Sistema de Comercio de Emisiones de la UE, que funciona igual que este valle.")}</p></details>
     <div class="ct-slide"><label for="ct-cap">${L("Cap (Mt CO₂)", "Tope (Mt CO₂)")}</label><input id="ct-cap" type="range" min="50" max="110" step="1"><div class="ct-row"><div class="ct-pm"><button type="button" class="cm" aria-label="${L("Lower the cap", "Bajar el tope")}">−</button><button type="button" class="cp" aria-label="${L("Raise the cap", "Subir el tope")}">+</button></div><output class="capo"></output></div></div>
     <div class="nt"></div></div>
 
@@ -91,7 +91,7 @@ export function mkSim(host, api) {
       <button class="ct-go yr" type="button">${L("Run next year", "Pasar al año siguiente")}</button><button class="ct-go alt rs" type="button">${L("Start the years again", "Empezar de nuevo los años")}</button></div>
     <svg class="ct-chart" viewBox="0 0 600 190" role="img" aria-label="${esc(L("Chart of the cap, emissions and price by year", "Gráfico del tope, las emisiones y el precio por año"))}"></svg>
     <div class="ct-leg"><span><span class="ct-dot" style="background:#ffd54a"></span>${L("Cap", "Tope")}</span><span><span class="ct-dot" style="background:#2bf0a0"></span>${L("Emissions", "Emisiones")}</span><span><span class="ct-dot" style="background:#ff5da2"></span>${L("Permit price ($/t)", "Precio del permiso ($/t)")}</span></div>
-    <ul class="ct-log" aria-live="polite"></ul><div class="fin"></div></div>`;
+    <ul class="ct-log" hidden></ul><div class="fin"></div></div>`;
   host.append(root);
   const q = s => root.querySelector(s);
   const note = (t, bad) => { const n = q(".ct-note"); n.textContent = t; n.style.borderColor = bad ? "#ff5da2" : "#22345a"; };
@@ -112,7 +112,7 @@ export function mkSim(host, api) {
     const nt = noTrade(st.cap, ks()), al = allowances(st.cap);
     q("#ct-cap").value = st.cap; q(".capo").textContent = f0(st.cap) + " Mt";
     const rows = FIRMS.map((f, i) => { const r = nt.rows[i]; return `<tr><td><span class="ct-dot" style="background:${f.color}"></span>${esc(NAME[f.id]())}</td><td>${f0(f.E0)}</td><td>${f1(al[i])}</td><td>${f1(r.a)}</td><td>$${f0(r.mac)}</td><td>${usd(r.cost)}</td></tr>`; }).join("");
-    q(".nt").innerHTML = `<table class="ct-tab"><thead><tr><th>${L("Firm", "Empresa")}</th><th>${L("Baseline", "Base")}</th><th>${L("Permits", "Permisos")}</th><th>${L("Must cut", "Debe reducir")}</th><th>${L("Cost of last t", "Coste última t")}</th><th>${L("Total cost", "Coste total")}</th></tr></thead><tbody>${rows}<tr class="tot"><td>${L("All four", "Las cuatro")}</td><td>${f0(TOTAL0)}</td><td>${f1(st.cap)}</td><td>${f1(Math.max(0, TOTAL0 - st.cap))}</td><td></td><td>${usd(nt.cost)}</td></tr></tbody></table>`;
+    q(".nt").innerHTML = `<table class="ct-tab"><thead><tr><th>${L("Firm", "Empresa")}</th><th>${L("Must cut (Mt)", "Debe reducir (Mt)")}</th><th>${L("Cost alone", "Coste sola")}</th></tr></thead><tbody>${FIRMS.map((f, i) => `<tr><td><span class="ct-dot" style="background:${f.color}"></span>${esc(NAME[f.id]())}</td><td>${f1(nt.rows[i].a)}</td><td>${usd(nt.rows[i].cost)}</td></tr>`).join("")}<tr class="tot"><td>${L("All four", "Las cuatro")}</td><td>${f1(Math.max(0, TOTAL0 - st.cap))}</td><td>${usd(nt.cost)}</td></tr></tbody></table>`;
     showScene(market(st.cap, 0, ks()), false, true);
   }
   function setCap(v) {
@@ -136,11 +136,10 @@ export function mkSim(host, api) {
   function drawMarket() {
     const p = st.price, m = market(st.cap, p, ks()), imb = m.imb;
     q("#ct-pr").value = p; q(".pro").textContent = "$" + f0(p);
-    q(".ct-beam i").style.transform = `rotate(${Math.max(-14, Math.min(14, imb * 1.6))}deg)`;
+    q(".ct-beam i").style.transform = `rotate(${Math.max(-9, Math.min(9, imb * 0.9))}deg)`;
     const rows = FIRMS.map((f, i) => { const r = m.rows[i]; const act = r.net > 0.05 ? `<span class="ct-buy">${L("buys", "compra")} ${f1(r.net)}</span>` : r.net < -0.05 ? `<span class="ct-sell">${L("sells", "vende")} ${f1(-r.net)}</span>` : "—";
       return `<tr><td><span class="ct-dot" style="background:${f.color}"></span>${esc(NAME[f.id]())}</td><td>${f1(r.a)}</td><td>${f1(r.em)}</td><td>${f1(r.allow)}</td><td>${act}</td></tr>`; }).join("");
-    q(".mk").innerHTML = `<table class="ct-tab"><thead><tr><th>${L("Firm", "Empresa")}</th><th>${L("Cuts", "Reduce")}</th><th>${L("Emits", "Emite")}</th><th>${L("Permits", "Permisos")}</th><th>${L("Trade (Mt)", "Comercio (Mt)")}</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="s" style="margin:8px 0 0">${L(`Buyers want ${f1(m.buy)} Mt, sellers offer ${f1(m.sell)} Mt.`, `Los compradores quieren ${f1(m.buy)} Mt, los vendedores ofrecen ${f1(m.sell)} Mt.`)}</p>`;
+    q(".mk").innerHTML = `<table class="ct-tab"><thead><tr><th>${L("Firm", "Empresa")}</th><th>${L("Permit trade (Mt)", "Comercio de permisos (Mt)")}</th></tr></thead><tbody>${FIRMS.map((f, i) => { const r = m.rows[i]; const act = r.net > 0.05 ? `<span class="ct-buy">${L("buys", "compra")} ${f1(r.net)}</span>` : r.net < -0.05 ? `<span class="ct-sell">${L("sells", "vende")} ${f1(-r.net)}</span>` : "—"; return `<tr><td><span class="ct-dot" style="background:${f.color}"></span>${esc(NAME[f.id]())}</td><td>${act}</td></tr>`; }).join("")}</tbody></table>`;
     const cleared = Math.abs(imb) < 0.6 && m.buy + m.sell > 0.2;
     showScene(m, true, false);
     if (cleared) { st.found = true; if (unlock("price")) note(L(`Market clears at $${f0(p)} per tonne! Total emissions equal the cap. The gold orbs are permits moving from sellers to buyers.`, `¡El mercado se equilibra a $${f0(p)} por tonelada! Las emisiones totales igualan el tope. Las esferas doradas son permisos que van de vendedores a compradores.`)); drawCompare(m); }
@@ -166,7 +165,7 @@ export function mkSim(host, api) {
     const pts = [{ year: 0, cap: 100, emissions: TOTAL0, price: 0 }, ...H], line = (k, f, c, d) => `<polyline fill="none" stroke="${c}" stroke-width="3" ${d || ""} points="${pts.map((r, i) => `${x(i)},${f(r[k])}`).join(" ")}"/>` + pts.map((r, i) => `<circle cx="${x(i)}" cy="${f(r[k])}" r="4" fill="${c}"/>`).join("");
     s += line("cap", yE, "#ffd54a", 'stroke-dasharray="7 4"') + line("emissions", yE, "#2bf0a0") + line("price", yP, "#ff5da2");
     svg.innerHTML = s;
-    q(".ct-log").innerHTML = H.slice(-4).reverse().map(r => `<li>${L("Year", "Año")} ${r.year}: ${L(`cap ${f1(r.cap)} Mt, price $${f0(r.price)}/t, emissions ${f1(r.emissions)} Mt, cost ${usd(r.cost)}.`, `tope ${f1(r.cap)} Mt, precio $${f0(r.price)}/t, emisiones ${f1(r.emissions)} Mt, coste ${usd(r.cost)}.`)}</li>`).join("");
+    if (0) q(".ct-log").innerHTML = H.slice(-4).reverse().map(r => `<li>${L("Year", "Año")} ${r.year}: ${L(`cap ${f1(r.cap)} Mt, price $${f0(r.price)}/t, emissions ${f1(r.emissions)} Mt, cost ${usd(r.cost)}.`, `tope ${f1(r.cap)} Mt, precio $${f0(r.price)}/t, emisiones ${f1(r.emissions)} Mt, coste ${usd(r.cost)}.`)}</li>`).join("");
     const done = Object.keys(st.explored).length >= MISSIONS.length;
     q(".fin").innerHTML = done ? `<div class="ct-fin"><b>${L("Market complete!", "¡Mercado completado!")}</b> ${esc(rank().name)} · ${st.xp} XP. ${L("You set a cap, found the price, saw trading save money, saw a loose cap fail and cut emissions over the years. Keep experimenting: try 12% cuts, or 0%.", "Fijaste un tope, encontraste el precio, viste que comerciar ahorra dinero, que un tope flojo falla y redujiste emisiones con los años. Sigue probando: prueba recortes del 12%, o del 0%.")}</div>` : "";
     scene && scene.setTurbines(greenLevel(st.ks));
