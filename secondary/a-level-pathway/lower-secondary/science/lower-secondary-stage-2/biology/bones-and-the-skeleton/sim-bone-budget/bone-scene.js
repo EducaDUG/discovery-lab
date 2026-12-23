@@ -104,7 +104,7 @@ export async function initScene(canvas, rt) {
       const lo = new T.Mesh(new T.CylinderGeometry(lt * 0.9, lt * 0.75, legLen / 2, 10), boneMat.clone()); lo.position.y = -legLen / 4; lo.castShadow = true;
       const fl = new T.Mesh(new T.CylinderGeometry(lt * 2, lt * 1.6, legLen / 2, 10), fleshMat); fl.position.y = -legLen / 4;
       const foot = new T.Mesh(new T.BoxGeometry(0.28, 0.07, 0.16), new T.MeshStandardMaterial({ color: C("#7a5a40"), roughness: 1 })); foot.position.set(0.06, -legLen / 2, 0);
-      knee.add(kb, lo, fl, foot); hip.add(up, fu, knee); legs.push({ hip, knee, ph: i % 2 ? Math.PI : 0 }); legBone.push(up, lo);
+      knee.add(kb, lo, fl, foot); hip.add(up, fu, knee); legs.push({ hip, knee, ph: [0, Math.PI, Math.PI, 0][i] }); legBone.push(up, lo);
     });
     parts = { body, skull, spineMeshes, ribMeshes, legs, legBone, legLen, by, brain };
   }
@@ -112,11 +112,33 @@ export async function initScene(canvas, rt) {
 
   /* hazards */
   const rock = new T.Mesh(new T.DodecahedronGeometry(0.5), mat("#6e6a66")); rock.castShadow = true; rock.visible = false; scene.add(rock);
-  const wolf = new T.Group(); {
-    const wm = mat("#2d2f36", 0.7); const wb = new T.Mesh(new T.BoxGeometry(1.3, 0.5, 0.5), wm); wb.position.y = 0.8; const wh = new T.Mesh(new T.BoxGeometry(0.5, 0.4, 0.4), wm); wh.position.set(0.85, 1.0, 0);
-    const eye = new T.Mesh(new T.SphereGeometry(0.05, 6, 6), new T.MeshBasicMaterial({ color: 0xffcc33 })); eye.position.set(1.08, 1.08, 0.12);
-    wolf.add(wb, wh, eye); for (const [x, z] of [[.45, .18], [.45, -.18], [-.45, .18], [-.45, -.18]]) { const l = new T.Mesh(new T.BoxGeometry(.12, .7, .12), wm); l.position.set(x, .35, z); wolf.add(l); }
-    wolf.children.forEach(c => c.castShadow = true); wolf.visible = false; scene.add(wolf);
+  const wolf = new T.Group(); const wolfLegs = []; let wolfTail, wolfHead, wolfBody; {
+    const wm = mat("#2d2f36", 0.85), dk = mat("#1d1e24", 0.9);
+    wolfBody = new T.Group(); wolfBody.position.y = 0.92; wolf.add(wolfBody);
+    const tor = new T.Mesh(new T.SphereGeometry(1, 20, 14), wm); tor.scale.set(0.78, 0.34, 0.3); wolfBody.add(tor);
+    const chest = new T.Mesh(new T.SphereGeometry(1, 16, 12), wm); chest.scale.set(0.38, 0.4, 0.32); chest.position.set(0.45, 0.03, 0); wolfBody.add(chest);
+    wolfHead = new T.Group(); wolfHead.position.set(0.88, 0.2, 0); wolfBody.add(wolfHead);
+    const sk = new T.Mesh(new T.SphereGeometry(0.22, 14, 10), wm); sk.scale.set(1, 0.9, 0.85); wolfHead.add(sk);
+    const sn = new T.Mesh(new T.ConeGeometry(0.12, 0.38, 10), dk); sn.rotation.z = -Math.PI / 2; sn.position.set(0.3, -0.04, 0); wolfHead.add(sn);
+    for (const z of [0.11, -0.11]) { const ear = new T.Mesh(new T.ConeGeometry(0.07, 0.2, 6), dk); ear.position.set(-0.04, 0.24, z); wolfHead.add(ear); const eye = new T.Mesh(new T.SphereGeometry(0.035, 6, 6), new T.MeshBasicMaterial({ color: 0xffcc33 })); eye.position.set(0.15, 0.07, z * 1.1); wolfHead.add(eye); }
+    wolfTail = new T.Group(); wolfTail.position.set(-0.72, 0.08, 0); const tl = new T.Mesh(new T.ConeGeometry(0.09, 0.62, 8), wm); tl.rotation.z = Math.PI / 2 + 0.5; tl.position.set(-0.28, -0.05, 0); wolfTail.add(tl); wolfBody.add(wolfTail);
+    [[0.5, 0.16], [0.5, -0.16], [-0.5, 0.16], [-0.5, -0.16]].forEach(([x, z], i) => {
+      const hip = new T.Group(); hip.position.set(x, -0.1, z); wolfBody.add(hip);
+      const up = new T.Mesh(new T.CylinderGeometry(0.075, 0.055, 0.42, 8), wm); up.position.y = -0.2; hip.add(up);
+      const knee = new T.Group(); knee.position.y = -0.4; hip.add(knee);
+      const lo = new T.Mesh(new T.CylinderGeometry(0.05, 0.04, 0.4, 8), wm); lo.position.y = -0.2; knee.add(lo);
+      const paw = new T.Mesh(new T.SphereGeometry(0.07, 8, 6), dk); paw.scale.set(1.4, 0.6, 1); paw.position.set(0.04, -0.41, 0); knee.add(paw);
+      wolfLegs.push({ hip, knee, ph: [0, Math.PI, Math.PI, 0][i] });
+    });
+    wolf.traverse(c => { if (c.isMesh) c.castShadow = true; }); wolf.visible = false; scene.add(wolf);
+  }
+  let wolfSpd = 0, wolfPh = 0, gait = 0, gaitPh = 0, rs = null, flinch = 0, wolfGait = 0;
+  const rShadow = new T.Mesh(new T.CircleGeometry(0.6, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.0, depthWrite: false })); rShadow.rotation.x = -Math.PI / 2; rShadow.position.y = 0.03; rShadow.visible = false; scene.add(rShadow);
+  function animWolf(dt, spd) {
+    wolfGait += (spd - wolfGait) * Math.min(1, dt * 5); wolfPh += dt * (3 + wolfGait * 6.2);
+    wolfLegs.forEach(l => { const q = wolfPh + l.ph; l.hip.rotation.z = Math.sin(q) * 0.62 * wolfGait; l.knee.rotation.z = Math.max(0, Math.sin(q + 1.3)) * 0.9 * wolfGait; });
+    wolfBody.position.y = 0.92 + Math.abs(Math.sin(wolfPh * 1)) * 0.07 * wolfGait; wolfBody.rotation.z = Math.sin(wolfPh * 2) * 0.04 * wolfGait;
+    wolfHead.rotation.z = Math.sin(wolfPh * 2 + 0.6) * 0.1 * wolfGait; wolfTail.rotation.z = 0.35 + Math.sin(wolfPh * 2 - 1) * 0.25 * wolfGait; wolfTail.rotation.y = Math.sin(wolfPh) * 0.3;
   }
   const ledge = new T.Mesh(new T.BoxGeometry(1.4, 1, 3), mat("#8d6b4c")); ledge.castShadow = ledge.receiveShadow = true; ledge.visible = false; scene.add(ledge);
   const log = new T.Mesh(new T.CylinderGeometry(0.28, 0.28, 1.6, 12), mat("#6b4a2f")); log.rotation.z = Math.PI / 2; log.castShadow = true; log.visible = false; scene.add(log);
@@ -160,7 +182,7 @@ export async function initScene(canvas, rt) {
     },
     cheer() { minis.forEach((m, i) => { if (!m.userData.dead) m.userData.hop = performance.now() + i * 40; }); },
     play(ev, res, dur) { anim = { ev, res, t0: performance.now(), dur, fired: false }; running = ev.t === "chase" || ev.t === "haul" || ev.t === "ledge" ? 1 : 0; },
-    stop() { anim = null; running = 0; rock.visible = wolf.visible = ledge.visible = log.visible = snow.visible = false; if (parts) { parts.body.position.set(0, parts.by, 0); parts.body.rotation.set(0, 0, 0); cr.position.set(0, 0, 0); flash([parts.skull, ...parts.ribMeshes], 0, 0); } },
+    stop() { anim = null; running = 0; rs = null; flinch = 0; wolfSpd = 0; rShadow.visible = false; rock.visible = wolf.visible = ledge.visible = log.visible = snow.visible = false; if (parts) { parts.body.position.set(0, parts.by, 0); parts.body.rotation.set(0, 0, 0); cr.position.set(0, 0, 0); flash([parts.skull, ...parts.ribMeshes], 0, 0); } },
     dispose() { renderer.dispose(); },
   };
 
@@ -170,18 +192,30 @@ export async function initScene(canvas, rt) {
     if (parts && mode !== "herd") {
       /* idle breathing, so the creature is never perfectly still */
       parts.body.position.y = parts.by + (anim ? 0 : Math.sin(t * 1.6) * 0.015);
-      const sp = running ? 10 : 1.2; parts.legs.forEach((l, i) => { const k = running ? 0.8 : 0.06; l.hip.rotation.z = Math.sin(t * sp + l.ph) * k; l.knee.rotation.z = Math.max(0, Math.sin(t * sp + l.ph + 1.2)) * k * 1.1; });
+      gait += ((running ? 1 : 0) - gait) * Math.min(1, dt * 4); gaitPh += dt * (2.2 + gait * 5.6);
+      parts.legs.forEach(l => { const q = gaitPh + l.ph, k = 0.06 + gait * 0.5; l.hip.rotation.z = Math.sin(q) * k; l.knee.rotation.z = Math.max(0, Math.sin(q + 1.3)) * (0.06 + gait * 0.8); });
+      if (gait > 0.02 && !anim) {}
+      if (gait > 0.02) { parts.body.position.y += Math.abs(Math.sin(gaitPh)) * 0.07 * gait; parts.body.rotation.z = Math.sin(gaitPh * 2) * 0.035 * gait; }
       parts.skull.material.emissive.multiplyScalar(0.9); parts.ribMeshes.forEach(m => m.material.emissive.multiplyScalar(0.9));
     }
-    if (running) { scroll += dt * 0.6; gt.offset.x = scroll; }
+    scroll += dt * 0.9 * gait; gt.offset.x = scroll;
     if (anim && parts) {
       const p = Math.min(1, (now - anim.t0) / anim.dur), ev = anim.ev, r = anim.res, head = new T.Vector3(1.72, parts.by + 0.34, 0);
-      if (ev.t === "rock") { rock.visible = true; const fall = Math.min(1, p / 0.45); rock.position.set(1.6, 7 - (7 - head.y - 0.3) * fall * fall, 0); rock.rotation.x += dt * 5;
-        if (p > 0.45 && !anim.fired) { anim.fired = true; burst(head.x, head.y, 0, 0xcfc7bb); flash([parts.skull], 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.35; shake = Math.min(0.3, r.hp / 100 + 0.05); }
-        if (p > 0.45) { rock.position.x = 1.6 + (p - 0.45) * 5; rock.position.y = Math.max(0.5, head.y - 0.3 - (p - 0.45) * 3); } }
-      else if (ev.t === "bite") { wolf.visible = true; const j = Math.min(1, p / 0.5); wolf.position.set(0.3, 0.9 * Math.sin(j * Math.PI), 4 - 3.3 * j); wolf.rotation.y = -Math.PI / 2 * 0.0 - 1.57; wolf.rotation.y = Math.PI; wolf.rotation.y = -Math.PI / 2 * 0 + Math.PI * 1.0 + 0;
-        wolf.rotation.y = Math.PI * 1.5; if (p > 0.5 && !anim.fired) { anim.fired = true; burst(0.3, parts.by, 0.4, 0xff7b7b); flash(parts.ribMeshes, 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.3; shake = Math.min(0.3, r.hp / 100 + 0.05); } if (p > 0.6) wolf.position.z += (p - 0.6) * 6; }
-      else if (ev.t === "chase") { wolf.visible = true; wolf.rotation.y = 0; const gap = r.caught ? Math.max(0.2, 7 * (1 - p * 1.1)) : 6 + p * 8; wolf.position.set(-gap - 1.5, 0, 0);
+      if (ev.t === "rock") {
+        const el2 = (now - anim.t0) / 1000;
+        if (!rs) rs = { y: 9, vy: 0, x: 1.72, vx: 0, hit: false, spin: 0 };
+        const st2 = el2 > 0.5; rock.visible = st2; rShadow.visible = true;
+        if (st2) {
+          const sub = 3; for (let k = 0; k < sub; k++) { const h = dt / sub; rs.vy -= 24 * h; rs.y += rs.vy * h; rs.x += rs.vx * h;
+            if (!rs.hit && rs.y <= head.y + 0.3 && rs.vy < 0) { rs.hit = true; rs.vy = 3.6; rs.vx = 2.4; anim.fired = true; burst(head.x, head.y, 0, 0xcfc7bb); flash([parts.skull], 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.35; shake = Math.min(0.3, r.hp / 100 + 0.05); flinch = 1; }
+            if (rs.hit && rs.y <= 0.48) { rs.y = 0.48; if (Math.abs(rs.vy) > 1.2) { rs.vy = -rs.vy * 0.38; rs.vx *= 0.7; burst(rs.x, 0.1, 0, 0xb59a7a); } else { rs.vy = 0; rs.vx *= 0.92; } } }
+          rs.spin += dt * (rs.hit ? rs.vx * 2.5 : 4); rock.position.set(rs.x, rs.y, 0); rock.rotation.set(rs.spin * 0.6, 0.4, rs.spin);
+          const hgt = Math.max(0, rs.y - 0.5); rShadow.position.x = 1.72; rShadow.scale.setScalar(Math.max(0.35, 1.5 - hgt * 0.12)); rShadow.material.opacity = Math.min(0.45, 0.45 - hgt * 0.03 + 0.05); if (rs.hit) rShadow.position.x = rs.x;
+        } else { rShadow.position.x = 1.72; rShadow.scale.setScalar(0.35); rShadow.material.opacity = Math.min(0.4, el2 * 0.8); }
+        flinch *= Math.pow(0.04, dt); parts.body.rotation.z += -flinch * 0.1; parts.skull.position.y = 0.34 - flinch * 0.1; }
+      else if (ev.t === "bite") { wolf.visible = true; wolfSpd = 1; wolf.rotation.y = Math.PI * 1.5; const j = Math.min(1, p / 0.5); wolf.position.set(0.3, 0.9 * Math.sin(j * Math.PI), 4 - 3.3 * j);
+        if (p > 0.5 && !anim.fired) { anim.fired = true; burst(0.3, parts.by, 0.4, 0xff7b7b); flash(parts.ribMeshes, 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.3; shake = Math.min(0.3, r.hp / 100 + 0.05); flinch = 1; } if (p > 0.6) wolf.position.z += (p - 0.6) * 6; flinch *= Math.pow(0.05, dt); parts.body.rotation.x = -flinch * 0.08; }
+      else if (ev.t === "chase") { wolf.visible = true; wolfSpd = 1; wolf.rotation.y = 0; const e = p * p * (3 - 2 * p); const gap = r.caught ? 9 - 8.6 * Math.min(1, e * 1.1) : 5.5 + e * 9; wolf.position.set(-gap - 1.5, 0, 0);
         if (r.caught && p > 0.8 && !anim.fired) { anim.fired = true; burst(-0.6, parts.by, 0, 0xff7b7b); flash(parts.ribMeshes, 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.3; shake = 0.2; } }
       else if (ev.t === "ledge") { ledge.visible = true; ledge.scale.y = ev.v; ledge.position.set(3.2, ev.v / 2, 0);
         if (r.ok) { const j = Math.max(0, Math.min(1, (p - 0.35) / 0.4)); cr.position.set(j * 3.4, Math.sin(j * Math.PI) * (ev.v + 0.6) + (j > 0.6 ? ev.v * Math.min(1, (j - 0.6) / 0.2) * 0 : 0), 0); if (p > 0.75 && !anim.fired) { anim.fired = true; burst(2.4, ev.v, 0, 0x8fe3a8); } }
@@ -190,13 +224,14 @@ export async function initScene(canvas, rt) {
       else if (ev.t === "haul") { log.visible = true; const sag = Math.max(0, (r.burden2 - 1)) * 0.35 + 0.03; log.position.set(0, parts.by + 0.8 - sag, 0); parts.body.position.y = parts.by - sag * Math.min(1, p * 4); parts.legs.forEach(l => l.knee.rotation.z += sag * 1.2);
         if (r.hp > 0) { parts.spineMeshes.forEach(m => m.material.emissive.set(0.6 * Math.sin(t * 8) * 0.5 + 0.3, 0.05, 0.05)); } else parts.spineMeshes.forEach(m => m.material.emissive.set(0, 0.25, 0.1)); }
       else if (ev.t === "winter") { snow.visible = true; const a = snowGeo.attributes.position; for (let i = 0; i < 300; i++) { a.array[i * 3 + 1] -= dt * 1.6; if (a.array[i * 3 + 1] < 0) a.array[i * 3 + 1] = 8; } a.needsUpdate = true; parts.body.position.x = Math.sin(t * 40) * 0.01 * (r.en / 20); }
-      if (p >= 1) { anim = null; running = 0; }
+      if (p >= 1) { anim = null; running = 0; rs = null; flinch = 0; rShadow.visible = false; wolfSpd = 0; parts.skull.position.y = 0.34; }
     } else if (!anim) { rock.visible = wolf.visible = ledge.visible = log.visible = false; if (parts) { cr.position.set(0, 0, 0); parts.body.rotation.set(0, 0, 0); parts.spineMeshes.forEach(m => m.material.emissive.multiplyScalar(0.9)); } }
+    if (wolf.visible) animWolf(dt, wolfSpd);
     if (burstT >= 0) { burstT += dt; for (let i = 0; i < NB; i++) { bv[i * 3 + 1] -= 9 * dt; bp[i * 3] += bv[i * 3] * dt; bp[i * 3 + 1] = Math.max(0.02, bp[i * 3 + 1] + bv[i * 3 + 1] * dt); bp[i * 3 + 2] += bv[i * 3 + 2] * dt; } burstGeo.attributes.position.needsUpdate = true; burstPts.material.opacity = Math.max(0, 1 - burstT / 1.1); if (burstT > 1.1) { burstT = -1; burstPts.visible = false; } }
     if (mode === "herd") minis.forEach((m, i) => { const h = m.userData.hop; if (h && now < h + 700 && now > h) m.position.y = Math.abs(Math.sin((now - h) / 700 * Math.PI * 2)) * 0.5; else if (!m.userData.dead) m.position.y = 0; });
     punch *= 0.9; shake *= red ? 0 : 0.9;
     const d = dist - (red ? 0 : punch), cx = target.x + Math.sin(az) * Math.cos(el) * d, cy = target.y + Math.sin(el) * d + 0.4, cz = target.z + Math.cos(az) * Math.cos(el) * d;
-    cam.position.set(cx + (Math.random() - .5) * shake, cy + (Math.random() - .5) * shake, cz); cam.lookAt(target);
+    cam.position.set(cx + Math.sin(now * 0.071) * shake * 0.6, cy + Math.sin(now * 0.093 + 1) * shake * 0.6, cz); cam.lookAt(target);
     if (!drag && !red && mode === "design" && !anim) az += dt * 0.05;
     renderer.render(scene, cam); requestAnimationFrame(frame);
   }
