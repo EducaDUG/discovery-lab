@@ -148,57 +148,47 @@ FLOOR_UP = ("backbeat", "skip", "march", "shuffle", "gentle", "boombap", "breaky
 
 
 def build(name, M, total, key):
-    """Modern electro production (music_electro.Rig): the recipe's tempo, scale, chords and tune, but played by
-    supersaws, a sub bass, saw/square leads and echoing plucks over a punchy four-on-the-floor with sidechain."""
+    """Festival-electro production (Avicii / David Guetta feel): plucky pumped chords, rolling sub, 4-on-the-floor,
+    snare-roll builds into drops carried by a bright supersaw lead. Cycle: intro, build, DROP, DROP, verse, build..."""
     import music_electro as E
     desc, bpm, scale, prog, groove, bass, ci, cp, mi, swing = R[name]
+    bpm = max(bpm, 118) if bpm < 118 else min(bpm, 128)
     beat, bar, nb = 60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2
     q = beat / 4; r0 = key + 12
     sc, pent = _scale_notes(name, scale); pool = [r0 + 12 + o + s for o in (0, 12) for s in (pent or sc)]
     steps, notes = _motif(name, pool)
-    k, s, h = GROOVES[groove]
-    if groove in FLOOR_UP and bpm >= 100: k, s, h = GROOVES["fourfloor"]
-    lead = LEADS.get(mi, "arp"); R_ = E.Rig(M, bpm)
-    rolling = "..x...x...x...x." if k == GROOVES["fourfloor"][0] else BASS[bass]
+    R_ = E.Rig(M, bpm)
     for i in range(nb):
         t0 = i * bar; deg = PROGS[prog][i % 4]
         ch = [r0 + sc[deg % 7], r0 + sc[(deg + 2) % 7] + (12 if deg + 2 >= 7 else 0), r0 + sc[(deg + 4) % 7] + (12 if deg + 4 >= 7 else 0)]
-        root = ch[0]; build_up = i % 4 == 3; drop = i % 4 == 0 and i >= 4; intro = i == 0
-        # chords: open filter slowly in the intro, pumping supersaw stabs after
+        root = ch[0]; p = (i + 2) % 4; intro = i == 0
+        drop, verse, build_up = p in (0, 1) and i >= 2, p == 2, p == 3
+        # chords: syncopated plucky stabs (3+3+2), big held supersaw under the drop
         if intro:
-            R_.supersaw(t0, [m + 12 for m in ch], bar, 0.07, cut=900)
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2, 0.05)
         else:
-            if cp == "sustain" or ci in ("pad", "strings"):
-                R_.supersaw(t0, [m + 12 for m in ch], bar, 0.055, cut=2600 + (1800 if drop else 0))
-            else:
-                for j in range(16):
-                    if CHORDP[cp][j] == "x": R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2.2, 0.06)
-        # sub bass, rolling off the kick
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2.2, 0.07 if not drop else 0.05)
+            if drop: R_.supersaw(t0, [m + 12 for m in ch], bar, 0.05, cut=4200, voices=7)
+        # sub bass on the off-beat, pumped by the kick
         if not intro:
-            for j in range(16):
-                if rolling[j] == "x":
-                    n = root - 12 + (7 if (j // 4) % 4 == 2 and bass in ("bounce", "sync") else 0)
-                    R_.sub(t0 + j * q, n, q * 1.8, 0.2)
-        # drums
+            for j in (2, 6, 10, 14):
+                if build_up and j >= 10: continue
+                R_.sub(t0 + j * q, root - 12, q * 1.8, 0.22)
+        # drums: 4-on-the-floor, claps on 2 and 4, off-beat open hats; build thins the kick at the end
         for j in range(16):
             tt = t0 + j * q
-            if k[j] == "x" and (i >= 1 or j == 0): R_.kick(tt)
-            if s[j] == "x" and i >= 1: R_.clap(tt) if groove in ("fourfloor", "dembow", "twostep") or k == GROOVES["fourfloor"][0] else R_.snare(tt)
-            if i >= 1 and h[j] in "xo": R_.hat(tt, h[j] == "o")
-            if i >= 1 and k == GROOVES["fourfloor"][0] and j % 4 == 2: R_.hat(tt, True, 0.04)
-        # the tune
-        if i >= 1:
-            for st, n in zip(steps, notes):
-                nn = n + (12 if i % 4 == 3 and st > 8 else 0)
-                if lead == "arp": R_.pluck(t0 + st * q, nn + 12, 0.24, 0.075)
-                else: R_.lead(t0 + st * q, nn, q * 3, 0.06, True, lead == "square")
-            if drop or i % 2 == 1:          # extra 16th arp shimmer on chord tones
-                for j in range(0, 16, 2): R_.pluck(t0 + j * q, ch[(j // 2) % 3] + 24, 0.14, 0.035, echo=False)
+            if not intro and j % 4 == 0 and not (build_up and j >= 12): R_.kick(tt)
+            if not intro and j in (4, 12) and not (build_up and j == 12): R_.clap(tt)
+            if not intro and j % 4 == 2: R_.hat(tt, True, 0.045)
+            if not intro and j % 2 == 1 and not build_up: R_.hat(tt, False, 0.03)
+        # tune
+        if drop:
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n + 12, q * 2.5, 0.075)
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n, q * 2.5, 0.03)
+        elif verse or i == 1:
+            for j in range(0, 16, 2): R_.pluck(t0 + j * q, ch[(j // 2) % 3] + 24, 0.18, 0.05, echo=(j % 8 == 0))
         if build_up:
-            R_.riser(t0 + 2 * beat, 2 * beat)
-            for n_ in range(8): R_.snare(t0 + 3 * beat + n_ * beat / 8, 0.03 + 0.012 * n_)
-        if drop: R_.crash(t0, 0.13)
+            R_.riser(t0, bar, 0.17)
+            for n_ in range(16): R_.snare(t0 + (n_ if n_ < 8 else 8 + (n_ - 8) * .5) * beat / 2 * (1 if n_ < 8 else 1), 0.02 + 0.012 * n_) if n_ < 8 else R_.snare(t0 + 2 * beat + (n_ - 8) * beat / 4, 0.05 + 0.012 * (n_ - 8))
+        if drop and p == 0: R_.crash(t0, 0.15)
     R_.mix()
-
-
-

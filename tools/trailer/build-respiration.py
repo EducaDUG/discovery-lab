@@ -19,7 +19,7 @@ XF = 0.35  # transition length
 # key, kicker, headline, voice line, min seconds
 SEG = [
  ("hook", "DISCOVERY LAB · PAPER 1", "PRÁCTICA IGCSE 7" if ES else "IGCSE PRACTICAL 7",
-  "Unas semillas en un cobertizo parecen dormidas. Pero están respirando." if ES else "Seeds in a potting shed look asleep. But they are breathing.", 0),
+  "Unas semillas parecen dormidas, pero respiran. Como toda simulación Discovery Lab, sigues el método científico." if ES else "Seeds look asleep, but they are breathing. Like every Discovery Lab simulation, you follow the scientific method.", 0),
  ("tube", "EXPERIMENTA" if ES else "EXPERIMENT", "EL INDICADOR CAMBIA" if ES else "WATCH THE COLOUR",
   "Cierra un tubo con guisantes germinando y el indicador pasa de rojo a amarillo." if ES else "Seal a tube of germinating peas and the indicator turns from red to yellow.", 4.6),
  ("flask", "INVESTIGA" if ES else "INVESTIGATE", "CALOR DE LA VIDA" if ES else "HEAT FROM LIFE",
@@ -230,7 +230,7 @@ run(["ffmpeg", "-y"] + vin + ["-filter_complex", ";".join(vfc), "-map", "[v]", f
 SLOW = 0.95  # whole trailer at 0.95x speed, voice kept in sync (student feedback 2026-12-07: cuts felt too fast)
 run(["ffmpeg", "-y", "-i", f"{W}/cut.mp4", "-i", f"{W}/voice.wav", "-i", f"{W}/music.wav", "-filter_complex",
      f"[0:v]setpts=PTS/{SLOW}[vs];[1:a]atempo={SLOW}[vo];[2:a]atempo={SLOW}[mu];"
-     "[mu]aformat=channel_layouts=stereo,volume=0.42[m];[vo]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=4:attack=15:release=450[dm];"
+     "[mu]aformat=channel_layouts=stereo,volume=0.2[m];[vo]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=4:attack=15:release=450[dm];"
      "[v1][dm]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.2[a]",
      "-map", "[vs]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT])
 print("done", OUT, round(dur(OUT), 1))

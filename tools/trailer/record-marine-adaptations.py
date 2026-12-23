@@ -45,6 +45,7 @@ async def click(text, wait=1500):
 async def cine(mode):
     await js(r"""(m)=>{if(!document.getElementById('trc')){const st=document.createElement('style');st.id='trc';
       st.textContent=`html[data-tr] *:has(.ob-stage){transform:none!important;animation:none!important;contain:none!important;filter:none!important;overflow:visible!important;position:static!important}
+      html[data-tr] .ob-how,html[data-tr] .ob-wm{display:none!important}
       html[data-tr] .site-head,html[data-tr] .a11y-fab,html[data-tr] .dl-toast-host,html[data-tr] .dl-weather{visibility:hidden!important}
       html[data-tr=split] .ob-main{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;grid-template-columns:840px 440px!important;background:#030e1e}
       html[data-tr=split] .ob-stage{width:840px!important;height:720px!important;max-height:none!important}

@@ -87,17 +87,16 @@ class Rig:
         self._put(self.ms, t0, np.tanh(1.4 * w) * env, g)
 
     def lead(self, t0, m, d, g=0.06, bright=True, square=False):
-        t = self.tt(d); f = hz(m); env = np.minimum(1, t / 0.008) * np.minimum(1, (d - t) / 0.05)
-        vib = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / 0.2)
-        ph = np.cumsum(f * vib) / SR
-        base = np.zeros(len(t))
-        for dt in (-0.006, 0, 0.006):
-            p = ph * (1 + dt) % 1
-            base += (np.sign(p - .5) if square else 2 * p - 1)
-        base /= 3
-        sweep = np.exp(-t * 7)
-        w = lp(base, 1800) * (1 - sweep) + lp(base, 6500 if bright else 4000) * sweep
-        self._put(self.ms, t0, w * env, g)
+        """Festival supersaw lead: five detuned saws, fast attack, gated decay, octave layer, no vibrato."""
+        d = max(d, 0.12); t = self.tt(d); f = hz(m); env = np.minimum(1, t / 0.004) * (0.45 + 0.55 * np.exp(-t * 9)) * np.minimum(1, (d - t) / 0.03)
+        w = np.zeros(len(t))
+        for dt in (-0.013, -0.006, 0, 0.006, 0.013):
+            w += 2 * ((f * (1 + dt) * t + dt * 40) % 1) - 1
+        w += 0.5 * (2 * ((f * 2 * t) % 1) - 1)
+        w /= 5.5
+        sweep = np.exp(-t * 14)
+        w = lp(w, 2600) * (1 - sweep) + lp(w, 9000) * sweep
+        self._put(self.ms, t0, np.tanh(1.6 * w) * env, g)
 
     def pluck(self, t0, m, d=0.22, g=0.07, echo=True):
         t = self.tt(d); f = hz(m)
@@ -116,7 +115,7 @@ class Rig:
         self._put(self.ms, t0, lp(w, 4500) * env, g)
 
     # ---------- mixdown with sidechain pump
-    def mix(self, depth=0.62):
+    def mix(self, depth=0.72):
         duck = np.ones(self.n); L = int(0.2 * SR); x = np.arange(L) / SR
         shape = 1 - depth * np.exp(-x / 0.075) * (x > 0)
         shape = np.minimum(1, shape + np.clip(x - 0.0, 0, None) * 0)
