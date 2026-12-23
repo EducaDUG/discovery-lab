@@ -55,17 +55,17 @@ class Rig:
         self._put(self.dr, t0, np.exp(-t * 17) * (n + .6 * np.sin(2 * np.pi * 185 * t)), g)
 
     def hat(self, t0, open_=False, g=0.05):
-        t = self.tt(0.28 if open_ else 0.05); n = hp(self.rng.standard_normal(len(t)), 6500)
+        t = self.tt(0.28 if open_ else 0.05); n = lp(hp(self.rng.standard_normal(len(t)), 6000), 11000)
         self._put(self.dr, t0, np.exp(-t * (16 if open_ else 110)) * n, g * (1.3 if open_ else 1))
 
     def crash(self, t0, g=0.12):
-        t = self.tt(1.6); n = hp(self.rng.standard_normal(len(t)), 3500)
+        t = self.tt(1.6); n = lp(hp(self.rng.standard_normal(len(t)), 3000), 9000)
         self._put(self.dr, t0, np.exp(-t * 2.8) * n, g)
 
     def riser(self, t0, d, g=0.14):
         t = self.tt(d); n = self.rng.standard_normal(len(t)); r = (t / d) ** 2.2
-        n = hp(n, 400 + 6000 * (t / d).mean()) * 0.7 + hp(n, 3000) * 0.3
-        saw = (2 * ((hz(60) * (1 + 3 * t / d) * t) % 1) - 1) * 0.15
+        n = lp(hp(n, 500), 5000)
+        saw = 0
         self._put(self.dr, t0, r * (n + saw), g)
 
     # ---------- synth voices
@@ -95,14 +95,14 @@ class Rig:
         w += 0.5 * (2 * ((f * 2 * t) % 1) - 1)
         w /= 5.5
         sweep = np.exp(-t * 14)
-        w = lp(w, 2600) * (1 - sweep) + lp(w, 9000) * sweep
+        w = lp(w, 1800) * (1 - sweep) + lp(w, 4200) * sweep
         self._put(self.ms, t0, np.tanh(1.6 * w) * env, g)
 
     def pluck(self, t0, m, d=0.22, g=0.07, echo=True):
         t = self.tt(d); f = hz(m)
         saw = 2 * ((f * t) % 1) - 1 + 0.6 * (2 * ((f * 1.005 * t + .3) % 1) - 1)
         env = np.exp(-t * 17)
-        w = lp(saw, 700) * (1 - env) + lp(saw, 7000) * env
+        w = lp(saw, 600) * (1 - env) + lp(saw, 3200) * env
         w = w * np.exp(-t * 11) * np.minimum(1, t / 0.003)
         self._put(self.ms, t0, w, g)
         if echo:
@@ -112,7 +112,7 @@ class Rig:
     def stab(self, t0, notes, d=0.16, g=0.07):
         t = self.tt(d); env = np.exp(-t * 14) * np.minimum(1, t / 0.003)
         w = sum(2 * ((hz(m) * (1 + e) * t) % 1) - 1 for m in notes for e in (-.004, .004)) / (len(notes) * 2 / 2)
-        self._put(self.ms, t0, lp(w, 4500) * env, g)
+        self._put(self.ms, t0, lp(w, 2400) * env, g)
 
     # ---------- mixdown with sidechain pump
     def mix(self, depth=0.72):

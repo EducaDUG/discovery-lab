@@ -147,6 +147,12 @@ DANCE = ("fourfloor",)
 FLOOR_UP = ("backbeat", "skip", "march", "shuffle", "gentle", "boombap", "breaky")
 
 
+def _fold(n, lo, hi):
+    while n > hi: n -= 12
+    while n < lo: n += 12
+    return n
+
+
 def build(name, M, total, key):
     """Festival-electro production (Avicii / David Guetta feel): plucky pumped chords, rolling sub, 4-on-the-floor,
     snare-roll builds into drops carried by a bright supersaw lead. Cycle: intro, build, DROP, DROP, verse, build..."""
@@ -165,10 +171,10 @@ def build(name, M, total, key):
         drop, verse, build_up = p in (0, 1) and i >= 2, p == 2, p == 3
         # chords: syncopated plucky stabs (3+3+2), big held supersaw under the drop
         if intro:
-            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2, 0.05)
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [_fold(m, 52, 70) for m in ch], q * 2, 0.05)
         else:
-            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2.2, 0.07 if not drop else 0.05)
-            if drop: R_.supersaw(t0, [m + 12 for m in ch], bar, 0.05, cut=4200, voices=7)
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [_fold(m, 52, 70) for m in ch], q * 2.2, 0.075 if not drop else 0.05)
+            if drop: R_.supersaw(t0, [_fold(m, 50, 66) for m in ch], bar, 0.055, cut=2600, voices=7)
         # sub bass on the off-beat, pumped by the kick
         if not intro:
             for j in (2, 6, 10, 14):
@@ -183,10 +189,10 @@ def build(name, M, total, key):
             if not intro and j % 2 == 1 and not build_up: R_.hat(tt, False, 0.03)
         # tune
         if drop:
-            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n + 12, q * 2.5, 0.075)
-            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n, q * 2.5, 0.03)
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, _fold(n, 62, 79), q * 2.5, 0.08)
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, _fold(n, 62, 79) - 12, q * 2.5, 0.035)
         elif verse or i == 1:
-            for j in range(0, 16, 2): R_.pluck(t0 + j * q, ch[(j // 2) % 3] + 24, 0.18, 0.05, echo=(j % 8 == 0))
+            for j in range(0, 16, 2): R_.pluck(t0 + j * q, _fold(ch[(j // 2) % 3], 55, 74), 0.18, 0.06, echo=False)
         if build_up:
             R_.riser(t0, bar, 0.17)
             for n_ in range(16): R_.snare(t0 + (n_ if n_ < 8 else 8 + (n_ - 8) * .5) * beat / 2 * (1 if n_ < 8 else 1), 0.02 + 0.012 * n_) if n_ < 8 else R_.snare(t0 + 2 * beat + (n_ - 8) * beat / 4, 0.05 + 0.012 * (n_ - 8))
