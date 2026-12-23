@@ -132,6 +132,8 @@ export async function initScene(canvas, rt) {
     });
     wolf.traverse(c => { if (c.isMesh) c.castShadow = true; }); wolf.visible = false; scene.add(wolf);
   }
+  const pack = [wolf.clone(true), wolf.clone(true)]; pack.forEach((w, i) => { w.visible = false; w.scale.setScalar(i ? 0.92 : 1.05); scene.add(w); });
+  const syncPack = () => { pack.forEach(w => { const a = [], b = []; wolf.traverse(o => a.push(o)); w.traverse(o => b.push(o)); for (let i = 1; i < a.length; i++) { b[i].rotation.copy(a[i].rotation); if (a[i].parent !== wolf) b[i].position.copy(a[i].position); } }); };
   let wolfSpd = 0, wolfPh = 0, gait = 0, gaitPh = 0, rs = null, flinch = 0, wolfGait = 0;
   const rShadow = new T.Mesh(new T.CircleGeometry(0.6, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.0, depthWrite: false })); rShadow.rotation.x = -Math.PI / 2; rShadow.position.y = 0.03; rShadow.visible = false; scene.add(rShadow);
   function animWolf(dt, spd) {
@@ -215,7 +217,7 @@ export async function initScene(canvas, rt) {
         flinch *= Math.pow(0.04, dt); parts.body.rotation.z += -flinch * 0.1; parts.skull.position.y = 0.34 - flinch * 0.1; }
       else if (ev.t === "bite") { wolf.visible = true; wolfSpd = 1; wolf.rotation.y = Math.PI * 1.5; const j = Math.min(1, p / 0.5); wolf.position.set(0.3, 0.9 * Math.sin(j * Math.PI), 4 - 3.3 * j);
         if (p > 0.5 && !anim.fired) { anim.fired = true; burst(0.3, parts.by, 0.4, 0xff7b7b); flash(parts.ribMeshes, 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.3; shake = Math.min(0.3, r.hp / 100 + 0.05); flinch = 1; } if (p > 0.6) wolf.position.z += (p - 0.6) * 6; flinch *= Math.pow(0.05, dt); parts.body.rotation.x = -flinch * 0.08; }
-      else if (ev.t === "chase") { wolf.visible = true; wolfSpd = 1; wolf.rotation.y = 0; const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }; const gap = p < 0.25 ? 9 - 5.8 * sm(p / 0.25) : r.caught ? 3.2 - 2.8 * sm((p - 0.25) / 0.7) : 3.2 + 9 * sm((p - 0.3) / 0.7); wolf.position.set(-gap - 1.5, 0, 0);
+      else if (ev.t === "chase") { wolf.visible = true; wolfSpd = 1; wolf.rotation.y = 0; const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }; const gap = p < 0.25 ? 9 - 5.8 * sm(p / 0.25) : r.caught ? 3.2 - 2.8 * sm((p - 0.25) / 0.7) : 3.2 + 9 * sm((p - 0.3) / 0.7); wolf.position.set(-gap - 1.5, 0, 0); pack[0].position.set(-gap - 3.2, 0, 1.1); pack[1].position.set(-gap - 2.4, 0, -1.2); pack.forEach(w => w.rotation.y = 0);
         if (r.caught && p > 0.8 && !anim.fired) { anim.fired = true; burst(-0.6, parts.by, 0, 0xff7b7b); flash(parts.ribMeshes, 0xff3030, Math.min(2, r.hp / 20 + 0.3)); punch = 0.3; shake = 0.2; } }
       else if (ev.t === "ledge") { ledge.visible = true; ledge.scale.y = ev.v; ledge.position.set(3.2, ev.v / 2, 0);
         if (r.ok) { const j = Math.max(0, Math.min(1, (p - 0.35) / 0.4)); cr.position.set(j * 3.4, Math.sin(j * Math.PI) * (ev.v + 0.6) + (j > 0.6 ? ev.v * Math.min(1, (j - 0.6) / 0.2) * 0 : 0), 0); if (p > 0.75 && !anim.fired) { anim.fired = true; burst(2.4, ev.v, 0, 0x8fe3a8); } }
@@ -226,7 +228,8 @@ export async function initScene(canvas, rt) {
       else if (ev.t === "winter") { snow.visible = true; const a = snowGeo.attributes.position; for (let i = 0; i < 300; i++) { a.array[i * 3 + 1] -= dt * 1.6; if (a.array[i * 3 + 1] < 0) a.array[i * 3 + 1] = 8; } a.needsUpdate = true; parts.body.position.x = Math.sin(t * 40) * 0.01 * (r.en / 20); }
       if (p >= 1) { anim = null; running = 0; rs = null; flinch = 0; rShadow.visible = false; wolfSpd = 0; parts.skull.position.y = 0.34; }
     } else if (!anim) { rock.visible = wolf.visible = ledge.visible = log.visible = false; if (parts) { cr.position.set(0, 0, 0); parts.body.rotation.set(0, 0, 0); parts.spineMeshes.forEach(m => m.material.emissive.multiplyScalar(0.9)); } }
-    if (wolf.visible) animWolf(dt, wolfSpd);
+    const chasing = !!(anim && anim.ev.t === "chase"); pack.forEach(w => w.visible = chasing && wolf.visible);
+    if (wolf.visible) { animWolf(dt, wolfSpd); if (chasing) syncPack(); }
     if (burstT >= 0) { burstT += dt; for (let i = 0; i < NB; i++) { bv[i * 3 + 1] -= 9 * dt; bp[i * 3] += bv[i * 3] * dt; bp[i * 3 + 1] = Math.max(0.02, bp[i * 3 + 1] + bv[i * 3 + 1] * dt); bp[i * 3 + 2] += bv[i * 3 + 2] * dt; } burstGeo.attributes.position.needsUpdate = true; burstPts.material.opacity = Math.max(0, 1 - burstT / 1.1); if (burstT > 1.1) { burstT = -1; burstPts.visible = false; } }
     if (mode === "herd") minis.forEach((m, i) => { const h = m.userData.hop; if (h && now < h + 700 && now > h) m.position.y = Math.abs(Math.sin((now - h) / 700 * Math.PI * 2)) * 0.5; else if (!m.userData.dead) m.position.y = 0; });
     punch *= 0.9; shake *= red ? 0 : 0.9;
