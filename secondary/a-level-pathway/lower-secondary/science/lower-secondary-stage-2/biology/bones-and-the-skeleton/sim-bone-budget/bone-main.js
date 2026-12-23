@@ -1,7 +1,7 @@
 /* Bone Budget: UI and game flow. State is persisted in api.state (round, design, herd) per CLAUDE.md 12.16. */
 import { getLang } from "../../../../../../../../engine/i18n.js?v=10";
 import { CAP, MIN, MAX, REGIONS, COLORS, DEFAULT, sum, stats, runDay, HABITATS, EVENTS, nextGeneration, meanOf, mutate, mulberry } from "./bone-model.js?v=1";
-import { initScene } from "./bone-scene.js?v=2";
+import { initScene } from "./bone-scene.js?v=3";
 
 const L = (en, es) => getLang() === "es" ? es : en;
 const reduced = () => document.documentElement.getAttribute("data-reduced-motion") === "on" ||

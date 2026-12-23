@@ -2,7 +2,7 @@
 usage: python record-bones.py <workdir> <en|es> [url]   -> <workdir>/raw.mp4, marks.txt, evidence.pdf, thumb.jpg"""
 import re, sys, asyncio, os, subprocess, base64
 from playwright.async_api import async_playwright
-URL = sys.argv[3] if len(sys.argv) > 3 else "http://localhost:8103/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/bones-and-the-skeleton/sim-bone-budget/activity.html"
+URL = sys.argv[3] if len(sys.argv) > 3 else "http://localhost:8106/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/bones-and-the-skeleton/sim-bone-budget/activity.html"
 OUT = sys.argv[1]; LANG = sys.argv[2] if len(sys.argv) > 2 else "en"; ES = LANG == "es"
 FPS = 30; DT = 1000 / FPS
 FR = os.path.join(OUT, "frames"); os.makedirs(FR, exist_ok=True)
