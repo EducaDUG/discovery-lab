@@ -100,3 +100,10 @@ Used as supplied: 4 portraits (AI-generated illustrations, credited as such), 16
 - **A fill light that follows the camera** keeps a dark animal readable at depth without breaking the "it is getting dark" story.
 - **Moored sensor buoy with sensors at 25/100/200/300 m** gives a fixed physical landmark and a data reward.
 - **Two readouts, one source**: the HUD, the notebook and the PDF rows are all built from the same `readings(region, depth)` call.
+
+## Bones in Motion (Astra pack, 2026-12-23)
+Source: supplied Bones.zip (skeleton, skull, brain, backdrop PNGs; `arm.js` vector elbow; motion MP4s). Used as supplied; generated illustration, not photos.
+- **Vector model, pose by function.** `arm.js` builds the arm from Path2D shapes and exposes `pose(angle)` / `point()`, so every label, readout and the hand-drawn muscle are computed from one angle. The picture and the numbers cannot disagree.
+- **Leader-line labels on a dark teal backdrop** (white pill, dark text, thin line to a dot on the part) stay readable over bone, muscle and background alike.
+- **Colour-coded tissue**: bone cream, muscle red, tendon cyan, ligament violet, so "which connector is this?" is answered by colour plus a name.
+- **Painted static plate + procedural motion**: the skeleton and skull are still images; all motion (drop marker, pins, lid wipe, bend) is drawn on top.
