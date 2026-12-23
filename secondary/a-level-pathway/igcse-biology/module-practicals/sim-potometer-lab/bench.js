@@ -5,11 +5,11 @@
 import { T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, reduced, rng } from "./kit.js?v=1";
 
 export const ZONES = {
-  tube: { theta: .05, phi: 1.3, dist: 5.4, target: [0, 1.9, 0] },
-  shoot: { theta: -.35, phi: 1.2, dist: 4.4, target: [-.9, 2.5, 0] },
-  whole: { theta: .1, phi: 1.12, dist: 10.5, target: [0, 1.6, 0] },
+  tube: { theta: .05, phi: 1.32, dist: 4.1, target: [.35, 1.6, 0] },
+  shoot: { theta: -.3, phi: 1.2, dist: 4.0, target: [-1.0, 3.0, 0] },
+  whole: { theta: .1, phi: 1.12, dist: 7.2, target: [-.1, 2.0, 0] },
 };
-export const BUB = { x0: -.55, x1: 1.55, y: 1.12 };
+export const BUB = { x0: -.55, x1: 1.75, y: 1.3 };
 
 export function mountBench(host) {
   const st = makeStage(host, { cam: ZONES.whole, exposure: 1.15, shadowRange: 9, sunPos: [5, 9, 6], envTop: "#bfe0ff", limits: { minDist: 2.2, maxDist: 15, minPhi: .4, maxPhi: 1.5 }, fitAspect: 1.7, swayAmp: .02 });
@@ -32,50 +32,62 @@ export function mountBench(host) {
   for (const dx of [-1.9, 2.5]) for (const dz of [-.65, .65]) S.add(mesh(new T.BoxGeometry(.12, .9, .12), std(0x6a4a28, .7), dx, .45, dz));
   /* ---- the potometer ---- */
   const PO = new T.Group(); S.add(PO);
-  const gl = glassMat(0xeaf8ff, .28);
-  /* vertical shoot tube (left) */
-  const shootX = -1.05;
-  PO.add(mesh(new T.CylinderGeometry(.13, .13, 1.1, 20, 1, true), gl, shootX, 1.6, 0, false));
-  const water1 = mesh(new T.CylinderGeometry(.115, .115, 1.0, 20), new T.MeshPhysicalMaterial({ color: C(0x7ec8ff), transparent: true, opacity: .45, roughness: .05, depthWrite: false }), shootX, 1.58, 0, false); PO.add(water1);
-  PO.add(mesh(new T.CylinderGeometry(.19, .15, .22, 20), std(0xd6584a, .6), shootX, 2.2, 0));
-  /* U-bend to the capillary: horizontal glass tube with scale */
-  PO.add(mesh(new T.CylinderGeometry(.05, .05, 2.5, 14, 1, true), gl, .3, BUB.y, 0, false).rotateZ(Math.PI / 2));
-  const cap = PO.children[PO.children.length - 1]; cap.position.set(.5, BUB.y, 0);
-  PO.add(mesh(new T.CylinderGeometry(.045, .045, .72, 12, 1, true), gl, -.85, 1.0, 0, false), mesh(new T.CylinderGeometry(.045, .045, .72, 12, 1, true), gl, -.85, 1.0, 0, false));
-  PO.children[PO.children.length - 1].visible = false;
-  /* vertical water arm from shoot tube down to the capillary start */
-  PO.add(mesh(new T.CylinderGeometry(.05, .05, .5, 12, 1, true), gl, -.58, .94, 0, false));
-  const water2 = mesh(new T.CylinderGeometry(.04, .04, 2.1, 10), new T.MeshPhysicalMaterial({ color: C(0x7ec8ff), transparent: true, opacity: .5, roughness: .05, depthWrite: false }), .5, BUB.y, 0, false); water2.rotation.z = Math.PI / 2; PO.add(water2);
-  /* mm ruler under the capillary */
-  const ruler = canvasTex(1024, 96, (g, w, h) => { g.fillStyle = "#f6f2d8"; g.fillRect(0, 0, w, h); g.fillStyle = "#222"; g.font = "bold 28px sans-serif"; g.textAlign = "center"; for (let i = 0; i <= 100; i++) { const x = 12 + i * (w - 24) / 100; const big = i % 10 === 0; g.fillRect(x - 1, 0, 2, big ? 44 : (i % 5 === 0 ? 30 : 18)); if (big) g.fillText(String(i), x, 76); } });
-  ruler.encoding = T.sRGBEncoding; PO.add(mesh(new T.BoxGeometry(2.1, .17, .03), new T.MeshBasicMaterial({ map: ruler, toneMapped: false }), .5, BUB.y - .17, .09, false));
+  const gl = glassMat(0xeaf8ff, .3), wmat = () => new T.MeshPhysicalMaterial({ color: C(0x6fc3ff), transparent: true, opacity: .55, roughness: .05, depthWrite: false });
+  const shootX = -1.0, TY = BUB.y;
+  /* vertical shoot tube + bung */
+  PO.add(mesh(new T.CylinderGeometry(.17, .17, .95, 24, 1, true), gl, shootX, TY + .48, 0, false));
+  PO.add(mesh(new T.CylinderGeometry(.145, .145, .85, 24), wmat(), shootX, TY + .43, 0, false));
+  PO.add(mesh(new T.CylinderGeometry(.2, .16, .2, 24), std(0xc0392b, .6), shootX, TY + 1.05, 0));
+  /* elbow and the horizontal capillary tube */
+  PO.add(mesh(new T.SphereGeometry(.17, 20, 16), gl, shootX, TY, 0, false), mesh(new T.SphereGeometry(.14, 18, 14), wmat(), shootX, TY, 0, false));
+  const capL = BUB.x1 + .5 - shootX;
+  const cap = mesh(new T.CylinderGeometry(.075, .075, capL, 18, 1, true), gl, shootX + capL / 2, TY, 0, false); cap.rotation.z = Math.PI / 2; PO.add(cap);
+  const cw = mesh(new T.CylinderGeometry(.058, .058, capL, 14), wmat(), shootX + capL / 2, TY, 0, false); cw.rotation.z = Math.PI / 2; PO.add(cw);
+  /* mm ruler under the tube (0 at the start of the bubble run, 100 at the end) */
+  const ruler = canvasTex(1536, 128, (g, w, h) => { g.fillStyle = "#fbf6dc"; g.fillRect(0, 0, w, h); g.fillStyle = "#222"; g.font = "bold 40px sans-serif"; g.textAlign = "center"; for (let i = 0; i <= 100; i++) { const x = 14 + i * (w - 28) / 100, big = i % 10 === 0; g.fillRect(x - 1.5, 0, 3, big ? 62 : (i % 5 === 0 ? 44 : 26)); if (big) g.fillText(String(i), x, 108); } });
+  ruler.encoding = T.sRGBEncoding; const rw = BUB.x1 - BUB.x0 + .06; PO.add(mesh(new T.BoxGeometry(rw, .2, .03), new T.MeshBasicMaterial({ map: ruler, toneMapped: false }), (BUB.x0 + BUB.x1) / 2, TY - .2, .12, false));
+  PO.add(mesh(new T.BoxGeometry(.04, .08, .04), std(0xe53935, .5), BUB.x0, TY - .08, .1, false));
   /* the air bubble */
-  const bubble = mesh(new T.SphereGeometry(.052, 16, 12), new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .85, roughness: .05, transmission: 0 }), BUB.x0, BUB.y, 0, false); bubble.scale.set(1.9, 1, 1); PO.add(bubble);
-  /* reservoir beaker with tap tube at the right end */
-  PO.add(mesh(new T.CylinderGeometry(.34, .3, .7, 28, 1, true), gl, 1.9, 1.35, 0, false), mesh(new T.CylinderGeometry(.3, .3, .5, 26), new T.MeshPhysicalMaterial({ color: C(0x7ec8ff), transparent: true, opacity: .5, roughness: .05, depthWrite: false }), 1.9, 1.2, 0, false));
-  const tubeR = mesh(new T.CylinderGeometry(.025, .025, .9, 10), std(0xd6584a, .5), 1.55, 1.33, 0, false); tubeR.rotation.z = 1.2; PO.add(tubeR);
+  const bubble = mesh(new T.SphereGeometry(.06, 18, 14), new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .95, roughness: .05, emissive: 0x335577, emissiveIntensity: .3 }), BUB.x0, TY, 0, false); bubble.scale.set(2.2, .95, .95); PO.add(bubble);
+  /* tap tube and reservoir beaker */
+  PO.add(mesh(new T.CylinderGeometry(.04, .04, .45, 12), std(0x2a6fb5, .4, .4), BUB.x1 + .35, TY - .02, 0).rotateZ(Math.PI / 2));
+  PO.add(mesh(new T.SphereGeometry(.07, 12, 10), std(0x2a6fb5, .4, .4), BUB.x1 + .35, TY + .08, 0, false));
+  PO.add(mesh(new T.CylinderGeometry(.42, .38, .85, 30, 1, true), gl, 2.35, .97 + .43, 0, false), mesh(new T.CylinderGeometry(.37, .36, .6, 28), wmat(), 2.35, .97 + .32, 0, false));
   /* clamp stand */
-  S.add(mesh(new T.CylinderGeometry(.04, .04, 2.2, 10), std(0x333a40, .4, .8), shootX - .35, 2.05, -.35), mesh(new T.BoxGeometry(.5, .06, .4), std(0x333a40, .4, .8), shootX - .25, .98, -.35));
+  S.add(mesh(new T.CylinderGeometry(.04, .04, 3.4, 10), std(0x333a40, .4, .8), shootX - .45, 2.65, -.4), mesh(new T.BoxGeometry(.7, .06, .5), std(0x333a40, .4, .8), shootX - .25, .99, -.35), mesh(new T.BoxGeometry(.5, .05, .05), std(0x333a40, .4, .8), shootX - .2, 2.45, -.38));
   /* the leafy shoot */
-  const shoot = new T.Group(); shoot.position.set(shootX, 2.28, 0); S.add(shoot);
-  shoot.add(mesh(new T.CylinderGeometry(.03, .04, 1.2, 10), std(0x6d8f3a, .7), 0, -.3, 0));
-  const leaves = [], lm = std(0x3d9c3a, .55, 0, { side: T.DoubleSide });
-  for (let i = 0; i < 9; i++) { const g = new T.Group(); const a = i * 2.4, h = -.1 + i * .14; g.position.set(0, h, 0); g.rotation.y = a; const lf = mesh(new T.SphereGeometry(.34, 16, 12), lm, .36, .08 + (i % 3) * .04, 0); lf.scale.set(1.0, .12, .75); g.add(lf, mesh(new T.CylinderGeometry(.012, .014, .3, 6), std(0x6d8f3a, .7), .15, .03, 0).rotateZ(1.4)); shoot.add(g); leaves.push(g); }
+  const shoot = new T.Group(); shoot.position.set(shootX, TY + 1.15, 0); S.add(shoot);
+  const stemM = std(0x5f8f2f, .7);
+  shoot.add(mesh(new T.CylinderGeometry(.035, .05, 2.1, 10), stemM, 0, .65, 0));
+  const lt = canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "#58b043"); gr.addColorStop(1, "#2f7d2c"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(210,240,170,.75)"; g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 10); g.stroke(); g.lineWidth = 3; for (let i = 0; i < 6; i++) { const y = h - 40 - i * 36; g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 - 70, y - 40); g.moveTo(w / 2, y); g.lineTo(w / 2 + 70, y - 40); g.stroke(); } });
+  lt.encoding = T.sRGBEncoding;
+  const leaves = [], lm = new T.MeshStandardMaterial({ map: lt, roughness: .55, side: T.DoubleSide });
+  const lg = new T.CircleGeometry(.72, 28);
+  for (let i = 0; i < 15; i++) {
+    const g = new T.Group(), h = -.25 + i * .15; g.position.set(0, h + .35, 0); g.rotation.y = i * 2.4;
+    const petiole = mesh(new T.CylinderGeometry(.012, .016, .38, 6), stemM, .19, 0, 0, false); petiole.rotation.z = -1.25; g.add(petiole);
+    const blade = mesh(lg, lm, .85, -.2, 0, true); blade.rotation.x = -Math.PI / 2 + .55; blade.scale.set(1, 1.1 - (i % 3) * .1, 1); g.add(blade); leaves.push(g); shoot.add(g);
+  }
   /* a clear plastic bag (humidity) */
-  const bag = mesh(new T.SphereGeometry(.85, 24, 18), new T.MeshPhysicalMaterial({ color: 0xeaf6ff, transparent: true, opacity: .26, roughness: .15, clearcoat: 1, side: T.DoubleSide, depthWrite: false }), shootX, 2.65, 0, false); bag.scale.set(.95, 1.15, .95); bag.visible = false; S.add(bag);
+  const bag = mesh(new T.SphereGeometry(1.0, 28, 20), new T.MeshPhysicalMaterial({ color: 0xeaf6ff, transparent: true, opacity: .28, roughness: .12, clearcoat: 1, side: T.DoubleSide, depthWrite: false }), shootX, TY + 2.2, 0, false); bag.scale.set(1.0, 1.25, 1.0); bag.visible = false; S.add(bag);
+  const bagTie = mesh(new T.TorusGeometry(.2, .02, 8, 20), std(0xffd54f, .5), shootX, TY + 1.15, 0, false); bagTie.rotation.x = Math.PI / 2; bagTie.visible = false; S.add(bagTie);
   /* fan on a stand (wind) */
-  const fan = new T.Group(); fan.position.set(-3.1, 2.1, .4); S.add(fan);
-  S.add(mesh(new T.CylinderGeometry(.04, .05, 1.9, 10), std(0x333a40, .4, .8), -3.1, 1.1, .4), mesh(new T.CylinderGeometry(.35, .4, .08, 20), std(0x333a40, .4, .8), -3.1, .05, .4));
-  fan.add(mesh(new T.TorusGeometry(.5, .035, 10, 32), std(0x9aa3ad, .3, .8), 0, 0, 0), mesh(new T.CylinderGeometry(.09, .09, .14, 14), std(0x2a2f36, .4, .6), 0, 0, 0).rotateX(Math.PI / 2));
-  const blades = new T.Group(); for (let i = 0; i < 4; i++) { const b = mesh(new T.BoxGeometry(.4, .16, .015), std(0xe8442f, .5), .24, 0, 0); b.rotation.z = .25; const g = new T.Group(); g.rotation.z = i * Math.PI / 2; g.add(b); blades.add(g); } fan.add(blades); fan.rotation.y = Math.PI / 2.4;
-  /* lamp on a rail */
-  const lamp = new T.Group(); lamp.position.set(2.7, 2.3, 0); S.add(lamp);
-  lamp.add(mesh(new T.CylinderGeometry(.04, .04, 1.4, 10), std(0x333a40, .4, .8), 0, -.7, 0), mesh(new T.ConeGeometry(.32, .45, 22, 1, true), std(0xe8e8e0, .4, .5, { side: T.DoubleSide }), 0, .05, 0).rotateZ(Math.PI / 2), mesh(new T.SphereGeometry(.14, 14, 10), new T.MeshBasicMaterial({ color: C(0xfff2b0), toneMapped: false }), -.18, .05, 0, false));
-  const lampGlow = mesh(new T.SphereGeometry(.34, 16, 12), new T.MeshBasicMaterial({ color: C(0xffe9a0), transparent: true, opacity: .0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), -.2, .05, 0, false); lamp.add(lampGlow);
-  S.add(mesh(new T.BoxGeometry(5.2, .05, .12), std(0x8a8f96, .4, .7), .3, 1.55 + .85, -.4, false));
-  lamp.rotation.y = 0;
+  const fan = new T.Group(); fan.position.set(-3.3, 2.5, .2); S.add(fan);
+  S.add(mesh(new T.CylinderGeometry(.04, .05, 2.5, 10), std(0x333a40, .4, .8), -3.3, 1.25, .2), mesh(new T.CylinderGeometry(.38, .42, .08, 20), std(0x333a40, .4, .8), -3.3, .04, .2));
+  fan.add(mesh(new T.TorusGeometry(.55, .04, 10, 32), std(0x9aa3ad, .3, .8), 0, 0, 0), mesh(new T.CylinderGeometry(.1, .1, .16, 14), std(0x2a2f36, .4, .6), 0, 0, 0).rotateX(Math.PI / 2));
+  const blades = new T.Group(); for (let i = 0; i < 4; i++) { const b = mesh(new T.BoxGeometry(.42, .18, .015), std(0xe8442f, .5), .27, 0, 0); b.rotation.z = .25; const g = new T.Group(); g.rotation.z = i * Math.PI / 2; g.add(b); blades.add(g); } fan.add(blades); fan.rotation.y = Math.PI / 2;
+  /* lamp on a floor stand, aimed at the shoot; slides towards it as the distance shrinks */
+  const lamp = new T.Group(); S.add(lamp);
+  const pole = mesh(new T.CylinderGeometry(.04, .05, 3.4, 10), std(0x333a40, .4, .8), 0, -1.6, 0); lamp.add(pole);
+  const lampHead = new T.Group(); lampHead.position.y = .1; lamp.add(lampHead);
+  lampHead.add(mesh(new T.ConeGeometry(.3, .5, 22, 1, true), std(0xe8e8e0, .4, .5, { side: T.DoubleSide }), 0, 0, 0).rotateX(-Math.PI / 2), mesh(new T.SphereGeometry(.14, 14, 10), new T.MeshBasicMaterial({ color: C(0xfff2b0), toneMapped: false }), 0, 0, .08, false));
+  const lampGlow = mesh(new T.SphereGeometry(.4, 16, 12), new T.MeshBasicMaterial({ color: C(0xffe9a0), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 0, 0, .15, false); lampHead.add(lampGlow);
+  const beam = mesh(new T.ConeGeometry(.9, 2.2, 24, 1, true), new T.MeshBasicMaterial({ color: C(0xfff0b0), transparent: true, opacity: .1, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false }), 0, 0, 1.2, false); beam.rotation.x = Math.PI / 2; 
+  const SHOOTC = new T.Vector3(shootX, TY + 1.9, 0);
+  function placeLamp(cm) { const d = .55 + cm * .03, ang = .85; lamp.position.set(shootX + Math.sin(ang) * d + .1, TY + 2.0 + .25, Math.cos(ang) * d); lamp.lookAt(SHOOTC.x, lamp.position.y - .2, SHOOTC.z); lamp.rotation.x = 0; lampHead.lookAt(SHOOTC); }
+  placeLamp(60); lamp.visible = false;
   /* heater block */
-  const heater = new T.Group(); heater.position.set(.5, 1.02, .55); S.add(heater);
+  const heater = new T.Group(); heater.position.set(.6, 1.02, .75); S.add(heater);
   heater.add(mesh(new T.BoxGeometry(.9, .1, .35), std(0x2a2f36, .5, .5), 0, 0, 0));
   const heatGlow = mesh(new T.BoxGeometry(.78, .03, .26), new T.MeshBasicMaterial({ color: C(0xff7a3c), toneMapped: false }), 0, .07, 0, false); heatGlow.material.transparent = true; heatGlow.material.opacity = .15; heater.add(heatGlow);
   /* wind streaks + vapour puffs */
@@ -94,24 +106,24 @@ export function mountBench(host) {
     const sway = calm ? 0 : (.03 + A.fan * .09);
     leaves.forEach((g, i) => { g.rotation.z = Math.sin(t * (1.4 + A.fan * 3) + i) * sway; g.rotation.x = Math.cos(t * (1.1 + A.fan * 2.6) + i * 1.3) * sway * .7; });
     shoot.rotation.z = calm ? 0 : Math.sin(t * (1 + A.fan * 2)) * A.fan * .05;
-    lampGlow.material.opacity = A.lamp > 0 ? .35 : 0;
+    lampGlow.material.opacity = A.lamp > 0 ? .35 : 0; lamp.visible = A.lamp > 0;
     heatGlow.material.opacity = [.12, .5, .95][A.temp] * (.9 + .1 * Math.sin(t * 3));
     bubble.position.x = BUB.x0 + (BUB.x1 - BUB.x0) * A.bub;
-    bag.visible = A.bagOn;
+    bag.visible = A.bagOn; bagTie.visible = A.bagOn;
     if (!calm && A.fan > 0) { for (let n = 0; n < NW; n++) { if (wp[n * 3 + 1] < 0) { if (r() < dt * A.fan * 14) { wp[n * 3] = -2.9; wp[n * 3 + 1] = 1.6 + r() * 1.5; wp[n * 3 + 2] = (r() - .5) * 1.0; } } else { wp[n * 3] += dt * (2.4 + A.fan * 3); if (wp[n * 3] > 1.2) wp[n * 3 + 1] = -9; } } wg.attributes.position.needsUpdate = true; wind.visible = true; } else wind.visible = false;
-    if (!calm && A.rate > 0) { for (let n = 0; n < NV; n++) { if (vp[n * 3 + 1] < 0) { if (r() < dt * A.rate * 10) { const l = leaves[(r() * leaves.length) | 0]; vp[n * 3] = shootX + (r() - .3) * .8; vp[n * 3 + 1] = 2.3 + r() * .5; vp[n * 3 + 2] = (r() - .5) * .5; } } else { vp[n * 3 + 1] += dt * .5; vp[n * 3] += dt * (.05 + A.fan * .6); if (vp[n * 3 + 1] > 3.7) vp[n * 3 + 1] = -9; } } vg.attributes.position.needsUpdate = true; vap.visible = true; } else vap.visible = false;
+    if (!calm && A.rate > 0) { for (let n = 0; n < NV; n++) { if (vp[n * 3 + 1] < 0) { if (r() < dt * A.rate * 10) { const l = leaves[(r() * leaves.length) | 0]; vp[n * 3] = shootX + (r() - .2) * 1.2; vp[n * 3 + 1] = 2.7 + r() * 1.2; vp[n * 3 + 2] = (r() - .5) * .5; } } else { vp[n * 3 + 1] += dt * .5; vp[n * 3] += dt * (.05 + A.fan * .6); if (vp[n * 3 + 1] > 5.2) vp[n * 3 + 1] = -9; } } vg.attributes.position.needsUpdate = true; vap.visible = true; } else vap.visible = false;
     if (!calm) { for (let i = 0; i < nd; i++) { dp[i * 3 + 1] += dt * .03; if (dp[i * 3 + 1] > 4.7) dp[i * 3 + 1] = 0; } dg.attributes.position.needsUpdate = true; }
   });
   return {
     st,
     zone(z) { st.flyTo(ZONES[z] || ZONES.whole); },
     fan(v) { A.fan = v; },
-    lamp(cm) { /* cm 0 = off; otherwise distance 10..80 cm mapped to x 2.7 .. 0.1 .. */ if (!cm) { A.lamp = 0; lamp.position.x = 3.1; } else { A.lamp = 1; lamp.position.x = -.45 + cm * .03; } },
+    lamp(cm) { if (!cm) { A.lamp = 0; } else { A.lamp = 1; placeLamp(cm); } },
     temp(k) { A.temp = k; },
     bag(on) { A.bagOn = !!on; },
     rate(v) { A.rate = v; },
     bubble(f) { A.bub = Math.max(0, Math.min(1, f)); },
-    burst(hex) { st.burst(new T.Vector3(.5, 1.6, 0), hex, 22, 2, .07); st.punch(.95); },
+    burst(hex) { st.burst(new T.Vector3(.6, 1.9, 0), hex, 22, 2, .07); st.punch(.95); },
     dispose() { st.dispose(); },
   };
 }

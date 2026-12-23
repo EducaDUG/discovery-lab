@@ -5,7 +5,7 @@ import { mountActivity } from "../../../../../engine/engine.js?v=37";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
-import { mountBench } from "./bench.js?v=2";
+import { mountBench } from "./bench.js?v=6";
 
 const RANKS = [[0, () => L("Garden Helper", "Ayudante de jardín")], [120, () => L("Plant Scientist", "Científico de plantas")], [300, () => L("Transpiration Expert", "Experto en transpiración")], [520, () => L("Head Botanist", "Botánico jefe")]];
 const MAXXP = 900, TICK = 150, MINUTES = 3, BASE = 5; /* mm per minute with ambient conditions */
