@@ -69,7 +69,10 @@ def pick(sim, prefer):
     for e in log:
         if e["sim"] == sim: return e["style"]
     used = {e["style"] for e in log}
-    for s in list(prefer) + list(STYLES):
+    # New trailers use the modern electro styles first (Diego, 2026-12-23: "use this for the new trailers"):
+    # prefer-list matches inside music_gen, then every other music_gen style, then the rest.
+    order = [s for s in prefer if s in music_gen.DESC] + list(music_gen.DESC) + list(prefer) + list(STYLES)
+    for s in order:
         if s in STYLES and s not in used: return s
     raise SystemExit("music.py: every style has been used. Add a NEW style to STYLES/_style() for this video "
                      "(never repeat one unless Diego asks for that specific music).")
