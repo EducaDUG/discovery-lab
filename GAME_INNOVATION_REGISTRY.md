@@ -37,4 +37,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 
 ## Game entries
 
-*(No entries yet under the section 34 standard. First new game adds the first entry below.)*
+### Bone Budget: Design a Skeleton That Survives (Lesson 24, Lower Secondary Stage 2 Biology, 2026-12-23)
+- **Educational objectives:** the three jobs of the skeleton (protect, support, move) as trade-offs; load path = weakest link; mass costs energy; variation and natural selection over generations; best design depends on habitat.
+- **Genre / core loop:** evolution design sandbox. Spend a fixed budget of bone, test the creature through a hard day, redesign; then release a herd and steer evolution by choosing the habitat.
+- **Primary / secondary mechanics:** budget allocation with live stats; deterministic hazard day with explained causes; population-genetics herd (survive, breed, mutate, 5+ generations) with a mean-skeleton chart; mid-run habitat change.
+- **Camera:** orbitable 3/4 cutaway of one creature (drag to turn), pulls back to a herd view.
+- **Art direction:** translucent flesh over a real, parametric skeleton (bone thickness, rib count, leg length, knee size all follow the budget); four habitats with PBR, ACES, soft shadows, particle bursts, camera punch.
+- **Controls:** range sliders with +/- buttons (fully keyboard), habitat buttons, run/generation buttons; no quiz inside the game.
+- **Progression:** XP and ranks, four habitat survival missions, one evolution mission; no fail state (a poor design just leaves fewer descendants).
+- **Physics / simulation:** `bone-model.js` pure rules: speed from stride x agility with a burden penalty, load capacity from min(spine, legs), absorption = armour/(armour+10), energy cost from mass; seeded herd with point-conserving mutation.
+- **Distinctive innovations:** the learning IS the rules (no multiple choice in play); emergent, repeatable evolution (cliffs push skull 20 to ~32 in 5 generations); every event explains its cause in numbers.
+- **Similarities to previous games:** shares the Kenney-free procedural look only with the older sim art; otherwise none of the 20 kit games (no answer objects, no timer wrapper, no question box). Reuses engine, not gameplay.
+- **Do not repeat without transformation:** "spend a budget then watch" as the only loop; a stat-slider panel under a canvas; herd-as-16-blobs view (make herd members individually watchable next time).
+- **Concepts considered:** Rig the Arm (rejected, duplicates the lab), Load Path Lab (close to an existing station), **Bone Budget (chosen)**, Bone Detective (needs new art), Wolff's Workshop (accuracy bar).
+- **Known gaps:** minis are simple blobs; creature has no walking skeletal animation beyond a leg swing; trailers/YouTube/LinkedIn package not yet produced.
