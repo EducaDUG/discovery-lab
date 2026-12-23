@@ -51,3 +51,18 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** "spend a budget then watch" as the only loop; a stat-slider panel under a canvas; herd-as-16-blobs view (make herd members individually watchable next time).
 - **Concepts considered:** Rig the Arm (rejected, duplicates the lab), Load Path Lab (close to an existing station), **Bone Budget (chosen)**, Bone Detective (needs new art), Wolff's Workshop (accuracy bar).
 - **Known gaps:** minis are simple blobs; creature has no walking skeletal animation beyond a leg swing; trailers/YouTube/LinkedIn package not yet produced.
+
+### Pip's Heat Wand: Penguin Thermal Sandbox (Leap Science, How Matter Changes, 2026-12-23)
+- **Educational objectives:** name solid, liquid and gas; see that heating and cooling change state (melt, freeze, boil, condense); gather evidence that some changes can go back (melting, boiling, freezing) and some cannot (cooking an egg); build a simple evidence-based argument. Ages 7-8.
+- **Genre / core loop:** thermal sandbox. Aim a heat/cool wand at real things in an isometric ice cabin (stream, ice block with a fish, kettle, chocolate, egg), watch each change, cool it back down, and see what returns. No quiz in play.
+- **Primary / secondary mechanics:** continuous energy model (stored heat per object, temperature and state derived from it, latent heat plateaus at melt and boil, one-way egg cooking); a live particle lens showing the same object's particles; Pip the penguin reacts (crosses the ice bridge, eats the freed fish); closing argument sorting "can go back / cannot" checked against what the student did.
+- **Camera:** fixed isometric 3/4 view, step-orbit buttons, small sway; aspect-fitted for phones.
+- **Art direction:** polar night: aurora sky shader, snow island with strata, rim-lit cabin, glowing coals, steam and ember particles, translucent ice that grows and shrinks, glossy chocolate pool, egg that turns opaque. PBR, ACES, soft shadows.
+- **Controls:** pointer or finger moves the wand and hold applies it; arrow keys/WASD + Space/Enter; H heat, C cool; mission chips jump the wand to each object.
+- **Progression:** XP and four ranks, six missions, finish card; no fail state.
+- **Physics / simulation systems:** `pip-model.js` pure rules (specific heat, latent heat, ambient exchange, clamps). Stream freezes under Cool, ice block frees the fish under Heat, kettle boils to steam then condenses, chocolate melts at 34 C and sets, egg cooks above 62 C and stays cooked.
+- **Distinctive innovations:** the concept (energy in = state change; some changes irreversible) is the rule set, so the argument comes from the student's own trials; the particle lens ties the visible object to the tiny-particle model in real time.
+- **Similarities to previous games:** direct-manipulation sandbox like Bone Budget, but the student acts on a scene rather than a stat panel. Shares nothing with the kit's pick-an-answer games or mysteryCard.
+- **Do not repeat without transformation:** "tool + objects + particle inset" as the next states or forces sim; cute-mascot-reacts-to-success loop.
+- **Concepts considered:** Particle Shepherd (top-down herding of particles), Matter Kitchen (sandbox without a story), Ice Cave (first-person, too heavy for tablets), Melt Factory (conveyor, overused), **Pip's Heat Wand (chosen)**.
+- **Known gaps:** Pip is built from primitives with simple animation; sound is synthesised effects only.

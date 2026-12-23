@@ -107,3 +107,10 @@ Source: supplied Bones.zip (skeleton, skull, brain, backdrop PNGs; `arm.js` vect
 - **Leader-line labels on a dark teal backdrop** (white pill, dark text, thin line to a dot on the part) stay readable over bone, muscle and background alike.
 - **Colour-coded tissue**: bone cream, muscle red, tendon cyan, ligament violet, so "which connector is this?" is answered by colour plus a name.
 - **Painted static plate + procedural motion**: the skeleton and skull are still images; all motion (drop marker, pins, lid wipe, bend) is drawn on top.
+
+## Pip's Heat Wand (own design, no supplied art, 2026-12-23)
+- **Aurora sky as a cheap shader dome**: a back-faced sphere with a drifting two-colour band (green, violet) plus a star `Points` cloud gives a polar mood with no textures.
+- **One energy number drives every visual**: stored heat gives temperature, state and melt/boil fraction, so ice size, ripples, steam, glow and the particle lens always agree.
+- **The latent-heat plateau is visible**: temperature holds at 0 and 100 while the state changes.
+- **Particle lens**: the same object in 2D: a wiggling lattice for solid, sliding particles for liquid, fast random ones for gas, extra links for cooked egg; blue to red by temperature.
+- **Reversibility by design**: egg cooking is one-way in the model, everything else follows energy both ways, so the final argument comes from real evidence.
