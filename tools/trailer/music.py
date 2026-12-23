@@ -576,7 +576,7 @@ def _style(name, M, total, key):
 
 def _soften(style, M):
     """The 2026-12 styles get a gentle top-end roll-off so noise hats and saws never sound harsh."""
-    if style in music_more.DESC or style in music_gen.DESC:
+    if style in music_more.DESC:
         M.buf = np.convolve(M.buf, np.ones(3) / 3, "same")
 
 
