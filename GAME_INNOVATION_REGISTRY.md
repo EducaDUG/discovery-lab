@@ -192,6 +192,19 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Concepts considered:** Seed Flyer (chosen), Garden tycoon, Seed catapult, Tiny gardener walk-around, Plant detective cards.
 - **Known gaps:** no mystery bonus game; dimming is a simplified model.
 
+### Sprout Lab: the fair-test greenhouse (Leap Science, Plant Needs, 2026-12-25)
+- **Educational objectives:** fair testing (change one thing), effects of soil, water and light on a bean plant, measuring, planning an investigation. Ages 7-8.
+- **Genre / core loop:** predict, build the experiment, run time, measure, conclude.
+- **Primary / secondary mechanics:** configuring three rigs until exactly one variable differs (including repairing a sabotaged pot); advancing days; counting measurement blocks; designing an own test.
+- **Camera:** front view of a greenhouse bench; the student drives a helper robot between pots.
+- **Art direction:** sunny low-poly greenhouse, terracotta pots, textured soils, dark box and shade roof as visible variables.
+- **Controls:** arrows/WASD or pot buttons; taps to change settings; typing one word.
+- **Distinctive innovations:** the experimental design itself is the puzzle; the fair-test lamp explains what is unfair.
+- **Similarities:** fair-test bench idea appears in Heat Detective; here the student builds the set-up rather than reading a prepared one.
+- **Do not repeat without transformation:** three-rig toggle bench with a fairness lamp.
+- **Concepts considered:** Sprout Lab (chosen), Greenhouse tycoon, Rain-cloud pilot, Root-cam dig, Plant doctor.
+- **Known gaps:** no mystery bonus game; heights are a simplified model.
+
 ### Tiny Sub: Mini-Submarine Habitat Voyage (Leap Science, Aquatic Habitats, 2026-12-25)
 - **Educational objectives:** living and non-living things in salt water and wetlands; classify by where found; compare salt and fresh water; plan and build an aquatic habitat. Ages 7-8.
 - **Genre / core loop:** side-on vehicle exploration: steer, get close, scan, decide living or not.
