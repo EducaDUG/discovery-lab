@@ -165,3 +165,16 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** slider-morphed diorama.
 - **Concepts considered:** balloon flight round a globe (mostly watching), biome sorting cards (quiz in costume), safari photo hunt (close to Squirrel Year exploring), diorama placing only (no cause and effect), **World Shaper (chosen)**.
 - **Known gaps:** biome rules are simplified for age 7; simple shapes; no real photos.
+
+### Leaf & Bean: leaf hunt, winter test, bean bed (Leap Science, Patterns and Cycles of Plants, 2026-12-24)
+- **Educational objectives:** tree parts and leaf shapes; deciduous vs coniferous and why; bean life cycle and what each stage needs. Ages 7-8.
+- **Genre / core loop:** explore, predict and watch, then tend. Collect leaves on foot, predict and run the seasons on two trees, raise a bean by choosing what it needs.
+- **Primary / secondary mechanics:** walking collection; prediction then season controls; need-choice gardening with visible growth; photo sequencing, typing.
+- **Camera:** follow camera in the park; fixed two-tree stage; cut-away soil view.
+- **Art direction:** bright low-poly park with drawn leaf outlines, autumn leaf fall, snow, soil cross-section.
+- **Controls:** arrows/WASD or drag to walk; buttons for everything else.
+- **Distinctive innovations:** the maple really sheds into the snow while the pine stays; the plant grows stage by stage from the student's choices.
+- **Similarities:** walking collection relates to Night Forager; seasons relate to Squirrel Year (there the animal lives them, here two trees are compared).
+- **Do not repeat without transformation:** two-subject season comparison; need-button growing (Module 29 and 30 are also about plants and must play differently).
+- **Concepts considered:** Leaf & Bean (chosen), Leaf museum curator, Tree builder, Forester survival, Bean time-lapse scrubber.
+- **Known gaps:** no mystery bonus game; trees are simplified.
