@@ -245,3 +245,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** read-and-record loop; dress-up.
 - **Concepts considered:** TV forecaster (mostly reading aloud), climate slider globe (too like World Shaper), umbrella-dodge arcade (little data), packing suitcase (narrow), **Weather Yard (chosen)**.
 - **Known gaps:** scripted ten days; simple shapes; no real photos.
+
+### Sky Machine: Hand-Cranked Sun, Earth and Moon (Leap Science, Patterns on Earth and Beyond, 2026-12-25)
+- **Educational objectives:** Sun's path and why it seems to move; Earth and Sun model; Moon phases; seasonal weather, sunrise and sunset; quick versus slow Earth changes; preparedness. Ages 7-8.
+- **Genre / core loop:** manipulate one sky variable by hand, watch the consequence from two viewpoints.
+- **Primary / secondary mechanics:** time scrub; predict then test from space; drag-to-spin Earth with a self-marker; orbit the Moon to match a target phase; order phases; season switching; quick/slow sort; kit packing.
+- **Camera:** fixed garden view and fixed space view.
+- **Art direction:** toy garden under a changing sky, then a starry orrery with an inset "what you see" Moon.
+- **Controls:** range inputs (keyboard and touch), drag to spin, buttons.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** the same moment seen from the ground and from space; match-the-phase by orbiting.
+- **Similarities:** XP/mission frame shared with the Leap family; an older Sun and Seasons sim covers related content for older pupils.
+- **Do not repeat without transformation:** orrery scrubbing.
+- **Concepts considered:** night-sky telescope (mostly looking), shadow-puppet sundial (Sun only), rocket tour (too far from objectives), flip-book maker (little cause and effect), **Sky Machine (chosen)**.
+- **Known gaps:** sizes and distances not to scale; sunrise times are examples; no real photos.

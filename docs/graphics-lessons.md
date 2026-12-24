@@ -149,3 +149,7 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 
 ## Weather Yard (own design, 2026-12-25)
 - Put instruments at the edges and the data display raised in the middle so nothing hides it.
+
+## Sky Machine (own design, 2026-12-25)
+- Two scenes in one renderer (ground and space) make "seems to move" versus "really moves" visible.
+- Moon phases: draw the Earth view as an SVG path (disc plus half-ellipse terminator) beside the 3D orbit.
