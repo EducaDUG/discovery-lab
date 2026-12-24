@@ -143,7 +143,7 @@ export async function initScene(view, { reduced, onEvent, onTick }) {
   const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(fPos, 3)); scene.add(new THREE.Points(fg, new THREE.PointsMaterial({ size: .16, color: 0xffffff, map: glowT, transparent: true, opacity: .9, depthWrite: false })));
 
   /* ---- camera ---- */
-  let az = .62, azT = .62; const camR = 27, camH = 12.5; let fitK = 1;
+  let camFree = null; let az = .62, azT = .62; const camR = 27, camH = 12.5; let fitK = 1;
   const size = () => { const w = view.clientWidth || 600, h = view.clientHeight || 400; renderer.setSize(w, h, false); cam.aspect = w / h; fitK = w / h < 1.25 ? Math.max(.68, 1.25 / (w / h) * .62) : 1; cam.updateProjectionMatrix(); };
   new ResizeObserver(size).observe(view); size();
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v2 = new THREE.Vector2(), hit = new THREE.Vector3();
@@ -217,7 +217,7 @@ export async function initScene(view, { reduced, onEvent, onTick }) {
     pg.attributes.position.needsUpdate = true; pg.attributes.color.needsUpdate = true;
     if (!calm) { const fp = fg.attributes.position.array; for (let i = 0; i < NF; i++) { fp[i * 3 + 1] -= dt * (1 + (i % 5) * .25); fp[i * 3] += Math.sin(t + i) * dt * .3; if (fp[i * 3 + 1] < 0) { fp[i * 3 + 1] = 14; fp[i * 3] = rnd(-14, 14); } } fg.attributes.position.needsUpdate = true; }
     pipStep(dt, t);
-    az += (azT - az) * Math.min(1, dt * 4); const a = az + (calm ? 0 : Math.sin(t * .3) * .03); cam.position.set(Math.sin(a) * camR * fitK, camH * fitK, Math.cos(a) * camR * fitK); cam.lookAt(0, 2.4, .5); cam.updateMatrixWorld();
+    az += (azT - az) * Math.min(1, dt * 4); const a = az + (calm ? 0 : Math.sin(t * .3) * .03); if (camFree) { cam.position.set(...camFree.pos); cam.lookAt(...camFree.look); } else { cam.position.set(Math.sin(a) * camR * fitK, camH * fitK, Math.cos(a) * camR * fitK); cam.lookAt(0, 2.4, .5); } cam.updateMatrixWorld();
     if (focusId) { const th = things[focusId]; proj.set(th.pos[0], focusId === "pond" ? .6 : 2.9, focusId === "pond" ? wand.z : th.pos[1]).project(cam); labelPos.id = focusId; labelPos.x = (proj.x * .5 + .5) * 100; labelPos.y = (-proj.y * .5 + .5) * 100; } else labelPos.id = null;
     if (++tick % 8 === 0) onTick && onTick({ focusId, label: labelPos, things, wand, uses });
     renderer.render(scene, cam);
@@ -225,7 +225,7 @@ export async function initScene(view, { reduced, onEvent, onTick }) {
   requestAnimationFrame(frame);
 
   return {
-    things, wand, setMode, setCam: d => { azT += d * .5; }, focus: () => focusId, flags: () => ({ fishFree, bridgeOK, fed, boiled }),
+    things, wand, setMode, setCam: d => { if (d && typeof d === 'object') camFree = d; else if (d === null) camFree = null; else azT += d * .5; }, focus: () => focusId, flags: () => ({ fishFree, bridgeOK, fed, boiled }),
     reset() { things.pond.H = 72; things.fish.H = -7; things.kettle.H = 96; things.choc.H = -16.8; things.egg.H = 1 + 65 * 1.5; things.egg.cook = 0; Object.values(things).forEach(t => { t.latch = {}; }); fishFree = bridgeOK = fed = boiled = false; fish.scale.setScalar(.95); path.stage = 0; path.tx = -7; path.tz = 1.5; pip.position.set(-7, 0, 1.5); },
     place(x, z) { wand.x = x; wand.z = z; }, use(on) { wand.on = on; }, dispose() { clearInterval(phys); },
   };
