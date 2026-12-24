@@ -109,7 +109,7 @@ export async function initScene(host, opts = {}) {
     hold(k, on) { S.keys[k] = on; },
     foodCount: () => foods.length,
     cheer() { burst(S.x, 1.8, S.z, 0xffe14a, 30); S.shake = .5; },
-    canvas: cvs,
+    canvas: cvs, peek: () => ({ S, foods }),
   };
 
   // ---------- input ----------
