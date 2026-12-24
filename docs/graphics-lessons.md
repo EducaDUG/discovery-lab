@@ -146,3 +146,6 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - Water reads from a vertical gradient backdrop, a moving translucent surface, additive light rays and rising bubbles.
 - Unlit, non-tone-mapped materials for sky and surface, or they turn grey.
 - Windows 10 has no Emoji 13+ glyphs: avoid coral, rock, bubbles, lotus, wood and fly emoji.
+
+## Weather Yard (own design, 2026-12-25)
+- Put instruments at the edges and the data display raised in the middle so nothing hides it.
