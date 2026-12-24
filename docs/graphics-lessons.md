@@ -141,3 +141,8 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 ## World Shaper (own design, 2026-12-24)
 - Morph rather than swap: keep every biome's props in the scene and ease their scale, plus ground colour, water height, clouds and particles.
 - ACES on a pale scene washes out: exposure .9, weaker hemisphere light and deeper albedos.
+
+## Tiny Sub (own design, 2026-12-25)
+- Water reads from a vertical gradient backdrop, a moving translucent surface, additive light rays and rising bubbles.
+- Unlit, non-tone-mapped materials for sky and surface, or they turn grey.
+- Windows 10 has no Emoji 13+ glyphs: avoid coral, rock, bubbles, lotus, wood and fly emoji.

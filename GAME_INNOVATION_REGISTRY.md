@@ -191,3 +191,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** steer-to-land; per-item water/light pickers (Plant Needs, the next topic, must be a fair-test experiment, not this).
 - **Concepts considered:** Seed Flyer (chosen), Garden tycoon, Seed catapult, Tiny gardener walk-around, Plant detective cards.
 - **Known gaps:** no mystery bonus game; dimming is a simplified model.
+
+### Tiny Sub: Mini-Submarine Habitat Voyage (Leap Science, Aquatic Habitats, 2026-12-25)
+- **Educational objectives:** living and non-living things in salt water and wetlands; classify by where found; compare salt and fresh water; plan and build an aquatic habitat. Ages 7-8.
+- **Genre / core loop:** side-on vehicle exploration: steer, get close, scan, decide living or not.
+- **Primary / secondary mechanics:** free 2D piloting with sonar scan; classify; sort by water; constrained habitat builder that refuses creatures from the wrong water.
+- **Camera:** side cross-section of the water; follows the sub on narrow screens.
+- **Art direction:** storybook aquarium cross-section: sky, rippling surface, light rays, bubbles, seabed.
+- **Controls:** arrows/Space, on-screen pad, tap the water, or "steer to" buttons.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** you drive the observer; the dive log builds itself into two columns.
+- **Similarities:** XP/mission frame shared with the Leap family; builder step echoes World Shaper's diorama.
+- **Do not repeat without transformation:** drive-up-and-scan collecting.
+- **Concepts considered:** salinity slider estuary (too like World Shaper), jetty fishing net (chance, little observing), build-only aquarium (no exploring), boat photo safari (close to Squirrel Year), **Tiny Sub (chosen)**.
+- **Known gaps:** simple shapes, no real photos; wetlands shown as fresh water, with a note that some are salty.
