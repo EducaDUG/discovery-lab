@@ -137,3 +137,7 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - One world, four moods: swap ground texture, sky/fog, sun colour, leaf colour and falling particles; cheap and reads instantly.
 - Character charm comes from big dark eyes with a white glint, a pale muzzle, a tail of overlapping spheres that sways, and a hop bounce.
 - Particles need a round sprite map, or close ones show as squares.
+
+## World Shaper (own design, 2026-12-24)
+- Morph rather than swap: keep every biome's props in the scene and ease their scale, plus ground colour, water height, clouds and particles.
+- ACES on a pale scene washes out: exposure .9, weaker hemisphere light and deeper albedos.

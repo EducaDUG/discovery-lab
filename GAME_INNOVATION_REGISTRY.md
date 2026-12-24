@@ -151,3 +151,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** body-swap life stages.
 - **Concepts considered:** Shape Shifter (chosen), Life-Cycle Time Machine (scrub a slider), Pond Nursery tycoon, Metamorphosis Detective, Life-Cycle Race board.
 - **Known gaps:** simple rounded creatures; no mystery bonus game; no froglet-to-frog transition animation.
+
+### World Shaper: Climate Terraforming Diorama (Leap Science, Biomes Around the World, 2026-12-24)
+- **Educational objectives:** characteristics of desert, tundra, forest, grassland and aquatic biomes; observe animals in each; biome versus habitat; build a biome diorama. Ages 7-8.
+- **Genre / core loop:** god-game diorama. Three climate sliders (warmth, rain, sea) morph a floating island live; animals react until the conditions suit them.
+- **Primary / secondary mechanics:** continuous climate control with emergent biome; animal rescue by inverse reasoning; classify biome or habitat; open-ended diorama with several valid solutions.
+- **Camera:** orbiting overview, drag or buttons.
+- **Art direction:** toy-like floating island in a blue sky; props grow and shrink, ground recolours, rain or snow and clouds follow the sliders.
+- **Controls:** native range inputs (keyboard and touch) and buttons; no dexterity needed; works without WebGL.
+- **Progression:** XP, four ranks, four missions, finish card.
+- **Distinctive innovations:** the whole world is the input device; climate causes biome.
+- **Similarities:** XP/mission-chip frame shared with the Leap family; unlike earlier games there is no avatar.
+- **Do not repeat without transformation:** slider-morphed diorama.
+- **Concepts considered:** balloon flight round a globe (mostly watching), biome sorting cards (quiz in costume), safari photo hunt (close to Squirrel Year exploring), diorama placing only (no cause and effect), **World Shaper (chosen)**.
+- **Known gaps:** biome rules are simplified for age 7; simple shapes; no real photos.
