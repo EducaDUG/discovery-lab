@@ -138,3 +138,16 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** cache-and-recall; same world re-skinned by season.
 - **Concepts considered:** Habitat Detective (quiz in costume), Habitat Builder alone (thin), Season Dial (passive), Animal Estate Agent (too much reading), **Squirrel Year (chosen)**.
 - **Known gaps:** animals are built from simple rounded shapes; no real photos; synthesised sound only.
+
+### Shape Shifter: live three life cycles (Leap Science, Life Cycles, 2026-12-24)
+- **Educational objectives:** life cycles of a frog, a butterfly and a grasshopper; complete vs gradual change (chrysalis vs moulting); water-to-land change; the cycle starts again. Ages 7-8.
+- **Genre / core loop:** embodiment adventure. The student IS the animal; each life stage swaps the 3D body and therefore the abilities (hatch, tail-swim, kick, tongue catch, crawl and grow, hold still while days pass, moult leaving a husk, fly). After each life the stages are ordered from photos.
+- **Primary / secondary mechanics:** verbs that change with the body (press, collect, hold, tongue aim); sequencing cards, comparison questions, typing.
+- **Camera:** high follow camera, closer for eggs and chrysalis.
+- **Art direction:** bright soft habitats (pond, flower garden, summer meadow) with rounded low-poly creatures.
+- **Controls:** arrows/WASD, Space, drag, on-screen pad and one action button.
+- **Distinctive innovations:** the control scheme itself is the lesson; moulted skins stay in the world.
+- **Similarities:** XP/mission-chip frame of the Leap family; third-person collecting relates to Night Forager (diet) and Squirrel Year (seasons).
+- **Do not repeat without transformation:** body-swap life stages.
+- **Concepts considered:** Shape Shifter (chosen), Life-Cycle Time Machine (scrub a slider), Pond Nursery tycoon, Metamorphosis Detective, Life-Cycle Race board.
+- **Known gaps:** simple rounded creatures; no mystery bonus game; no froglet-to-frog transition animation.
