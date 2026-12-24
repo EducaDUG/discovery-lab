@@ -132,3 +132,8 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - **Canvas textures for cheap richness**: plank grain, wall boards, knit wool with a stripe, crumpled foam foil and kraft paper, all drawn on 128-256 px canvases.
 - **Warm interior lighting needs strong fill**: dark brown textures under one warm key looked black; hemisphere ~1.25, key ~2.1 and brighter albedos fixed it.
 - **Labels only where they help**: world-space sprites read fine in the overview but become giant in close-ups, so hide them per camera preset.
+
+## Squirrel Year (own design, 2026-12-24)
+- One world, four moods: swap ground texture, sky/fog, sun colour, leaf colour and falling particles; cheap and reads instantly.
+- Character charm comes from big dark eyes with a white glint, a pale muzzle, a tail of overlapping spheres that sways, and a hop bounce.
+- Particles need a round sprite map, or close ones show as squares.
