@@ -106,7 +106,7 @@ export const G = {
 export const RULES = [
   ["nutrition", "apple"], ["pentagon", "pentagon"], ["orbit-arch", "planet"], ["space-rock", "comet"], ["gravity", "orbit"],
   ["sun-season", "sun"], ["plant-biology", "leaf"], ["cell-explorer", "cell"], ["camp-sense", "tent"], ["ranger-home", "paw"],
-  ["veggie", "basket"], ["cold-blooded", "lizard"], ["body-detect", "bone"], ["earth-in-motion", "volcano"], ["dig-crew", "shovel"], ["magnet-hover", "magnet"], ["bug-patrol", "bug"], ["hive-helper", "hive"], ["buddy-boat", "boat"], ["meadow-chain", "paw"], ["night-forager", "paw"], ["shape-shifter", "bug"], ["leaf-and-bean", "leaf"], ["seed-flyer", "sprout"], ["sprout-lab", "sprout"], ["energy-copter", "bolt"],
+  ["veggie", "basket"], ["cold-blooded", "lizard"], ["body-detect", "bone"], ["earth-in-motion", "volcano"], ["dig-crew", "shovel"], ["magnet-hover", "magnet"], ["bug-patrol", "bug"], ["hive-helper", "hive"], ["buddy-boat", "boat"], ["meadow-chain", "paw"], ["night-forager", "paw"], ["shape-shifter", "bug"], ["leaf-and-bean", "leaf"], ["seed-flyer", "sprout"], ["sprout-lab", "sprout"], ["energy-copter", "bolt"], ["resource-railway", "leaf"],
   ["bakery", "cake"], ["training-camp", "target"], ["multiplication-lab", "grid"], ["groups", "groups"], ["perimeter", "ruler"],
   ["potion", "potion"], ["orchard", "stall"], ["chocolate", "choc"], ["timber", "log"], ["sports-day", "stopwatch"],
   ["hardware-city", "server"], ["basic-computer", "pc"], ["cpu", "chip"], ["software", "apps"], ["maintenance", "wrench"],

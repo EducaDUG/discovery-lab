@@ -259,3 +259,15 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** orrery scrubbing.
 - **Concepts considered:** night-sky telescope (mostly looking), shadow-puppet sundial (Sun only), rocket tour (too far from objectives), flip-book maker (little cause and effect), **Sky Machine (chosen)**.
 - **Known gaps:** sizes and distances not to scale; sunrise times are examples; no real photos.
+
+### Resource Railway: toy train resource chain (Leap Science, Resources Around Us, 2026-12-25)
+- **Educational objectives:** natural resources in products; related jobs; renewable and nonrenewable; products and by-products. Ages 7-8.
+- **Genre / core loop:** drive a train on a loop, load the right resource, deliver, then advance time and see what is replaced.
+- **Primary / secondary mechanics:** route to source and haul back; take-and-jump-10-years stock piles; photo sorting; typing.
+- **Camera / art direction:** high diorama view of a sunny toy railway with smoke and a visible wagon load.
+- **Controls:** arrows/WASD and space; place buttons and a two-button throttle.
+- **Distinctive innovations:** first rail vehicle; time jumps make renewability visible as piles that do or do not return.
+- **Similarities:** vehicle-to-site flow relates to Energy Copter (there: free flight and beaming at sites).
+- **Do not repeat without transformation:** drive-to-a-site then pick an action.
+- **Concepts considered:** Resource Railway (chosen), factory conveyor, island-survival builder, recycling claw, market trader.
+- **Known gaps:** no mystery bonus game; extraction harm is not modelled.
