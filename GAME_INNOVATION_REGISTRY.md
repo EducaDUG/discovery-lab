@@ -178,3 +178,16 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** two-subject season comparison; need-button growing (Module 29 and 30 are also about plants and must play differently).
 - **Concepts considered:** Leaf & Bean (chosen), Leaf museum curator, Tree builder, Forester survival, Bean time-lapse scrubber.
 - **Known gaps:** no mystery bonus game; trees are simplified.
+
+### Seed Flyer: wind flight, plant nursery, dimming sun (Leap Science, Growing Plants, 2026-12-24)
+- **Educational objectives:** what a seed needs; very different plant types and their water/light needs; the sun as the start of a food chain. Ages 7-8.
+- **Genre / core loop:** glide and land, tune and observe, predict and cause.
+- **Primary / secondary mechanics:** steering a falling seed onto terrain (the ground decides the outcome); two-setting care of four plants with droop/thrive feedback; sunlight slider with a delayed knock-on through grass, rabbit and fox; typing.
+- **Camera:** high follow view of a meadow; fixed nursery bench; side-on food chain stage.
+- **Art direction:** bright low-poly meadow, terracotta bench, whole scene darkening with the sun.
+- **Controls:** arrows/WASD for flight; buttons and a slider otherwise.
+- **Distinctive innovations:** the landing site is the answer; the loss of light travels visibly, one link at a time.
+- **Similarities:** landing relates to launch-and-land formats; the chain relates to Meadow Chain (there the student runs the animals, here only the sun).
+- **Do not repeat without transformation:** steer-to-land; per-item water/light pickers (Plant Needs, the next topic, must be a fair-test experiment, not this).
+- **Concepts considered:** Seed Flyer (chosen), Garden tycoon, Seed catapult, Tiny gardener walk-around, Plant detective cards.
+- **Known gaps:** no mystery bonus game; dimming is a simplified model.
