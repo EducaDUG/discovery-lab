@@ -10,7 +10,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 /* Each factor: the three choices and how many blocks tall the plant gets (model values). */
 const F = {
-  soil: { icon: "🟤", name: () => L("Soil", "Tierra"), opts: { sand: { i: "🏖️", n: () => L("Sand", "Arena"), h: 3 }, clay: { i: "🧱", n: () => L("Clay", "Arcilla"), h: 2 }, garden: { i: "🪱", n: () => L("Garden soil", "Tierra de jardín"), h: 7 } } },
+  soil: { icon: "🟤", name: () => L("Soil", "Tierra"), opts: { sand: { i: "🏖️", n: () => L("Sand", "Arena"), h: 3 }, clay: { i: "🧱", n: () => L("Clay", "Arcilla"), h: 2 }, garden: { i: "🍂", n: () => L("Garden soil", "Tierra de jardín"), h: 7 } } },
   water: { icon: "💧", name: () => L("Water", "Agua"), opts: { none: { i: "🚫", n: () => L("None", "Nada"), h: 1 }, some: { i: "💧", n: () => L("A little", "Un poco"), h: 7 }, lots: { i: "🌊", n: () => L("A flood", "Inundada"), h: 2 } } },
   light: { icon: "☀️", name: () => L("Sun", "Sol"), opts: { dark: { i: "📦", n: () => L("Dark box", "Caja oscura"), h: 2 }, shade: { i: "⛅", n: () => L("Shade", "Sombra"), h: 4 }, full: { i: "☀️", n: () => L("Full sun", "Pleno sol"), h: 7 } } },
 };
