@@ -96,9 +96,9 @@ async def trial(f, lv, show=1500, wait1=500):
     await skip(9000)
     await until("()=>!!document.querySelector('.cc-next')", 200, 200); await tick(900)
 
-async def run(v, watch=0):
+async def run(v, watch=0, cam="ind"):
     await js("(v)=>document.querySelector(`[data-val=\'${v}\']`).click()", v); await tick(500)
-    await js("()=>document.querySelector('.et-go').click()"); await tick(watch or 600)
+    await js("()=>document.querySelector('.et-go').click()"); await js("(c)=>document.querySelector(`[data-cam=${c}]`).click()", cam); await tick(watch or 600)
     await js("()=>{const s=document.querySelector('.et-skip');s&&s.click()}"); await tick(500)
     await js("()=>{const n=document.querySelector('.et-run .cc-q b').textContent;document.querySelector('.et-rate').value=n;document.querySelector('.et-save').click()}"); await tick(600)
 
@@ -124,7 +124,7 @@ async def main():
         await js("document.querySelector('[data-cam=wide]').click()"); await tick(1400); mark("whole"); await orbit(-200, 30, 3600); await wheel(-100, 2)
         mark("rate")
         await js("document.querySelector('[data-cam=ind]').click()"); await setup3()
-        await run(30, 4200)
+        await run(30, 4200, "whole")
         s = await CDP.send("Page.captureScreenshot", {"format": "jpeg", "quality": 92}); open(OUT + "/thumb.jpg", "wb").write(base64.b64decode(s["data"]))
         await run(10)
         mark("flask")
@@ -141,7 +141,9 @@ async def main():
         await js("()=>document.querySelector('.cc-panel [data-ev1=a]').click()"); await tick(1500)
         await js("()=>document.querySelector('.cc-panel [data-ev2=a]').click()"); await tick(1300)
         await js("()=>document.querySelector('.cc-panel [data-ev3=a]').click()"); await tick(3400)
+        CAP[0] = False
         await rail(8, 1200)
+        CAP[0] = True
         mark("quiz")
         for nm in ("kc1", "kc2", "kc3", "kc4"):
             target = await js("(nm)=>{const e=document.querySelector(`input[name^='${nm}']`);return e?e.getBoundingClientRect().top-innerHeight*0.38:0}", nm)
