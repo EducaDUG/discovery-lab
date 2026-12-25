@@ -153,3 +153,7 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 ## Sky Machine (own design, 2026-12-25)
 - Two scenes in one renderer (ground and space) make "seems to move" versus "really moves" visible.
 - Moon phases: draw the Earth view as an SVG path (disc plus half-ellipse terminator) beside the 3D orbit.
+
+## Splash Works (own design, 2026-12-25)
+- Water reads well as a translucent cylinder inside an open glass cylinder with torus rims.
+- A 10x10 grid of drop shapes makes "out of 100" countable for young children.

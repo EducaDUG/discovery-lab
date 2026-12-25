@@ -271,3 +271,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** drive-to-a-site then pick an action.
 - **Concepts considered:** Resource Railway (chosen), factory conveyor, island-survival builder, recycling claw, market trader.
 - **Known gaps:** no mystery bonus game; extraction harm is not modelled.
+
+### Splash Works: Water Bench (Leap Science, The Science of Water, 2026-12-25)
+- **Educational objectives:** where water is found, water as a limited resource, freezing, melting, evaporation, volume in containers, properties of water, collecting and displaying data. Ages 7-8.
+- **Genre / core loop:** hands-on bench: guess, do, count, compare.
+- **Primary / secondary mechanics:** hold-to-pour cup counting; guess-then-reveal with 100 drops; temperature switching; capacity filling; tap-to-collect data that builds a 3D bucket chart.
+- **Camera:** fixed bench, gentle sway.
+- **Art direction:** bright tiled kitchen-lab bench, glass, water, steam, ice.
+- **Controls:** buttons, hold or tap to pour, one slider.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** equal pours into unlike shapes; the chart is built bucket by bucket.
+- **Similarities:** XP/mission frame shared with the Leap family.
+- **Do not repeat without transformation:** hold-to-pour measuring.
+- **Concepts considered:** droplet platformer journey (that is the water cycle, next topic), pipe puzzle (little measuring), ice-cream shop (states only), leak-fixing house hunt (saving only), **Splash Works (chosen)**.
+- **Known gaps:** drop shares are approximate; cups are pretend units; bucket numbers are illustrative; no real photos.
