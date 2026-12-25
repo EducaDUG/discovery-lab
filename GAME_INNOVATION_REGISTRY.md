@@ -324,6 +324,18 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Concepts considered:** droplet platformer (tests reflexes, not watersheds), pipe puzzle (pipes are not land), cloud pilot (watching), sandbox digging (too fiddly for age 7), **Valley Rain (chosen)**.
 - **Known gaps:** one simple two-valley shape; no soak-in or rivers carving; no real photos.
 
+### Pollinator Patch: garden, compost and visitor counting (Leap Science, Gardening for the Earth, 2026-12-25)
+- **Educational objectives:** pollinators and what feeds them; composting; watering, weeding, mulching, bee-safe pest care; counting and comparing. Ages 7-8.
+- **Genre / core loop:** grow-a-garden: choose, watch it respond, measure.
+- **Primary / secondary mechanics:** plant a bed that attracts flying visitors; feed a compost bin then fast-forward; four care days; count live visitors in three beds and compare.
+- **Camera / art direction:** sunny fenced garden bed, animated bees and butterflies, open compost bin with worms.
+- **Controls:** buttons, tap weeds, arrows to turn, typing.
+- **Distinctive innovations:** the visitor count is read from the live scene, so the comparison is the learner's own data.
+- **Similarities:** XP/mission frame and two-button choices shared with the Leap family.
+- **Do not repeat without transformation:** sort-into-a-bin (used in Gadget Workshop, Bay Rescue and here).
+- **Concepts considered:** Pollinator Patch (chosen), bee flight game (close to the earlier bee sim), worm tunnel maze, seed-shop tycoon, garden time-lapse diary.
+- **Known gaps:** no mystery bonus game; visitor numbers are fixed by the model, not random.
+
 ### Critter Island: Build, Adapt, Protect (Leap Science, How Animals Adapt, 2026-12-25)
 - **Educational objectives:** adaptations, changing environments, extinction, extinct versus living, basic needs, endangered animals and how scientists study them. Ages 7-8.
 - **Genre / core loop:** choose, test against the world, see the population respond.
