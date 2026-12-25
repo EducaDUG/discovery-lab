@@ -272,6 +272,18 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Concepts considered:** Resource Railway (chosen), factory conveyor, island-survival builder, recycling claw, market trader.
 - **Known gaps:** no mystery bonus game; extraction harm is not modelled.
 
+### Gadget Workshop: sort, diagnose and conserve (Leap Science, Resources and Technology, 2026-12-25)
+- **Educational objectives:** natural vs human-made; products from living things; technology for purposes; computer parts; judging technology use; conservation. Ages 7-8.
+- **Genre / core loop:** tinkering workshop with three corners; read a problem, act, see the room respond.
+- **Primary / secondary mechanics:** diagnose what a computer is missing and plug it in; change habits and run a week on house meters; belt sorting; typing.
+- **Camera / art direction:** indoor toy workshop, warm wood and teal wall, gentle orbit with arrow keys.
+- **Controls:** buttons, arrows to turn, space for the big button, typing.
+- **Distinctive innovations:** parts chosen from the symptom; side-by-side habit experiment on a cut-away house.
+- **Similarities:** XP/mission frame shared with the Leap family; choose-a-button steps are common to earlier sims.
+- **Do not repeat without transformation:** symptom-then-plug-in assembly.
+- **Concepts considered:** Gadget Workshop (chosen), robot repair bay, recycling claw, eco-town tycoon, museum of inventions scavenger hunt.
+- **Known gaps:** no mystery bonus game; meter numbers are illustrative.
+
 ### Splash Works: Water Bench (Leap Science, The Science of Water, 2026-12-25)
 - **Educational objectives:** where water is found, water as a limited resource, freezing, melting, evaporation, volume in containers, properties of water, collecting and displaying data. Ages 7-8.
 - **Genre / core loop:** hands-on bench: guess, do, count, compare.
