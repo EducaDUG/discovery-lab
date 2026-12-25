@@ -157,3 +157,6 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 ## Splash Works (own design, 2026-12-25)
 - Water reads well as a translucent cylinder inside an open glass cylinder with torus rims.
 - A 10x10 grid of drop shapes makes "out of 100" countable for young children.
+
+## Valley Rain (own design, 2026-12-25)
+- A vertex-coloured height plane can be both the scenery and the data: tint by computed result.
