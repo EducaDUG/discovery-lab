@@ -160,3 +160,6 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 
 ## Valley Rain (own design, 2026-12-25)
 - A vertex-coloured height plane can be both the scenery and the data: tint by computed result.
+
+## Critter Island (own design, 2026-12-25)
+- One parametric critter rebuilt from choices gives many looks cheaply; keep tall scenery behind the action.

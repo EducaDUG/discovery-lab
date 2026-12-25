@@ -323,3 +323,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** ridge slider over a height map.
 - **Concepts considered:** droplet platformer (tests reflexes, not watersheds), pipe puzzle (pipes are not land), cloud pilot (watching), sandbox digging (too fiddly for age 7), **Valley Rain (chosen)**.
 - **Known gaps:** one simple two-valley shape; no soak-in or rivers carving; no real photos.
+
+### Critter Island: Build, Adapt, Protect (Leap Science, How Animals Adapt, 2026-12-25)
+- **Educational objectives:** adaptations, changing environments, extinction, extinct versus living, basic needs, endangered animals and how scientists study them. Ages 7-8.
+- **Genre / core loop:** choose, test against the world, see the population respond.
+- **Primary / secondary mechanics:** design-a-critter with a changing island; compare two 3D models; restore a missing need; camera-trap timing and reading a count.
+- **Camera:** fixed island view per mission.
+- **Art direction:** toy island with chunky animals, three climates.
+- **Controls:** buttons only.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** the herd grows or shrinks with how well the features fit.
+- **Similarities:** XP/mission frame shared with the Leap family; habitat needs appear in an earlier habitats sim.
+- **Do not repeat without transformation:** pick-three-features against a climate.
+- **Concepts considered:** predator chase (teaches speed only), fossil brushing game (extinction only), nature reserve tycoon (too much management), photo safari (watching), **Critter Island (chosen)**.
+- **Known gaps:** one right answer per climate is a simplification; models are toy shapes; turtle numbers are invented; no real photos.
