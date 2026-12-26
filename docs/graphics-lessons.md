@@ -163,3 +163,6 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 
 ## Critter Island (own design, 2026-12-25)
 - One parametric critter rebuilt from choices gives many looks cheaply; keep tall scenery behind the action.
+
+## Animal Games (own design, 2026-12-26)
+- An X-ray look is cheap: swap body materials for a see-through blue, show a row of white spheres and ribs, darken sky and ground.

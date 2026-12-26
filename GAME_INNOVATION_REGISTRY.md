@@ -349,3 +349,16 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** pick-three-features against a climate.
 - **Concepts considered:** predator chase (teaches speed only), fossil brushing game (extinction only), nature reserve tycoon (too much management), photo safari (watching), **Critter Island (chosen)**.
 - **Known gaps:** one right answer per climate is a simplification; models are toy shapes; turtle numbers are invented; no real photos.
+
+### Animal Games: Test, Scan, Sort (Leap Science, Animal Differences, 2026-12-26)
+- **Educational objectives:** characteristics (strength, stamina, gentleness), vertebrates and invertebrates, warm and cold blood, classification. Ages 7-8.
+- **Core loop:** choose or predict, run or scan, see the evidence, classify.
+- **Mechanics:** pick a winner and watch it compete; predict then X-ray; heat-camera reading; multi-select group building with counted feedback.
+- **Camera:** fixed sports-ground view; dark booth for the scans.
+- **Controls:** buttons only.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** the scene turns into an X-ray that shows the backbone.
+- **Similarities:** the heat-camera look repeats Cocoa Cabin's thermal vision; vertebrate and cold-blooded sorting also appear in earlier sims; XP/mission frame shared with the Leap family.
+- **Do not repeat without transformation:** heat-camera toggle; yes/no prediction before a scan.
+- **Concepts considered:** animal obstacle course (control, little classification), zoo builder (management), guess-who card game (reading heavy), creature scanner safari (too close to a rover quest), **Animal Games (chosen)**.
+- **Known gaps:** bones and heat colours are simplified diagrams; "gentle" varies between individual animals; toy models, no real photos.
