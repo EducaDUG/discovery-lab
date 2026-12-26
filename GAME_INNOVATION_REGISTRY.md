@@ -350,6 +350,18 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Concepts considered:** predator chase (teaches speed only), fossil brushing game (extinction only), nature reserve tycoon (too much management), photo safari (watching), **Critter Island (chosen)**.
 - **Known gaps:** one right answer per climate is a simplification; models are toy shapes; turtle numbers are invented; no real photos.
 
+### Year Voyage: four-island review and bridge load test (Leap Science, Review the Year, 2026-12-26)
+- **Educational objectives:** food chains, life cycles, fast and slow land changes, precipitation, ramp height and distance, engineering design process. Ages 7-8.
+- **Genre / core loop:** sail between islands; final island is design, load-test, improve.
+- **Primary / secondary mechanics:** build a chain; watch changes; predict and measure a rolling car; choose material and posts then add crates until the bridge gives way.
+- **Camera / art direction:** open sea with four round islands, camera sails sideways between them.
+- **Controls:** buttons, arrows to turn, space for the big button, typing.
+- **Distinctive innovations:** load testing with a visible sag and collapse, then redesign; the learner's own test log.
+- **Similarities:** XP/mission frame and choose-a-button steps shared with the Leap family.
+- **Do not repeat without transformation:** the four-mission island review.
+- **Concepts considered:** Year Voyage (chosen), memory museum, board-game race, time-capsule scrapbook, rescue mission relay.
+- **Known gaps:** no mystery bonus game; review covers a sample of the year, not every topic; bridge strengths are made-up model values.
+
 ### Animal Games: Test, Scan, Sort (Leap Science, Animal Differences, 2026-12-26)
 - **Educational objectives:** characteristics (strength, stamina, gentleness), vertebrates and invertebrates, warm and cold blood, classification. Ages 7-8.
 - **Core loop:** choose or predict, run or scan, see the evidence, classify.
