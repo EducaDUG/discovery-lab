@@ -6,6 +6,10 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DEST=/c/dlmh2
+# One publish at a time: every session shares $DEST, and two runs at once once published an empty site (2026-12-26).
+LOCK=/c/dlmh2.lock
+for i in $(seq 1 90); do mkdir "$LOCK" 2>/dev/null && break; [ "$i" = 90 ] && { echo "Another publish holds $LOCK. Nothing published."; exit 1; }; sleep 5; done
+trap 'rmdir "$LOCK"' EXIT
 if [ ! -d "$DEST/.git" ]; then (cd /c && gh repo clone EducaDUG/morehumaned-site dlmh2 -- -q); fi
 cd "$DEST"
 git config core.longpaths true; git config core.autocrlf false
@@ -20,7 +24,9 @@ mkdir -p discovery-lab
   grep -rlI "educadug.github.io/discovery-lab" . | xargs -r sed -i 's#educadug.github.io/discovery-lab#morehumaned.com/discovery-lab#g' )
 # Short links live at the site root as /dl/<slug> (Diego approved this one folder, 2026-12-07; tools/make-short-links.py)
 if [ -d discovery-lab/dl ]; then mv discovery-lab/dl dl; fi
-git add -A 2>&1 | grep -v '^warning' || true
+git add -A 2>/dev/null || { echo "git add failed. Nothing published."; exit 1; }
+WANT=$(cd "$SRC" && git ls-files | wc -l); GOT=$(git ls-files discovery-lab dl | wc -l)
+[ "$GOT" -ge $((WANT * 9 / 10)) ] || { echo "Only $GOT of $WANT files staged. Nothing published."; exit 1; }
 if git diff --cached --quiet; then echo "morehumaned.com already up to date"; exit 0; fi
 SHA=$(cd "$SRC" && git rev-parse --short HEAD)
 git -c user.name="Diego Urrutia Guevara" -c user.email=duguevara@gmail.com commit -q -m "Sync Discovery Lab @ $SHA
