@@ -374,3 +374,15 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** heat-camera toggle; yes/no prediction before a scan.
 - **Concepts considered:** animal obstacle course (control, little classification), zoo builder (management), guess-who card game (reading heavy), creature scanner safari (too close to a rover quest), **Animal Games (chosen)**.
 - **Known gaps:** bones and heat colours are simplified diagrams; "gentle" varies between individual animals; toy models, no real photos.
+
+### Cell Voyager: Keep the City Running (US JH Life Science 6, Discovering the Cell, 2026-12-26)
+- **Educational objectives:** organelle jobs, energy supply in a cell, DNA copying before division. Ages 11-14.
+- **Core loop:** run a living production chain in one plant cell and grow a colony.
+- **Mechanics:** light to sugar to energy; nucleus instructions to ribosome protein; copy DNA then divide. Day and night cycle.
+- **Camera / art direction:** top-down glowing cutaway of one cell.
+- **Controls:** six buttons or number keys 1-6.
+- **Distinctive innovations:** the biology is the dependency graph; dividing without copying DNA is refused.
+- **Similarities:** resource-loop family (Lumber Orders tycoon).
+- **Do not repeat without transformation:** press-to-convert resource chain inside a cell.
+- **Concepts considered:** Keep the City Running (chosen), organelle delivery maze, virus defence, chromosome tug-apart timing, cell memory pairs.
+- **Known gaps:** resource numbers are invented; one cell type only; no sound.

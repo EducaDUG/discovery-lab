@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<!-- USDP Junior High Life Science 6 - Term 1 - Discovering the Cell - Cell Voyager.
+     Content lives here + config.json/marking.json only. Hyper-real 3D cell, body and division chamber (CLAUDE.md 18); bonus: Keep the City Running (live production chain). -->
+<html data-unit-convert lang="en" data-theme="biology" data-age-band="lower-secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Voyager: Discovering the Cell - Discovery Lab</title>
+<link rel="stylesheet" href="../../../../../../../engine/style.css?v=39">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<style>
+  /* ---- Sun, Seasons & Tides — scoped visual treatment (content-vs-engine rule). */
+  .cyc-station { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--sp-4); margin-top: var(--sp-5); position: relative; overflow: hidden; }
+  .cyc-head { display: flex; align-items: baseline; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; }
+  .cyc-n { font-family: var(--font-data); font-size: .75rem; font-weight: 700; color: var(--accent); background: var(--accent-wash); border-radius: 999px; padding: .15rem .6rem; }
+  .cyc-title { margin: 0; font-family: var(--font-display); font-size: var(--step-1); }
+  .cyc-done { margin-left: auto; font-family: var(--font-data); font-size: .72rem; color: var(--accent); font-weight: 700; display: none; }
+  .cyc-done[data-show="true"] { display: inline; }
+  .cyc-credit { font-size: .74rem; color: var(--ink-3); margin-top: .5rem; }
+  .cyc-particle { position: absolute; border-radius: 50%; pointer-events: none; z-index: 8; }
+
+  .cyc-stage { position: relative; border-radius: 14px; overflow: hidden; background: radial-gradient(140% 160% at 50% 40%, #0a1230 0%, #03050e 72%); border: 1px solid var(--line); margin-top: .6rem; aspect-ratio: 16/10; width: 100%; box-sizing: border-box; }
+  @media (max-width: 640px) { .cyc-stage { aspect-ratio: 1/1; } .cyc-inset { transform: scale(.82); transform-origin: top right; } }
+  .cyc-stage canvas.cyc-gl { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .cyc-stage canvas.cyc-gl:active { cursor: grabbing; }
+  .cyc-nogl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; color: #cfe0ff; font-size: .9rem; }
+  .cyc-inset { position: absolute; right: 8px; top: 8px; border: 1px solid #ffffff44; border-radius: 12px; background: #050a1ccc; padding: 4px; z-index: 3; text-align: center; color: #dbe7ff; font-family: var(--font-data); font-size: .66rem; }
+  .cyc-inset canvas { display: block; }
+  .cyc-hint-drag { position: absolute; left: 10px; bottom: 8px; font-size: .68rem; color: #9fb4e6; font-family: var(--font-data); z-index: 3; pointer-events: none; }
+
+  .cyc-controls { margin-top: .8rem; display: grid; gap: .65rem; }
+  .cyc-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .cyc-row label { font-weight: 700; font-size: .84rem; }
+  .cyc-controls input[type="range"] { flex: 1 1 12rem; min-width: 9rem; accent-color: var(--accent); }
+  .cyc-val { font-family: var(--font-data); font-weight: 700; font-size: .9rem; color: var(--accent); min-width: 5.5rem; }
+  .cyc-chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .38rem .8rem; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; min-height: 40px; }
+  .cyc-chip:hover, .cyc-chip:focus-visible { border-color: var(--accent); outline: none; }
+  .cyc-chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .cyc-btn { border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; padding: .6rem 1.1rem; cursor: pointer; min-height: 44px; }
+  .cyc-btn:disabled { opacity: .5; cursor: default; }
+  .cyc-btn--ghost { background: var(--accent-wash); color: var(--accent); }
+  .eco-fwstage.cyc-shake, .cyc-btn.cyc-shake, .cyc-order.cyc-shake { animation: cyc-shake .35s ease; }
+  [data-reduced-motion="on"] .cyc-shake { animation: none !important; }
+  @keyframes cyc-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  .cyc-order { border: 2px dashed var(--accent); background: var(--accent-wash); border-radius: 12px; padding: .6rem .8rem; font-weight: 700; font-size: .92rem; display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
+  .cyc-order__n { font-family: var(--font-data); font-size: .72rem; background: var(--accent); color: #fff; border-radius: 999px; padding: .12rem .6rem; }
+  .cyc-dots { display: inline-flex; gap: 4px; margin-left: auto; }
+  .cyc-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); display: block; }
+  .cyc-dots i[data-on="true"] { background: var(--accent); }
+
+  .cyc-cities { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .45rem; }
+  .cyc-city { border: 1px solid var(--line); border-radius: 12px; padding: .45rem .6rem; background: var(--surface); font-size: .8rem; display: flex; gap: .55rem; align-items: center; }
+  .cyc-city b { display: block; font-size: .84rem; }
+  .cyc-city small { color: var(--ink-3); font-family: var(--font-data); }
+  .cyc-orb { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset -4px -3px 0 #0003; }
+  .cyc-orb[data-day="true"] { background: radial-gradient(circle at 35% 35%, #fff4b0, #ffb400); box-shadow: 0 0 10px #ffb40088; }
+  .cyc-orb[data-day="false"] { background: radial-gradient(circle at 35% 35%, #d6dcf0, #55608a); }
+
+  .cyc-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; }
+  .cyc-gauge { border: 1px solid var(--line); border-radius: 12px; padding: .5rem .7rem; background: var(--surface); }
+  .cyc-gauge__label { font-size: .74rem; color: var(--ink-3); font-weight: 700; }
+  .cyc-gauge__val { font-family: var(--font-data); font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+  .cyc-bar { height: 10px; border-radius: 6px; background: #1c2447; margin-top: .3rem; overflow: hidden; position: relative; }
+  .cyc-bar > i { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd24d, #ff9a3c); border-radius: 6px; transition: left .15s, width .15s; }
+  .cyc-bar--cold > i { background: linear-gradient(90deg, #5fb3ff, #ffd24d 60%, #ff7a3c); left: 0; }
+  .cyc-season { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; }
+
+  /* Observation / Orient */
+  .cyc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .7rem; margin-top: .6rem; }
+  .cyc-card { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 0; cursor: pointer; overflow: hidden; color: var(--ink); display: flex; flex-direction: column; font: inherit; }
+  .cyc-card:hover, .cyc-card:focus-visible { border-color: var(--accent); outline: none; }
+  .cyc-card__photo { display: block; aspect-ratio: 4/3; overflow: hidden; background: #111; }
+  .cyc-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cyc-card__text { padding: .5rem .6rem; font-size: .82rem; line-height: 1.4; }
+  .cyc-card__text b { display: block; font-size: .86rem; margin-bottom: .1rem; }
+  .cyc-card[data-done="true"] { border-color: var(--accent); }
+  .cyc-photo { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-top: .6rem; background: #111; max-width: 36rem; }
+  .cyc-photo img { display: block; width: 100%; height: auto; }
+  .cyc-photo .cyc-spot { position: absolute; width: 14%; aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%; border: 2px dashed #ffffffaa; background: #ffffff1c; cursor: pointer; padding: 0; }
+  .cyc-photo .cyc-spot:hover, .cyc-photo .cyc-spot:focus-visible { background: #ffffff44; outline: 2px solid var(--signal); }
+  .cyc-photo .cyc-spot[data-ok="true"] { border: 3px solid #5ee08a; background: #5ee08a44; }
+  .cyc-photo .cyc-spot.cyc-shake { border-color: #E8766A; }
+  .cyc-prompt { font-weight: 800; margin-top: .6rem; font-size: .95rem; }
+  .cyc-reflect { display: grid; gap: .5rem; margin-top: .4rem; }
+  .cyc-chiprow { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .cyc-complete { margin-top: var(--sp-5); border-radius: var(--radius-lg); padding: 1rem 1.2rem; background: linear-gradient(135deg, #0b1a45, #2b1456); color: #fff; font-weight: 700; }
+
+  /* Bonus: Tide Pilot */
+  .cyc-bonus { border-radius: 14px; background: linear-gradient(160deg, #0a1c3d, #091127); border: 1px solid #ffffff22; padding: var(--sp-4); color: #e8f0ff; margin-top: var(--sp-5); }
+  .cyc-bonus h3 { margin: 0 0 .3rem; font-family: var(--font-display); color: #fff; }
+  .cyc-bonus p { color: #c8d7f5; }
+  .cyc-bonus canvas { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #ffffff2a; background: #0a1633; }
+  .cyc-hud { display: flex; flex-wrap: wrap; gap: .8rem; font-family: var(--font-data); font-size: .82rem; font-weight: 700; margin: .5rem 0; color: #ffe08a; }
+  .cyc-quiz { min-height: 3.2rem; margin-top: .5rem; border: 1px dashed #ffffff44; border-radius: 12px; padding: .5rem .7rem; font-size: .88rem; }
+  .cyc-quiz .cyc-row { margin-top: .3rem; }
+  .cyc-sail { width: 100%; font-size: 1.05rem; padding: .85rem; margin-top: .6rem; touch-action: none; user-select: none; }
+  .cyc-bonus .cyc-btn--ghost { background: #ffffff1c; color: #fff; }
+  .cyc-toast { font-size: .84rem; margin-top: .4rem; min-height: 1.3rem; color: #ffe08a; font-weight: 700; }
+
+  .cyc-lbl { position: absolute; transform: translate(-50%,-50%); font-size: .68rem; font-weight: 700; color: #fff; background: #1b0f2acc; border: 1px solid #ffffff44; border-radius: 999px; padding: .1rem .5rem; pointer-events: none; white-space: nowrap; z-index: 2; }
+  .cyc-stage { background: radial-gradient(120% 140% at 50% 30%, #3a1740 0%, #170a22 62%, #0b0612 100%) !important; }
+  .cyc-cal { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; max-width: 36rem; }
+  .cyc-cell { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: inherit; font-size: .72rem; font-weight: 700; padding: .35rem 0; min-height: 36px; cursor: pointer; color: var(--ink); position: relative; }
+  .cyc-cell[data-p="start"] { background: #d63a4b; color: #fff; border-color: #d63a4b; }
+  .cyc-cell[data-p="bleed"] { background: #f7b8bf; border-color: #f0a0a8; }
+  .cyc-cell[data-pick="true"] { outline: 3px solid var(--signal); background: #ffe38a; color: #222; }
+  .cyc-cell:hover, .cyc-cell:focus-visible { border-color: var(--accent); outline: none; }
+  .cyc-cell[data-pick="true"]::after { content: ""; position: absolute; top: -8px; right: 2px; width: 9px; height: 11px; background: #c1272d; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .cyc-legend { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .74rem; color: var(--ink-3); }
+  .cyc-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+  .cyc-swatch { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: .35rem; }
+  .cyc-note { border-left: 4px solid var(--accent); background: var(--accent-wash); padding: .5rem .8rem; border-radius: 0 10px 10px 0; font-size: .84rem; margin-top: .6rem; }
+  .cyc-mon canvas { cursor: ew-resize; touch-action: none; }
+  .cyc-target { font-weight: 800; font-size: .95rem; min-height: 2.6rem; color: #fff; }
+
+  /* ---- Ecosystem Ranger extras ---- */
+  .eco-deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin-top: .6rem; }
+  .eco-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin-top: .6rem; }
+  .eco-slot { border: 2px dashed var(--line); border-radius: 12px; min-height: 7.2rem; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: .78rem; color: var(--ink-3); position: relative; overflow: hidden; background: var(--surface); }
+  .eco-slot[data-full="true"] { border-style: solid; border-color: var(--accent); color: var(--ink); }
+  .eco-slot img { width: 100%; height: 5rem; object-fit: cover; display: block; }
+  .eco-slot b { display: block; padding: .15rem .3rem 0; font-size: .8rem; }
+  .eco-slot__n { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font: 800 .75rem var(--font-data); display: flex; align-items: center; justify-content: center; z-index: 2; }
+  .eco-slot.eco-pop { animation: eco-pop .45s ease; }
+  @keyframes eco-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  [data-reduced-motion="on"] .eco-pop { animation: none !important; }
+  .eco-tab-row { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .4rem; }
+  .eco-card { text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; padding: 0; cursor: pointer; overflow: hidden; color: var(--ink); font: inherit; display: flex; flex-direction: column; }
+  .eco-card:hover, .eco-card:focus-visible { border-color: var(--accent); outline: none; }
+  .eco-card[data-used="true"] { opacity: .35; }
+  .eco-card[aria-pressed="true"] { border-color: var(--signal); box-shadow: 0 0 0 3px #ffd24d88; }
+  .eco-card img { width: 100%; height: 5rem; object-fit: cover; display: block; }
+  .eco-card span { padding: .3rem .45rem; font-size: .76rem; font-weight: 700; }
+  .eco-fact { border-left: 4px solid var(--accent); background: var(--accent-wash); padding: .5rem .8rem; border-radius: 0 10px 10px 0; font-size: .84rem; margin-top: .6rem; min-height: 2.4rem; }
+
+  .eco-fwstage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-top: .6rem; aspect-ratio: 16/10; background: linear-gradient(#8fd0ff, #d8f0c8); }
+  @media (max-width: 640px) { .eco-fwstage { aspect-ratio: 1/1; } }
+  .eco-fwstage canvas.cyc-gl { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .eco-chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: .45rem; }
+  .eco-chips > b { font-size: .78rem; min-width: 8.2rem; }
+  .eco-tok { display: inline-flex; align-items: center; gap: .35rem; border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .15rem .65rem .15rem .2rem; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; min-height: 40px; }
+  .eco-tok img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+  .eco-tok[aria-pressed="true"][data-side="from"] { border-color: #e8a400; background: #fff3c4; }
+  .eco-tok[aria-pressed="true"][data-side="to"] { border-color: #1d9bd6; background: #d7f0ff; }
+  .eco-arrows { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; min-height: 1.6rem; }
+  .eco-arrows span { font-size: .74rem; font-weight: 700; background: var(--accent-wash); color: var(--accent); border-radius: 999px; padding: .15rem .6rem; }
+
+  .eco-pop-stage { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-top: .6rem; background: #0e2a1a; }
+  .eco-pop-stage canvas { display: block; width: 100%; height: auto; }
+  .eco-legend { display: flex; flex-wrap: wrap; gap: .8rem; font-size: .74rem; color: var(--ink-3); margin-top: .4rem; }
+  .eco-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: .3rem; }
+  .eco-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .5rem; }
+  .eco-readout div { border: 1px solid var(--line); border-radius: 10px; padding: .35rem .6rem; background: var(--surface); font-size: .74rem; font-weight: 700; color: var(--ink-3); }
+  .eco-readout div b { display: block; font: 800 1.15rem var(--font-data); color: var(--accent); }
+
+  .eco-bonus canvas { cursor: crosshair; touch-action: none; }
+  .eco-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; margin-top: .6rem; }
+  .eco-role { border: 2px solid #ffffff33; background: #ffffff10; color: #fff; border-radius: 12px; padding: 0; cursor: pointer; font: inherit; overflow: hidden; text-align: left; }
+  .eco-role:hover, .eco-role:focus-visible { border-color: #ffd24d; outline: none; }
+  .eco-role img { width: 100%; height: 4.6rem; object-fit: cover; display: block; }
+  .eco-role span { display: block; padding: .3rem .5rem; font-size: .76rem; font-weight: 700; }
+  .eco-q { margin-top: .5rem; border: 2px solid #ffd24d; border-radius: 12px; padding: .55rem .75rem; background: #1b2a10; font-size: .9rem; }
+  .eco-q .cyc-row { margin-top: .4rem; }
+  .eco-board { display: flex; flex-wrap: wrap; gap: .6rem; font: 700 .76rem var(--font-data); color: #cfe8ff; margin-top: .3rem; }
+  .eco-board span[data-me="true"] { color: #ffe08a; }
+
+  .dg-stage { aspect-ratio: 4/5; max-height: 640px; background: radial-gradient(120% 120% at 50% 30%, #1d4a5a 0%, #0a1c2a 70%) !important; }
+  @media (max-width: 640px) { .dg-stage { aspect-ratio: 3/4; } }
+  .dg-tok { padding-left: .8rem; }
+
+  .cv-lens { aspect-ratio: 1/1; max-width: 520px; margin-inline: auto; }
+  .cv-lens canvas, .cv-city canvas { display: block; width: 100%; height: 100%; }
+  .cv-city { aspect-ratio: 9/5; }
+  .cyc-station input[type=range] { flex: 1; min-width: 160px; }
+  .cyc-station .cyc-chiprow { margin-top: .6rem; }
+</style>
+<script src="../../../../../../../engine/game-limit.js?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span data-lang="en">Discovery Lab — <a href="../../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="es" hidden>Discovery Lab — <a href="../../../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<script src="../../../../../../../engine/vendor/three.min.js"></script>
+<script type="module">
+import { mountActivity } from "../../../../../../../engine/engine.js?v=37";
+import { getLang } from "../../../../../../../engine/i18n.js?v=10";
+
+const THREE_OK = typeof THREE !== "undefined";
+const L = (en, es) => getLang() === "es" ? es : en;
+const TAU = Math.PI * 2;
+function reducedMotion() { return document.documentElement.getAttribute("data-reduced-motion") === "on"; }
+function tween(duration, onUpdate, onDone) {
+  if (reducedMotion()) duration = Math.min(duration, 60);
+  const start = performance.now();
+  function step(now) { const t = Math.min(1, (now - start) / duration); onUpdate(1 - Math.pow(1 - t, 3), t); if (t < 1) requestAnimationFrame(step); else onDone && onDone(); }
+  requestAnimationFrame(step);
+}
+function burst(container, xPct, yPct, colors, count) {
+  if (reducedMotion()) return; count = count || 10;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("span"); p.className = "cyc-particle"; const size = 4 + Math.random() * 5;
+    p.style.width = size + "px"; p.style.height = size + "px"; p.style.left = xPct + "%"; p.style.top = yPct + "%";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)]; container.append(p);
+    const ang = Math.random() * TAU, dist = 30 + Math.random() * 50;
+    p.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist - 20}px) scale(.3)`, opacity: 0 }], { duration: 650 + Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => p.remove();
+  }
+}
+let GL_OK = null;
+function hasWebGL() {
+  if (GL_OK !== null) return GL_OK;
+  try { const c = document.createElement("canvas"); GL_OK = !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl"))); }
+  catch (e) { GL_OK = false; }
+  return GL_OK;
+}
+
+function makeGlowTexture(hex) {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const ctx = c.getContext("2d"), g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, hex + "ff"); g.addColorStop(1, hex + "00"); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function makeBumpTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const ctx = c.getContext("2d"); ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 700; i++) { ctx.fillStyle = Math.random() > 0.5 ? "#a0a0a0" : "#606060"; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 4, 0, TAU); ctx.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function makeSpace(stage, o) {
+  if (!THREE_OK || !hasWebGL()) { const n = document.createElement("div"); n.className = "cyc-nogl"; n.textContent = L("3D view not available on this device — the controls and readings below still work.", "La vista 3D no está disponible en este dispositivo — los controles y las lecturas de abajo siguen funcionando."); stage.append(n); return null; }
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2; renderer.localClippingEnabled = true;
+  renderer.domElement.className = "cyc-gl"; stage.append(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(o.fov || 38, 1, 0.1, 100);
+  const ob = { yaw: o.yaw || 0, pitch: o.pitch || 0.1, dist: o.dist || 6.5, fit: 1, target: new THREE.Vector3(0, o.ty || 0, 0), idle: 0 };
+  let drag = null; const cv = renderer.domElement;
+  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY }; ob.yaw = Math.max(-1.7, Math.min(1.7, ob.yaw - dx * 0.008)); ob.pitch = Math.max(-0.9, Math.min(1.1, ob.pitch + dy * 0.006)); ob.idle = performance.now(); });
+  const up = () => { drag = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  const hooks = []; let last = performance.now(), alive = true;
+  function resize() { const w = stage.clientWidth || 600, h = stage.clientHeight || 360; renderer.setSize(w, h, false); camera.aspect = w / h; ob.fit = Math.max(1, 1.2 / camera.aspect); camera.updateProjectionMatrix(); }
+  window.addEventListener("resize", resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); resize();
+  function frame(now) {
+    if (!stage.isConnected) { alive = false; renderer.dispose(); return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const sway = (!drag && !reducedMotion() && now - ob.idle > 2500) ? Math.sin(now / 2600) * 0.22 : 0;
+    hooks.forEach(h => h(dt, now / 1000));
+    const d = ob.dist * ob.fit, yw = ob.yaw + sway;
+    camera.position.set(ob.target.x + d * Math.cos(ob.pitch) * Math.sin(yw), ob.target.y + d * Math.sin(ob.pitch), ob.target.z + d * Math.cos(ob.pitch) * Math.cos(yw));
+    camera.lookAt(ob.target); renderer.render(scene, camera);
+    if (alive) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  const hint = document.createElement("span"); hint.className = "cyc-hint-drag"; hint.textContent = L("Drag to turn the model", "Arrastra para girar el modelo"); stage.append(hint);
+  return { scene, camera, ob, hooks, renderer };
+}
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+const PH = k => `photos/${k}.jpg`;
+const PA = (k, en, es) => `<img src="${PH(k)}" alt="${L(en, es)}" loading="lazy">`;
+let CREDITS = null;
+function creditLine() {
+  const cr = document.createElement("p"); cr.className = "cyc-credit";
+  cr.textContent = L("Photo credits loading...", "Cargando créditos de fotos...");
+  (CREDITS ? Promise.resolve(CREDITS) : fetch("photos/credits.json").then(r => r.json()).then(j => (CREDITS = j))).then(j => {
+    const seen = {}, bits = [];
+    Object.keys(j).forEach(k => { const c = j[k], key = c.author + "|" + c.license; if (seen[key]) return; seen[key] = 1; bits.push(`<a href="${c.page}">${c.author.split(" from ")[0].replace(/\s*\(.*$/, "")}</a> (${c.licenseUrl ? `<a href="${c.licenseUrl}">${c.license}</a>` : c.license})`); });
+    cr.innerHTML = L("Real photos via Wikimedia Commons / OpenStax: ", "Fotos reales vía Wikimedia Commons / OpenStax: ") + bits.join("; ") + ".";
+  }).catch(() => { cr.textContent = L("Photos via Wikimedia Commons (credits on each photo's page).", "Fotos vía Wikimedia Commons (créditos en la página de cada foto)."); });
+  return cr;
+}
+
+/* Orders queue (persisted in sim.state - CLAUDE.md 12.16) */
+function makeOrders(card, sim, key, tasks, getReading, station, onDone) {
+  const bar = document.createElement("div"); bar.className = "cyc-order";
+  bar.innerHTML = `<span class="cyc-order__n"></span><span class="cyc-order__text"></span><span class="cyc-dots"></span>`;
+  const lock = document.createElement("button"); lock.type = "button"; lock.className = "cyc-btn"; lock.textContent = L("Lock it in", "Fijar lectura");
+  const st = sim.state[key] || (sim.state[key] = { idx: 0 });
+  const dots = bar.querySelector(".cyc-dots"); tasks.forEach(() => dots.append(document.createElement("i")));
+  function paint() {
+    bar.querySelector(".cyc-order__n").textContent = st.idx >= tasks.length ? L("All done", "¡Listo!") : L(`Order ${st.idx + 1} of ${tasks.length}`, `Pedido ${st.idx + 1} de ${tasks.length}`);
+    bar.querySelector(".cyc-order__text").textContent = st.idx >= tasks.length ? L("Every order complete - keep exploring, or lock in more readings.", "Todos los pedidos completos - sigue explorando, o fija más lecturas.") : L(tasks[st.idx].en, tasks[st.idx].es);
+    [...dots.children].forEach((d, i) => d.dataset.on = String(i < st.idx));
+    if (card.__onOrder) card.__onOrder(st.idx);
+  }
+  paint();
+  lock.addEventListener("click", () => {
+    const r = getReading(), t = tasks[st.idx], ok = t ? t.test(r) : false;
+    sim.recordTrial({ station, setting: r.setting, reading: r.reading, outcome: r.result + (ok ? L(" - order met", " - pedido cumplido") : t ? L(" - not the order yet", " - todavía no es el pedido") : "") });
+    document.dispatchEvent(new CustomEvent("eco-trial"));
+    if (ok) { st.idx++; sim.saveState(); paint(); burst(card, 50, 12, ["#7be08a", "#ffd24d", "#fff"], 16); sim.toast(L("Order complete!", "¡Pedido completado!"), "correct"); if (st.idx >= tasks.length) onDone(); }
+    else if (t) { bar.classList.remove("cyc-shake"); void bar.offsetWidth; bar.classList.add("cyc-shake"); lock.classList.remove("cyc-shake"); void lock.offsetWidth; lock.classList.add("cyc-shake"); sim.toast(L("Logged - but that is not the order. Re-read it and try again.", "Registrado - pero ese no es el pedido. Relee e inténtalo de nuevo."), "info"); }
+    else sim.toast(L("Reading logged.", "Lectura registrada."), "info");
+  });
+  return { bar, lock, st, paint };
+}
+function stationShell(n, titleEn, titleEs, hintEn, hintEs) {
+  const c = document.createElement("div"); c.className = "cyc-station";
+  c.innerHTML = `<div class="cyc-head"><span class="cyc-n">${n}</span><h3 class="cyc-title">${L(titleEn, titleEs)}</h3><span class="cyc-done" data-show="false">${L("✓ Complete!", "✓ ¡Completo!")}</span></div><p class="q__hint">${L(hintEn, hintEs)}</p>`;
+  return c;
+}
+const shuffled = (a, seed) => { const r = a.slice(); let s = seed || 7; for (let i = r.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+
+
+const C3 = hex => new THREE.Color(hex).convertSRGBToLinear();
+function noiseTex() {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#808080"; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() > 0.5 ? "#b0b0b0" : "#505050"; x.globalAlpha = 0.28; x.beginPath(); x.arc(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 4, 0, TAU); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+}
+/* Shared "pick the parts" panel used by the lungs and the heart (chips = keyboard route) */
+function pickPanel(card, keys, label, onPickHook) {
+  const chipRow = document.createElement("div"); chipRow.className = "eco-chips"; chipRow.innerHTML = `<b>${L("Parts:", "Partes:")}</b>`;
+  const picksEl = document.createElement("div"); picksEl.className = "eco-arrows";
+  const cap = document.createElement("div"); cap.className = "eco-fact"; cap.textContent = L("Tap a part (in 3D or with the buttons) to read what it does.", "Toca una parte (en 3D o con los botones) para leer qué hace.");
+  const P = { picks: [], chips: {}, cap, hi: null };
+  keys.forEach(k => { const b = document.createElement("button"); b.type = "button"; b.className = "eco-tok dg-tok"; b.dataset.side = "from"; b.textContent = L(label(k).en, label(k).es); b.setAttribute("aria-pressed", "false"); b.addEventListener("click", () => P.pick(k)); chipRow.append(b); P.chips[k] = b; });
+  P.paint = () => {
+    keys.forEach(k => P.chips[k].setAttribute("aria-pressed", String(P.picks[P.picks.length - 1] === k)));
+    picksEl.innerHTML = P.picks.length ? "" : `<small style="color:var(--ink-3)">${L("No picks yet.", "Aún no hay selecciones.")}</small>`;
+    P.picks.forEach((k, i) => { const s = document.createElement("span"); s.textContent = (i + 1) + ". " + L(label(k).en, label(k).es); picksEl.append(s); });
+    if (P.hi) P.hi(P.picks[P.picks.length - 1]);
+  };
+  P.pick = k => { P.picks.push(k); if (P.picks.length > 8) P.picks.shift(); onPickHook(k, cap); P.paint(); };
+  P.clear = () => { P.picks = []; P.paint(); };
+  card.append(chipRow, picksEl, cap);
+  return P;
+}
+
+
+/* ============================================================
+   CELL VOYAGER - orient, observation, four stations, game
+   ============================================================ */
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const btn = (text, fn, cls) => { const b = el("button", cls || "cyc-chip"); b.type = "button"; b.textContent = text; b.addEventListener("click", fn); return b; };
+const shake = n => { n.classList.remove("cyc-shake"); void n.offsetWidth; n.classList.add("cyc-shake"); };
+const press = (row, b) => { row.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); };
+function slider(label, min, max, val, fn) {
+  const r = el("div", "cyc-row"), id = "cv" + Math.random().toString(36).slice(2, 8);
+  r.innerHTML = `<label for="${id}">${label}</label><input id="${id}" type="range" min="${min}" max="${max}" value="${val}">`;
+  const i = r.querySelector("input"); i.addEventListener("input", () => fn(+i.value)); r.input = i; return r;
+}
+
+function orient(host) {
+  host.innerHTML = "";
+  host.append(el("p", "q__hint", L("Welcome aboard, Voyager! Tap each real microscope photo to meet four big ideas.", "¡Bienvenido a bordo! Toca cada foto real de microscopio para conocer cuatro grandes ideas.")));
+  const grid = el("div", "cyc-grid");
+  [["amoeba", "One cell or millions", "Una célula o millones", "An amoeba is a whole living thing made of one cell. You are made of trillions working together.", "Una ameba es un ser vivo completo de una sola célula. Tú estás hecho de billones que cooperan."],
+   ["elodea", "Plant extras", "Extras vegetales", "These green dots are chloroplasts inside pondweed cells. Plant cells also have a cell wall and a large vacuole.", "Estos puntos verdes son cloroplastos dentro de células de una planta acuática. Las vegetales tienen además pared y una gran vacuola."],
+   ["yeast", "One becomes two", "Una se vuelve dos", "Yeast makes a new cell by growing a bud: one parent, a matching offspring.", "La levadura produce una célula nueva formando una yema: un progenitor y un descendiente igual."],
+   ["egg", "Two become one", "Dos se vuelven una", "An egg cell. When a sperm joins it, the single new cell is called a zygote.", "Un óvulo. Cuando un espermatozoide se une a él, la nueva célula única se llama cigoto."]
+  ].forEach(([f, en, es, te, ts]) => {
+    const c = btn("", () => { c.dataset.done = "true"; c.querySelector(".cyc-card__text span").textContent = L(te, ts); }, "cyc-card");
+    c.innerHTML = `<span class="cyc-card__photo">${PA(f, en, es)}</span><span class="cyc-card__text"><b>${L(en, es)}</b><span>${L("Tap to find out more", "Toca para saber más")}</span></span>`;
+    grid.append(c);
+  });
+  host.append(grid, creditLine());
+}
+function observation(host, sim) {
+  host.innerHTML = "";
+  host.append(el("p", "q__hint", L("Three very different samples. Tap each one and notice what they have in common and what differs.", "Tres muestras muy distintas. Toca cada una y fíjate en qué se parecen y en qué se diferencian.")));
+  const grid = el("div", "cyc-grid"), seen = sim.state.seen || (sim.state.seen = {});
+  [["onion", "Onion skin: boxes packed like bricks, each with its own border.", "Piel de cebolla: cajas como ladrillos, cada una con su borde."],
+   ["cheek", "Human cheek: a soft, uneven shape with one dark spot inside.", "Mejilla humana: forma blanda e irregular con un punto oscuro dentro."],
+   ["bacteria", "Bacteria: tiny separate rods, far smaller than the others.", "Bacterias: bastoncillos diminutos y sueltos, mucho más pequeños."]
+  ].forEach(([f, en, es], i) => {
+    const c = btn("", () => { seen[f] = 1; sim.saveState(); paint(); }, "cyc-card");
+    c.innerHTML = `<span class="cyc-card__photo">${PA(f, "Sample " + (i + 1), "Muestra " + (i + 1))}</span><span class="cyc-card__text"><b>${L("Sample", "Muestra")} ${i + 1}</b><span></span></span>`;
+    c.paint = () => { c.dataset.done = String(!!seen[f]); c.querySelector(".cyc-card__text span").textContent = seen[f] ? L(en, es) : L("Tap to notice", "Toca para observar"); };
+    grid.append(c);
+  });
+  const note = el("p", "cyc-prompt");
+  function paint() { [...grid.children].forEach(c => c.paint()); note.textContent = Object.keys(seen).length >= 3 ? L("All three are made of cells. Their shapes and contents differ. What would you like to find out?", "Las tres están hechas de células. Sus formas y contenidos cambian. ¿Qué te gustaría averiguar?") : ""; }
+  paint(); host.append(grid, note, creditLine());
+}
+
+/* ---------- Station 1: the microscope ---------- */
+const SPEC = { amoeba: ["Amoeba", "Ameba", 62], bacteria: ["E. coli bacteria", "Bacterias E. coli", 81], yeast: ["Yeast", "Levadura", 34], elodea: ["Pondweed leaf", "Hoja de elodea", 55], onion: ["Onion skin", "Piel de cebolla", 23], cheek: ["Cheek cells", "Células de la mejilla", 70], muscle: ["Heart muscle", "Músculo cardíaco", 41], rbc: ["Blood cells", "Células de la sangre", 76] };
+function buildScope(mount, sim, check) {
+  const card = stationShell("1", "The Microscope Deck", "La cubierta del microscopio", "Choose a real slide, turn the focus wheel until it is sharp, then classify what you see.", "Elige una preparación real, gira el enfoque hasta que se vea nítida y clasifica lo que ves.");
+  mount.append(card);
+  const stage = el("div", "cyc-stage cv-lens"), cv = el("canvas"); cv.width = cv.height = 640; cv.setAttribute("role", "img"); stage.append(cv); card.append(stage);
+  const x = cv.getContext("2d"), imgs = {}; Object.keys(SPEC).forEach(k => { imgs[k] = new Image(); imgs[k].src = PH(k); });
+  let sp = "onion", focus = 10, zoom = 1, cells = "", nuc = "", drop = 1;
+  const rows = el("div", "cyc-controls");
+  const sr = el("div", "cyc-chiprow"); Object.keys(SPEC).forEach(k => { const b = btn(L(SPEC[k][0], SPEC[k][1]), () => { sp = k; focus = 10; fs.input.value = 10; drop = 0; cells = nuc = ""; press(cr, null); press(nr, null); press(sr, b); cv.setAttribute("aria-label", L(SPEC[k][0], SPEC[k][1])); }); b.setAttribute("aria-pressed", String(k === sp)); sr.append(b); });
+  const fs = slider(L("Focus wheel", "Enfoque"), 0, 100, focus, v => focus = v), zs = slider(L("Magnification", "Aumento"), 1, 3, 1, v => zoom = v);
+  const cr = el("div", "cyc-chiprow"), nr = el("div", "cyc-chiprow");
+  [["one", "One cell is the whole living thing", "Una célula es todo el ser vivo"], ["many", "Part of a many-celled body", "Parte de un cuerpo pluricelular"]].forEach(([k, a, b]) => { const n = btn(L(a, b), () => { cells = k; press(cr, n); }); n.setAttribute("aria-pressed", "false"); cr.append(n); });
+  [["nuc", "Has a nucleus (eukaryote)", "Tiene núcleo (eucariota)"], ["none", "No nucleus (prokaryote)", "Sin núcleo (procariota)"]].forEach(([k, a, b]) => { const n = btn(L(a, b), () => { nuc = k; press(nr, n); }); n.setAttribute("aria-pressed", "false"); nr.append(n); });
+  rows.append(sr, fs, zs, cr, nr); card.append(rows);
+  const sharp = () => Math.abs(focus - SPEC[sp][2]) <= 7;
+  const is = (keys, c, n) => r => keys.includes(r.sp) && r.sharp && r.cells === c && r.nuc === n;
+  const o = makeOrders(card, sim, "st1", [
+    { en: "Find a one-celled living thing with NO nucleus. Focus and classify it.", es: "Encuentra un ser de una célula SIN núcleo. Enfócalo y clasifícalo.", test: is(["bacteria"], "one", "none") },
+    { en: "Find a one-celled living thing that DOES have a nucleus.", es: "Encuentra un ser de una célula que SÍ tenga núcleo.", test: is(["amoeba", "yeast"], "one", "nuc") },
+    { en: "Find part of a plant where you can see green chloroplasts.", es: "Encuentra una parte de planta donde se vean cloroplastos verdes.", test: is(["elodea"], "many", "nuc") },
+    { en: "Find cells from an animal body and classify them.", es: "Encuentra células del cuerpo de un animal y clasifícalas.", test: is(["cheek", "muscle"], "many", "nuc") },
+  ], () => ({ sp, sharp: sharp(), cells, nuc, setting: `${L(SPEC[sp][0], SPEC[sp][1])}, x${zoom}`, reading: sharp() ? L("in focus", "enfocado") : L("blurred", "borroso"), result: `${cells ? (cells === "one" ? L("unicellular", "unicelular") : L("multicellular", "pluricelular")) : "?"}, ${nuc ? (nuc === "nuc" ? L("eukaryote", "eucariota") : L("prokaryote", "procariota")) : "?"}` }), "Microscope", check);
+  card.append(o.bar, o.lock);
+  (function draw(now) {
+    if (!cv.isConnected) return;
+    drop = Math.min(1, drop + 0.04);
+    x.filter = "none"; x.fillStyle = "#02040a"; x.fillRect(0, 0, 640, 640);
+    x.save(); x.beginPath(); x.arc(320, 320, 296, 0, TAU); x.clip();
+    const im = imgs[sp];
+    if (im.complete && im.naturalWidth) {
+      const s = 600 / Math.min(im.naturalWidth, im.naturalHeight) * (1 + (zoom - 1) * 0.55), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      const dx = reducedMotion() ? 0 : Math.sin(now / 1900) * 7, dy = reducedMotion() ? 0 : Math.cos(now / 2300) * 5;
+      x.filter = `blur(${Math.max(0, Math.abs(focus - SPEC[sp][2]) - 4) * 0.28}px)`;
+      x.drawImage(im, 320 - w / 2 + dx + (1 - drop) * 620, 320 - h / 2 + dy, w, h);
+    }
+    x.filter = "none";
+    const g = x.createRadialGradient(320, 320, 200, 320, 320, 300); g.addColorStop(0, "#0000"); g.addColorStop(1, "#000c"); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
+    x.restore(); x.strokeStyle = sharp() ? "#5ee08a" : "#6d7fb8"; x.lineWidth = 10; x.beginPath(); x.arc(320, 320, 300, 0, TAU); x.stroke();
+    requestAnimationFrame(draw);
+  })(0);
+}
+
+/* ---------- 3D helpers ---------- */
+function mat(hex, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: C3(hex), roughness: 0.5, metalness: 0.05, bumpMap: noiseTex(), bumpScale: 0.02 }, o || {})); }
+const ball = (r, m, x, y, z) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 24), m); s.position.set(x || 0, y || 0, z || 0); return s; };
+function tube(pts, r, m) { return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 40, r, 10), m); }
+function lights(S) {
+  S.scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x1a1030, 0.75));
+  const k = new THREE.DirectionalLight(0xfff2dd, 1.15); k.position.set(3, 4, 5); S.scene.add(k);
+  const r = new THREE.DirectionalLight(0x6aa8ff, 0.8); r.position.set(-4, 1, -3); S.scene.add(r);
+  const n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = (Math.random() - 0.5) * 14;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  const dust = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.07, map: makeGlowTexture("#9fc4ff"), transparent: true, depthWrite: false })); S.scene.add(dust);
+  S.hooks.push(dt => { if (!reducedMotion()) dust.rotation.y += dt * 0.02; });
+}
+
+/* ---------- Station 2: inside a 3D cell ---------- */
+const ORG = {
+  nucleus: ["Nucleus", "Núcleo", "City Hall: holds the DNA and controls what the cell does.", "El ayuntamiento: guarda el ADN y controla lo que hace la célula."],
+  mito: ["Mitochondria", "Mitocondrias", "Power plants: release energy from food.", "Centrales de energía: liberan energía del alimento."],
+  ribo: ["Ribosomes", "Ribosomas", "Construction workers: build proteins.", "Obreros: fabrican proteínas."],
+  membrane: ["Cell membrane", "Membrana celular", "The gate: controls what goes in and out.", "La puerta: controla lo que entra y sale."],
+  wall: ["Cell wall", "Pared celular", "A rigid outer wall that supports plant cells.", "Una pared rígida que sostiene las células vegetales."],
+  chloro: ["Chloroplasts", "Cloroplastos", "Solar panels: use light to make food.", "Paneles solares: usan la luz para fabricar alimento."],
+  vacuole: ["Central vacuole", "Vacuola central", "A large store of water and nutrients.", "Un gran depósito de agua y nutrientes."],
+};
+function buildCell(mount, sim, check) {
+  const card = stationShell("2", "Cell City in 3D", "La ciudad celular en 3D", "Fly round a living cell. Add the plant parts, then tap an organelle (in 3D or with the buttons) to find the right worker.", "Recorre una célula viva. Añade las partes vegetales y toca un orgánulo (en 3D o con los botones) para hallar al trabajador correcto.");
+  mount.append(card);
+  const stage = el("div", "cyc-stage dg-stage"); card.append(stage);
+  const has = { wall: false, chloro: false, vacuole: false }, parts = {};
+  const S = makeSpace(stage, { dist: 7.2, pitch: 0.35 });
+  const P = pickPanel(card, Object.keys(ORG), k => ({ en: ORG[k][0], es: ORG[k][1] }), (k, cap) => { cap.textContent = (has[k] === false) ? L("This cell has no " + ORG[k][0].toLowerCase() + " yet. Animal cells do not have it.", "Esta célula aún no tiene " + ORG[k][1].toLowerCase() + ". Las animales no la tienen.") : L(ORG[k][2], ORG[k][3]); });
+  if (S) {
+    lights(S); const root = new THREE.Group(); S.scene.add(root);
+    const add = (k, o) => { o.userData.k = k; (parts[k] || (parts[k] = new THREE.Group())).add(o); return o; };
+    const skin = ball(2.05, mat("#7fd0ff", { transparent: true, opacity: 0.17, depthWrite: false, roughness: 0.15 })); skin.scale.set(1.15, 0.9, 1); add("membrane", skin);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.06, 12, 90), mat("#9fe3ff")); rim.scale.set(1.15, 0.9, 1); add("membrane", rim);
+    add("nucleus", ball(0.62, mat("#8d5bd6", { emissive: C3("#2a1050") }), -0.55, 0.15, 0));
+    add("nucleus", ball(0.22, mat("#4a2390"), -0.4, 0.3, 0.52));
+    [[1.0, 0.6, 0.3], [0.7, -0.8, 0.5], [-1.4, -0.7, -0.2], [0.2, 1.0, -0.6]].forEach((p, i) => { const g = new THREE.Group(); const b = ball(0.22, mat("#ff8a4c", { emissive: C3("#401200") })); b.scale.set(2, 1, 1); g.add(b, tube([[-0.3, 0, 0.2], [-0.15, 0.1, 0.22], [0, -0.1, 0.23], [0.15, 0.1, 0.22], [0.3, 0, 0.2]], 0.025, mat("#ffd2ae"))); g.position.set(...p); g.rotation.z = i; add("mito", g); });
+    const ribs = []; for (let i = 0; i < 34; i++) { const a = i * 2.4, rr = 0.9 + (i % 5) * 0.18, s = ball(0.055, mat("#ffe27a", { emissive: C3("#554000") }), Math.cos(a) * rr * 1.1, Math.sin(a * 1.7) * 1.1, Math.sin(a) * rr * 0.85); s.userData.a = a; ribs.push(s); add("ribo", s); }
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(5.1, 4, 4.3), mat("#76c46a", { transparent: true, opacity: 0.13, depthWrite: false })); add("wall", wall);
+    wall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wall.geometry), new THREE.LineBasicMaterial({ color: 0x9dff8f })));
+    [[1.45, -0.2, -0.5], [-1.1, 1.0, 0.5], [0.4, -1.2, -0.4], [-1.55, 0.35, 0.6], [1.0, 0.95, -0.7]].forEach((p, i) => { const b = ball(0.25, mat("#2fae4a", { emissive: C3("#062b0c") }), ...p); b.scale.set(1.5, 0.75, 1); b.rotation.z = i * 0.9; add("chloro", b); });
+    const vac = ball(0.85, mat("#59b8ff", { transparent: true, opacity: 0.45, roughness: 0.1 }), 0.85, -0.05, 0.1); vac.scale.set(1.15, 1.25, 1); add("vacuole", vac);
+    Object.values(parts).forEach(g => root.add(g));
+    ["wall", "chloro", "vacuole"].forEach(k => parts[k].visible = false);
+    S.hooks.push((dt, t) => {
+      if (reducedMotion()) return;
+      parts.mito.children.forEach((m, i) => m.position.y += Math.sin(t * 1.4 + i) * 0.0018);
+      ribs.forEach(s => { const k = 1 + Math.sin(t * 3 + s.userData.a) * 0.35; s.scale.setScalar(k); });
+      root.rotation.y = Math.sin(t * 0.25) * 0.25;
+    });
+    P.hi = k => Object.keys(parts).forEach(n => parts[n].scale.setScalar(n === k && n !== "membrane" && n !== "wall" ? 1.14 : 1));
+    const ray = new THREE.Raycaster(); let down = null; const cv = S.renderer.domElement;
+    cv.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+    cv.addEventListener("click", e => {
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+      const r = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, S.camera);
+      const hit = ray.intersectObjects(root.children, true).map(h => { let o = h.object; while (o && !o.userData.k) o = o.parent; return o; }).filter(o => o && parts[o.userData.k].visible && o.userData.k !== "membrane" && o.userData.k !== "wall")[0];
+      if (hit) { P.pick(hit.userData.k); burst(stage, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, ["#fff", "#ffd24d"], 9); }
+    });
+  }
+  const tg = el("div", "cyc-chiprow");
+  Object.keys(has).forEach(k => { const b = btn(L("Add: " + ORG[k][0], "Añadir: " + ORG[k][1]), () => { has[k] = !has[k]; b.setAttribute("aria-pressed", String(has[k])); if (parts[k]) parts[k].visible = has[k]; burst(stage, 50, 50, ["#7be08a", "#fff"], 12); }); b.setAttribute("aria-pressed", "false"); tg.append(b); });
+  card.insertBefore(tg, stage.nextSibling);
+  const last = () => P.picks[P.picks.length - 1], plant = () => has.wall && has.chloro && has.vacuole, animal = () => !has.wall && !has.chloro && !has.vacuole;
+  const o = makeOrders(card, sim, "st2", [
+    { en: "In the animal cell, find the control centre.", es: "En la célula animal, halla el centro de control.", test: r => r.part === "nucleus" && r.animal },
+    { en: "The city needs new proteins. Find the builders.", es: "La ciudad necesita proteínas nuevas. Halla a los obreros.", test: r => r.part === "ribo" },
+    { en: "Turn it into a plant cell (all three extras), then find the solar panels.", es: "Conviértela en célula vegetal (los tres extras) y halla los paneles solares.", test: r => r.part === "chloro" && r.plant },
+    { en: "Plants need energy released too. Find the power plants in your plant cell.", es: "Las plantas también necesitan liberar energía. Halla las centrales en tu célula vegetal.", test: r => r.part === "mito" && r.plant },
+  ], () => ({ part: last(), plant: plant(), animal: animal(), setting: plant() ? L("plant cell", "célula vegetal") : animal() ? L("animal cell", "célula animal") : L("part-built cell", "célula a medias"), reading: last() ? L(ORG[last()][0], ORG[last()][1]) : L("nothing picked", "nada elegido"), result: last() ? L(ORG[last()][2], ORG[last()][3]) : "-" }), "Cell City", check);
+  card.append(o.bar, o.lock);
+}
+
+/* ---------- Station 3: build a body ---------- */
+const LV = [["Cell", "Célula"], ["Tissue", "Tejido"], ["Organ", "Órgano"], ["Organ system", "Sistema de órganos"], ["Organism", "Organismo"]];
+const SC = { muscle: ["Muscle cell", "Célula muscular", "Stretchy and able to shorten, for movement.", "Alargada y capaz de acortarse, para moverse."], nerve: ["Nerve cell", "Neurona", "Long branches like wires, to send signals.", "Ramas largas como cables, para enviar señales."], rbc: ["Red blood cell", "Glóbulo rojo", "A round dimpled disc that carries oxygen.", "Un disco redondo y hundido que lleva oxígeno."] };
+function buildBody(mount, sim, check) {
+  const card = stationShell("3", "Build a Body", "Construye un cuerpo", "Pick a specialised cell, then add the levels one at a time, smallest first. A wrong level will not fit.", "Elige una célula especializada y añade los niveles de uno en uno, de menor a mayor. Un nivel equivocado no encaja.");
+  mount.append(card);
+  const stage = el("div", "cyc-stage dg-stage"); card.append(stage);
+  const S = makeSpace(stage, { dist: 7 }); let level = 0, kind = "muscle", group = null, grow = 1;
+  const tag = el("div", "cyc-inset"); stage.append(tag);
+  function cellMesh() {
+    const g = new THREE.Group();
+    if (kind === "muscle") { const b = ball(0.5, mat("#e0525f")); b.scale.set(2.2, 0.55, 0.55); g.add(b); for (let i = -3; i <= 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.27 * Math.sqrt(1 - i * i / 16), 0.018, 8, 30), mat("#8e2233")); t.rotation.y = Math.PI / 2; t.position.x = i * 0.24; g.add(t); } g.add(ball(0.11, mat("#5b2d8c"), 0.2, 0.2, 0.2)); }
+    else if (kind === "nerve") { g.add(ball(0.34, mat("#e9b4ff")), ball(0.13, mat("#5b2d8c"), 0, 0, 0.3)); for (let i = 0; i < 6; i++) { const a = 1.6 + i * 0.6; g.add(tube([[0, 0, 0], [Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.1], [Math.cos(a + 0.3) * 0.8, Math.sin(a + 0.3) * 0.8, 0]], 0.035, mat("#d08ae8"))); } g.add(tube([[0.3, 0, 0], [0.9, -0.15, 0.1], [1.6, 0.05, 0]], 0.06, mat("#d08ae8")), ball(0.12, mat("#ffd24d"), 1.6, 0.05, 0)); }
+    else { const d = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.24, 20, 40), mat("#d62f3c")); g.add(d, ball(0.34, mat("#b3202c"), 0, 0, 0)); g.children[1].scale.set(1, 1, 0.35); }
+    return g;
+  }
+  function make() {
+    if (!S) return;
+    if (group) S.scene.remove(group); group = new THREE.Group();
+    if (level === 0) { const c = cellMesh(); c.scale.setScalar(1.5); group.add(c); }
+    else if (level === 1) { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = cellMesh(); c.scale.setScalar(0.42); c.position.set(i * 0.85 + (j % 2) * 0.3, j * 0.5, ((i + j) % 2) * 0.15); group.add(c); } }
+    else if (level <= 3) {
+      const col = kind === "nerve" ? "#e9b4ff" : "#d6404f";
+      if (kind === "nerve") { const a = ball(1.0, mat(col), -0.5, 0.35, 0), b = ball(1.0, mat(col), 0.5, 0.35, 0); group.add(a, b); if (level === 3) { group.add(tube([[0, -0.3, 0], [0, -1.4, 0], [0.05, -2.3, 0]], 0.17, mat("#ffd9a0"))); [-1, 1].forEach(s => [-0.8, -1.5].forEach(y => group.add(tube([[0, y, 0], [s * 0.8, y - 0.2, 0.2], [s * 1.6, y - 0.6, 0]], 0.04, mat("#ffd24d"))))); group.scale.setScalar(0.8); group.position.y = 0.5; } }
+      else { const a = ball(0.75, mat(col), -0.42, 0.35, 0), b = ball(0.75, mat(kind === "rbc" ? "#8c3aa8" : col), 0.42, 0.35, 0), c = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.5, 32), mat(col)); c.rotation.z = Math.PI; c.position.y = -0.45; c.scale.z = 0.62; group.add(a, b, c, tube([[0.2, 0.8, 0], [0.3, 1.5, 0], [-0.5, 1.7, 0]], 0.2, mat("#c0303c"))); if (level === 3) { [-1, 1].forEach(s => group.add(tube([[s * 0.5, 0.2, 0], [s * 1.8, 0.8, 0], [s * 2.1, -0.6, 0], [s * 1.2, -1.8, 0], [0, -1.1, 0]], 0.09, mat(s < 0 ? "#3d6fe0" : "#e03d4c")))); group.scale.setScalar(0.85); } }
+    } else {
+      const skin = mat("#f0c8a0", { transparent: true, opacity: 0.55, depthWrite: false });
+      group.add(ball(0.5, skin, 0, 1.6, 0), tube([[0, 1.0, 0], [0, -0.2, 0]], 0.55, skin), ball(0.55, skin, 0, 0.95, 0), ball(0.55, skin, 0, -0.2, 0));
+      [-1, 1].forEach(s => group.add(tube([[s * 0.55, 0.9, 0], [s * 1.0, 0.3, 0], [s * 1.2, -0.4, 0]], 0.16, skin), tube([[s * 0.28, -0.4, 0], [s * 0.35, -1.3, 0], [s * 0.4, -2.1, 0]], 0.22, skin)));
+      group.add(ball(0.2, mat("#e0303c", { emissive: C3("#500000") }), 0.12, 0.65, 0.3), tube([[0.12, 0.65, 0.3], [0, 0, 0.3], [0.35, -1.6, 0.15]], 0.035, mat("#e03d4c")), tube([[0.12, 0.65, 0.3], [-0.3, 1.1, 0.25], [0, 1.6, 0.3]], 0.035, mat("#3d6fe0")));
+      group.scale.setScalar(0.95);
+    }
+    S.scene.add(group); grow = 0;
+  }
+  function paint() { tag.innerHTML = `<b>${L(LV[level][0], LV[level][1])}</b><br><small>${level + 1}/5</small>`; fact.textContent = level === 0 ? L(SC[kind][2], SC[kind][3]) : [L("Many similar cells doing one job.", "Muchas células parecidas con una función."), L("Different tissues working together.", "Distintos tejidos que cooperan."), L("Organs working as a team.", "Órganos que trabajan en equipo."), L("All the systems together: a living thing.", "Todos los sistemas juntos: un ser vivo.")][level - 1]; make(); }
+  const kr = el("div", "cyc-chiprow"), lr = el("div", "cyc-chiprow"), fact = el("div", "eco-fact");
+  Object.keys(SC).forEach(k => { const b = btn(L(SC[k][0], SC[k][1]), () => { kind = k; level = 0; press(kr, b); paint(); }); b.setAttribute("aria-pressed", String(k === kind)); kr.append(b); });
+  [3, 0, 4, 2, 1].forEach(i => { const b = btn(L("Add: " + LV[i][0], "Añadir: " + LV[i][1]), () => { if (i === level + 1) { level = i; burst(stage, 50, 50, ["#ffd24d", "#fff", "#7be08a"], 16); paint(); } else { shake(b); shake(stage); sim.toast(L("That does not fit yet. What comes right after this level?", "Eso aún no encaja. ¿Qué va justo después de este nivel?"), "info"); } }); lr.append(b); });
+  lr.append(btn(L("Start again at one cell", "Volver a una célula"), () => { level = 0; paint(); }));
+  card.append(kr, lr, fact);
+  if (S) { lights(S); S.hooks.push((dt, t) => { if (!group) return; grow = Math.min(1, grow + dt * 2.5); const base = level === 3 ? (kind === "nerve" ? 0.8 : 0.85) : level === 4 ? 0.95 : 1, beat = (level === 2 || level === 3) && kind !== "nerve" && !reducedMotion() ? Math.max(0, Math.sin(t * 5)) * 0.05 : 0; group.scale.setScalar(base * (0.6 + 0.4 * sstep(0, 1, grow)) * (1 + beat)); if (!reducedMotion()) group.rotation.y = Math.sin(t * 0.6) * 0.4; }); }
+  paint();
+  const o = makeOrders(card, sim, "st3", [
+    { en: "Choose the cell that carries oxygen, and stay at one cell.", es: "Elige la célula que lleva oxígeno y quédate en una célula.", test: r => r.kind === "rbc" && r.level === 0 },
+    { en: "With muscle cells, build a tissue.", es: "Con células musculares, construye un tejido.", test: r => r.kind === "muscle" && r.level === 1 },
+    { en: "Keep building until you reach an organ.", es: "Sigue construyendo hasta llegar a un órgano.", test: r => r.level === 2 },
+    { en: "Build all the way to a whole organism.", es: "Construye hasta un organismo completo.", test: r => r.level === 4 },
+  ], () => ({ kind, level, setting: L(SC[kind][0], SC[kind][1]), reading: L(LV[level][0], LV[level][1]), result: L(`level ${level + 1} of 5`, `nivel ${level + 1} de 5`) }), "Build a Body", check);
+  card.append(o.bar, o.lock);
+}
+
+/* ---------- Station 4: the division chamber ---------- */
+const MODES = {
+  mitosis: { n: ["Mitosis", "Mitosis"], s: [["Resting cell: 4 chromosomes", "Célula en reposo: 4 cromosomas"], ["DNA copied: each chromosome is doubled", "ADN copiado: cada cromosoma se duplica"], ["Prophase: prepare and pack", "Profase: preparar y empaquetar"], ["Metaphase: meet in the middle", "Metafase: en el medio"], ["Anaphase: apart and away", "Anafase: separarse"], ["Telophase: two new cells, 4 chromosomes each", "Telofase: dos células nuevas con 4 cromosomas cada una"]] },
+  fission: { n: ["Binary fission", "Fisión binaria"], s: [["One bacterium: a loop of DNA, no nucleus", "Una bacteria: un anillo de ADN, sin núcleo"], ["The DNA loop is copied", "Se copia el anillo de ADN"], ["The cell stretches and the copies move apart", "La célula se alarga y las copias se separan"], ["It pinches in two: two matching bacteria", "Se estrangula: dos bacterias iguales"]] },
+  fert: { n: ["Fertilisation", "Fecundación"], s: [["Egg: 2 chromosomes. Sperm: 2 chromosomes", "Óvulo: 2 cromosomas. Espermatozoide: 2"], ["The sperm swims to the egg", "El espermatozoide nada hacia el óvulo"], ["The sperm joins the egg", "El espermatozoide se une al óvulo"], ["Zygote: 4 chromosomes, half from each parent", "Cigoto: 4 cromosomas, la mitad de cada progenitor"]] },
+};
+function buildDivide(mount, sim, check) {
+  const card = stationShell("4", "The Division Chamber", "La cámara de división", "Pick a process and drag the time control. Watch exactly where every chromosome goes.", "Elige un proceso y arrastra el control de tiempo. Observa adónde va cada cromosoma.");
+  mount.append(card);
+  const stage = el("div", "cyc-stage dg-stage"); card.append(stage);
+  const S = makeSpace(stage, { dist: 8 }); let mode = "mitosis", t = 0, shown = 0, mix = 0, g = null, parts = {};
+  const tag = el("div", "cyc-inset"); stage.append(tag);
+  const COL = ["#ff5d8f", "#ffb347", "#4cc9ff", "#8ce06a"], PAIR = [["#ff5d8f", "#c2185b"], ["#ffb347", "#e65100"], ["#4cc9ff", "#1565c0"], ["#8ce06a", "#2e7d32"]];
+  function chromo(col, len) { const c = new THREE.Group(); c.add(tube([[-0.05, -len, 0], [0.06, 0, 0], [-0.05, len, 0]], 0.075, mat(col, { emissive: C3(col).multiplyScalar(0.25) }))); return c; }
+  const skin = () => ball(1, mat("#7fd0ff", { transparent: true, opacity: 0.18, depthWrite: false, roughness: 0.15 }));
+  function make() {
+    if (!S) return;
+    if (g) S.scene.remove(g); g = new THREE.Group(); parts = { cells: [skin(), skin()], ch: [] }; g.add(...parts.cells);
+    if (mode === "mitosis") COL.forEach((c, i) => { const a = chromo(c, i < 2 ? 0.42 : 0.28), b = chromo(c, i < 2 ? 0.42 : 0.28); g.add(a, b); parts.ch.push([a, b]); });
+    if (mode === "fission") { [0, 1].forEach(() => { const r = new THREE.Mesh(new THREE.TorusKnotGeometry(0.34, 0.05, 90, 8, 2, 5), mat("#ffd24d", { emissive: C3("#553a00") })); g.add(r); parts.ch.push(r); }); }
+    if (mode === "fert") {
+      const pick = (i) => PAIR[i][(mix >> i) & 1];
+      parts.egg = [chromo(pick(0), 0.34), chromo(pick(1), 0.24)]; parts.sp = [chromo(pick(2), 0.34), chromo(pick(3), 0.24)]; g.add(...parts.egg, ...parts.sp);
+      parts.tail = tube([[0, 0, 0], [0.4, 0.15, 0], [0.8, -0.15, 0], [1.2, 0.1, 0], [1.6, 0, 0]], 0.035, mat("#cfe8ff")); g.add(parts.tail);
+    }
+    S.scene.add(g);
+  }
+  function place(time) {
+    if (!g) return;
+    const [c0, c1] = parts.cells, v = shown, wob = reducedMotion() ? 0 : Math.sin(time * 1.6) * 0.02;
+    if (mode === "mitosis") {
+      const split = sstep(4.2, 5, v);
+      c0.position.x = -1.55 * split; c1.position.x = 1.55 * split; const s = 2.0 - 0.55 * split; c0.scale.set(s * (1 + sstep(3, 4, v) * 0.25 * (1 - split)), s * 0.85, s * 0.85); c1.scale.copy(c0.scale); c1.visible = split > 0.02;
+      parts.ch.forEach(([a, b], i) => {
+        const rest = [(i % 2 ? 0.6 : -0.6), (i < 2 ? 0.45 : -0.45), (i - 1.5) * 0.2], line = [0, 1.05 - i * 0.7, 0], m = sstep(2, 3, v), away = sstep(3, 4, v), far = sstep(4, 5, v);
+        const x = rest[0] * (1 - m) + line[0] * m, y = rest[1] * (1 - m) + line[1] * m, sep = 0.09 + away * 1.0 + far * 0.55;
+        a.position.set(x - sep, y * (1 - far * 0.45) + wob, rest[2] * (1 - m)); b.position.set(x + sep, a.position.y, a.position.z);
+        a.rotation.z = (1 - m) * (i - 1.5) * 0.8 + wob; b.rotation.z = -a.rotation.z;
+        b.visible = v >= 0.6; if (!b.visible) a.position.x = x; b.scale.setScalar(sstep(0.5, 1.2, v));
+      });
+    } else if (mode === "fission") {
+      const stretch = sstep(1, 2, v), split = sstep(2.2, 3, v);
+      c0.position.x = -1.5 * split; c1.position.x = 1.5 * split; c1.visible = split > 0.02; c0.scale.set(1.7 + stretch * 1.2 * (1 - split) - 0.35 * split, 1.0, 1.0); c1.scale.copy(c0.scale);
+      parts.ch.forEach((r, i) => { r.position.x = (i ? 1 : -1) * (stretch * 0.9 + split * 0.6); r.rotation.z = time * 0.3 * (reducedMotion() ? 0 : 1); r.visible = !i || v >= 0.6; });
+    } else {
+      const swim = sstep(0, 2, v), join = sstep(2, 3, v);
+      c0.position.x = -0.9 * (1 - join); c0.scale.setScalar(1.55 + 0.35 * join);
+      c1.scale.setScalar(0.5 * (1 - join) + 0.001); c1.position.set(2.9 - swim * 2.5 - join * 0.4, (reducedMotion() ? 0 : Math.sin(time * 7) * 0.12) * (1 - swim), 0); c1.visible = join < 0.95;
+      parts.tail.visible = join < 0.3; parts.tail.position.set(c1.position.x + 0.45, c1.position.y, 0); parts.tail.scale.y = 1 + (reducedMotion() ? 0 : Math.sin(time * 14) * 0.8);
+      parts.egg.forEach((ch, i) => ch.position.set(c0.position.x - 0.25 * (1 - join) - 0.55 * join, (i ? -0.45 : 0.45) + wob, 0.1));
+      parts.sp.forEach((ch, i) => { ch.scale.setScalar(0.6 + 0.4 * join); ch.position.set(c1.position.x * (1 - join) + 0.55 * join, (i ? -1 : 1) * (0.15 + 0.3 * join), 0.1); });
+    }
+  }
+  const max = () => MODES[mode].s.length - 1;
+  function paint() { const s = MODES[mode].s[t]; tag.innerHTML = `<b>${L(MODES[mode].n[0], MODES[mode].n[1])}</b><br><small>${t + 1}/${max() + 1}</small>`; fact.textContent = L(s[0], s[1]); copy.hidden = mode === "fert"; shuffle.hidden = mode !== "fert"; tm.input.max = max(); tm.input.value = t; }
+  const mr = el("div", "cyc-chiprow"), fact = el("div", "eco-fact");
+  Object.keys(MODES).forEach(k => { const b = btn(L(MODES[k].n[0], MODES[k].n[1]), () => { mode = k; t = 0; shown = 0; press(mr, b); make(); paint(); }); b.setAttribute("aria-pressed", String(k === mode)); mr.append(b); });
+  const tm = slider(L("Time", "Tiempo"), 0, 5, 0, v => { if (mode !== "fert" && v > 1 && t === 0) { tm.input.value = 0; shake(copy); sim.toast(L("A cell cannot divide before its DNA is copied.", "Una célula no puede dividirse antes de copiar su ADN."), "info"); return; } t = v; paint(); });
+  const copy = btn(L("Copy the DNA", "Copiar el ADN"), () => { if (t === 0) { t = 1; burst(stage, 50, 50, ["#ffd24d", "#ff5d8f", "#4cc9ff"], 18); paint(); } }, "cyc-btn");
+  const shuffle = btn(L("New egg and sperm (new mix)", "Nuevos óvulo y esperma (nueva mezcla)"), () => { mix = (mix + 5 + Math.floor(Math.random() * 6)) % 16; t = 0; shown = 0; make(); paint(); }, "cyc-btn");
+  card.append(mr, copy, shuffle, tm, fact);
+  if (S) { lights(S); S.hooks.push((dt, time) => { shown = reducedMotion() ? t : shown + (t - shown) * Math.min(1, dt * 4); place(time); }); }
+  make(); paint();
+  const o = makeOrders(card, sim, "st4", [
+    { en: "Mitosis: stop when the chromosomes meet in the middle.", es: "Mitosis: detente cuando los cromosomas se reúnan en el centro.", test: r => r.mode === "mitosis" && r.t === 3 },
+    { en: "Finish mitosis and count the chromosomes in each new cell.", es: "Termina la mitosis y cuenta los cromosomas de cada célula nueva.", test: r => r.mode === "mitosis" && r.t === 5 },
+    { en: "Make one bacterium become two.", es: "Haz que una bacteria se convierta en dos.", test: r => r.mode === "fission" && r.t === 3 },
+    { en: "Make a zygote and see where its chromosomes came from.", es: "Forma un cigoto y mira de dónde vienen sus cromosomas.", test: r => r.mode === "fert" && r.t === 3 },
+  ], () => ({ mode, t, setting: L(MODES[mode].n[0], MODES[mode].n[1]), reading: L(`step ${t + 1} of ${max() + 1}`, `paso ${t + 1} de ${max() + 1}`), result: L(MODES[mode].s[t][0], MODES[mode].s[t][1]) }), "Division", check);
+  card.append(o.bar, o.lock);
+}
+
+/* ---------- Bonus: Keep the City Running (live production chain) ---------- */
+function mountCity(host, sim) {
+  const card = el("div", "cyc-station");
+  card.innerHTML = `<div class="cyc-head"><h3 class="cyc-title">${L("Bonus game: Keep the City Running", "Juego extra: Que no pare la ciudad")}</h3></div><p class="q__hint">${L("Your plant cell is alive! Sunlight makes sugar, mitochondria turn sugar into energy, the nucleus sends instructions and ribosomes build protein. Copy the DNA and divide to grow a colony. Two minutes, no lives to lose.", "¡Tu célula vegetal está viva! La luz produce azúcar, las mitocondrias convierten el azúcar en energía, el núcleo envía instrucciones y los ribosomas fabrican proteína. Copia el ADN y divídete para crear una colonia. Dos minutos, sin vidas que perder.")}</p>`;
+  host.append(card);
+  const stage = el("div", "cyc-stage cv-city"), cv = el("canvas"); cv.width = 900; cv.height = 500; stage.append(cv); card.append(stage);
+  const msg = el("p", "cyc-prompt"); msg.setAttribute("aria-live", "polite");
+  const bar = el("div", "cyc-chiprow"); card.append(msg, bar);
+  const x = cv.getContext("2d");
+  let G = null, timer = null, dots = [];
+  const AT = { chloro: [180, 130], mito: [210, 380], nuc: [450, 250], ribo: [700, 340], out: [760, 120] };
+  const fly = (a, b, c) => { if (!reducedMotion()) dots.push({ a: AT[a], b: AT[b], c, p: 0 }); };
+  const say = (en, es) => msg.textContent = L(en, es);
+  const acts = [
+    ["1", "Chloroplast: catch light", "Cloroplasto: captar luz", () => { if (!G.sun) return say("It is night. Chloroplasts need light: use your stored sugar.", "Es de noche. Los cloroplastos necesitan luz: usa el azúcar guardado."); G.sugar = Math.min(6, G.sugar + 1); fly("out", "chloro", "#ffe066"); say("Sugar made from light.", "Azúcar fabricado con luz."); }],
+    ["2", "Mitochondria: release energy", "Mitocondria: liberar energía", () => { if (!G.sugar) return say("No sugar to burn. Mitochondria need food.", "No hay azúcar. Las mitocondrias necesitan alimento."); G.sugar--; G.energy = Math.min(8, G.energy + 2); fly("mito", "ribo", "#ff8a4c"); say("Energy released from sugar.", "Energía liberada del azúcar."); }],
+    ["3", "Nucleus: send instructions", "Núcleo: enviar instrucciones", () => { G.orders = Math.min(4, G.orders + 1); fly("nuc", "ribo", "#c79bff"); say("Instructions sent to the ribosomes.", "Instrucciones enviadas a los ribosomas."); }],
+    ["4", "Ribosome: build protein", "Ribosoma: fabricar proteína", () => { if (!G.orders) return say("The ribosome has no instructions. Ask the nucleus.", "El ribosoma no tiene instrucciones. Pídeselas al núcleo."); if (!G.energy) return say("Out of energy. Visit the mitochondria.", "Sin energía. Ve a las mitocondrias."); G.orders--; G.energy--; G.protein++; G.score += 10; fly("ribo", "out", "#7be08a"); say("Protein built!", "¡Proteína fabricada!"); }],
+    ["5", "Copy the DNA", "Copiar el ADN", () => { if (G.copied) return say("The DNA is already copied.", "El ADN ya está copiado."); if (G.energy < 2) return say("Copying DNA takes energy (2).", "Copiar el ADN requiere energía (2)."); G.energy -= 2; G.copied = true; say("DNA copied. Ready to divide once you have 4 proteins.", "ADN copiado. Listo para dividirte con 4 proteínas."); }],
+    ["6", "Divide (mitosis)", "Dividir (mitosis)", () => { if (!G.copied) return say("Copy the DNA first, or a daughter cell gets no instructions.", "Copia primero el ADN o una célula hija se quedará sin instrucciones."); if (G.protein < 4) return say("Grow first: build 4 proteins.", "Primero crece: fabrica 4 proteínas."); G.protein -= 4; G.copied = false; G.cells *= 2; G.score += 100; say("Mitosis! Your colony doubled.", "¡Mitosis! Tu colonia se duplicó."); }],
+  ];
+  function act(i) { if (!G || G.over) return; const before = G.score; acts[i][3](); if (G.score === before) shake(bar.children[i]); draw(); }
+  acts.forEach(([k, en, es], i) => { const b = btn(`${k}. ${L(en, es)}`, () => act(i)); b.disabled = true; bar.append(b); });
+  const keys = e => { if (!cv.isConnected) return document.removeEventListener("keydown", keys); if (/^[1-6]$/.test(e.key) && !/INPUT|TEXTAREA/.test(e.target.tagName)) act(+e.key - 1); };
+  document.addEventListener("keydown", keys);
+  const start = btn(L("Play", "Jugar"), () => {
+    clearInterval(timer); G = { left: 120, sugar: 2, energy: 2, orders: 0, protein: 0, copied: false, cells: 1, score: 0, sun: true, over: false, t: 0 }; dots = [];
+    [...bar.children].forEach(b => b.disabled = false); start.textContent = L("Play again", "Jugar otra vez");
+    say("Start with the sun: make sugar, release energy, send instructions, build.", "Empieza con el sol: haz azúcar, libera energía, envía instrucciones y fabrica.");
+    let last = Date.now();
+    timer = setInterval(() => {
+      if (!cv.isConnected) return clearInterval(timer);
+      const now = Date.now(), dt = (now - last) / 1000; last = now; G.t += dt; G.left = Math.max(0, 120 - G.t); G.sun = (G.t % 30) < 20;
+      dots.forEach(d => d.p += dt * 1.4); dots = dots.filter(d => d.p < 1);
+      if (!G.left) { G.over = true; clearInterval(timer); [...bar.children].forEach(b => b.disabled = true); say(`Time! Colony of ${G.cells} cells, score ${G.score}. Every daughter cell got its own copy of the DNA.`, `¡Tiempo! Colonia de ${G.cells} células, ${G.score} puntos. Cada célula hija recibió su copia del ADN.`); }
+      draw();
+    }, 50);
+  }, "cyc-btn");
+  start.setAttribute("data-game-play", ""); card.append(start);
+  function lit(cx, cy, rx, ry, col) { const g = x.createRadialGradient(cx - rx * 0.35, cy - ry * 0.45, 3, cx, cy, Math.max(rx, ry)); g.addColorStop(0, "#ffffff"); g.addColorStop(0.2, col); g.addColorStop(1, "#0b2a22"); x.save(); x.shadowColor = col; x.shadowBlur = 22; x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fill(); x.restore(); x.strokeStyle = "#ffffff66"; x.lineWidth = 3; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.stroke(); }
+  function blob(cx, cy, rx, ry, col, label, kind) {
+    lit(cx, cy, rx, ry, col); x.lineWidth = 6; x.lineCap = "round";
+    if (kind === "chloro") for (let i = -2; i <= 2; i++) for (let j = 0; j < 3; j++) { x.fillStyle = "#0d5a22"; x.beginPath(); x.ellipse(cx + i * rx * 0.3, cy - 12 + j * 12, rx * 0.11, 5, 0, 0, TAU); x.fill(); }
+    if (kind === "mito") { x.strokeStyle = "#ffe0c2"; x.beginPath(); x.moveTo(cx - rx * 0.75, cy); for (let i = 1; i <= 10; i++) x.lineTo(cx - rx * 0.75 + i * rx * 0.15, cy + (i % 2 ? -1 : 1) * ry * 0.55); x.stroke(); }
+    if (kind === "nuc") { lit(cx + rx * 0.2, cy - ry * 0.1, rx * 0.28, ry * 0.28, "#4a2390"); x.strokeStyle = "#f0d8ff"; x.lineWidth = 4; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(cx - rx * 0.35 + (i % 2) * rx * 0.3, cy + (i < 2 ? -1 : 1) * ry * 0.38, 14, i, i + 3.6); x.stroke(); } }
+    if (kind === "ribo") { lit(cx, cy - ry * 0.75, rx * 0.65, ry * 0.55, col); x.strokeStyle = "#ffffff"; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - rx * 1.4, cy - 6); x.bezierCurveTo(cx - 20, cy - 34, cx + 20, cy + 20, cx + rx * 1.4, cy - 8); x.stroke(); }
+    const fs = cv.clientWidth && cv.clientWidth < 560 ? 32 : 20; x.fillStyle = "#fff"; x.font = `bold ${fs}px system-ui`; x.textAlign = "center"; x.fillText(label, cx, cy + ry + fs + 2);
+  }
+  function meter(px, label, v, m, col) { x.fillStyle = "#fff"; x.font = "bold 18px system-ui"; x.textAlign = "left"; x.fillText(label, px, 30); for (let i = 0; i < m; i++) { x.fillStyle = i < v ? col : "#ffffff22"; x.fillRect(px + i * 17, 40, 13, 18); } }
+  function draw() {
+    const s = G || { left: 120, sugar: 0, energy: 0, orders: 0, protein: 0, cells: 1, score: 0, sun: true, t: 0 };
+    x.fillStyle = s.sun ? "#0d2a4a" : "#060a1c"; x.fillRect(0, 0, 900, 500);
+    x.fillStyle = "#1c5f4a"; x.beginPath(); x.roundRect(40, 75, 660, 400, 80); x.fill(); x.strokeStyle = "#8fe07a"; x.lineWidth = 10; x.stroke();
+    x.fillStyle = s.sun ? "#ffd24d" : "#cfd8ff"; x.beginPath(); x.arc(800, 110, s.sun ? 46 : 30, 0, TAU); x.fill();
+    const pulse = reducedMotion() ? 0 : Math.sin((s.t || 0) * 4) * 3;
+    for (let i = 0; i < 70; i++) { const d = reducedMotion() ? 0 : s.t || 0; x.fillStyle = "#b9ffd933"; x.beginPath(); x.arc(70 + (i * 137 + d * 14 * (1 + i % 3)) % 600, 100 + (i * 89) % 350 + Math.sin(d + i) * 8, 2 + i % 4, 0, TAU); x.fill(); }
+    blob(...AT.chloro, 75 + pulse, 42, "#2fae4a", L("Chloroplast", "Cloroplasto"), "chloro"); blob(...AT.mito, 80, 40 - pulse, "#e8702f", L("Mitochondria", "Mitocondria"), "mito"); blob(...AT.nuc, 80 + pulse, 80 + pulse, s.copied ? "#b062e8" : "#7a4bc0", s.copied ? L("Nucleus (DNA x2)", "Núcleo (ADN x2)") : L("Nucleus", "Núcleo"), "nuc"); blob(560, 340, 1, 1, "#0000", "");
+    blob(600, 330, 46, 38 + pulse, "#c9a227", L("Ribosome", "Ribosoma"), "ribo");
+    for (let i = 0; i < Math.min(24, s.protein); i++) { x.fillStyle = "#7be08a"; x.beginPath(); x.arc(520 + (i % 8) * 20, 120 + Math.floor(i / 8) * 20, 7, 0, TAU); x.fill(); }
+    meter(40, L("Sugar", "Azúcar"), s.sugar, 6, "#ffe066"); meter(180, L("Energy", "Energía"), s.energy, 8, "#ff8a4c"); meter(350, L("Orders", "Órdenes"), s.orders, 4, "#c79bff");
+    x.fillStyle = "#fff"; x.font = "bold 22px system-ui"; x.textAlign = "right"; x.fillText(`${Math.ceil(s.left)} s   ${L("Cells", "Células")}: ${s.cells}   ${s.score}`, 880, 34);
+    for (let i = 0; i < Math.min(16, s.cells); i++) { x.fillStyle = "#8fe07a"; x.beginPath(); x.roundRect(730 + (i % 4) * 36, 300 + Math.floor(i / 4) * 36, 30, 30, 8); x.fill(); x.fillStyle = "#7a4bc0"; x.beginPath(); x.arc(745 + (i % 4) * 36, 315 + Math.floor(i / 4) * 36, 6, 0, TAU); x.fill(); }
+    dots.forEach(d => { x.fillStyle = d.c; x.beginPath(); x.arc(d.a[0] + (d.b[0] - d.a[0]) * d.p, d.a[1] + (d.b[1] - d.a[1]) * d.p, 11, 0, TAU); x.fill(); });
+  }
+  draw();
+}
+
+function investigate(host, sim) {
+  sim.setScienceMethod({ variables: L("Independent: the slide, focus and magnification, the organelles added or selected, the cell type and level built, and the process and time step in the division chamber. Dependent: what can be seen and classified, the organelle's job, the level of organisation reached and where the chromosomes go. Controlled: the same specimens and models for every reading.",
+    "Independiente: la preparación, el enfoque y el aumento, los orgánulos añadidos o elegidos, el tipo de célula y el nivel construido, y el proceso y el paso en la cámara de división. Dependiente: lo que se ve y se clasifica, la función del orgánulo, el nivel alcanzado y adónde van los cromosomas. Controladas: las mismas muestras y modelos en cada lectura.") });
+  const bonusHost = el("div"); let bonus = false;
+  const paintBonus = () => { if (sim.trials.length < 3 || bonus) return; bonus = true; mountCity(bonusHost, sim); };
+  const check = () => { if (["st1", "st2", "st3", "st4"].every(k => sim.state[k] && sim.state[k].idx >= 4) && !host.querySelector(".cyc-complete")) host.insertBefore(el("div", "cyc-complete", L("Voyage complete! You classified real cells, ran a cell city, built a body and divided a cell. Now explain what you found.", "¡Viaje completado! Clasificaste células reales, dirigiste una ciudad celular, construiste un cuerpo y dividiste una célula. Ahora explica lo que descubriste.")), bonusHost); paintBonus(); };
+  buildScope(host, sim, check); buildCell(host, sim, check); buildBody(host, sim, check); buildDivide(host, sim, check);
+  host.append(bonusHost, creditLine());
+  document.addEventListener("eco-trial", paintBonus);
+  check();
+}
+mountActivity({ simulation: { observation, orient, investigate } }).catch(e => { console.error("Activity failed to start:", e); const r = document.getElementById("lab-root"); if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>'; });
+</script>
+</body>
+</html>
