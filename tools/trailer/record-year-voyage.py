@@ -1,6 +1,6 @@
 import sys, asyncio, time, math
 from playwright.async_api import async_playwright
-URL = "http://localhost:8100/primary/leap-science/module-36-review-the-year/sim-year-voyage/activity.html"
+URL = "http://localhost:8099/primary/leap-science/module-36-review-the-year/sim-year-voyage/activity.html"
 OUT = sys.argv[1]
 LANG = sys.argv[2] if len(sys.argv) > 2 else "en"
 ES = LANG == "es"
