@@ -4,6 +4,9 @@
 
 ---
 
+## Game and simulation standard (Diego, 2026-12-27)
+Every simulation and game here must feel like a 2027 console game: immersive 3D, never basic or old-fashioned graphics, learning by playing. Read `C:\Users\dugue\Documents\Claude\play-lab\docs\DIEGO-STANDARDS.md` before designing or changing one. It beats older rules here on look and feel.
+
 ## 0. GitHub access
 
 I have full access to my GitHub account and am giving you full access to build and push to the repository for this project.
