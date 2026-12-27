@@ -117,6 +117,7 @@ export function sorter(ctx, { items, bins, key = "sorted", onPlace, onDone }) {
     const it = order[0];
     const n = Object.keys(got).length;
     if (!it) { card.innerHTML = `<b>${L("All sorted!", "¡Todo clasificado!")}</b>`; row.hidden = true; return; }
+    if (window.__trailer) card.dataset.k = it.bin;
     card.innerHTML = `${it.img ? `<img src="${it.img}" alt="${it.name}">` : ""}<b>${it.name}</b><small>${n + 1} / ${items.length}</small>`;
   };
   bins.forEach(([k, label]) => row.append(btn(label, b => {
@@ -125,6 +126,7 @@ export function sorter(ctx, { items, bins, key = "sorted", onPlace, onDone }) {
     got[it.id] = k; ctx.save(); order.shift(); ctx.good(it.why, 6, b); onPlace && onPlace(it, k); paint();
     if (!order.length) onDone && onDone();
   }, "ls-bin")));
+  if (window.__trailer) [...row.children].forEach((b, i) => b.dataset.b = bins[i][0]);
   paint();
   items.filter(i => got[i.id]).forEach(it => onPlace && onPlace(it, got[it.id]));
   return { done: () => !order.length };
@@ -143,6 +145,7 @@ export function quizQueue(ctx, { steps, key = "step", onRight, onDone }) {
       ctx.store[key] = i + 1; ctx.save(); ctx.good(why, 8, b); onRight && onRight(i); paint();
       if (i + 1 >= steps.length) onDone && onDone();
     }, "ls-opt")));
+    if (window.__trailer) [...row.children].forEach(b => b.dataset.r = s.options.find(o => o[0] === b.textContent)?.[1] ? "1" : "0");
   };
   paint();
   return box;
