@@ -149,7 +149,7 @@ function oneMany(ctx) {
     dark(st);
     one = new T.Group(); one.position.x = -2.4; const am = new T.SphereGeometry(1.1, 40, 28); const base = am.attributes.position.array.slice(); const blob = mesh(am, gel(0x7fd6c2, .55), 0, 0, 0, false); one.add(blob, ball(.3, std(0x6a3fb0, .4), .2, .1, .2));
     many = new T.Group(); many.position.x = 2.4; const r = rng(8), cols = [0xf08a8a, 0xf2b36b, 0xef9ac6]; for (let i = 0; i < 60; i++) { const y = 1 - i / 59 * 2, rr = Math.sqrt(1 - y * y), a = i * 2.39996; const p = V(Math.cos(a) * rr, y, Math.sin(a) * rr).multiplyScalar(1.15); const c = ball(.33, gel(cols[i % 3], .92), p.x, p.y, p.z); c.add(ball(.09, std(0x6a3fb0, .4))); many.add(c); }
-    st.scene.add(one, many); ctx.label(one, L("Amoeba: 1 cell", "Ameba: 1 célula"), 1.8); ctx.label(many, L("A tiny piece of you: many cells", "Un trocito de ti: muchas células"), 1.8);
+    st.scene.add(one, many); ctx.label(one, L("Amoeba: 1 cell", "Ameba: 1 célula"), 1.8); ctx.label(many, L("You: many cells", "Tú: muchas células"), 1.8);
     st.onFrame.push((dt, t) => { if (reduced()) return; const p = am.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], k = 1 + Math.sin(x * 3 + t * 2) * .09 + Math.cos(y * 4 - t * 1.6) * .08; p.setXYZ(i, x * k, y * k, z * k); } p.needsUpdate = true; many.rotation.y += dt * .3; });
   }
   const items = [["bacteria", L("Bacterium", "Bacteria"), "uni", L("A bacterium is one cell that does every job itself.", "Una bacteria es una célula que lo hace todo.")],

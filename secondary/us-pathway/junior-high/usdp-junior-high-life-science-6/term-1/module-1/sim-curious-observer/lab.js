@@ -131,7 +131,7 @@ function careers(ctx) {
   const posts = {};
   if (st) {
     skyBackdrop(st); meadow(st, 40);
-    jobs.forEach(([k, name, c], i) => { const g = new T.Group(); g.position.set((i - 2) * 1.7, 0, Math.abs(i - 2) * .7); g.add(mesh(new T.CylinderGeometry(.75, .85, .5, 32), std(c, .6), 0, .25, 0)); const orb = ball(.34, new T.MeshPhysicalMaterial({ color: C(c), clearcoat: 1, roughness: .15 }), 0, 1.2, 0); g.add(orb); g.userData.orb = orb; g.userData.n = 0; st.scene.add(g); posts[k] = g; ctx.label(g, name, 1.9 + (i % 2) * .45); });
+    jobs.forEach(([k, name, c], i) => { const g = new T.Group(); g.position.set((i - 2) * 1.7, 0, Math.abs(i - 2) * .7); g.add(mesh(new T.CylinderGeometry(.75, .85, .5, 32), std(c, .6), 0, .25, 0)); const orb = ball(.34, new T.MeshPhysicalMaterial({ color: C(c), clearcoat: 1, roughness: .15 }), 0, 1.2, 0); g.add(orb); g.userData.orb = orb; g.userData.n = 0; st.scene.add(g); posts[k] = g; ctx.label(g, name, 1.8 + (i % 2) * 1.0); });
     st.onFrame.push((dt, t) => { if (!reduced()) Object.values(posts).forEach((g, i) => g.userData.orb.position.y = 1.2 + Math.sin(t * 2 + i) * .12); });
   }
   const items = [["whale", L("A humpback whale's songs need recording.", "Hay que grabar el canto de una ballena jorobada."), "marine", L("Life in the sea: marine biologist.", "Vida en el mar: biólogo marino.")],
