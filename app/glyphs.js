@@ -104,7 +104,7 @@ export const G = {
 
 /* First match wins: simulation id fragment -> glyph. */
 export const RULES = [
-  ["nutrition", "apple"], ["pentagon", "pentagon"], ["orbit-arch", "planet"], ["space-rock", "comet"], ["gravity", "orbit"],
+  ["nutrition", "apple"], ["microbe-mission", "microscope"], ["flower-to-seed", "sprout"], ["roots-and-soil", "sprout"], ["built-for-survival", "paw"], ["new-life", "cell"], ["curious-observer", "microscope"], ["pentagon", "pentagon"], ["orbit-arch", "planet"], ["space-rock", "comet"], ["gravity", "orbit"],
   ["sun-season", "sun"], ["plant-biology", "leaf"], ["cell-explorer", "cell"], ["camp-sense", "tent"], ["ranger-home", "paw"],
   ["veggie", "basket"], ["cold-blooded", "lizard"], ["body-detect", "bone"], ["earth-in-motion", "volcano"], ["dig-crew", "shovel"], ["magnet-hover", "magnet"], ["bug-patrol", "bug"], ["hive-helper", "hive"], ["buddy-boat", "boat"], ["meadow-chain", "paw"], ["night-forager", "paw"], ["shape-shifter", "bug"], ["leaf-and-bean", "leaf"], ["seed-flyer", "sprout"], ["sprout-lab", "sprout"], ["energy-copter", "bolt"], ["resource-railway", "leaf"], ["gadget-workshop", "bolt"], ["bay-rescue", "leaf"], ["pollinator-patch", "leaf"], ["year-voyage", "bolt"],
   ["bakery", "cake"], ["training-camp", "target"], ["multiplication-lab", "grid"], ["groups", "groups"], ["perimeter", "ruler"],
