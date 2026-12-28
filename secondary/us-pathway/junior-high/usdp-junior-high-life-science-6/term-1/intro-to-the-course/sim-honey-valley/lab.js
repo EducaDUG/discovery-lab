@@ -76,7 +76,21 @@ export function observation(host, sim) {
     c.querySelector("button").addEventListener("click", () => { c.querySelector("figcaption").textContent = text; c.classList.add("hv-pop"); sim.mark("noticed_" + i); });
     g.append(c);
   });
-  host.append(g, el("div", null, credit()));
+  const bees = [
+    ["bees-close.jpg", L("Honey bee", "Abeja de la miel"), L("Apis mellifera", "Apis mellifera"), L("Lives in big colonies and stores honey. This is the bee a beekeeper looks after.", "Vive en grandes colonias y almacena miel. Es la abeja que cuida un apicultor."), "Diego Urrutia Guevara", "", ""],
+    ["bee-bumble.jpg", L("Bumblebee", "Abejorro"), "Bombus terrestris", L("Big and furry, in small colonies. It can shake pollen loose by buzzing, which helps crops such as tomatoes.", "Grande y peludo, en colonias pequeñas. Suelta el polen haciéndolo vibrar, lo que ayuda a cultivos como el tomate."), "Ivar Leidus", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bombus_terrestris_queen_-_Tilia_cordata_-_Keila.jpg"],
+    ["bee-leafcutter.jpg", L("Leafcutter bee", "Abeja cortadora de hojas"), "Megachile", L("Lives alone. It builds its nest cells from neat pieces of leaf, inside hollow stems or holes in wood.", "Vive sola. Construye las celdas del nido con trocitos de hoja, en tallos huecos o agujeros en la madera."), "Bob Peterson", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Leaf-cutter_Bee_on_Carolina_Redroot_(7450476432).jpg"],
+    ["bee-masked.jpg", L("Masked bee", "Abeja enmascarada"), "Hylaeus", L("Small, smooth and lives alone. It carries pollen inside its body instead of on its legs.", "Pequeña, lisa y solitaria. Lleva el polen dentro del cuerpo en vez de en las patas."), "Gideon Pisanty", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Hylaeus_rubicola_female_2.jpg"]
+  ];
+  const head = el("div"); head.innerHTML = `<h3 style="margin:22px 0 4px">${L("Meet the bees", "Conoce a las abejas")}</h3><p style="margin:0 0 10px">${L("There are about 20,000 kinds of bee. Only a few make honey that people harvest, but many of them pollinate. Tap each one.", "Hay unas 20.000 especies de abejas. Solo unas pocas producen miel que cosechamos, pero muchas polinizan. Toca cada una.")}</p>`;
+  const g2 = el("div", "hv-obs");
+  bees.forEach(([f, name, latin, text, author, lic, url], i) => {
+    const c = el("figure", "panel"); c.style.margin = "0";
+    c.innerHTML = `<img class="hv-photo" src="${PH(f)}" alt="${name}"><button type="button" class="btn" style="margin-top:8px;width:100%">${name}</button><figcaption aria-live="polite" style="margin-top:8px"></figcaption><small>${L("Photo", "Foto")}: ${url ? `<a href="${url}" target="_blank" rel="noopener">${author}</a>, ${lic}` : author}</small>`;
+    c.querySelector("button").addEventListener("click", () => { c.querySelector("figcaption").innerHTML = `<i>${latin}</i>. ${text}`; c.classList.add("hv-pop"); sim.mark("met_bee_" + i); });
+    g2.append(c);
+  });
+  host.append(g, el("div", null, credit()), head, g2);
 }
 
 /* ---------------- the business ---------------- */
@@ -216,7 +230,7 @@ export function investigate(host, sim) {
       let w = stage?.valleyWorld({ hives: S.hives, plots: S.plots, nests: S.nests, wild: season(S.hives, S.plots, S.nests).wild });
       todo.textContent = L("Fair test: change only ONE thing at a time, run the season and compare. Try hives first.", "Prueba justa: cambia solo UNA cosa cada vez, juega la temporada y compara. Empieza por las colmenas.");
       panel.innerHTML = `<h3>${L("One season in the valley", "Una temporada en el valle")}</h3>
-        <p>${L("Honey bees are the orange ones. The darker bees are wild bees. They all share the same flowers.", "Las abejas de la miel son las naranjas. Las oscuras son silvestres. Todas comparten las mismas flores.")}</p>`;
+        <p>${L("Honey bees are the orange ones. The darker bees are wild bees, such as bumblebees, leafcutter bees and masked bees. They all share the same flowers.", "Las abejas de la miel son las naranjas. Las oscuras son silvestres, como abejorros, cortadoras de hojas y enmascaradas. Todas comparten las mismas flores.")}</p>`;
       const sliders = [["hives", L("Honey bee hives", "Colmenas de abejas melíferas"), 2, 16, 2], ["plots", L("Flower plots planted", "Parcelas de flores"), 0, 6, 1], ["nests", L("Wild bee nesting places", "Nidos para abejas silvestres"), 0, 6, 1]];
       sliders.forEach(([k, name, min, max, stp]) => {
         const box = el("div", null, `<label for="hv-${k}">${name}: <output>${S[k]}</output></label><input id="hv-${k}" type="range" min="${min}" max="${max}" step="${stp}" value="${S[k]}">`);
