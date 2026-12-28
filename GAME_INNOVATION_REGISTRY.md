@@ -37,6 +37,13 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 
 ## Game entries
 
+### Signal Rush, Catch the Vapour, Spot Stop (bonus mini-games, Lower Secondary Stage 2, 2026-12-29)
+- Sims: Tissue Clinic, Water Station, Ink Detective. 90 s canvas rounds built on `miniGame()` in `engine/lab-kit.js`; no marks, no fail state, mute button.
+- Loops: steer a nerve pulse down the branch to the called muscle; slide a cold plate to condense rising vapour and dodge salt; freeze a dye race when the called colour meets a line.
+- Honest originality note: small practice games, not full section 34 studio builds (no five-concept round). Catch the Vapour is close to a basket-catch; Spot Stop is a timing catch like Pulse Catcher. Signal steering is the freshest of the three.
+- Do not repeat without substantial transformation: catch-the-falling-object, stop-at-the-line timing.
+
+
 ### Bone Budget: Design a Skeleton That Survives (Lesson 24, Lower Secondary Stage 2 Biology, 2026-12-23)
 - **Educational objectives:** the three jobs of the skeleton (protect, support, move) as trade-offs; load path = weakest link; mass costs energy; variation and natural selection over generations; best design depends on habitat.
 - **Genre / core loop:** evolution design sandbox. Spend a fixed budget of bone, test the creature through a hard day, redesign; then release a herd and steer evolution by choosing the habitat.

@@ -133,7 +133,7 @@ Q = {
     "sim-separation-station": "coffee filter pouring", "ext-sugar-and-salt-solutions-phet": "sugar cubes", "acids-and-bases": "lemons citrus fruit",
     "sim-ph-lab": "litmus paper pH test", "lower-secondary-stage-2/biology": "butterfly wings macro", "life-processes-and-organs": "ladybird leaf",
     "sim-mrs-c-gren-life-scanner": "meerkat standing", "cell-structure": "onion epidermis microscope", "sim-cell-structure-detective": "microscope eyepiece",
-    "puberty-and-the-menstrual-cycle": "flower bud opening", "sim-cycle-lab": "moon phases", "breathing-and-respiration": "marathon runners", "bones-and-the-skeleton": "human skeleton museum", "sim-bones-in-motion": "x-ray elbow joint",
+    "puberty-and-the-menstrual-cycle": "flower bud opening", "sim-cycle-lab": "moon phases", "breathing-and-respiration": "marathon runners", "animal-and-plant-tissues": "plant leaves", "bones-and-the-skeleton": "human skeleton museum", "sim-bones-in-motion": "x-ray elbow joint",
     "pre-ig": "exam hall desks", "pre-ig/science": "laboratory equipment glass", "pre-ig-stage-1": "sunlight forest path", "pre-ig-stage-1/biology": "tree frog",
     "module-1-nature-and-variety-of-living-organisms": "rainforest biodiversity", "module-1-nature-and-variety-of-living-organisms/guide-revision-guide": "mushroom gills",
     "sim-life-vault": "bacteria colonies agar plate", "pre-ig-stage-2": "chemistry laboratory flasks", "pre-ig/spanish": "Seville street",
