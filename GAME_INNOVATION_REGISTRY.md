@@ -386,3 +386,16 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** press-to-convert resource chain inside a cell.
 - **Concepts considered:** Keep the City Running (chosen), organelle delivery maze, virus defence, chromosome tug-apart timing, cell memory pairs.
 - **Known gaps:** resource numbers are invented; one cell type only; no sound.
+
+### Honey Valley: Run a Bee Business, plus Waggle Dance (US JH Life Science 6, Intro to the Course, 2026-12-28)
+- **Educational objectives:** honeycomb, safe beekeeping, harvest and extraction, pollination, competition for limited flower food, nature positive practice, profit, wages, family budget, savings. Ages 11-14.
+- **Genre / core loop:** run a small rural business; test the valley, sell the honey, balance people, money and nature.
+- **Primary / secondary mechanics:** fair-test ecosystem economy (hives, flowers, nest sites sharing one food supply); hands-on inspection, spin, strain and pour; price-and-sell stall; family accounts. Bonus: read a honey bee waggle dance (angle from the sun, duration = distance) and fly the route.
+- **Camera / art direction:** warm toy-diorama farm in five worlds with orbit camera; gold-and-bark dark panel.
+- **Controls:** buttons and sliders, arrow keys orbit, keyboard operable.
+- **Progression:** five sustainability goals at year end; dance score and best.
+- **Distinctive innovations:** more hives lowers honey per hive and wild bees; the waggle dance itself is the control code.
+- **Similarities:** season-slider economy is related to Greenhouse Tycoon; stall selling echoes Greenhouse farm shop and Orchard Market; bee flight appears in the Leap bee sims.
+- **Do not repeat without transformation:** sell-from-a-stall with a price slider; decode-and-fly.
+- **Concepts considered:** Valley business (chosen), first-person hive inspector (narrow), stall negotiation (seen), extraction assembly line (narrow), waggle navigator (kept as bonus).
+- **Known gaps:** ecology and money numbers are model values; one season per run; bees are simplified shapes.
