@@ -2341,3 +2341,7 @@ Whenever Diego asks for a video game or interactive gaming experience, treat it 
 5. **Process:** concept, originality check, art direction, prototype, vertical slice, graphics and animation pass, physics/controls/feel pass, educational integration, real-browser play test (look at actual screenshots/play, not just code), performance pass, final originality and quality review. A game that merely functions is not done.
 6. **Registry:** add a full entry to `GAME_INNOVATION_REGISTRY.md` (template inside) in the same commit as every new game, including similarities and what must not be repeated. If the proposal is substantially similar to a registry entry, redesign before building.
 7. **Unchanged guardrails:** mute button, keyboard route, reduced motion, non-WebGL fallback, Spanish, no fail state, no flashing, phone/tablet layout, kit/`formats.json` logging and `sync-game-kit.sh` for kit modules.
+
+## 35. Course-deck slide for every new Lab (Diego, 2026-12-29, standing rule)
+
+Whenever Discovery Labs are built for a course that has a slide deck, add one slide per Lab to that deck in the same job, without being asked: the Lab's name, a clickable link to it, and a screenshot of one of its most exciting moments (also linked). Simulation-only Labs go after the first slides of the lesson, full Labs at the end of the lesson. If the course's deck is unknown, ask for it.
