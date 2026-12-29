@@ -25,7 +25,7 @@ XF = 0.35  # transition length
 K = [("OBSERVE","OBSERVA"),("QUESTION","PREGUNTA"),("EXPERIMENT","EXPERIMENTA"),("INVESTIGATE","INVESTIGA")]
 QUIZ = ("You follow the scientific method, then check what you learned,", "Sigues el método científico y compruebas lo aprendido,")
 SEG = [("hook", "DISCOVERY LAB · CIENCIAS" if ES else "DISCOVERY LAB · SCIENCE", TITLE.upper(), LAB["hook"][ES], 0)]
-SEG += [(f"m{n+1}", K[n][ES], h[ES], v[ES], 4.0) for n, (h, v, _) in enumerate(LAB["seg"])]
+SEG += [(f"m{n+1}", K[n][ES], h[ES], v[ES], LAB.get("min", 4.0)) for n, (h, v, _) in enumerate(LAB["seg"])]
 SEG += [("quiz", "CONCLUYE" if ES else "CONCLUDE", "CUESTIONARIO" if ES else "QUICK QUIZ", QUIZ[ES], 4.8),
         ("pdf", "COMPARTE" if ES else "SHARE", "INFORME PDF" if ES else "PDF REPORT", "y recibes tu informe." if ES else "and get your report.", 4.2),
         ("end", "", "", "", 1.9)]

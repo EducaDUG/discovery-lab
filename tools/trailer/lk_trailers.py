@@ -100,3 +100,9 @@ LABS.update({
        (("STORMY DAY", "DÍA DE TORMENTA"), ("Then the weather turns.", "Y el tiempo cambia."), [to(".canvas-wrap"), f("q('[data-preset=storm]').click()"), 3500]),
        (("NIGHT PEAK", "PICO NOCTURNO"), ("Night falls. Can you cover it?", "Cae la noche. ¿Podrás cubrirla?"), [f("q('[data-preset=night]').click()"), to(".canvas-wrap"), 1500, f("q('#storage').click()"), 800, to("#controls"), 1200, f("q('#challenge').click()"), 2000])]),
 })
+LABS["perfume-classroom"] = dict(path="secondary/a-level-pathway/pre-ig/science/pre-ig-stage-1/biology/module-3-moving-substances/sim-perfume-classroom", full=False, min=5.8,
+  hook=("Who smells it first?", "¿Quién lo huele primero?"),
+  seg=[(("SPRAY!", "¡ROCÍA!"), ("Spray perfume in the classroom.", "Rocía perfume en el aula."), [1200, c("Spray the perfume", "Rociar perfume"), 3500, O]),
+       (("HIGH TO LOW", "DE MÁS A MENOS"), ("Watch it spread from high to low concentration.", "Mira cómo va de más a menos concentración."), [c("Concentration map", "Mapa de concentración"), c("Bird's-eye", "Desde arriba"), 3500, c("Sam's seat", "Sitio de Sam"), 2200]),
+       (("SHAKE AND OPEN", "AGITA Y ABRE"), ("Shake a fizzy bottle. Is that diffusion?", "Agita un refresco. ¿Eso es difusión?"), [c("2. Fizzy drink", "2. Refresco"), 600, c("Shake it!", "¡Agitar!"), 500, c("Shake it!", "¡Agitar!"), 500, c("Shake it!", "¡Agitar!"), 700, c("Open the cap", "Abrir el tapón"), 3500]),
+       (("INTO YOUR CELLS", "HASTA TUS CÉLULAS"), ("Then test what crosses a cell membrane.", "Y prueba qué cruza una membrana celular."), [c("3. Membrane", "3. Membrana"), c("Glucose", "Glucosa"), c("Yes", "Sí"), c("Release the molecules", "Soltar las moléculas"), 4000, c("4. In your body", "4. En tu cuerpo"), 3500])])
