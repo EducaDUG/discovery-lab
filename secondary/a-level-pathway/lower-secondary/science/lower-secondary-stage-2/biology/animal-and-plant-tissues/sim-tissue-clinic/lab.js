@@ -1,6 +1,7 @@
 /* Tissue Clinic: examine a mystery sample under the microscope, test what it does, then name the tissue.
    Bonus: Signal Rush - steer a nerve impulse down the right branch. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, glowSprite, sfx, reduced, rng, photoNotes, creditsHTML, miniGame } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 import { TISSUES, tissueModel } from "../sim-tissue-builders/lab.js?v=1";
 
 const CREDITS = () => creditsHTML([
@@ -98,7 +99,7 @@ export function investigate(host, sim) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .35, phi: 1.1, dist: 6, target: [0, .9, 0] }, limits: { minDist: 3, maxDist: 11 } });
     if (!stage) return;
-    labSet(stage, { radius: 3.2 });
+    worldSet(stage, { theme: "hall", radius: 3.2 });
     /* the microscope */
     slide = new T.Group(); const metal = std(0xc8d4e8, .25, .85), dark = std(0x1c2740, .4, .6);
     const add = (geo, m, x, y, z, rz = 0) => { const o = mesh(geo, m, x, y, z); o.rotation.z = rz; slide.add(o); return o; };

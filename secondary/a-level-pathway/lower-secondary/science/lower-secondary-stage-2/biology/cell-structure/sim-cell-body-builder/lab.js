@@ -1,5 +1,6 @@
 /* Build a Cell, Run a Body: place organelles, climb from organelle to organism, then run a kidney. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, glowSprite, sfx, reduced, rng } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet, blueprint } from "../../../../../../../../engine/lab-world.js?v=5";
 
 const PARTS = {
   nucleus: { both: true, col: 0x8b5cf6, name: () => L("Nucleus", "Núcleo"), does: () => L("controls the cell", "controla la célula") },
@@ -128,8 +129,8 @@ export function simulation(host, api) {
   }
   render();
   loadThree().then(() => {
-    stage = makeStage(ui.view, { cam: { theta: .35, phi: .9, dist: 6, target: [0, .5, 0] }, limits: { minDist: 3, maxDist: 14 }, swayAmp: .1 });
+    stage = makeStage(ui.view, { cam: { theta: .35, phi: 1.15, dist: 6, target: [0, .5, 0] }, limits: { minDist: 3, maxDist: 14 }, swayAmp: .1 });
     if (!stage) return;
-    labSet(stage, { radius: 3.8 }); render();
+    worldSet(stage, { theme: "hall", radius: 3.8 }); blueprint(stage, () => !root || !root.children.length); render();
   });
 }

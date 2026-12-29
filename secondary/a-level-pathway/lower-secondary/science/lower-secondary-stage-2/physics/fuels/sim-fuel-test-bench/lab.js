@@ -1,5 +1,6 @@
 /* Fuel Test Bench: burn a measured mass of fuel under water and compare temperature rises fairly. Bonus: Turbine Keeper. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, sfx, glassMat, photoNotes, creditsHTML, miniGame } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 /* kJ per gram (rounded classroom values) */
 const FUELS = { wood: { e: 16, col: 0x9a6b3a, soot: 1, name: () => L("Wood", "Madera") }, coal: { e: 30, col: 0x202026, soot: 2, name: () => L("Coal", "Carbón") }, oil: { e: 45, col: 0x8a6a1f, soot: 1, name: () => L("Oil", "Petróleo") }, gas: { e: 55, col: 0x58a8ff, soot: 0, name: () => L("Natural gas", "Gas natural") } };
@@ -48,7 +49,7 @@ export function investigate(host, sim) {
   ui.msg(L("Choose a fuel, set the amounts and light it.", "Elige combustible, ajusta las cantidades y enciende."));
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .2, phi: 1.25, dist: 6, target: [0, 1.25, 0] }, limits: { minDist: 3.5, maxDist: 10 } });
-    if (!stage) return; labSet(stage, { radius: 3.2 });
+    if (!stage) return; worldSet(stage, { theme: "campsite", radius: 3.2 });
     const steel = std(0xc9d2d8, .3, .7);
     const dish = mesh(new T.CylinderGeometry(.55, .4, .2, 32), steel, 0, .12, 0), lump = mesh(new T.IcosahedronGeometry(.26, 0), std(0x202026, .8), 0, .34, 0);
     [-.75, .75].forEach(x => stage.scene.add(mesh(new T.CylinderGeometry(.04, .04, 1.5, 10), steel, x, .75, 0)));

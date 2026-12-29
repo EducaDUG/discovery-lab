@@ -1,5 +1,6 @@
 /* Life Signs: run eight real tests on five specimens, then judge: alive or not? */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, std, mesh, tag, glowSprite, sfx, reduced } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 const TESTS = [
   ["M", () => L("Watch it move", "Mira si se mueve"), () => L("Movement", "Movimiento")],
@@ -149,7 +150,7 @@ export function simulation(host, api) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .35, phi: 1.2, dist: 5.6, target: [0, .9, 0] }, limits: { minDist: 3, maxDist: 10 } });
     if (stage) {
-      labSet(stage, { radius: 2.6 });
+      worldSet(stage, { theme: "meadow", radius: 2.6 });
       const lamp = glowSprite(0xfff1b0, 1.4); lamp.position.set(-2.4, 2.8, -1); stage.scene.add(lamp);
       stage.onFrame.push((dt, t) => {
         if (!obj || reduced()) return;

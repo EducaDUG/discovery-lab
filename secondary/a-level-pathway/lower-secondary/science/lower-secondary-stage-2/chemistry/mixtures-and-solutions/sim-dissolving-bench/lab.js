@@ -1,5 +1,6 @@
 /* Dissolving Bench: add solids to water, watch the particles, filter it, and weigh before and after. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, sfx, reduced, rng, glassMat } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 const SOLIDS = {
   salt: { col: 0xffffff, sol: true, name: () => L("Salt", "Sal") },
@@ -76,7 +77,7 @@ export function simulation(host, api) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .2, phi: 1.2, dist: 6.5, target: [.6, 1.1, 0] }, limits: { minDist: 2, maxDist: 11 }, swayAmp: .08 });
     if (!stage) return;
-    labSet(stage, { radius: 3.6 });
+    worldSet(stage, { theme: "hall", radius: 3.6 });
     const add3 = (geo, m, x, y, z) => { const o = mesh(geo, m, x, y, z, false); stage.scene.add(o); return o; };
     add3(new T.CylinderGeometry(.95, .95, 2.0, 48, 1, true), glassMat(0xcfe8ff, .22), 0, 1.05, 0);
     add3(new T.TorusGeometry(.95, .03, 8, 48), std(0xe8f4ff, .1, .4), 0, 2.05, 0).rotation.x = Math.PI / 2;

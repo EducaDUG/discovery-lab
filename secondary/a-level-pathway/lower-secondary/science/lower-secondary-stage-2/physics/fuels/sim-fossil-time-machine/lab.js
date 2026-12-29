@@ -1,5 +1,6 @@
 /* Fossil Time Machine: lay down plants or sea life, bury it, wait millions of years, then drill and burn. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, sfx, glassMat, rng } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 export function simulation(host, api) {
   const s = api.state; s.made = s.made || {};
@@ -34,7 +35,7 @@ export function simulation(host, api) {
   const clock = setInterval(() => { if (!ui.root.isConnected) return clearInterval(clock); yc.set(years + L(" million years", " millones de años")); dc.set(layers); burning = Math.max(0, burning - .1); }, 100);
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .4, phi: 1.25, dist: 7.6, target: [0, 1.3, 0] }, limits: { minDist: 4, maxDist: 12 } });
-    if (!stage) return; labSet(stage, { radius: 3.6 });
+    if (!stage) return; worldSet(stage, { theme: "swamp", radius: 3.6 });
     deposit = mesh(new T.BoxGeometry(3, .45, 1.8), std(0x5d4a22, .9), 0, .25, 0); stage.scene.add(deposit);
     const r = rng(4);
     for (let i = 0; i < 26; i++) { const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(.02, .03, .34, 8), std(0x7a5a2e, .9), 0, .17, 0), mesh(new T.IcosahedronGeometry(.11, 0), std(0x2fbf6b, .6), 0, .38, 0)); g.position.set((r() - .5) * 2.8, .48, (r() - .5) * 1.6); stage.scene.add(g); bits.push(g); }

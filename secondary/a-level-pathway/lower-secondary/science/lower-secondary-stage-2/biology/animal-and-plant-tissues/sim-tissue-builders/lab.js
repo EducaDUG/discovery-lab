@@ -1,5 +1,6 @@
 /* Tissue Builders: match seven tissues to seven jobs, watch each one work, then build organs from them. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, std, mesh, tag, glowSprite, sfx, reduced, rng } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet, blueprint } from "../../../../../../../../engine/lab-world.js?v=5";
 
 export const TISSUES = {
   muscle: { kind: "animal", col: 0xe0525a, name: () => L("Muscle", "Muscular"), job: () => L("Make the stomach wall squeeze the food.", "Haz que la pared del estómago apriete la comida."), how: () => L("Long cells shorten together, so the tissue pulls.", "Células alargadas se acortan a la vez y el tejido tira.") },
@@ -111,7 +112,7 @@ export function simulation(host, api) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .3, phi: 1.15, dist: 6, target: [0, 1.1, 0] }, limits: { minDist: 3, maxDist: 12 }, swayAmp: .2 });
     if (!stage) return;
-    labSet(stage, { radius: 3.4 });
+    worldSet(stage, { theme: "meadow", radius: 3.4 }); blueprint(stage, () => !live && !extra);
     stage.onFrame.push((dt, t) => { const k = reduced() ? 0 : t; live && live.tick(k); extra && extra.tick(k); });
   });
 }

@@ -1,5 +1,6 @@
 /* Ink Racer: dip the paper, watch the dyes race, stop the run, read the chromatogram. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, sfx, reduced, rng, glassMat, canvasTex } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 /* dye: colour, how far it travels as a fraction of the solvent front in water and in alcohol */
 export const DYES = { yellow: ["#ffd21f", .86, .6], pink: ["#ff4f9a", .62, .82], blue: ["#2f7bff", .4, .5], red: ["#e8333f", .28, .66] };
@@ -70,7 +71,7 @@ export function simulation(host, api) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .25, phi: 1.3, dist: 7.8, target: [0, 1.7, 0] }, limits: { minDist: 3, maxDist: 12 }, swayAmp: .12 });
     if (!stage) return;
-    labSet(stage, { radius: 3 });
+    worldSet(stage, { theme: "hall", radius: 3 });
     const c = document.createElement("canvas"); c.width = c.height = 512; pctx = c.getContext("2d"); tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding;
     paper = mesh(new T.PlaneGeometry(2.3, 2.8), new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide, toneMapped: false }), 0, 1.75, 0, false); stage.scene.add(paper);
     stage.scene.add(mesh(new T.CylinderGeometry(1.45, 1.45, 2.9, 48, 1, true), glassMat(0xcfe8ff, .14), 0, 1.45, 0, false));
