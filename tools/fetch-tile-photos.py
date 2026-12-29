@@ -23,6 +23,7 @@ BAD_TITLE = re.compile(r"diagram|map|logo|icon|\.svg|chart|illustration|drawing|
                        r"\bAI\b|midjourney|stable diffusion|dall-?e|generated|render|scheme|infographic|engraving|stamp|flag", re.I)
 
 Q = {
+    "unit-1-greetings": "Plaza Mayor Salamanca",
     "module-3-how-animals-act": "Strix aluco tawny owl",  # key (path suffix) -> photo search
     "sim-critter-crane": "mobile crane construction site", "module-4-engineering-design": "wooden footbridge stream",
     "module-5-introduction-to-matter": "ice cubes in a glass of water", "module-6-how-matter-changes": "melting ice cube", "module-7-more-changes-in-matter": "boiling kettle steam", "module-8-animal-habitats": "red squirrel", "module-9-biomes-around-the-world": "African savanna acacia", "module-10-aquatic-habitats": "wetland pond", "module-11-weather-and-climate": "weather station garden", "module-12-patterns-on-earth-and-beyond": "crescent moon", "module-13-the-science-of-water": "water droplet splash", "module-14-bodies-of-water": "river valley lake", "module-15-how-animals-adapt": "arctic fox snow", "module-16-animal-differences":  "elephants herd",

@@ -8,7 +8,7 @@
         sfx.isOn(), sfx.setOn(bool), muteButton(). */
 // Optional: inside Discovery Lab the mute button also silences read-aloud. Standalone projects simply have no accessibility.js.
 let setTTS = () => {};
-import("../accessibility.js?v=91").then((m) => { if (m && m.setTTS) setTTS = m.setTTS; }).catch(() => {});
+import("../accessibility.js?v=21").then((m) => { if (m && m.setTTS) setTTS = m.setTTS; }).catch(() => {});
 
 const KEY = "dl-sfx";
 let on = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } })();

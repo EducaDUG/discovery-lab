@@ -191,7 +191,7 @@ function pickVoiceFor(lang) {
     || voices.find(v => v.lang.toLowerCase().startsWith(prefix))
     || null;
 }
-export function speak(text, forceLang) {
+export function speak(text, forceLang, rate) { // rate: optional slow replay, e.g. 0.7
   if (!speech || !text) return;
   speech.cancel();
   speech.resume();
@@ -204,11 +204,11 @@ export function speak(text, forceLang) {
     const accent = isEs ? (P.esRegion === "latam" || P.esRegion === "spain" ? P.esRegion : guessRegion("es")) : (P.enAccent === "us" || P.enAccent === "uk" ? P.enAccent : guessRegion("en"));
     const gender = (isEs ? P.esGender : P.enGender) === "male" ? "male" : "female";
     voiceStatus(L("Loading natural voice…", "Cargando voz natural…"));
-    speakNatural(text, { lang: base, accent, gender, onStatus: m => voiceStatus(m === null ? null : L("Downloading voice (once only) ", "Descargando la voz (solo una vez) ") + m + "%") })
-      .then(ok => { voiceStatus(null); if (!ok) browserSpeak(text, lang); });
+    speakNatural(text, { lang: base, accent, gender, rate, onStatus: m => voiceStatus(m === null ? null : L("Downloading voice (once only) ", "Descargando la voz (solo una vez) ") + m + "%") })
+      .then(ok => { voiceStatus(null); if (!ok) browserSpeak(text, lang, rate); });
     return;
   }
-  browserSpeak(text, lang);
+  browserSpeak(text, lang, rate);
 }
 function guessRegion(l) {
   let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* ignore */ }
@@ -225,12 +225,12 @@ function voiceStatus(msg) {
   }
   n.textContent = msg;
 }
-function browserSpeak(text, lang) {
+function browserSpeak(text, lang, rate) {
   if (lang === "en") { const a = (prefs && prefs.enAccent) || "auto"; lang = a === "uk" ? "en-GB" : a === "us" ? "en-US" : "en"; }
   if (lang === "es") { const r = (prefs && prefs.esRegion) || "auto"; lang = r === "spain" ? "es-ES" : r === "latam" ? "es-MX" : "es"; }
   setTimeout(() => {
     const u = new SpeechSynthesisUtterance(String(text));
-    u.rate = 0.92; u.pitch = 1; u.lang = lang;
+    u.rate = rate || 0.92; u.pitch = 1; u.lang = lang;
     const voice = pickVoiceFor(lang);
     if (voice) { u.voice = voice; u.lang = voice.lang; }
     speech.speak(u);

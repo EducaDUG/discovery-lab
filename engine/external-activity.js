@@ -341,11 +341,13 @@ export async function mountExternalActivity(opts = {}) {
     wrap.append(card);
   }
 
+  let renderQuizRef = null;
   if (simOnly) {
     const simCardHost = el("div", "card simonly");
     wrap.append(simCardHost);
     try {
-      opts.simulation(simCardHost, { state: state.sim, save, lang: getLang() });
+      opts.simulation(simCardHost, { state: state.sim, save, lang: getLang(), config,
+        setLevel: n => { if (state.kcIds || state.level === n) return; state.level = n; save(); if (renderQuizRef) renderQuizRef(); } });
     } catch (e) {
       console.error(e);
       simCardHost.append(el("p", "nav-empty", t("activity-load-error")));
@@ -391,13 +393,31 @@ export async function mountExternalActivity(opts = {}) {
   checkCard.append(el("p", "nav-title__blurb", t("ext.check-lede")));
   const list = el("div", "stack"); list.style.setProperty("--flow", "var(--sp-5)"); list.style.marginTop = "var(--sp-5)";
   const controllers = [];
-  (config.knowledgeCheck || []).forEach((q, i) => {
-    const ctl = makeQuestion(q, i);
-    controllers.push({ ctl, q });
-    if (state.kc[q.id] != null) ctl.set(state.kc[q.id]);
-    ctl.onChange(() => { state.kc[q.id] = ctl.get(); save(); });
-    list.append(ctl.node);
-  });
+  /* Adaptive Levels (CLAUDE.md §21): with config.knowledgeCheckBank the sim sets api.setLevel(1-5);
+     one item per slot is served, closest to that level. The set freezes at the first answer. */
+  const bank = config.knowledgeCheckBank || null;
+  function itemsFor() {
+    if (!bank) return config.knowledgeCheck || [];
+    if (!state.kcIds) {
+      const lv = state.level || 3, slots = new Map();
+      bank.forEach(q => { const k = q.slot || q.id; if (!slots.has(k)) slots.set(k, []); slots.get(k).push(q); });
+      return [...slots.values()].map(v => v.slice().sort((x, y) => Math.abs((x.level || lv) - lv) - Math.abs((y.level || lv) - lv) || (x.level || 0) - (y.level || 0))[0]);
+    }
+    return state.kcIds.map(id => bank.find(q => q.id === id)).filter(Boolean);
+  }
+  function renderQuestions() {
+    list.textContent = ""; controllers.length = 0;
+    const items = itemsFor();
+    items.forEach((q, i) => {
+      const ctl = makeQuestion(q, i);
+      controllers.push({ ctl, q });
+      if (state.kc[q.id] != null) ctl.set(state.kc[q.id]);
+      ctl.onChange(() => { if (bank && !state.kcIds) state.kcIds = items.map(x => x.id); state.kc[q.id] = ctl.get(); save(); });
+      list.append(ctl.node);
+    });
+  }
+  renderQuestions();
+  renderQuizRef = renderQuestions;
   checkCard.append(list);
 
   const bar = el("div", "cluster no-print"); bar.style.marginTop = "var(--sp-5)";
@@ -463,7 +483,7 @@ export async function mountExternalActivity(opts = {}) {
       const jsPDF = await loadJsPDF();
       const blob = buildExternalPDF(jsPDF, {
         config, simURL, student: state.student,
-        controllers, kcScore: state.kcScore, simOnly, explored: state.sim.explored || {}, labLog: state.sim.labLog || [],
+        controllers, kcScore: state.kcScore, level: config.adaptiveLevels ? (state.level || 3) : null, simOnly, explored: state.sim.explored || {}, labLog: state.sim.labLog || [],
       });
       const base = [sanitize(state.student), sanitize(config.course), sanitize(config.module), sanitize(config.title), dateStamp()].join("_");
       downloadBlob(blob, `${base}.pdf`);
@@ -522,7 +542,7 @@ function wrapUrl(doc, url, maxWidth) {
 }
 
 function buildExternalPDF(jsPDF, p) {
-  const { config, simURL, student, controllers, kcScore, simOnly, explored, labLog } = p;
+  const { config, simURL, student, controllers, kcScore, simOnly, explored, labLog, level } = p;
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -661,6 +681,7 @@ function buildExternalPDF(jsPDF, p) {
 
   // Score summary
   h(t("pdf.result"));
+  if (level) para(S(`Adaptive level used (1 = most support, 5 = most challenge): ${level}. Marked out of 100% at every level.`, `Nivel adaptativo usado (1 = más apoyo, 5 = más reto): ${level}. Se califica sobre 100% en todos los niveles.`), 9, "italic", mut, 4);
   const pct = kcScore.max ? Math.round((kcScore.got / kcScore.max) * 100) : 0;
   para(`${t("pdf.ext-score")}: ${kcScore.got} / ${kcScore.max}  (${pct}%)`, 10.5, "bold", accent, 8);
 

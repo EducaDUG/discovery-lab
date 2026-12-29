@@ -37,6 +37,17 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 
 ## Game entries
 
+### Spanish 1, Greetings and First Conversations: Echo Tunnel, Plaza Messenger, Classroom Escape, A New Friend (2026-12-29)
+- **Educational objectives:** first Spanish sounds, greetings by time of day, tú/usted, classroom phrases, week, weather, a short first conversation. Complete beginners, ages 14-18.
+- **Core loops:** hear a word and catch its sign in a moving tunnel; pick the person, walk there and greet correctly; open four door locks with the right phrase; hold a turn-by-turn conversation.
+- **Camera / art direction:** warm Salamanca dioramas (night station, square that changes with the sun, classroom with a weather window, café terrace).
+- **Controls:** real buttons for every action, tap-on-scene shortcuts, typed answers at higher levels; record-and-compare speaking.
+- **Distinctive innovations:** the sun slider changes which greeting is true; each answer form scales with Adaptive Level (tap, tiles, type).
+- **Similarities:** answers are still chosen from options at lower levels; character model shared with the kit.
+- **Do not repeat without transformation:** ring tunnel; deliver-a-greeting; lock-per-question escape.
+- **Concepts considered:** night train journey (chosen for Lab 1), market stall, radio phone-in, photo safari of greetings, escape classroom (chosen for Lab 3), plaza messenger (chosen for Lab 2).
+- **Known gaps:** simple block scenery; one character model recoloured; speech is self-checked, not marked.
+
 ### Signal Rush, Catch the Vapour, Spot Stop (bonus mini-games, Lower Secondary Stage 2, 2026-12-29)
 - Sims: Tissue Clinic, Water Station, Ink Detective. 90 s canvas rounds built on `miniGame()` in `engine/lab-kit.js`; no marks, no fail state, mute button.
 - Loops: steer a nerve pulse down the branch to the called muscle; slide a cold plate to condense rising vapour and dodge salt; freeze a dye race when the called colour meets a line.

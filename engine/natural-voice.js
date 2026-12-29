@@ -138,7 +138,7 @@ export function stopNatural() {
 
 /* Speak with a natural voice. Resolves true if it played, false if it could not
    (the caller then falls back to the browser voice). onStatus(percent|null) reports the one-time download. */
-export async function speakNatural(text, { lang, accent, gender, onStatus } = {}) {
+export async function speakNatural(text, { lang, accent, gender, onStatus, rate } = {}) {
   const key = voiceKey(lang, accent, gender);
   if (!naturalSupported() || !VOICES[key]) return false;
   const my = ++token;
@@ -155,6 +155,7 @@ export async function speakNatural(text, { lang, accent, gender, onStatus } = {}
       next = i + 1 < parts.length ? synth(S, parts[i + 1]) : null;
       await new Promise(res => {
         const a = new Audio(URL.createObjectURL(blob)); audio = a;
+        if (rate) { a.defaultPlaybackRate = rate; a.playbackRate = rate; }
         a.onended = a.onerror = () => { URL.revokeObjectURL(a.src); res(); };
         a.play().catch(res);
       });
