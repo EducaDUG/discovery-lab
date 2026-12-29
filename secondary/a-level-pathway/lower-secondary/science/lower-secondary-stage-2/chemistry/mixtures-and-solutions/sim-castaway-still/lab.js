@@ -1,5 +1,6 @@
 /* Still on the Island: the sea is salty. Choose evaporation (salt) or distillation (water) and run the apparatus. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, tag, glowSprite, sfx, reduced, rng, glassMat } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 
 /* A still in 3D: flask on a burner, tube, condenser with cooling jacket, collecting beaker, or an open dish. */
 export function stillScene(stage, o = {}) {
@@ -82,7 +83,7 @@ export function simulation(host, api) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .1, phi: 1.3, dist: 6.6, target: [0, 1.35, 0] }, limits: { minDist: 4, maxDist: 11 }, swayAmp: .1 });
     if (!stage) return;
-    labSet(stage, { radius: 3.4, top: 0x8a6a42, ring: 0xffd54a, mid: "#1d5c7a" });
+    worldSet(stage, { theme: "island", radius: 3.4, top: 0x8a6a42, ring: 0xffd54a, mid: "#1d5c7a" });
     scene = stillScene(stage);
     stage.onFrame.push((dt, t) => scene.update(t, { mode, heat, cool, left, got, solids: true, boiling: ui.boil }));
   });

@@ -1,6 +1,7 @@
 /* Water Station: choose a sample and apparatus, control heat and cooling, then test what you collected.
    Bonus: Catch the Vapour. */
 import { L, T, C, loadThree, makeStage, labSet, hud, h, button, choice, row, slider, std, mesh, sfx, reduced, photoNotes, creditsHTML, miniGame } from "../../../../../../../../engine/lab-kit.js?v=1";
+import { worldSet } from "../../../../../../../../engine/lab-world.js?v=5";
 import { stillScene } from "../sim-castaway-still/lab.js?v=1";
 
 const CREDITS = () => creditsHTML([
@@ -67,7 +68,7 @@ export function investigate(host, sim) {
   loadThree().then(() => {
     stage = makeStage(ui.view, { cam: { theta: .1, phi: 1.3, dist: 6.6, target: [0, 1.35, 0] }, limits: { minDist: 4, maxDist: 11 }, swayAmp: .1 });
     if (!stage) return;
-    labSet(stage, { radius: 3.4 }); build();
+    worldSet(stage, { theme: "hall", radius: 3.4 }); build();
     stage.onFrame.push((dt, t) => scene.update(t, { mode, heat: running ? heat : 0, cool, left, got, solids: true, boiling: boil }));
   });
   const bonus = h("div"); bonus.style.marginTop = "var(--sp-5)"; host.append(bonus); vapourCatch(bonus);
