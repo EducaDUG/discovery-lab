@@ -16,13 +16,13 @@ const PUPILS = [
 
 const MOL = {
   o2: { n: () => L("Oxygen", "Oxígeno"), small: true, col: 0x4fb8ff, atoms: [[-.09, 0, 0, .12], [.09, 0, 0, .12]] },
+  starch: { n: () => L("Starch", "Almidón"), small: false, col: 0xffb0d0, chain: 7 },
   co2: { n: () => L("Carbon dioxide", "Dióxido de carbono"), small: true, col: 0xff9a3d, atoms: [[-.17, 0, 0, .1], [0, 0, 0, .11], [.17, 0, 0, .1]] },
   water: { n: () => L("Water", "Agua"), small: true, col: 0x8fe4ff, atoms: [[0, .04, 0, .12], [-.1, -.06, 0, .07], [.1, -.06, 0, .07]] },
+  protein: { n: () => L("Protein", "Proteína"), small: false, col: 0xff6f8e, blob: 16 },
   glucose: { n: () => L("Glucose", "Glucosa"), small: true, col: 0xffd54a, ring: 6 },
   amino: { n: () => L("Amino acid", "Aminoácido"), small: true, col: 0x9dff7a, atoms: [[-.12, 0, 0, .1], [.02, .07, 0, .11], [.15, -.02, 0, .09]] },
   urea: { n: () => L("Urea", "Urea"), small: true, col: 0xc9a2ff, atoms: [[0, 0, 0, .11], [0, .14, 0, .08], [-.12, -.08, 0, .08], [.12, -.08, 0, .08]] },
-  starch: { n: () => L("Starch", "Almidón"), small: false, col: 0xffb0d0, chain: 7 },
-  protein: { n: () => L("Protein", "Proteína"), small: false, col: 0xff6f8e, blob: 16 },
 };
 
 const PLACES = {
@@ -38,6 +38,21 @@ const PLACES = {
     why: () => L("Urea is a waste made in liver cells. It diffuses into the blood, which carries it to the kidneys.", "La urea es un desecho que se forma en el hígado. Difunde a la sangre, que la lleva a los riñones.") },
 };
 
+/* each race: two tanks that differ in ONE thing. `fast` = which tank has the speed-up (mixed, so it cannot be guessed) */
+const FACTORS = {
+  temp: { n: () => L("Temperature", "Temperatura"), fast: 1, rule: () => L("A higher temperature", "Más temperatura"),
+    tags: () => [L("Cold, 10 °C", "Frío, 10 °C"), L("Warm, 40 °C", "Caliente, 40 °C")], why: () => L("Warmer particles have more energy, so they move faster.", "Con más calor las partículas tienen más energía y se mueven más rápido.") },
+  state: { n: () => L("Gas or liquid", "Gas o líquido"), fast: 0, rule: () => L("A gas rather than a liquid", "Un gas en vez de un líquido"),
+    tags: () => [L("In air (gas)", "En aire (gas)"), L("In water (liquid)", "En agua (líquido)")], why: () => L("Particles in a gas are far apart, so they travel further before bumping into each other.", "En un gas las partículas están separadas y avanzan más antes de chocar.") },
+  area: { n: () => L("Surface area", "Superficie"), fast: 1, rule: () => L("A larger surface area", "Más superficie"),
+    tags: () => [L("Flat membrane", "Membrana plana"), L("Folded membrane", "Membrana plegada")], why: () => L("A folded membrane gives more places to cross at the same time.", "Una membrana plegada da más sitios para cruzar a la vez.") },
+  dist: { n: () => L("Distance", "Distancia"), fast: 0, rule: () => L("A shorter distance", "Menos distancia"),
+    tags: () => [L("Thin membrane", "Membrana fina"), L("Thick membrane", "Membrana gruesa")], why: () => L("Through a thin layer the particles have less far to go.", "Por una capa fina las partículas tienen menos camino.") },
+  grad: { n: () => L("Concentration gradient", "Gradiente de concentración"), fast: 0, rule: () => L("A steeper concentration gradient", "Un gradiente de concentración mayor"),
+    tags: () => [L("Big difference: 48 vs 0", "Gran diferencia: 48 y 0"), L("Small difference: 24 vs 0", "Poca diferencia: 24 y 0")], why: () => L("A bigger difference between the two sides means more net movement each second.", "Cuanta más diferencia entre los dos lados, más movimiento neto por segundo.") },
+};
+const TARGET = 10;
+
 const CSS = `
 .pf .lk{overflow:clip}
 .pf .lk-view{height:clamp(320px,62vh,620px)}
@@ -47,6 +62,7 @@ const CSS = `
 .pf-panel{display:grid;gap:10px}.pf-panel[hidden]{display:none}
 .pf-meter{display:grid;grid-template-columns:7.5rem 1fr 4.6rem;gap:8px;align-items:center;font-weight:800;font-size:.8rem}
 .pf-meter i{display:block;height:12px;border-radius:9px;background:#1d2944;overflow:hidden}.pf-meter i b{display:block;height:100%;width:0;transition:width .2s}
+.pf-rules{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-weight:800;font-size:.84rem}.pf-rules li{border:1px solid #2b3b60;border-radius:10px;padding:.35em .6em;color:#8c9bc4}.pf-rules li.on{border-color:#3ddc97;color:#3ddc97}
 .pf-table{width:100%;border-collapse:collapse;font-size:.82rem;font-weight:700}.pf-table td,.pf-table th{border:1px solid #2b3b60;padding:.35em .5em;text-align:center}`;
 
 export function simulation(host, api) {
@@ -56,10 +72,12 @@ export function simulation(host, api) {
   if (!document.getElementById("pf-css")) { const st = document.createElement("style"); st.id = "pf-css"; st.textContent = CSS; document.head.append(st); }
   const ui = hud(host, { store: s, save: api.save,
     ranks: [L("Sniffer", "Olfateador"), L("Particle Spotter", "Cazapartículas"), L("Gradient Guru", "As del gradiente"), L("Diffusion Master", "Maestro de la difusión")],
-    missions: [["smell", L("Three hands up", "Tres manos arriba")], ["heat", L("Warm vs cold", "Calor contra frío")], ["fizz", L("Fizz myth", "Mito del gas")], ["membrane", L("Membrane test", "Prueba de la membrana")], ["body", L("Body delivery", "Reparto en el cuerpo")], ["cubes", L("Cube race", "Carrera de cubos")]] });
+    missions: [["smell", L("Three hands up", "Tres manos arriba")], ["heat", L("Warm vs cold", "Calor contra frío")], ["fizz", L("Fizz myth", "Mito del gas")], ["membrane", L("Membrane test", "Prueba de la membrana")], ["body", L("Body delivery", "Reparto en el cuerpo")], ["cubes", L("Cube race", "Carrera de cubos")], ["factors", L("Five speed-ups", "Cinco aceleradores")]] });
   const r = rng(17);
   const gauss = () => Math.sqrt(-2 * Math.log(r() || 1e-6)) * Math.cos(6.2832 * r());
   const chip1 = ui.chip(" "), chip2 = ui.chip(" ");
+
+  let scene = null;   /* the 3D layer, built once Three.js has loaded */
 
   /* ================================================ models ================= */
   const smoke = { p: new Float32Array(MAXP * 3), n: 0, t: 0, temp: 20, guess: null, count: [0, 0, 0], time: [null, null, null], hist: [], follow: false, map: false, trail: [] };
@@ -136,7 +154,7 @@ export function simulation(host, api) {
 
   /* ================================================ panels ================= */
   const tabs = h("div", "pf-tabs"), panels = {};
-  const STATIONS = [["smell", L("1. Perfume", "1. Perfume")], ["fizz", L("2. Fizzy drink", "2. Refresco")], ["membrane", L("3. Membrane", "3. Membrana")], ["body", L("4. In your body", "4. En tu cuerpo")], ["cubes", L("5. Cubes", "5. Cubos")]];
+  const STATIONS = [["smell", L("1. Perfume", "1. Perfume")], ["fizz", L("2. Fizzy drink", "2. Refresco")], ["membrane", L("3. Membrane", "3. Membrana")], ["body", L("4. In your body", "4. En tu cuerpo")], ["cubes", L("5. Cubes", "5. Cubos")], ["factors", L("6. Speed", "6. Velocidad")]];
   const tabBtns = STATIONS.map(([k, label]) => { const b = button(label, () => go(k)); b.dataset.id = k; tabs.append(b); panels[k] = h("div", "pf-panel"); return b; });
   ui.dock.append(tabs, ...Object.values(panels));
   let station = "smell";
@@ -235,8 +253,59 @@ export function simulation(host, api) {
     });
   }
 
+  /* --- speed factors: a fair race between two tanks --- */
+  const fac = { k: "temp", guess: null, on: false, t: 0, lanes: [], run: 0, done: s.run.fac || {} };
+  function setupRace() {
+    const f = FACTORS[fac.k]; fac.on = false; fac.t = 0; fac.guess = null; fac.run++;
+    fac.lanes = [0, 1].map(i => {
+      const fast = i === f.fast, n = fac.k === "grad" ? (fast ? 48 : 24) : 32;
+      const boost = !fast ? 1 : { temp: 1.8, state: 2.6, area: 2, dist: 2.4, grad: 1 }[fac.k];
+      return { fast, n, boost, crossed: 0, acc: 0, time: null };
+    });
+  }
+  function stepRace(dt) {
+    if (!fac.on) return;
+    fac.t += dt;
+    fac.lanes.forEach(l => {
+      if (l.time != null) return;
+      l.acc += dt * .07 * l.boost * (l.n - 2 * l.crossed);   /* net rate follows the difference between the sides */
+      while (l.acc >= 1 && l.crossed < TARGET) { l.acc--; l.crossed++; }
+      if (l.crossed >= TARGET) { l.time = fac.t; sfx("ok"); }
+    });
+    if (fac.lanes.every(l => l.time != null)) finishRace();
+  }
+  function finishRace() {
+    fac.on = false;
+    const f = FACTORS[fac.k], [a, b] = fac.lanes, win = a.time < b.time ? "A" : "B";
+    fac.done[fac.k] = true; s.run.fac = fac.done; api.save(); paintRules();
+    const text = (fac.guess === win ? L("Correct prediction. ", "Buena predicción. ") : L("Surprise! ", "¡Sorpresa! ")) + L(`Tank ${win} won: A ${a.time.toFixed(1)} s, B ${b.time.toFixed(1)} s. ${f.why()}`, `Ganó el tanque ${win}: A ${a.time.toFixed(1)} s, B ${b.time.toFixed(1)} s. ${f.why()}`);
+    facSay.textContent = text; ui.msg(text, "good");
+    if (Object.keys(FACTORS).every(k => fac.done[k])) ui.done("factors");
+  }
+  const facSay = h("p", "lk-note"); facSay.setAttribute("role", "status");
+  const rules = h("ul", "pf-rules");
+  function paintRules() {
+    rules.textContent = "";
+    Object.entries(FACTORS).forEach(([k, f]) => rules.append(h("li", fac.done[k] ? "on" : "", fac.done[k] ? "✓ " + f.rule() : f.n() + ": ?")));
+  }
+  const facBars = ["A", "B"].map(n => { const w = h("div", "pf-meter"), bar = h("i"), f = h("b"), v = h("span"); f.style.background = n === "A" ? "#35d0ff" : "#ffd54a"; bar.append(f); w.append(h("span", null, L("Tank ", "Tanque ") + n), bar, v); return { w, f, v }; });
+  const facTags = h("p", "lk-note");
+  const facGuess = choice(L("2. Predict: which tank is faster?", "2. Predice: ¿qué tanque es más rápido?"), [["A", "A"], ["B", "B"]], null, k => { fac.guess = k; });
+  function newRace(k) {
+    fac.k = k; setupRace(); facSay.textContent = "";
+    if (station === "factors") ui.msg(L("Predict which tank is faster, then start the race.", "Predice qué tanque es más rápido y empieza la carrera."));
+    facGuess.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    const [a, b] = FACTORS[k].tags(); facTags.textContent = `A: ${a}.  B: ${b}.  ` + L("Everything else is the same.", "Todo lo demás es igual.");
+    if (scene) scene.buildRace();
+  }
+  panels.factors.append(
+    h("p", "lk-note", L("What speeds diffusion up? Race two tanks that differ in just one thing. First to move 10 particles across wins. (Not to scale: the differences are exaggerated.)", "¿Qué acelera la difusión? Compara dos tanques que solo difieren en una cosa. Gana el primero que pase 10 partículas. (No está a escala: las diferencias se exageran.)")),
+    choice(L("1. Change one thing", "1. Cambia una cosa"), Object.entries(FACTORS).map(([k, f]) => [k, f.n()]), "temp", newRace), facTags, facGuess,
+    row(L("3. Go", "3. Adelante"), button(L("Start the race", "Empezar la carrera"), () => { if (!fac.guess) return ui.msg(L("Make your prediction first.", "Haz primero tu predicción."), "bad"); const g = fac.guess; setupRace(); fac.guess = g; fac.on = true; facSay.textContent = ""; ui.msg(L("Racing... first to move 10 particles across wins.", "Carrera en marcha... gana el primero que pase 10 partículas.")); if (scene) scene.buildRace(); }, "go")),
+    ...facBars.map(x => x.w), facSay, h("span", "lk-h", L("Diffusion is faster with...", "La difusión es más rápida con...")), rules);
+  paintRules(); newRace("temp");
+
   /* ================================================ 3D ===================== */
-  let scene = null;
   const CAMS = {
     room: { theta: .55, phi: 1.04, dist: 12, target: [0, .6, -.1] },
     top: { theta: 0, phi: .26, dist: 15, target: [0, 0, 0] },
@@ -245,6 +314,7 @@ export function simulation(host, api) {
     fizz: { theta: .12, phi: 1.3, dist: 5, target: [2.6, 2, -2.9] },
     cubes: { theta: 0, phi: 1.12, dist: 5.4, target: [1.55, 1.3, -2.9] },
     micro: { theta: 0, phi: 1.45, dist: 10.5, target: [0, 1.9, 0] },
+    factors: { theta: .12, phi: 1.42, dist: 10.5, target: [0, 2.1, 0] },
   };
   function aim(snap) {
     if (!scene) return;
@@ -256,7 +326,7 @@ export function simulation(host, api) {
     Object.entries(panels).forEach(([x, p]) => { p.hidden = x !== k; });
     if (k === "membrane" || k === "body") { mem.mode = k; mem.flow = false; mem.t = 0; resetMembrane(); if (k === "body") buildAsk(); }
     if (scene) { scene.show(k); aim(true); }
-    ui.msg({ smell: L("The classroom is ready. Who will smell the perfume first?", "El aula está lista. ¿Quién olerá primero el perfume?"), fizz: L("The bottle is on the teacher's bench.", "La botella está en la mesa del profesor."), membrane: L("Zoomed in: a cell membrane.", "Con zoom: una membrana celular."), body: L("Inside living things.", "Dentro de los seres vivos."), cubes: L("Three jelly cubes on the bench.", "Tres cubos de gelatina en la mesa.") }[k]);
+    ui.msg({ smell: L("The classroom is ready. Who will smell the perfume first?", "El aula está lista. ¿Quién olerá primero el perfume?"), fizz: L("The bottle is on the teacher's bench.", "La botella está en la mesa del profesor."), membrane: L("Zoomed in: a cell membrane.", "Con zoom: una membrana celular."), body: L("Inside living things.", "Dentro de los seres vivos."), cubes: L("Three jelly cubes on the bench.", "Tres cubos de gelatina en la mesa."), factors: L("Two tanks, one difference. Predict, then race.", "Dos tanques, una diferencia. Predice y compite.") }[k]);
   }
 
   let last = performance.now();
@@ -264,12 +334,14 @@ export function simulation(host, api) {
     if (!ui.root.isConnected) return clearInterval(clock);
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
     if (document.hidden) return;
-    stepSmoke(dt); stepMembrane(dt); stepCubes(dt);
+    stepSmoke(dt); stepMembrane(dt); stepCubes(dt); stepRace(dt);
+    facBars.forEach((m, i) => { const l = fac.lanes[i]; m.f.style.width = l.crossed / TARGET * 100 + "%"; const v = l.time != null ? l.time.toFixed(1) + " s" : l.crossed + " / " + TARGET; if (m.v.textContent !== v) m.v.textContent = v; });
     if (!fizz.open) fizz.shake = Math.max(0, fizz.shake - dt * .015); else { fizz.burst = Math.max(0, fizz.burst - dt * .22); fizz.flat = Math.min(1, fizz.flat + dt * .04); }
     meters.forEach((m, j) => { const v = smoke.count[j]; m.f.style.width = Math.min(100, v * 2) + "%"; const t = smoke.time[j]; m.v.textContent = t != null ? "✋ " + t.toFixed(1) + " s" : v ? v + "" : "–"; });
     if (station === "smell") { chip1.firstChild.textContent = L("Time", "Tiempo"); chip1.set(smoke.t.toFixed(1) + " s"); chip2.firstChild.textContent = L("Particles", "Partículas"); chip2.set(smoke.n); }
     else if (station === "cubes") { chip1.firstChild.textContent = L("Time", "Tiempo"); chip1.set(cube.t.toFixed(0) + " s"); chip2.firstChild.textContent = L("Dye depth", "Colorante"); chip2.set(depth().toFixed(1) + " cm"); }
     else if (station === "fizz") { chip1.firstChild.textContent = L("Shaken", "Agitado"); chip1.set(Math.round(fizz.shake * 100) + "%"); chip2.firstChild.textContent = L("Gas left", "Gas que queda"); chip2.set(Math.round(100 - fizz.flat * 100) + "%"); }
+    else if (station === "factors") { chip1.firstChild.textContent = L("Time", "Tiempo"); chip1.set(fac.t.toFixed(1) + " s"); chip2.firstChild.textContent = L("Across A · B", "Cruzadas A · B"); chip2.set(fac.lanes[0].crossed + " · " + fac.lanes[1].crossed); }
     else {
       const list = [...new Set(mem.parts.map(p => p.mol))];
       const names = mem.mode === "body" ? [PLACES[mem.place].a(), PLACES[mem.place].b()] : [L("Outside", "Fuera"), L("Inside cell", "Dentro")];
@@ -474,10 +546,51 @@ export function simulation(host, api) {
       });
     }
 
+    /* ---- the two race tanks ---- */
+    const race = new T.Group(); st.scene.add(race);
+    const ball = new T.SphereGeometry(.085, 12, 10), pane = new T.BoxGeometry(1, 1, 1);
+    const glow = c => new T.MeshStandardMaterial({ color: C(c), roughness: .3, emissive: C(c), emissiveIntensity: .35 });
+    const see = (c, o) => new T.MeshStandardMaterial({ color: C(c), transparent: true, opacity: o, roughness: .1, depthWrite: false });
+    let tanks = [];
+    function buildRace() {
+      race.children.slice().forEach(o => race.remove(o)); tanks = [];
+      const tagText = FACTORS[fac.k].tags();
+      fac.lanes.forEach((l, i) => {
+        const y0 = i ? .15 : 2.35, g = new T.Group(); g.position.y = y0; race.add(g);
+        const part = (m, w, hh, d, x, y, z) => { const o = new T.Mesh(pane, m); o.scale.set(w, hh, d); o.position.set(x, y, z); o.receiveShadow = true; g.add(o); return o; };
+        const liquid = fac.k === "state" && !l.fast, hot = fac.k === "temp" && l.fast, cold = fac.k === "temp" && !l.fast;
+        part(std(0x2b3b60, .5), 6.3, .08, 1.5, 0, 0, 0);
+        part(see(liquid ? 0x2f8fff : hot ? 0xff7a3d : cold ? 0x7fd8ff : 0xbcd4ff, liquid ? .3 : fac.k === "temp" ? .16 : .06), 6.2, 1.5, 1.4, 0, .8, 0);
+        [[-3.12, 0], [3.12, 0]].forEach(([x]) => part(see(0xdff4ff, .35), .05, 1.6, 1.5, x, .82, 0));
+        const thick = fac.k === "dist" && !l.fast ? 1.1 : .24, folded = fac.k === "area" && l.fast;
+        for (let row = 0; row < 9; row++) for (let dep = 0; dep < 5; dep++) {
+          if ((row + dep) % 3 === 1) continue;
+          const fold = folded ? (row % 2 ? .34 : -.34) : 0;
+          for (let x = -thick / 2; x <= thick / 2 + .01; x += .22) { const b = new T.Mesh(ball, glow(0xffb347)); b.position.set(x + fold, .16 + row * .165, -.56 + dep * .28); g.add(b); }
+          if (folded && row < 8) { const b = new T.Mesh(ball, glow(0xffb347)); b.position.set(0, .24 + row * .165, -.56 + dep * .28); g.add(b); }
+        }
+        if (hot) for (let k = 0; k < 9; k++) { const fl = new T.Mesh(new T.ConeGeometry(.1, .32, 10), glow(k % 2 ? 0xff5a1f : 0xffb02e)); fl.position.set(-2.4 + k * .6, -.2, .6); g.add(fl); }
+        const name = tag((i ? "B: " : "A: ") + tagText[i], i ? "#ffd54a" : "#35d0ff", 1.25); name.position.set(0, 1.86, .7); g.add(name);
+        const m = glow(i ? 0xffd54a : 0x35d0ff), half = thick / 2 + (folded ? .5 : .2);
+        const dots = Array.from({ length: l.n }, () => { const b = new T.Mesh(ball, m); g.add(b); const u = { x: -(half + r() * (2.95 - half)), y: .15 + r() * 1.3, z: (r() - .5) * 1.2, p: r() * 6.28, q: r() * 6.28, to: half + r() * (2.95 - half) }; b.position.set(u.x, u.y, u.z); b.userData = u; return b; });
+        tanks.push({ dots, lane: l });
+      });
+    }
+    function moveRace(dt, t, still) {
+      tanks.forEach(({ dots, lane }) => {
+        const sp = fac.k === "temp" || fac.k === "state" ? (lane.fast ? 2.4 : 1) : 1.4, j = still ? 0 : .13;
+        dots.forEach((b, i) => {
+          const u = b.userData, tx = i < lane.crossed ? u.to : u.x, k = 1 - Math.exp(-dt * 4);
+          b.position.x += (tx + Math.sin(t * 2.3 * sp + u.p) * j - b.position.x) * k;
+          b.position.y = u.y + Math.sin(t * 3.1 * sp + u.q) * j; b.position.z = u.z + Math.cos(t * 2.7 * sp + u.p) * j;
+        });
+      });
+    }
+
     function show(k) {
-      const isMicro = k === "membrane" || k === "body";
-      room.visible = !isMicro; micro.visible = isMicro;
-      st.scene.background = isMicro ? deep : sky; st.scene.fog = isMicro ? new T.Fog(0x2a1038, 12, 30) : new T.Fog(0xdff0ff, 30, 70);
+      const isMicro = k === "membrane" || k === "body", isRace = k === "factors";
+      room.visible = !isMicro && !isRace; micro.visible = isMicro; race.visible = isRace;
+      st.scene.background = isMicro || isRace ? deep : sky; st.scene.fog = isMicro || isRace ? new T.Fog(0x2a1038, 12, 30) : new T.Fog(0xdff0ff, 30, 70);
       bench.fizz.visible = k === "fizz"; bench.cubes.visible = k === "cubes"; klass.visible = k === "smell";
       if (isMicro) buildMolecules();
     }
@@ -509,12 +622,14 @@ export function simulation(host, api) {
         bubbles.forEach((b, i) => { const u = b.userData; u.u = (u.u + dt * u.v * (fizz.open ? .9 : .25)) % 1; b.visible = show_ && i < (fizz.open ? 60 * (1 - fizz.flat) : 60 * fizz.shake); b.position.set(Math.cos(u.a) * u.d * .3, .08 + u.u * .88, Math.sin(u.a) * u.d * .3); });
         foam.forEach((b, i) => { const u = b.userData; u.u = (u.u + dt * (.5 + u.v)) % 1; b.visible = show_ && fizz.open && i < fizz.burst * fizz.burst * 150; const q = u.u; b.position.set(Math.cos(u.a) * q * (.3 + u.d * .9), 1.55 + q * 2.6 - q * q * (2.6 + u.d), Math.sin(u.a) * q * (.3 + u.d * .9)); });
         gas.forEach(b => { const u = b.userData; u.u = (u.u + dt * u.v * .08) % 1; b.visible = show_ && fizz.open && fizz.flat < 1; const q = u.u; b.position.set(Math.cos(u.a + Math.sin(t + u.v * 9) * .5) * q * 2.2, 1.65 + q * (u.d * 2 - .4), Math.sin(u.a + Math.cos(t + u.d * 9) * .5) * q * 2.2); b.scale.setScalar(.032 * (1 - q * .5)); });
+      } else if (race.visible) {
+        moveRace(dt, t, still);
       } else {
         mem.parts.forEach((p, i) => { const g = mols[i]; if (!g) return; g.position.set(p.x, p.y + (mem.flow || still ? 0 : Math.sin(t * 2 + i) * .03), p.z); g.rotation.set(p.spin * .7, p.spin, i); });
         if (!still) { motes.rotation.y = Math.sin(t * .05) * .3; far.forEach((d, i) => { d.rotation.y += dt * .1; d.position.x += Math.sin(t * .2 + i) * dt * .1; }); }
       }
     });
-    drawBoard(); drawCubes();
-    return { st, show, buildMolecules, sideTags, sprayNow: () => { sprayT = .6; st.punch(.96); } };
+    drawBoard(); drawCubes(); buildRace();
+    return { st, show, buildRace, buildMolecules, sideTags, sprayNow: () => { sprayT = .6; st.punch(.96); } };
   }
 }
