@@ -207,5 +207,5 @@ marking = {"activityId": cfg["activityId"], "version": "1.0",
 (d / "marking.json").write_text(json.dumps(marking, ensure_ascii=False, indent=1), encoding="utf-8")
 u1 = BASE.parent / "unit-1-greetings/sim-a-new-friend/activity.html"
 t = u1.read_text(encoding="utf-8").replace("Mission: A New Friend", title[0])
-(d / "activity.html").write_text(re.sub(r"lab\.js\?v=\d+", "lab.js?v=1", t), encoding="utf-8")
+(d / "activity.html").write_text(re.sub(r"lab\.js\?v=\d+", "lab.js?v=2", t), encoding="utf-8")
 print("wrote", d.name)

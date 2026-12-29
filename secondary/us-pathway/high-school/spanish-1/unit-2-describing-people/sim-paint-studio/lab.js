@@ -93,10 +93,10 @@ export async function simulation(host, api) {
     if (S) { S.box(3.6, 1, 1, S.mat("#9c6a3c"), 4, 0.5, -9, c.group); S.person(4, -9.9, { tint: "#ffd27f", scale: 1.5, face: 0, parent: c.group }); for (let i = 0; i < 6; i++) S.box(0.5, 0.08, 1.5, S.mat(i % 2 ? "#d7263d" : "#ffffff"), 2.7 + i * 0.52, 3.3, -9.2, c.group); }
     await w.at(["shop"]);
     const orders = [
-      ["pincel", c.L("You NEED a paintbrush, any one.", "NECESITAS un pincel cualquiera."), "necesito un pincel", ["necesito una pincel", "quiero el pincel", "necesitas un pincel"]],
-      ["pintura", c.L("You WANT the red paint, that exact one.", "QUIERES la pintura roja, esa."), "quiero la pintura roja", ["quiero una pintura rojo", "necesito el pintura roja", "quieres la pintura roja"]],
-      ["cuaderno", c.L("You WANT a notebook, any one.", "QUIERES un cuaderno."), "quiero un cuaderno", ["quiero una cuaderno", "necesito el cuaderno", "quieres un cuaderno"]],
-      ["silla", c.L("You NEED some chairs.", "NECESITAS unas sillas."), "necesito unas sillas", ["necesito unos sillas", "quiero las silla", "necesitas una sillas"]]
+      ["pincel", c.L("You NEED a paintbrush, any one.", "Necesitas un pincel, cualquiera. ¡Pídelo!"), "necesito un pincel", ["necesito una pincel", "quiero el pincel", "necesitas un pincel"]],
+      ["pintura", c.L("You WANT the red paint, that exact one.", "Quieres la pintura roja, exactamente esa. ¡Pídela!"), "quiero la pintura roja", ["quiero una pintura rojo", "necesito el pintura roja", "quieres la pintura roja"]],
+      ["cuaderno", c.L("You WANT a notebook, any one.", "Quieres un cuaderno, cualquiera. ¡Pídelo!"), "quiero un cuaderno", ["quiero una cuaderno", "necesito el cuaderno", "quieres un cuaderno"]],
+      ["silla", c.L("You NEED some chairs.", "Necesitas unas sillas. ¡Pídelas!"), "necesito unas sillas", ["necesito unos sillas", "quiero las silla", "necesitas una sillas"]]
     ];
     let i = 0;
     for (const [thing, help, es, others] of orders) {
