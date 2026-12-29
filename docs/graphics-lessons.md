@@ -166,3 +166,8 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 
 ## Animal Games (own design, 2026-12-26)
 - An X-ray look is cheap: swap body materials for a see-through blue, show a row of white spheres and ribs, darken sky and ground.
+
+## A themed street that reads as a place (Spanish 1 Unit 2, `engine/spanish/mexico.js`)
+- Repeated facades in many saturated colours, papel picado strings overhead, jacarandas as clustered spheres and one far landmark (snowy volcano) give depth and identity from primitives.
+- Fog ties the far end to the sky; one or two moving cars and swaying bunting stop the scene feeling still.
+- Attach props to characters in proportion to their scale, and check in a screenshot: hats set by guesswork floated.

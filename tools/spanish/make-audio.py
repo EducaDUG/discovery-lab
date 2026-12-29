@@ -49,6 +49,50 @@ SPOKEN = {
     "a, e, i, o, u": "Las letras: a, e, i, o, u.", "lunes domingo": "Lunes, martes, miércoles, jueves, viernes, sábado, domingo.",
 }
 
+# ------------------------------------------------------------- Unit 2: Latin American (Mexican) voice, engine/spanish/audio-mx/
+def unit2():
+    t = L("hola|adiós|gracias|no|me llamo|soy de|soy|buenas tardes|buenas noches|¿de dónde eres?|¿de dónde es?|"
+          "¡Buenas tardes!|¿Cómo te llamas?|¡Pásale! Bienvenidos a la casa azul.|soy de Estados Unidos|me llamo Estados Unidos|hola de Estados Unidos|adiós Estados Unidos|"
+          "rojo|azul|amarillo|verde|naranja|morado|rosa|blanco|negro|café|La puerta es amarilla.|El techo es blanco.|Las ventanas son rojas.|La casa es azul.|La casa azul es muy bonita.|"
+          # paint studio
+          "un|una|los|las|necesito|quiero|el libro|la mesa|el pincel|la silla|el cuadro|la pintura|el cuaderno|la ventana|el papel|la flor|"
+          "libro|mesa|pincel|silla|cuadro|pintura|cuaderno|ventana|papel|flor|¿Qué necesitas?|¿Qué quieres?|Necesito un pincel, por favor.|"
+          "necesito un pincel|necesito una pincel|quiero el pincel|necesitas un pincel|quiero la pintura roja|quiero una pintura rojo|necesito el pintura roja|quieres la pintura roja|"
+          "quiero un cuaderno|quiero una cuaderno|necesito el cuaderno|quieres un cuaderno|necesito unas sillas|necesito unos sillas|quiero las silla|necesitas una sillas|"
+          "El cielo es azul.|El sol es amarillo.|Las montañas son moradas.|El campo es verde.|Las flores son rojas.|La casa es naranja.|¡Qué bonito!|"
+          # portrait gallery
+          "yo soy|tú eres|él es|ella es|usted es|nosotros somos|ellos son|ellas son|alto / alta|bajo / baja|simpático / simpática|serio / seria|joven|mayor|su sombrero|"
+          "él|ella|ellos|ellas|nosotros|Él es Diego.|Ella es Frida.|Ellas son amigas.|Ellos son amigos.|Nosotros somos estudiantes.|"
+          "él es alto|él es alta|él es bajo|ella es alto|ella es baja|ella es bajo|ella es alta|él es baja|ella es simpática|ella es simpático|ella es seria|ella son simpática|"
+          "él es serio|él es seria|él es simpático|él eres serio|ellos son altos|ellos son alto|ellos es altos|ellas son altos|"
+          "¿Cómo eres?|Soy alto.|Soy alta.|Soy bajo.|Soy baja.|Soy simpático.|Soy simpática.|Soy serio.|Soy seria.|Soy joven.|"
+          "su sombrero es azul|sus sombrero es azul|su sombrero eres azul|tu sombrero es azul|su sombrero es rojo|su sombrero es roja|sus sombrero es rojo|mi sombrero es rojo|"
+          "sus libros son verdes|su libros son verdes|sus libros es verde|sus libros son verde|su casa es azul|sus casa es azul|su casa es azules|su casa son azul|"
+          # mission
+          "Ella es alta. Su sombrero es verde.|¿cómo es?|¿quién es?|él es / ella es|su mochila|rojo, azul, verde|el dibujo|la pintora|el lunes|hace sol|¿Cómo está usted?|"
+          "Frida Kahlo es una pintora mexicana muy famosa. Pinta muchos autorretratos.|La casa azul es su casa en Coyoacán. Hoy es un museo.|"
+          "Cuba, Puerto Rico y la República Dominicana son el Caribe Hispano. La música es muy importante.|autorretratos|montañas|animales|ciudades|"
+          "un museo|un café|una escuela|una tienda|Puerto Rico|España|Argentina|Guatemala|"
+          "Soy de Cuba. No sé su nombre. Es una mujer. Ella es alta.|Soy de Puerto Rico. Su sombrero es verde.|Bien, gracias. El lunes hace sol. Ella es joven y su mochila es roja.|"
+          "su sombrero es verde|su mochila es verde|su mochila es roja|su mochila es rojo|su mochila es azul|ella es mayor|"
+          "¡Elena!|ella es alta y joven|ella es alto y joven|él es alta y joven|ella son alta y joven|su sombrero es verde y su mochila es roja|su sombrero es roja y su mochila es verde|"
+          "sus sombrero es verde y sus mochila es roja|mi sombrero es verde y mi mochila es roja|¡No pasa nada! Elena tiene el dibujo para ponerlo en un marco.|¡Es Elena! Ella es alta y simpática.")
+    # plurals: the right form and every wrong option offered
+    for art, noun, plural in [("el", "libro", "libros"), ("el", "pincel", "pinceles"), ("la", "mesa", "mesas"), ("la", "flor", "flores"), ("la", "silla", "sillas")]:
+        a, o = ("los", "las") if art == "el" else ("las", "los")
+        t += [f"{a} {plural}", f"{o} {plural}", f"{art} {plural}", f"{a} {noun}{'es' if noun[-1] in 'aeiou' else 's'}"]
+    # balloon / guess-who lines
+    for who, h in [("Ella", "a"), ("Él", "o")]:
+        for size in ("alt", "baj"):
+            for hat in ("rojo", "azul", "verde", "amarillo"):
+                t.append(f"{who} es {size}{h}. Su sombrero es {hat}.")
+    out = {key(p): (p[0].upper() + p[1:] if p[0].islower() else p) for p in t}
+    out["alto / alta"], out["bajo / baja"], out["simpático / simpática"], out["serio / seria"] = "Alto, alta.", "Bajo, baja.", "Simpático, simpática.", "Serio, seria."
+    out["él es / ella es"], out["él"], out["rojo, azul, verde"] = "Él es, ella es.", "Él.", "Rojo, azul, verde."
+    # short phrases the speech check did not recognise on their own; these wordings came back correctly
+    out.update({"una": "La palabra: una.", "flor": "La flor.", "soy de": "Soy de...", "hace sol": "Hace sol, hoy.", "él es bajo": "Él, es bajo."})
+    return out
+
 def table():
     t = {}
     for p in PHRASES + COUNTRIES + [f"Soy de {c}." for c in COUNTRIES]:
@@ -61,8 +105,12 @@ def table():
     return t
 
 async def main():
+    global OUT, VOICE, OTHER
+    mx = "mx" in sys.argv
+    if mx:
+        OUT, VOICE, OTHER = OUT.parent / "audio-mx", "es-MX-DaliaNeural", {}
     OUT.mkdir(parents=True, exist_ok=True)
-    redo, items, manifest, gate = "--redo" in sys.argv, table(), {}, asyncio.Semaphore(8)
+    redo, items, manifest, gate = "--redo" in sys.argv, (unit2() if mx else table()), {}, asyncio.Semaphore(8)
 
     async def one(path, text, rate, voice):
         async with gate:

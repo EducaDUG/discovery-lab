@@ -28,3 +28,32 @@ LABS = {
        (("VOICE MESSAGE", "MENSAJE DE VOZ"), ("Crack her voice message.", "Descifra su mensaje de voz."), ["tab(1)", 700, a(1, 1500), a(4, 1200), O]),
        (("PICK THE DAY", "ELIGE EL DÍA"), ("Then choose when to meet.", "Elige cuándo quedar."), ["tab(2)", 700, a(1, 1600), a(1, 1500), a(3, 1100)])]),
 }
+
+P2 = 'secondary/us-pathway/high-school/spanish-1/unit-2-describing-people/'
+def w(n, gap=1700): return ("auto", n, gap)
+LABS.update({
+"blue-house-gate": dict(path=P2 + "sim-blue-house-gate", full=False,
+  hook=("Walk into Mexico City", "Pasea por México"),
+  seg=[(("AT THE GATE", "EN LA PUERTA"), ("Greet the guide to get in.", "Saluda para entrar."), [w(1), "tab(0)", w(4)]),
+       (("PAINT MARKET", "MERCADO"), ("Which colour is this?", "¿Qué color es este?"), ["tab(1)", 900, w(5, 2000)]),
+       (("BALLOON CHASE", "CAZA DE GLOBOS"), ("Catch the colour you hear.", "Atrapa el color que oyes."), ["tab(2)", 900, w(6, 2000)]),
+       (("REPAINT", "PINTA"), ("Then repaint the blue house.", "Pinta la casa azul."), ["tab(3)", 900, w(6, 1500)])]),
+"paint-studio": dict(path=P2 + "sim-paint-studio", full=False,
+  hook=("El or la?", "¿El o la?"),
+  seg=[(("SORT IT", "CLASIFICA"), ("Carry each thing home.", "Lleva cada cosa a su sitio."), [w(1), "tab(0)", w(6, 2000)]),
+       (("ONE OR MANY", "UNO O VARIOS"), ("What happens with many?", "¿Qué pasa con varios?"), ["tab(1)", 900, w(5, 1500)]),
+       (("ART SHOP", "LA TIENDA"), ("Ask for what you need.", "Pide lo que necesitas."), ["tab(2)", 900, w(5, 2000)]),
+       (("PAINT THE MURAL", "EL MURAL"), ("Then paint by ear.", "Pinta de oído."), ["tab(3)", 900, w(8, 1500)])]),
+"portrait-gallery": dict(path=P2 + "sim-portrait-gallery", full=False,
+  hook=("Who is who?", "¿Quién es quién?"),
+  seg=[(("WHO IS SHE?", "¿QUIÉN ES?"), ("Walk up and name them.", "Acércate y nómbralos."), [w(1), "tab(0)", w(6, 2000)]),
+       (("BUILD A PORTRAIT", "EL RETRATO"), ("Describe it into life.", "Descríbelo y aparece."), ["tab(1)", 900, w(5, 1800)]),
+       (("GUESS WHO", "ADIVINA"), ("Listen, then find them.", "Escucha y encuéntralo."), ["tab(2)", 900, w(7, 1800)]),
+       (("WHOSE HAT?", "¿DE QUIÉN?"), ("Then say whose is whose.", "Di de quién es."), ["tab(3)", 900, w(5, 1500)])]),
+"missing-sketch": dict(path=P2 + "sim-missing-sketch", full=True,
+  hook=("A sketch is missing", "Falta un dibujo"),
+  seg=[(("READ THE CLUES", "LEE LAS PISTAS"), ("Read about Frida Kahlo.", "Lee sobre Frida Kahlo."), [w(1), "tab(0)", w(5, 1800)]),
+       (("ASK THEM", "PREGUNTA"), ("Question the witnesses.", "Pregunta a los testigos."), ["tab(1)", 900, w(5, 2000)]),
+       (("LISTEN", "ESCUCHA"), ("What did they see?", "¿Qué vieron?"), [w(6, 1800)]),
+       (("FIND THEM", "ENCUÉNTRALO"), ("Then find the right person.", "Encuentra a la persona."), ["tab(2)", 900, w(6, 1800)])]),
+})
