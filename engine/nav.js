@@ -49,7 +49,8 @@ const plural = (n, word) => t(n === 1 ? `count.${word}` : `count.${PLURAL_KEY[wo
 
 function metaFor(node) {
   if (node.type === "simulation") {
-    const bits = [node.kind === "simulation-only" ? (getLang() === "es" ? "SOLO SIMULACIÓN" : "SIMULATION-ONLY") : null, node.activityId];
+    const es = getLang() === "es";
+    const bits = [node.kind === "simulation-only" ? (es ? "SOLO SIMULACIÓN" : "SIMULATION-ONLY") : node.kind === "case-study" ? (es ? "ESTUDIO DE CASO" : "CASE STUDY") : null, node.activityId];
     if (node.questionCount) bits.push(plural(node.questionCount, "question"));
     if (node.minutes) bits.push(t("count.min", { n: node.minutes }));
     return bits.filter(Boolean).join(" · ");
@@ -154,6 +155,7 @@ function tile(node, href, photo, root) {
   }
 
   n.append(el("span", "tile__meta", metaFor(node)));
+  if (node.kind === "case-study") { n.style.gridColumn = "1 / -1"; const media = n.querySelector(".tile__media"); if (media) Object.assign(media.style, { aspectRatio: "auto", height: "clamp(180px, 34vw, 360px)" }); }
   return n;
 }
 

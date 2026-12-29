@@ -2351,3 +2351,11 @@ A 3D object on a disc in an empty dark scene is a failed Lab, even if it works. 
 
 ## 36. Copyright line on every page (Diego, 2026-12-29)
 Every visitor page carries the copyright line (English or Spanish with the page). It lives only in `engine/copyright.js`; never hand-write it on a page. `engine/i18n.js` imports it and `tools/add-copyright.py` adds it at publish time to any other page.
+
+## 37. Discovery Lab Case Study - the fifth content type (agreed 2026-12-30, standing rule)
+Diego: a new category for very large simulations that can take hours, saved in the browser and resumed later, with questions the same length as usual. Name it **Discovery Lab Case Study** (Spanish "Estudio de caso"), never "Study Case".
+- A full Lab (sections 3, 5, 14: 10 stages, `marking.json`, PDF) whose Experiment is a long campaign game, about 2 hours. Same question budget. The game is the bonus game; no extra round.
+- In `subjects.json`: `"type": "simulation"`, `"kind": "case-study"`, placed directly under the course, outside all topics. `nav.js` gives it a full-width tile labelled CASE STUDY.
+- Required: autosave and resume (time never passes while away), a restart button with an "are you sure" warning that all progress is deleted, "i" help on every item, an always-visible "What to do now", decade/chapter milestones, a clear ending with a report, then optional free play. Winning is never marked.
+- Deterministic scenario seed, a bot test for the game's balance (`tools/test-nature-positive.mjs`), and teacher notes listing model assumptions and limitations (`docs/nature-positive/teacher-notes.md`).
+- Reference: `secondary/us-pathway/high-school/environmental-science/sim-nature-positive/`.

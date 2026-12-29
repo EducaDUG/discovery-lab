@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="earth" data-age-band="secondary" data-tint="paper" data-text-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nature Positive — Discovery Lab</title>
+<meta name="description" content="Build a prosperous town, create a thriving community and leave nature better than you found it. A two-hour Discovery Lab Case Study.">
+<link rel="stylesheet" href="../../../../../engine/style.css?v=39">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{}');var r=document.documentElement;
+if(p.textSize)r.setAttribute('data-text-size',p.textSize);
+if(p.tint)r.setAttribute('data-tint',p.tint);
+if(p.dyslexia)r.setAttribute('data-dyslexia','on');
+if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==='off')r.setAttribute('data-reduced-motion','off');
+}catch(e){}})();
+</script>
+<script src="../../../../../engine/game-limit.js?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-lang="en">Skip to content</a>
+<a class="skip-link" href="#main" data-lang="es" hidden>Ir al contenido</a>
+
+<header class="site-head">
+  <div class="shell site-head__inner">
+    <a class="wordmark" href="../../../../../">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+        <circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".18"/>
+        <path d="M32 32 A27 27 0 0 1 53 21" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45" cy="22" r="5" fill="var(--signal)"/>
+        <circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="wordmark__text">Discovery&nbsp;Lab</span>
+    </a>
+    <a class="eyebrow" href="../../../../../about/" style="text-decoration:none" data-lang="en">About Mr&nbsp;Guevara</a>
+    <a class="eyebrow" href="../../../../../about/" style="text-decoration:none" data-lang="es" hidden>Sobre Diego</a>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <div id="lab-root"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot__inner">
+    <span data-lang="en">Discovery Lab — <a href="../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="es" hidden>Discovery Lab — <a href="../../../../../about/">Diego Urrutia Guevara</a></span>
+    <span data-lang="en">Your work stays in your browser. Nothing is uploaded or stored on a server.</span>
+    <span data-lang="es" hidden>Tu trabajo se queda en tu navegador. No se sube ni se guarda nada en ningún servidor.</span>
+  </div>
+</footer>
+
+<style>
+.np-hero{position:relative;border-radius:18px;overflow:hidden;background:#12331f;color:#fff}
+.np-hero img{width:100%;display:block;aspect-ratio:16/8;object-fit:cover}
+.np-hero__go{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:18px;background:linear-gradient(transparent 40%,rgba(8,30,16,.82))}
+.np-hero__go p{margin:0;text-align:center;font-weight:700;color:#fff}
+.np-launch{min-height:52px;font-size:1.1rem}
+.np-facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.np-facts li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;background:var(--surface);margin:0}
+.np-obs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.np-obs figure{margin:0}
+.np-obs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.np-obs .btn{margin:6px 6px 0 0}
+.np-obs p{margin:8px 0 0}
+.np-credits{font-size:.75rem;color:var(--ink-2);margin-top:14px}
+.np-credits a{color:inherit}
+@media(max-width:600px){.np-hero img{aspect-ratio:3/4}}
+</style>
+<script type="module">
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
+import { getLang } from "../../../../../engine/i18n.js?v=10";
+import { launchGame } from "./np-ui.js?v=1";
+
+const L = (en, es) => (getLang() === "es" ? es : en);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const directPlay = new URLSearchParams(location.search).has("play");
+let api = null, card = null;
+
+function play(sim) { api = sim; launchGame(sim, { onClose: paintCard }); }
+
+async function credits(host) {
+  try {
+    const c = await (await fetch("./photos/credits.json")).json();
+    host.innerHTML = L("Photos (Wikimedia Commons): ", "Fotos (Wikimedia Commons): ") + Object.values(c).map((p) => `<a href="${p.source}" target="_blank" rel="noopener">${p.author || "Wikimedia"}</a> (${p.licenseUrl ? `<a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>` : p.license})`).join(" · ");
+  } catch {}
+}
+
+function hero(sim) {
+  const box = el("div", "np-hero", `<img src="thumbnail.jpg" alt="${L("A river valley town with farms, forest and wetland, seen from above", "Un pueblo en un valle fluvial con granjas, bosque y humedal, visto desde arriba")}">`);
+  const go = el("div", "np-hero__go");
+  const g = sim.state.game;
+  go.append(el("p", "", g ? L(`Your valley is waiting in year ${g.year}.`, `Tu valle te espera en el año ${g.year}.`) : L("Build a prosperous town. Leave nature better than you found it.", "Crea un pueblo próspero. Deja la naturaleza mejor que antes.")));
+  const b = el("button", "btn btn--signal np-launch", g ? L("Continue my valley", "Seguir con mi valle") : L("Enter the valley", "Entrar en el valle"));
+  b.type = "button"; b.addEventListener("click", () => play(sim));
+  go.append(b); box.append(go); return box;
+}
+const facts = () => el("ul", "np-facts", [L("About 2 hours", "Unas 2 horas"), L("Stop and return any time", "Para y vuelve cuando quieras"), L("Saved in this browser", "Se guarda en este navegador"), L("50 years, 5 chapters", "50 años, 5 capítulos")].map((t) => `<li>${t}</li>`).join(""));
+
+function paintCard() {
+  if (!card || !api) return;
+  card.replaceChildren(hero(api), facts());
+  const n = el("p", "q__hint", api.trials.length ? L("Your records are saved. Press Next to see them, or keep playing.", "Tus registros están guardados. Pulsa Siguiente para verlos, o sigue jugando.") : L("Records appear when you reach year 10.", "Los registros aparecen al llegar al año 10."));
+  const c = el("p", "np-credits"); card.append(n, c); credits(c);
+}
+
+const simulation = {
+  orient(host, sim) {
+    api = sim;
+    host.innerHTML = "";
+    host.append(hero(sim), facts());
+  },
+  observation(host, sim) {
+    host.innerHTML = "";
+    const noticed = new Set();
+    host.append(el("p", "q__hint", L("Look before you ask. Tap each button and notice what is different.", "Mira antes de preguntar. Toca cada botón y observa las diferencias.")));
+    const grid = el("div", "np-obs");
+    const place = (img, alt, notes) => {
+      const f = el("figure", "", `<img src="photos/${img}.jpg" alt="${alt}">`), out = el("p");
+      out.setAttribute("aria-live", "polite");
+      notes.forEach(([label, text]) => { const b = el("button", "btn", label); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.addEventListener("click", () => { out.textContent = text; b.setAttribute("aria-pressed", "true"); noticed.add(text); sim.setScienceMethod("observation", [...noticed].join(" ")); }); f.append(b); });
+      f.append(out); return f;
+    };
+    grid.append(
+      place("ancient", L("An old native woodland", "Un bosque nativo antiguo"), [
+        [L("Age", "Edad"), L("Some of these trees are older than the nearest town. Nothing planted today will look like this in your lifetime.", "Algunos árboles son más viejos que el pueblo más cercano. Nada plantado hoy se verá así en tu vida.")],
+        [L("Dead wood", "Madera muerta"), L("Fallen branches and moss are homes and food, not rubbish.", "Las ramas caídas y el musgo son hogar y alimento, no basura.")],
+        [L("Layers", "Capas"), L("Ground plants, shrubs, young trees and giants: many layers give many places to live.", "Hierbas, arbustos, árboles jóvenes y gigantes: muchas capas, muchos hogares.")]]),
+      place("wetland", L("A wetland with reeds", "Un humedal con juncos"), [
+        [L("Water", "Agua"), L("It looks soggy and useless, but it stores flood water and filters it.", "Parece un charco inútil, pero guarda el agua de las crecidas y la filtra.")],
+        [L("Plants", "Plantas"), L("Reeds slow the water and trap soil before it reaches the river.", "Los juncos frenan el agua y atrapan tierra antes de que llegue al río.")],
+        [L("Life", "Vida"), L("Insects breed here, and fish, birds and otters feed on what follows.", "Aquí crían insectos, y de ellos viven peces, aves y nutrias.")]]));
+    const c = el("p", "np-credits"); host.append(grid, c); credits(c);
+  },
+  investigate(host, sim) {
+    api = sim;
+    host.innerHTML = "";
+    card = el("div"); host.append(card); paintCard();
+  },
+};
+
+const lab = await mountActivity({ simulation, configUrl: "./config.json" });
+/* A share link ending in ?play=1 opens the game at once. The engine hands its API to the activity, so wait for it. */
+if (directPlay) { const t = setInterval(() => { if (api) { clearInterval(t); play(api); } }, 200); setTimeout(() => clearInterval(t), 15000); }
+</script>
+</body>
+</html>

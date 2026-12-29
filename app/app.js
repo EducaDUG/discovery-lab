@@ -1,6 +1,6 @@
 /* Discovery Lab app: a circular-icon launcher over the same data/subjects.json the website uses. */
-import { svg, glyphFor } from "./glyphs.js?v=15";
-import { logoSvg, folderSvg, FLAGS } from "../engine/logos.js?v=58";
+import { svg, glyphFor } from "./glyphs.js?v=16";
+import { logoSvg, folderSvg, FLAGS } from "../engine/logos.js?v=59";
 
 const ROOT = new URL("../", location.href);
 const store = {
@@ -49,9 +49,9 @@ const THEMES = [
   { id: "math", g: "calculator", k: RED, en: "Maths skills", es: "Habilidades matemáticas", has: (i) => i.subject === "maths" || /dice|punnett|tycoon|reservoir|grid-commander|sun-seasons/.test(i.key) },
   { id: "digi", g: "chip", k: TEAL, en: "Computer science and digital", es: "Informática y competencia digital", has: (i) => i.subject === "comp" },
   { id: "body", g: "heart", k: RED, en: "Human body and health", es: "Cuerpo humano y salud", has: (i) => /nutrition|pentagon|body-detect|camp-sense|digestive|breath|lung|heart|circulation|cardio|respiratory|frame-and|command-centre|puberty|cycle-lab/.test(i.key) },
-  { id: "life", g: "paw", k: GREEN, en: "Living things and genetics", es: "Seres vivos y genética", has: (i) => i.subject === "bio" && /plant|cell|animal|ranger|cold|veggie|taxonomy|invertebrate|vertebrate|seed|gene|punnett|selection|moth|ecosystem|life|kingdom|breeding|clone|gren|food|greenhouse/.test(i.key) },
+  { id: "life", g: "paw", k: GREEN, en: "Living things and genetics", es: "Seres vivos y genética", has: (i) => i.subject === "bio" && /plant|cell|animal|ranger|cold|veggie|taxonomy|invertebrate|vertebrate|seed|gene|punnett|selection|moth|ecosystem|life|kingdom|breeding|clone|gren|food|greenhouse|nature-positive/.test(i.key) },
   { id: "force", g: "bolt", k: YELLOW, en: "Energy, forces and matter", es: "Energía, fuerzas y materia", has: (i) => ["phys", "chem"].includes(i.subject) || /energy|solar|power|carbon|forge|gravity/.test(i.key) },
-  { id: "planet", g: "earth", k: TEAL, en: "Our planet and water", es: "Nuestro planeta y el agua", has: (i) => ["env", "ocean"].includes(i.subject) || /earth-in-motion|dig-crew|precipitation|dew-point|ecosystem/.test(i.key) },
+  { id: "planet", g: "earth", k: TEAL, en: "Our planet and water", es: "Nuestro planeta y el agua", has: (i) => ["env", "ocean"].includes(i.subject) || /earth-in-motion|dig-crew|precipitation|dew-point|ecosystem|nature-positive/.test(i.key) },
   { id: "space", g: "rocket", k: SLATE, en: "Space", es: "El espacio", has: (i) => /solar-system|orbit|space-rock|gravity|sun-seasons|stellar|birth-of/.test(i.key) },
   { id: "talk", g: "speech", k: YELLOW, en: "Languages and thinking", es: "Idiomas y pensamiento", has: (i) => i.subject === "lang" },
   { id: "exam", g: "book", k: SLATE, en: "Exam and revision", es: "Exámenes y repaso", has: (i) => i.revision || /exam|command-words|practicals/.test(i.key) },

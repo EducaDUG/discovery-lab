@@ -425,3 +425,12 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** pedal timing is close to the timing catches (Pulse Catcher, spot-stop); tile rotation is a classic pipe puzzle.
 - **Do not repeat without transformation:** timing-window catch; hold-the-needle balancing; pipe rotation.
 - **Known gaps:** flat 2D art; learning link is light in the tile puzzle.
+
+## Nature Positive (2026-12-30) - Discovery Lab Case Study
+- **Genre:** restorative town-building campaign (economy + community + ecology), 50 years, about 2 hours.
+- **Mechanic:** place buildings and land-care zones on a parcel ecology; all three outcomes must hold together against a Year 0 baseline; field work (river kick sample, water survey, seed walk, camera trap) and council dilemmas.
+- **Camera:** three-quarter strategy view with pan, rotate, zoom (chosen from Diego's reference images).
+- **Visual style:** warm low-poly diorama river valley, instanced vegetation, living water.
+- **Progression/HUD:** five chapters, decade reviews, field guide, three outcome meters, parchment-and-wood HUD.
+- **Similar to:** Greenhouse Tycoon and Selective Breeding Ranch (business sims), Play Lab's separate Nature Positive game (not reused).
+- **Do not repeat:** isometric valley town-builder with three meters; council-card dilemmas as the main event system.
