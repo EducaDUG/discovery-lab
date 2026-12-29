@@ -1,5 +1,5 @@
 /* First Day of Class: classroom survival phrases, the week, weather, how you are. */
-import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=1";
+import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=2";
 
 export async function simulation(host, api) {
   const L = getL(api.lang);

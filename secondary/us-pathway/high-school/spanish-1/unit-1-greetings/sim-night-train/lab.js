@@ -1,5 +1,5 @@
 /* The Night Train: first Spanish sounds, spelling your name, first words. */
-import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=1";
+import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=2";
 
 export async function simulation(host, api) {
   const L = getL(api.lang);
@@ -91,7 +91,7 @@ export async function simulation(host, api) {
         if (letters.length < 2) { spelled.textContent = c.L("Type at least two letters.", "Escribe al menos dos letras."); return; }
         st.name = input.value.trim(); c.save(); show(letters);
         spelled.textContent = letters.map(x => NAMES[x]).join(" · ");
-        say(letters.map(x => NAMES[x]).join(", "), true); res();
+        say("Se escribe: " + letters.map(x => NAMES[x]).join(", ") + "."); res();
       };
       go.onclick = run; input.addEventListener("keydown", e => e.key === "Enter" && run());
     });

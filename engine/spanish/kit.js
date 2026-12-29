@@ -18,7 +18,8 @@ export const h = (tag, cls, text) => {
 export const shuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 export const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
-export const say = (es, slow) => speak(es, "es", slow ? 0.62 : undefined);
+/* neural voices garble a lone letter (worse when slowed), so a single letter is spoken inside a short phrase */
+export const say = (es, slow) => /^[a-zñ]$/i.test(es) ? speak("La letra " + es + ".", "es", slow ? 0.85 : undefined) : speak(es, "es", slow ? 0.62 : undefined);
 
 export function sayButtons(es, L) {
   const w = h("span", "sk-say");
