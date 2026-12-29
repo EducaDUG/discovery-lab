@@ -2,7 +2,7 @@
    One 3D stage, one mission HUD, one level-aware way of answering (L1-L5), spoken Spanish,
    an optional warm-up for late joiners and record-and-compare speaking practice.
    All progress lives in the `state` object the caller passes in (api.state or sim.state). */
-import { speak } from "../accessibility.js?v=21";
+import { speak, stopSpeaking } from "../accessibility.js?v=21";
 import { loadThree, loadModel, cloneModel } from "../game/assets.js?v=22";
 import { sfx, muteButton } from "../game/audio.js?v=22";
 
@@ -18,17 +18,61 @@ export const h = (tag, cls, text) => {
 export const shuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 export const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
-/* neural voices garble a lone letter (worse when slowed), so a single letter is spoken inside a short phrase */
-export const say = (es, slow) => /^[a-zñ]$/i.test(es) ? speak("La letra " + es + ".", "es", slow ? 0.85 : undefined) : speak(es, "es", slow ? 0.62 : undefined);
+/* Every phrase the Labs know is a pre-recorded Castilian clip (tools/spanish/make-audio.py), so it sounds the
+   same and clear on every device. Only what a student types (a name, an unlisted country) uses live speech. */
+const AUDIO = new URL("./audio/", import.meta.url).href;
+let clips = {};
+const clipsReady = fetch(AUDIO + "manifest.json?v=2").then(r => r.json()).then(m => { clips = m; }).catch(() => {});
+const clipKey = t => String(t).replace(/…/g, " ").toLowerCase().replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+const NAMES = "a be ce de e efe ge hache i jota ka ele eme ene eñe o pe cu erre ese te u uve equis ye zeta".split(" ").concat("uve doble");
+const player = new Audio();
+let turn = 0;
+
+/* split a line into recorded pieces and, where a student typed something, a live-voice piece */
+function parts(es) {
+  if (clips[clipKey(es)]) return [{ clip: clips[clipKey(es)] }];
+  const spell = /^Se escribe: (.+?)\.?$/.exec(es);
+  if (spell) return [{ clip: clips["se escribe"] }, ...spell[1].split(", ").map(n => NAMES.includes(n) && clips["@" + n] ? { clip: clips["@" + n] } : { text: n })];
+  const m = /^(¡Hola! Me llamo|me llamo|soy de|soy|gracias|adiós) (.+?)(\. ¿De dónde eres\?|\.)?$/i.exec(es);
+  if (m && clips[clipKey(m[1])]) {
+    const out = [{ clip: clips[clipKey(m[1])] }, { text: m[2] }];
+    if (m[3] && m[3].length > 1) out.push({ clip: clips["¿de dónde eres?"] });
+    return out;
+  }
+  return [{ text: es }];
+}
+
+export async function say(es, slow) {
+  const mine = ++turn;
+  player.pause(); stopSpeaking();
+  if (!es || !sfx.isOn()) return;
+  await clipsReady;
+  for (const part of parts(es)) {
+    if (mine !== turn || !sfx.isOn()) return;
+    const ok = part.clip && await new Promise(done => {
+      player.onended = () => done(true); player.onerror = () => done(false);
+      player.src = AUDIO + part.clip + (slow ? "-s" : "-n") + ".mp3";
+      player.play().catch(e => done(e && e.name === "NotAllowedError"));
+    });
+    if (!ok && mine === turn) {
+      const text = part.text || es;
+      speak(text, "es", slow ? 0.62 : undefined);
+      await new Promise(done => setTimeout(done, 350 + text.length * (slow ? 140 : 90)));
+    }
+  }
+}
+sfx.onChange(on => { if (!on) { turn++; player.pause(); } });
+/* pressing a Listen button means the student wants sound */
+const listen = (es, slow) => { if (!sfx.isOn()) sfx.setOn(true); say(es, slow); };
 
 export function sayButtons(es, L) {
   const w = h("span", "sk-say");
   const a = h("button", "sk-ico"); a.type = "button"; a.setAttribute("aria-label", L("Listen: ", "Escuchar: ") + es);
   a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  a.onclick = e => { e.preventDefault(); e.stopPropagation(); say(es); };
+  a.onclick = e => { e.preventDefault(); e.stopPropagation(); listen(es); };
   const b = h("button", "sk-ico", L("Slow", "Lento")); b.type = "button"; b.classList.add("sk-ico--t");
   b.setAttribute("aria-label", L("Listen slowly: ", "Escuchar despacio: ") + es);
-  b.onclick = e => { e.preventDefault(); e.stopPropagation(); say(es, true); };
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); listen(es, true); };
   w.append(a, b);
   return w;
 }
