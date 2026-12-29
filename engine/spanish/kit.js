@@ -20,9 +20,13 @@ export const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-
 
 /* Every phrase the Labs know is a pre-recorded Castilian clip (tools/spanish/make-audio.py), so it sounds the
    same and clear on every device. Only what a student types (a name, an unlisted country) uses live speech. */
-const AUDIO = new URL("./audio/", import.meta.url).href;
-let clips = {};
-const clipsReady = fetch(AUDIO + "manifest.json?v=2").then(r => r.json()).then(m => { clips = m; }).catch(() => {});
+let AUDIO, clips = {}, clipsReady;
+/* "audio" is the Castilian set (Unit 1); "audio-mx" the Mexican one (Unit 2). A Lab picks once, before it speaks. */
+export function useVoice(dir) {
+  AUDIO = new URL("./" + dir + "/", import.meta.url).href; clips = {};
+  clipsReady = fetch(AUDIO + "manifest.json?v=2").then(r => r.json()).then(m => { clips = m; }).catch(() => {});
+}
+useVoice("audio");
 const clipKey = t => String(t).replace(/…/g, " ").toLowerCase().replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
 const NAMES = "a be ce de e efe ge hache i jota ka ele eme ene eñe o pe cu erre ese te u uve equis ye zeta".split(" ").concat("uve doble");
 const player = new Audio();
@@ -47,7 +51,9 @@ export async function say(es, slow) {
   player.pause(); stopSpeaking();
   if (!es || !sfx.isOn()) return;
   await clipsReady;
-  for (const part of parts(es)) {
+  const list = parts(es);
+  if (list.length === 1 && !list[0].clip) (window.__skMissing = window.__skMissing || new Set()).add(es);
+  for (const part of list) {
     if (mine !== turn || !sfx.isOn()) return;
     const ok = part.clip && await new Promise(done => {
       player.onended = () => done(true); player.onerror = () => done(false);
@@ -302,7 +308,7 @@ async function createStage(view) {
     }
   }
 
-  const frames = [];
+  const frames = [], forever = [];
   let last = performance.now(), clock = 0;
   function loop(now) {
     requestAnimationFrame(loop);
@@ -319,7 +325,7 @@ async function createStage(view) {
     cur.pos.lerp(off.add(cam.look), 1 - Math.pow(0.02, dt)); cur.look.lerp(cam.look, 1 - Math.pow(0.02, dt));
     camera.position.copy(cur.pos); camera.lookAt(cur.look);
     people.forEach(p => p.tick(dt));
-    frames.forEach(f => f(dt, clock));
+    forever.forEach(f => f(dt, clock)); frames.forEach(f => f(dt, clock));
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i]; b.t -= dt; b.v.y -= 9 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 7; b.m.rotation.y += dt * 5;
       if (b.t <= 0) { scene.remove(b.m); b.m.geometry.dispose(); b.m.material.dispose(); bursts.splice(i, 1); }
@@ -332,6 +338,7 @@ async function createStage(view) {
     THREE, scene, camera, renderer, sun, hemi, sky, C, mat, noiseTex, mesh, box, cyl, ball, sign, glow, building, lantern, person, cam, burst,
     pick(obj, cb) { picks.push({ obj, cb }); },
     onFrame(f) { frames.push(f); },
+    always(f) { forever.push(f); },  /* survives station changes */
     clearScene() { /* stations build into their own group, see group() */ },
     group() { const g = new THREE.Group(); scene.add(g); return g; },
     drop(g) { scene.remove(g); for (let i = picks.length - 1; i >= 0; i--) { let o = picks[i].obj; while (o) { if (o === g) { picks.splice(i, 1); break; } o = o.parent; } }
@@ -515,7 +522,7 @@ export async function createLab(host, opts) {
     const s = opts.stations[i], mine = ++run;
     st.tab = i; save();
     [...tabs.children].forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
-    task.textContent = ""; speech("");
+    task.textContent = ""; speech(""); view.querySelectorAll(".sk-pad").forEach(n => n.remove());
     if (stage) { if (group) stage.drop(group); group = stage.group(); }
     /* a station is abandoned if the student switches tabs: its promises simply never continue */
     const alive = () => mine === run;

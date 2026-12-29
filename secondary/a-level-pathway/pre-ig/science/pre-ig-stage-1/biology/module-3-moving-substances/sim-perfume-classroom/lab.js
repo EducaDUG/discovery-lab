@@ -166,15 +166,22 @@ export function simulation(host, api) {
   const fizzNote = h("p", "lk-note", L("Carbon dioxide is squeezed into the drink under pressure. Try opening a still bottle, then a shaken one.", "El dióxido de carbono está disuelto a presión. Abre una botella quieta y luego una agitada."));
   function openBottle() {
     if (fizz.open) return ui.msg(L("It is already open. Put the cap back first.", "Ya está abierta. Pon el tapón primero."), "bad");
-    fizz.open = true; const shaken = fizz.shake > .45; fizz.burst = shaken ? 1 : .15; fizz.seen[shaken ? "shaken" : "still"] = true; s.run.fizz = fizz.seen; api.save(); sfx(shaken ? "zap" : "pop");
+    fizz.open = true; const shaken = fizz.shake > .3; fizz.burst = shaken ? 1 : .15; fizz.seen[shaken ? "shaken" : "still"] = true; s.run.fizz = fizz.seen; api.save(); sfx(shaken ? "zap" : "pop");
     if (shaken) ui.msg(L("FOAM! Opening drops the pressure, so gas comes out of the liquid all at once. Shaking made thousands of tiny bubbles for it to grow on. The gas PUSHES the foam out.", "¡ESPUMA! Al abrir baja la presión y el gas sale de golpe. Al agitar se crearon miles de burbujitas donde crecer. El gas EMPUJA la espuma."), "good");
     else ui.msg(L("Just a gentle hiss: few bubble starters, so the gas leaves slowly.", "Solo un siseo suave: hay pocas burbujas iniciales y el gas sale despacio."), "good");
   }
+  const fizzSay = h("p", "lk-note"); fizzSay.setAttribute("role", "status");
+  function fizzAnswer(btn, right) {
+    fizzQ.querySelectorAll("button").forEach(x => { x.style.borderColor = ""; x.style.background = ""; });
+    btn.style.borderColor = right ? "#3ddc97" : "#ff6b7d"; btn.style.background = right ? "rgba(61,220,151,.22)" : "rgba(255,107,125,.2)";
+    const text = right ? L("✓ Correct. The carbon dioxide spreads from high concentration (just above the bottle) to low concentration (the room), particles moving at random. That is diffusion.", "✓ Correcto. El dióxido de carbono pasa de mucha concentración (sobre la botella) a poca (el aula), con partículas moviéndose al azar. Eso es difusión.")
+      : L("✗ Not this one. The expanding gas pushes the foam out, all in one direction. That is pressure, not particles spreading at random. Try the other answer.", "✗ Esta no. El gas al expandirse empuja la espuma, toda en una dirección. Es presión, no partículas moviéndose al azar. Prueba la otra.");
+    fizzSay.textContent = text; ui.msg(text, right ? "good" : "bad"); fizzSay.scrollIntoView({ block: "nearest" });
+    if (right) ui.done("fizz");
+  }
   const fizzQ = row(L("Which part is mainly diffusion?", "¿Qué parte es sobre todo difusión?"),
-    button(L("Foam shooting out of the neck", "La espuma que sale disparada"), () => { ui.msg(L("No: the foam is pushed out by expanding gas. That is a pressure push, all one way, not particles spreading at random.", "No: la espuma la empuja el gas al expandirse. Es un empujón por presión, no partículas moviéndose al azar."), "bad"); }),
-    button(L("The gas slowly spreading through the air", "El gas que se dispersa por el aire"), () => {
-      if (!fizz.seen.shaken || !fizz.seen.still) return ui.msg(L("Open one still bottle and one shaken bottle first.", "Primero abre una botella quieta y otra agitada."), "bad");
-      ui.msg(L("Yes. Carbon dioxide moves from high concentration (just above the bottle) to low concentration (the room). Left open, the drink goes flat.", "Sí. El dióxido de carbono pasa de mucha concentración (sobre la botella) a poca (el aula). Abierta, la bebida pierde el gas."), "good"); ui.done("fizz"); }));
+    button(L("Foam shooting out of the neck", "La espuma que sale disparada"), b => fizzAnswer(b, false)),
+    button(L("The gas slowly spreading through the air", "El gas que se dispersa por el aire"), b => fizzAnswer(b, true)), fizzSay);
   panels.fizz.append(fizzNote,
     row(L("Do it", "Actúa"), button(L("Shake it!", "¡Agitar!"), () => { if (fizz.open) return ui.msg(L("Not while it is open!", "¡Abierta no!"), "bad"); fizz.shake = Math.min(1, fizz.shake + .35); sfx("pop"); ui.msg(L("Shake shake... tiny bubbles are forming inside.", "Agita, agita... se forman burbujitas dentro.")); }),
       button(L("Open the cap", "Abrir el tapón"), openBottle, "go"),

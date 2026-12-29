@@ -434,3 +434,10 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Progression/HUD:** five chapters, decade reviews, field guide, three outcome meters, parchment-and-wood HUD.
 - **Similar to:** Greenhouse Tycoon and Selective Breeding Ranch (business sims), Play Lab's separate Nature Positive game (not reused).
 - **Do not repeat:** isometric valley town-builder with three meters; council-card dilemmas as the main event system.
+
+## Spanish 1 Unit 2: Mexico City walk (2026-12-30)
+- **Games:** Balloon Chase (Blue House Gate), Paint the Mural (Paint Studio), Guess Who walk (Portrait Gallery), line-up deduction (Who Took the Sketch?).
+- **Genre / mechanic:** third-person walking in one Mexico City street; the Spanish heard or read decides where to walk and what changes in the world (balloon caught, wall painted, person found, suspect named).
+- **Camera / art direction:** chase camera behind a character; colourful houses, jacarandas, papel picado, volcano; shared `engine/spanish/mexico.js`.
+- **Similar to:** Unit 1 Spanish labs (station missions on the shared kit); hidden-object hunts (find-the-person).
+- **Do not repeat without transformation:** run-to-the-colour balloons; order-paints-a-wall; clue-then-walk-to-the-person. Unit 3 needs a different world and different verbs.

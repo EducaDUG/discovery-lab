@@ -12,6 +12,9 @@ def plain(s):
 
 model = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=2)
 spoken = json.loads((OUT / "spoken.json").read_text(encoding="utf-8"))
+if "mx" in sys.argv:
+    sys.argv.remove("mx"); OUT = OUT.parent / "audio-mx"
+spoken = json.loads((OUT / "spoken.json").read_text(encoding="utf-8"))
 variant = sys.argv[1] if len(sys.argv) > 1 else "n"
 bad = []
 def load(path):  # decode with ffmpeg (the bundled decoder does not match the installed av package)

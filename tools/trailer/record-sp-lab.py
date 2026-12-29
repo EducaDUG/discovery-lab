@@ -89,6 +89,9 @@ window.ans=()=>{const T=document.querySelector('.sk-task');if(!T)return 'no task
  const done=r=>{setTimeout(()=>{T.scrollTop=T.scrollHeight},60);return r};
  const go=q('.sk-btn--go').find(b=>!/^(Check|Comprobar|Spell it|Deletr|Greet at|Saludar a|Say it|Decirlo|Soy yo|That's me)/.test(b.textContent.trim()));
  if(go){go.click();return done('go')}
+ const walk=[...T.querySelectorAll('button')].filter(b=>vis(b)&&/^(Walk to|Ir a)/.test(b.textContent));
+ if(walk.length&&!q('.sk-opt .sk-btn').length){walk[0].click();return done('walk')}
+ const me=q('button').find(b=>/^Soy /.test(b.textContent)); if(me){me.click();return done('me')}
  const nm=q('input.sk-input').find(i=>i.maxLength===12||i.maxLength===14);
  if(nm){nm.value='Alex';const b=q('.sk-btn--go')[0];b&&b.click();return done('name')}
  const r=q('input[type=range]')[0];
