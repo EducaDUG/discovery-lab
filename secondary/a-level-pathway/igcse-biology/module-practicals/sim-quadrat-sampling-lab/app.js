@@ -2,7 +2,7 @@
    A 3D school playing field. The student marks out a 10 m x 10 m area, uses random coordinates to place a 1 m quadrat ten times, counts the daisies in each one,
    works out the mean per quadrat and estimates the population, at a sunny location A and a shaded location B. Every count is a true count of the daisies in the scene.
    Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

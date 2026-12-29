@@ -1,7 +1,7 @@
 /* Core Practical 9: Breath Rate Lab (Pearson Edexcel IGCSE Biology, Paper 1: exercise, breathing rate and carbon dioxide).
    A 3D sports hall. Station A: count a volunteer's breaths for one minute at rest and after jogging. Station B: breathe in through flask A
    and out through flask B (hydrogencarbonate indicator or limewater). Results are decided here; bench.js displays them. Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

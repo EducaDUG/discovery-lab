@@ -2,7 +2,7 @@
    A potting shed at dusk. Station A: hydrogencarbonate indicator tubes (red -> yellow as CO2 builds). Station B: vacuum flasks
    (germinating versus boiled seeds, temperature over three days). Results are decided here; bench.js displays them.
    Timers use setInterval (wall clock), never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

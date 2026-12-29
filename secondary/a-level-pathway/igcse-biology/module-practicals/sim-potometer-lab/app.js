@@ -1,7 +1,7 @@
 /* Core Practical 10: Potometer Lab (Pearson Edexcel IGCSE Biology, Paper 2: transport in plants, transpiration).
    A 3D rooftop garden. The student sets up a potometer, then changes ONE factor (light, wind, temperature, humidity) and measures how far
    the air bubble travels in 3 minutes. Results are decided here; bench.js displays them. Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

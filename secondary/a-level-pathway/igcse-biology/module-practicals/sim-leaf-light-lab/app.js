@@ -1,7 +1,7 @@
 /* Core Practical 8: Leaf Light Lab (Pearson Edexcel IGCSE Biology, Paper 2: light and net gas exchange in a leaf).
    A sunlit glasshouse. Station A: four hydrogencarbonate indicator tubes (no cover, foil, muslin, no leaf). Station B: move the lamp
    and see how light intensity changes the colour. Results are decided here; bench.js displays them. Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

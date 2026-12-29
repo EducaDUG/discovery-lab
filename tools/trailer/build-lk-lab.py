@@ -17,6 +17,7 @@ LAB = LABS[sys.argv[4]]
 import json
 TITLE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", LAB["path"], "config.json"), encoding="utf-8"))
 TITLE = TITLE["es"]["title"] if ES else TITLE["title"]
+import re; TITLE = re.sub(r"^(Lesson|Lección) \d+: ", "", TITLE)  # LESSON_PREFIX: too long for the opening title
 GOLD = (242, 178, 36)
 FPS = 30
 XF = 0.35  # transition length
@@ -66,6 +67,7 @@ def overlay(kicker, head, path, big=False):
     im.alpha_composite(sh); d = ImageDraw.Draw(im)
     fk = ImageFont.truetype(FB, 24); fh = ImageFont.truetype(FX, 96 if big else 66)
     tw = d.textlength(kicker, font=fk)
+    while d.textlength(head, font=fh) > 1150: fh = ImageFont.truetype(FX, fh.size - 4)  # fit long titles
     y0 = 520 if big else 560
     d.rounded_rectangle([56, y0, 56 + tw + 36, y0 + 40], radius=20, fill=GOLD + (255,))
     d.text((74, y0 + 5), kicker, font=fk, fill=(25, 20, 10))

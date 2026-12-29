@@ -1,7 +1,7 @@
 /* Core Practical 14: Fermentation Lab (Pearson Edexcel IGCSE Biology, Paper 2: food production, investigating anaerobic respiration in yeast).
    A 3D bakery. Yeast and glucose sit under paraffin oil; carbon dioxide bubbles into hydrogencarbonate indicator. The student changes one variable,
    counts bubbles per minute, graphs the rate and evaluates the method. Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

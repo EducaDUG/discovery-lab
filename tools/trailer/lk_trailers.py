@@ -2,6 +2,7 @@
 Each segment: (headline (en,es), voice (en,es), [actions]). Actions: a JS string, a number (ms to film), or ("orbit",dx,dy,ms).
 In JS: c('Button text en','es') clicks a button; rng(i,v) sets the i-th slider."""
 S = "secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/"
+S0 = S
 def c(en, es): return f"c({en!r},{es!r})"
 BIO, CH = S + "biology/", S + "chemistry/mixtures-and-solutions/"
 O = ("orbit", 170, -20, 2200)
@@ -62,3 +63,40 @@ LABS = {
        (("RUN A FAIR TEST", "PRUEBA JUSTA"), ("Set up a fair test and run it.", "Prepara una prueba justa."), [c("Run the chromatogram", "Hacer la cromatografía"), 8000]),
        (("MEASURE THE SPOTS", "MIDE LAS MANCHAS"), ("Measure the spots, then accuse.", "Mide las manchas y acusa."), [c("Librarian's pen", "Bolígrafo del bibliotecario"), c("Run the chromatogram", "Hacer la cromatografía"), 8000, S])]),
 }
+
+# --- batch 2: Lessons 7-9 ---
+_EY, _FU, _RR = S0 + "physics/energy-and-you/", S0 + "physics/fuels/", S0 + "physics/renewable-resources/"
+def to(sel): return f("const e=q('"+sel+"');d.defaultView.scrollTo(0,e.getBoundingClientRect().top+d.defaultView.scrollY-20)")
+def f(js): return "(function(){const d=document.querySelector('iframe').contentDocument,q=s=>d.querySelector(s);" + js + "})()"
+LABS.update({
+"energy-shift": dict(path=_EY + "sim-energy-shift", full=False, hook=("Where does energy go?", "¿A dónde va la energía?"),
+  seg=[(("FOUR STORES", "CUATRO ALMACENES"), ("Four energy stores, one hundred joules.", "Cuatro almacenes, cien julios."), [1800, O]),
+       (("PREDICT", "PREDICE"), ("A sprinter runs. Where does it go?", "Un atleta corre. ¿A dónde va?"), [c("Kinetic", "Cinética"), c("Run the transfer", "Ejecutar la transferencia"), 3200, O]),
+       (("TRY A CLIMB", "SUBE ESCALERAS"), ("Now climb the stairs.", "Ahora sube escaleras."), [c("Climb the stairs", "Subir escaleras"), c("Gravitational", "Gravitatoria"), c("Run the transfer", "Ejecutar la transferencia"), 3200, O]),
+       (("LET IT FALL", "DÉJALA CAER"), ("Drop a ball and count the joules.", "Suelta una pelota y cuenta los julios."), [c("Ball falls", "Cae una pelota"), c("Kinetic", "Cinética"), c("Run the transfer", "Ejecutar la transferencia"), 3200, c("100 J", "100 J"), O])]),
+"energy-audit": dict(path=_EY + "sim-energy-audit", full=True, hook=("Where does your snack go?", "¿A dónde va tu tentempié?"),
+  seg=[(("FUEL UP", "RECARGA"), ("One banana. Where does its energy go?", "Un plátano. ¿A dónde va su energía?"), [1500, O]),
+       (("WALK IT", "CAMINA"), ("Walk for ten minutes.", "Camina diez minutos."), [c("Start the activity", "Empezar la actividad"), 4500, O]),
+       (("NOW RUN", "AHORA CORRE"), ("Then run, and watch the heat climb.", "Después corre y mira subir el calor."), [c("Running", "Corriendo"), c("Start the activity", "Empezar la actividad"), 4500, O]),
+       (("CHOCOLATE", "CHOCOLATE"), ("Swap snacks and compare every kilojoule.", "Cambia de tentempié y compara cada kilojulio."), [c("Chocolate bar (1000 kJ)", "Chocolatina (1000 kJ)"), "rng(0,30)", c("Start the activity", "Empezar la actividad"), 4500])]),
+"fossil-time-machine": dict(path=_FU + "sim-fossil-time-machine", full=False, hook=("Make coal in a minute", "Forma carbón en un minuto"),
+  seg=[(("A SWAMP FOREST", "UN PANTANO"), ("Start with a swamp forest.", "Empieza con un bosque pantanoso."), [1800, O]),
+       (("BURY IT", "ENTIÉRRALO"), ("Bury it under mud and rock.", "Entiérralo bajo barro y roca."), [c("Add a layer of mud and rock", "Añadir capa de barro y roca"), 600, c("Add a layer of mud and rock", "Añadir capa de barro y roca"), 600, c("Add a layer of mud and rock", "Añadir capa de barro y roca"), 1200, O]),
+       (("WAIT", "ESPERA"), ("Wait millions of years, then drill.", "Espera millones de años y excava."), ["rng(0,100)", 600, "rng(0,220)", 800, c("Drill and dig", "Perforar y excavar"), 1800, O]),
+       (("BURN IT", "QUÉMALO"), ("Burn it, and it's gone.", "Quémalo y desaparece."), [c("Burn it", "Quemarlo"), 3500])]),
+"fuel-test-bench": dict(path=_FU + "sim-fuel-test-bench", full=True, hook=("Which fuel burns hottest?", "¿Qué combustible calienta más?"),
+  seg=[(("FOUR FUELS", "CUATRO COMBUSTIBLES"), ("Wood, coal, oil or gas?", "¿Madera, carbón, petróleo o gas?"), [1500, O]),
+       (("BURN COAL", "QUEMA CARBÓN"), ("Burn coal and watch the soot.", "Quema carbón y mira el hollín."), [c("Light the fuel", "Encender el combustible"), 4500, O]),
+       (("NOW GAS", "AHORA GAS"), ("Then gas, with the same mass.", "Después gas, con la misma masa."), [c("Natural gas", "Gas natural"), c("Light the fuel", "Encender el combustible"), 4500, O]),
+       (("SAVE THE HEAT", "GUARDA EL CALOR"), ("Add a lid and test again.", "Pon una tapa y prueba otra vez."), [c("Put a lid on", "Poner tapa"), c("Light the fuel", "Encender el combustible"), 4500])]),
+"island-power-planner": dict(path=_RR + "sim-island-power-planner", full=True, hook=("Keep the island lit", "Que la isla no se apague"),
+  seg=[(("THREE SITES", "TRES SITIOS"), ("An island, three sites, no fossil fuels.", "Una isla, tres sitios, sin fósiles."), [1800, O]),
+       (("BUILD", "CONSTRUYE"), ("Choose a source for each site.", "Elige una fuente para cada sitio."), [c("Wind ($$)", "Eólica ($$)"), 900, c("River valley", "Valle del río"), c("Hydroelectric ($$$)", "Hidroeléctrica ($$$)"), 900, c("Volcano foot", "Pie del volcán"), c("Solar ($$)", "Solar ($$)"), 1200]),
+       (("SWITCH ON", "ENCIENDE"), ("Switch on the town.", "Enciende el pueblo."), [c("Switch on the town", "Encender el pueblo"), 2000, O]),
+       (("NIGHT FALLS", "CAE LA NOCHE"), ("Then a still night. Will it black out?", "Y una noche sin viento. ¿Habrá apagón?"), [c("Still, dry night", "Noche seca y sin viento"), c("Switch on the town", "Encender el pueblo"), 2000, c("Geothermal ($$$)", "Geotérmica ($$$)"), c("Switch on the town", "Encender el pueblo"), 2000, O])]),
+"renewable-resources": dict(path=_RR + "sim-renewable-resources-lab", full=False, hook=("Run a clean grid", "Dirige una red limpia"),
+  seg=[(("A LIVE GRID", "UNA RED VIVA"), ("A town that runs on renewables.", "Un pueblo que funciona con renovables."), [to(".canvas-wrap"), 2500]),
+       (("CHANGE THE MIX", "CAMBIA LA MEZCLA"), ("Change the mix and watch.", "Cambia la mezcla y observa."), [to(".canvas-wrap"), 700, f("const i=d.querySelectorAll('input[type=range]');[90,20,60].forEach((v,n)=>{i[n].value=v;i[n].dispatchEvent(new d.defaultView.Event('input'))})"), 1500, to("#bars"), 1800]),
+       (("STORMY DAY", "DÍA DE TORMENTA"), ("Then the weather turns.", "Y el tiempo cambia."), [to(".canvas-wrap"), f("q('[data-preset=storm]').click()"), 3500]),
+       (("NIGHT PEAK", "PICO NOCTURNO"), ("Night falls. Can you cover it?", "Cae la noche. ¿Podrás cubrirla?"), [f("q('[data-preset=night]').click()"), to(".canvas-wrap"), 1500, f("q('#storage').click()"), 800, to("#controls"), 1200, f("q('#challenge').click()"), 2000])]),
+})

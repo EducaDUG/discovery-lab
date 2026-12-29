@@ -1,7 +1,7 @@
 /* Core Practical 13: Transect Distribution Lab (Pearson Edexcel IGCSE Biology, Paper 2: the organism in the environment, biodiversity and distribution).
    A 3D woodland path. The student lays a transect across it, places a 1 m quadrat every metre, reads a light meter, records the percentage cover of grass
    and the number of plant species, then plots the data against light intensity. Every count matches what is drawn. Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
 })();"""
 
 async def frame():
-    await PG.evaluate(f"window.__adv&&window.__adv({DT})")
+    await PG.evaluate(f"(()=>{{window.__adv&&window.__adv({DT});document.querySelectorAll('iframe').forEach(f=>{{f.contentWindow&&f.contentWindow.__adv&&f.contentWindow.__adv({DT})}})}})()")
     if CAP[0]:
         r = await CDP.send("Page.captureScreenshot", {"format": "jpeg", "quality": 92})
         open(os.path.join(FR, f"{N[0]:06d}.jpg"), "wb").write(base64.b64decode(r["data"])); N[0] += 1
@@ -67,7 +67,7 @@ async def cinema(on):
       st.textContent='.tr-full{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;z-index:2147483000!important;background:#06101f}.tr-full canvas{width:100%!important;height:100%!important}.tr-clear{transform:none!important;animation:none!important;contain:none!important;filter:none!important;overflow:visible!important}.dl-unlock,.recfab,.dl-toast-host,[class^=a11y],[id^=a11y],[class^=dl-a11y],[id^=dl-a11y]{display:none!important}.site-head{visibility:hidden!important}';
       document.head.append(st);}
       document.querySelectorAll('.tr-full').forEach(e=>e.classList.remove('tr-full'));
-      if(!on)return; const el=document.querySelector('.lk-view'); el.classList.add('tr-full'); for(let p=el.parentElement;p;p=p.parentElement)p.classList.add('tr-clear'); window.dispatchEvent(new Event('resize'));}""", on)
+      if(!on)return; const el=document.querySelector('.lk-view')||document.querySelector('#lab-root iframe'); el.classList.add('tr-full'); for(let p=el.parentElement;p;p=p.parentElement)p.classList.add('tr-clear'); window.dispatchEvent(new Event('resize'));}""", on)
     await tick(500)
 
 async def solve(n, gap):
@@ -106,7 +106,7 @@ async def main():
         await PG.goto(f"http://127.0.0.1:{srv.server_port}/{SIM}/activity.html", wait_until="domcontentloaded", timeout=60000)
         await tick(3000)
         for _ in range(600):
-            if await js("()=>!!document.querySelector('.lk-view')") or LAB["full"]: break
+            if await js("()=>!!document.querySelector('.lk-view, #lab-root iframe')") or LAB["full"]: break
             await asyncio.sleep(0.1); await frame()
         await tick(1000)
         PG.on("console", lambda m: print(m.text, flush=True) if m.text.startswith("MISS") else None)

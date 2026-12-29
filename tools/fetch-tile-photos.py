@@ -127,7 +127,7 @@ Q = {
     "ext-respiratory-journey-bioman": "mountain hiker breathing", "lower-secondary-stage-2": "chemistry laboratory glassware",
     "lower-secondary-stage-2/exam-revision-materials": "pencil exam paper", "lower-secondary-stage-2/exam-revision-materials/exam-1-revision": "plant cell microscope",
     "exam-2-revision": "light bulb filament", "exam-3-revision": "red cabbage indicator pH colours", "exam-4-revision": "electronic circuit breadboard",
-    "exam-5-revision": "skeleton x-ray", "exam-6-revision": "spring balance weights", "lower-secondary-stage-2/physics": "lightning storm",
+    "exam-5-revision": "skeleton x-ray", "exam-6-revision": "spring balance weights", "lower-secondary-stage-2/physics": "lightning storm", "lower-secondary-stage-2/physics/energy-and-you": "runner sprinting track", "lower-secondary-stage-2/physics/fuels": "coal lumps",
     "renewable-resources": "solar panels rooftop", "sim-renewable-resources-lab": "wind turbine blades", "electricity-and-circuits": "electrical wires cables",
     "sim-circuit-workshop": "light bulb glowing", "lower-secondary-stage-2/chemistry": "colorful liquids beakers", "mixtures-and-solutions": "salt crystals macro",
     "sim-separation-station": "coffee filter pouring", "ext-sugar-and-salt-solutions-phet": "sugar cubes", "acids-and-bases": "lemons citrus fruit",

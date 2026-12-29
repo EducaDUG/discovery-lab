@@ -2,7 +2,7 @@
    The student burns four foods under a boiling tube of water, reads the temperature rise, then calculates energy and energy per gram.
    Fair-test choices (water volume, flame-to-tube distance, burning completely, stirring) and a draught shield change the result.
    Results are decided here; bench.js displays them. Timers use setInterval (wall clock), never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";

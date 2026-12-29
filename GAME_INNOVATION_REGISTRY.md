@@ -406,3 +406,11 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** sell-from-a-stall with a price slider; decode-and-fly.
 - **Concepts considered:** Valley business (chosen), first-person hive inspector (narrow), stall negotiation (seen), extraction assembly line (narrow), waggle navigator (kept as bonus).
 - **Known gaps:** ecology and money numbers are model values; one season per run; bees are simplified shapes.
+
+### Pedal Power, Turbine Keeper, Cable Connect (Lower Secondary Stage 2 Physics, Lessons 7-9, 2026-12-29)
+- **What they are:** three small 90-second canvas practice games on the shared lab-kit, not hero games.
+- **Mechanics:** two-pedal timing that keeps a lamp lit; holding boiler pressure in a moving band with stoke and valve; rotating tiles to route a cable.
+- **Controls:** keyboard and tap; mute button; no lives.
+- **Similarities:** pedal timing is close to the timing catches (Pulse Catcher, spot-stop); tile rotation is a classic pipe puzzle.
+- **Do not repeat without transformation:** timing-window catch; hold-the-needle balancing; pipe rotation.
+- **Known gaps:** flat 2D art; learning link is light in the tile puzzle.

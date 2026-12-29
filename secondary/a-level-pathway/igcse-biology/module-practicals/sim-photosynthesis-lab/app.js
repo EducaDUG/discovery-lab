@@ -2,7 +2,7 @@
    Station A: the starch test on five leaf treatments (light, dark, foil stencil, variegated, soda lime).
    Station B: pondweed bubble counting while the lamp moves (light intensity), with CO2 and temperature as extras.
    Results are decided here; bench.js displays them. Timers use setInterval (wall clock), never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=2";

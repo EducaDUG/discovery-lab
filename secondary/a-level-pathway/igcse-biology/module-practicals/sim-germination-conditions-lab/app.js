@@ -2,7 +2,7 @@
    A 3D kitchen-garden classroom. The student sets up a boiling tube of cress seeds on cotton wool, changes ONE condition (water, temperature,
    oxygen, light) and lets five days pass, counting the seeds that germinate. Results are decided here; bench.js displays them.
    Timers use setInterval, never rAF. */
-import { mountActivity } from "../../../../../engine/engine.js?v=37";
+import { mountActivity } from "../../../../../engine/engine.js?v=38";
 import { mysteryCard } from "../../../../../engine/game/mystery.js?v=29";
 import { getLang } from "../../../../../engine/i18n.js?v=10";
 import { L, img, creditLine, burstAt, floatText, shake, sfx, muteButton, rng } from "./kit.js?v=1";
