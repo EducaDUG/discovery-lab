@@ -3,6 +3,8 @@
    so new pages get it automatically. It follows <html lang>. */
 (() => {
   if (window.__dlCopy || window.top !== window) return;   /* once per page, never inside an embed */
+  /* More Human Ed and Play Lab pages borrow our scripts but have their own line */
+  if (!location.pathname.includes("/discovery-lab/")) return;
   window.__dlCopy = true;
   const TEXT = {
     en: "\u00A9 2026 Diego Urrutia Guevara, More Human Ed. All rights reserved.",
