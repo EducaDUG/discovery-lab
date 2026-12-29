@@ -2348,3 +2348,6 @@ Whenever Discovery Labs are built for a course that has a slide deck, add one sl
 
 ### 12.22b No bare stage (Diego, 2026-12-29)
 A 3D object on a disc in an empty dark scene is a failed Lab, even if it works. Every Lab (all subjects) needs a full themed world to the horizon, a character and moving things; screenshot the Experiment stage and judge it before publishing. See DIEGO-STANDARDS 3ll.
+
+## 36. Copyright line on every page (Diego, 2026-12-29)
+Every visitor page carries the copyright line (English or Spanish with the page). It lives only in `engine/copyright.js`; never hand-write it on a page. `engine/i18n.js` imports it and `tools/add-copyright.py` adds it at publish time to any other page.

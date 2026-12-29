@@ -22,6 +22,8 @@ mkdir -p discovery-lab
   git rm -r -q --cached --ignore-unmatch .claude docs/policy robots.txt sitemap.xml .nojekyll 2>/dev/null || true
   rm -rf .claude docs/policy; rm -f robots.txt sitemap.xml .nojekyll
   grep -rlI "educadug.github.io/discovery-lab" . | xargs -r sed -i 's#educadug.github.io/discovery-lab#morehumaned.com/discovery-lab#g' )
+# Copyright line on every page, including hand-built ones that use no shared script
+python "$SRC/tools/add-copyright.py" discovery-lab
 # Short links live at the site root as /dl/<slug> (Diego approved this one folder, 2026-12-07; tools/make-short-links.py)
 if [ -d discovery-lab/dl ]; then mv discovery-lab/dl dl; fi
 git add -A 2>/dev/null || { echo "git add failed. Nothing published."; exit 1; }

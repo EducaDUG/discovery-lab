@@ -27,6 +27,8 @@
    with no extra script tag beyond the one import.
    ========================================================================== */
 
+import "./copyright.js";
+
 const KEY = "dl-lang";
 const SUPPORTED = ["en", "es"];
 
