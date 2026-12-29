@@ -2,7 +2,7 @@
    LEFT  agar cubes (1, 2, 3 cm) with phenolphthalein, a beaker of hydrochloric acid, tile and stopwatch;
    RIGHT potato strips, five boiling tubes of salt solution, and a balance. Display only: results are decided in app.js. */
 /* global THREE */
-import { T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, reduced, rng } from "./kit.js?v=1";
+import { L, T, C, makeStage, mesh, std, glassMat, canvasTex, noiseTex, reduced, rng } from "./kit.js?v=1";
 
 export const ZONES = {
   agar: { theta: -.25, phi: .95, dist: 3.6, target: [-2.1, .35, .2] },
@@ -26,10 +26,10 @@ export function mountBench(host) {
 
   /* poster */
   const poster = canvasTex(640, 400, (g, w, h) => {
-    g.fillStyle = "#0f2a3c"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd75e"; g.font = "bold 36px Arial"; g.textAlign = "center"; g.fillText("DIFFUSION & OSMOSIS", w / 2, 54);
-    g.fillStyle = "#e8f4fb"; g.font = "26px Arial"; g.fillText("diffusion: high → low concentration", w / 2, 112); g.fillText("osmosis: water through a membrane", w / 2, 150);
+    g.fillStyle = "#0f2a3c"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd75e"; g.font = "bold 36px Arial"; g.textAlign = "center"; g.fillText(L("DIFFUSION & OSMOSIS", "DIFUSIÓN Y ÓSMOSIS"), w / 2, 54);
+    g.fillStyle = "#e8f4fb"; g.font = "26px Arial"; g.fillText(L("diffusion: high → low concentration", "difusión: de alta a baja concentración"), w / 2, 112); g.fillText(L("osmosis: water through a membrane", "ósmosis: agua a través de una membrana"), w / 2, 150);
     [[1, 6, 6], [2, 3, 24], [3, 2, 54]].forEach((c, i) => { const s = 30 + c[0] * 18; g.fillStyle = "#d452c2"; g.fillRect(90 + i * 190, 260 - s, s, s); g.fillStyle = "#e8f4fb"; g.font = "bold 22px Arial"; g.fillText(c[0] + " cm", 90 + i * 190 + s / 2, 290); g.fillText("SA:V " + c[1] + ":1", 90 + i * 190 + s / 2, 322); });
-    g.fillStyle = "#9db4c4"; g.font = "22px Arial"; g.fillText("bigger cube = smaller surface area to volume ratio", w / 2, 372);
+    g.fillStyle = "#9db4c4"; g.font = "22px Arial"; g.fillText(L("bigger cube = smaller surface area to volume ratio", "cubo mayor = menor relación superficie/volumen"), w / 2, 372, w - 20);
   });
   S.add(mesh(new T.BoxGeometry(2.1, 1.35, .05), std(0x1b2a34, .5), 0, 1.5, -1.46), mesh(new T.PlaneGeometry(2, 1.25), new T.MeshBasicMaterial({ map: poster, toneMapped: false }), 0, 1.5, -1.43, false));
 

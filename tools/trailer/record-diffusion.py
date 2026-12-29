@@ -101,6 +101,10 @@ async def main():
         await ctx.add_init_script(f"localStorage.setItem('dl-lang','{LANG}');" + CLOCK)
         PG = await ctx.new_page(); CDP = await ctx.new_cdp_session(PG)
         await PG.goto(URL, wait_until="domcontentloaded", timeout=90000)
+        for i in range(200):   # wait in real time for the page to build; only nudge the virtual clock if it stalls
+            if await js("!!document.querySelector('.rail__step') && !!window.THREE"): break
+            await asyncio.sleep(0.3)
+            if i > 20: await tick(33)
         await tick(4000)
         await rail(4, 2500)
         await js("document.querySelector('.et-goggles').click()"); await tick(300)
@@ -126,7 +130,7 @@ async def main():
             await until("!!document.querySelector('.cc-next')", 150, 900)
         await nxt_btn()
         await js("document.querySelector('[data-st=pot]').click()"); await tick(400)
-        await js("(c)=>document.querySelector(`.cc-panel [data-c='${c}']`).click()", 0.8); await tick(250)
+        await js("(c)=>document.querySelector(`.cc-panel [data-c='${c}']`).click()", 1); await tick(250)
         await a("cut", 500); await a("w0", 400)
         await cinema(True); CAP[0] = True
         await js("document.querySelector('[data-cam=potato]').click()"); await tick(900)
@@ -148,7 +152,7 @@ async def main():
         mark("curve"); await tick(1000)
         await rail(8, 1200)
         mark("quiz")
-        for nm in ("kc1", "kc2", "kc3", "kc4"):
+        for nm in ("kc5", "kc6", "kc7", "kc8"):
             target = await js("(nm)=>{const e=document.querySelector(`input[name^='${nm}']`);return e?e.getBoundingClientRect().top-innerHeight*0.38:0}", nm)
             for _ in range(18): await js(f"window.scrollBy(0,{target/18})"); await frame()
             await js("(nm)=>{const i=document.querySelector(`input[name^='${nm}'][value='a']`);i&&(i.closest('label')||i).click()}", nm); await tick(500)

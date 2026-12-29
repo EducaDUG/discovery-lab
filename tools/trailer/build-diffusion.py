@@ -25,14 +25,14 @@ SEG = [
  ("acid", "OBSERVA" if ES else "OBSERVE", "DIFUSIÓN EN ACCIÓN" if ES else "DIFFUSION IN ACTION",
   "y mide cuánto tarda en quedar incoloro." if ES else "then time how long it takes to turn colourless.", 3.6),
  ("potato", "HIPÓTESIS Y PRUEBA" if ES else "HYPOTHESIS & TEST", "ÓSMOSIS EN PATATA" if ES else "POTATO OSMOSIS",
-  "Pesa tiras de patata en disoluciones de azúcar." if ES else "Weigh potato strips in sugar solutions.", 3.6),
+  "Pesa tiras de patata en disoluciones de sal." if ES else "Weigh potato strips in salt solutions.", 3.6),
  ("graph", "ANALIZA" if ES else "ANALYSE", "DOS GRÁFICAS" if ES else "TWO GRAPHS",
   "Dibuja las gráficas y halla dónde se detiene la ósmosis." if ES else "Plot both graphs and find where osmosis stops.", 4.2),
  ("quiz", "CONCLUYE" if ES else "CONCLUDE", "SALA DE EXAMEN" if ES else "EXAM-READY",
   "Un cuestionario comprueba la ciencia," if ES else "A quiz checks the science,", 3.5),
  ("pdf", "COMPARTE" if ES else "SHARE", "INFORME PDF" if ES else "PDF LAB REPORT",
-  "y sale un informe PDF, en inglés y español." if ES else "and you get a PDF lab report, in English and Spanish.", 5.0),
- ("end", "", "", "Discovery Lab.", 1.9),
+  "y sale tu informe de laboratorio en PDF." if ES else "and you get your lab report as a PDF.", 5.0),
+ ("end", "", "", "", 1.9),
 ]
 print("chars", sum(len(x[3]) for x in SEG))
 if "--count" in sys.argv: sys.exit()
@@ -52,11 +52,14 @@ if VOICE_ENGINE == "elevenlabs":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import el
     for k, _, _, line, _ in SEG:
-        if not os.path.exists(f"{W}/v_{k}.mp3"): el.tts(line, LANG, f"{W}/v_{k}.mp3")  # never pay twice for unchanged audio
+        if os.path.exists(f"{W}/v_{k}.mp3"): continue  # never pay twice for unchanged audio
+        if line: el.tts(line, LANG, f"{W}/v_{k}.mp3")
+        else: subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.6", f"{W}/v_{k}.mp3"], check=True)  # silent end card
 else:
     async def tts():
         for k, _, _, line, _ in SEG:
-            await edge_tts.Communicate(line, VOICE, rate="+6%").save(f"{W}/v_{k}.mp3")
+            if line: await edge_tts.Communicate(line, VOICE, rate="+6%").save(f"{W}/v_{k}.mp3")
+            else: subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.6", f"{W}/v_{k}.mp3"], check=True)
     asyncio.run(tts())
 
 def overlay(kicker, head, path, big=False):

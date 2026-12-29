@@ -147,7 +147,7 @@ const simulation = {
         <p class="cc-q">${L("Surface moisture on a potato strip would change its mass. How do you avoid this error?", "La humedad superficial de una tira de patata cambiaría su masa. ¿Cómo se evita este error?")}</p>${quick("acc", [L("Blot each strip dry with a paper towel before weighing", "Secar cada tira con papel absorbente antes de pesarla"), L("Weigh the strip while it is still dripping wet", "Pesar la tira mientras todavía gotea"), L("Leave the strips in the solution for longer", "Dejar las tiras más tiempo en la disolución"), L("Use a bigger strip so the water matters less", "Usar una tira mayor para que el agua importe menos")], 0, L("Blotting removes surface solution so the balance measures only the mass of the potato tissue.", "Secar elimina la disolución de la superficie y la balanza mide solo la masa del tejido de la patata."))}`;
       panel.querySelectorAll(".et-var").forEach(row => row.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
         const v = VARS.find(x => x[0] === row.dataset.k), fb = panel.querySelector(".cc-fb");
-        if (b.dataset.v === v[2]) { st.plan[v[0]] = b.dataset.v; sim.saveState(); sfx("ok"); burstAt(b, "#7dffb4", 12); gain(6, b); renderPlan(); hud(); }
+        if (b.dataset.v === v[2]) { st.plan[v[0]] = b.dataset.v; sim.saveState(); writeEvidence(); sfx("ok"); burstAt(b, "#7dffb4", 12); gain(6, b); renderPlan(); hud(); }
         else { shake(b); sfx("bad"); fb.className = "cc-fb bad"; fb.textContent = v[2] === "cv" ? L("Not quite: this must stay the SAME so only the variable you change can explain a difference.", "Todavía no: debe ser IGUAL para que solo la variable que cambias explique las diferencias.") : v[2] === "iv" ? L("Not quite: the independent variable is the one YOU change on purpose.", "Todavía no: la variable independiente es la que CAMBIAS a propósito.") : L("Not quite: the dependent variable is what you MEASURE.", "Todavía no: la variable dependiente es la que MIDES."); }
       })));
       wireQuick();
@@ -201,7 +201,7 @@ const simulation = {
           <div class="cc-fb" role="status"></div>`;
       }
       const say = (m, good) => { const fb = panel.querySelector(".cc-fb"); fb.className = "cc-fb " + (good ? "good" : "bad"); fb.textContent = m; };
-      panel.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => { if (run && (run.running || run.wait)) return; st.station = b.dataset.st; sim.saveState(); run = null; sfx("tick"); renderRun(); }));
+      panel.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", () => { if (run && (run.running || (run.s === "pot" && run.in && !run.done))) { shake(b); sfx("bad"); say(L("Finish this run first, then change station.", "Termina primero este ensayo y después cambia de estación."), false); return; } st.station = b.dataset.st; sim.saveState(); run = null; sfx("tick"); renderRun(); }));
       panel.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => { r.size = +b.dataset.size; B.cubeSelect(SIZES.indexOf(r.size)); sfx("tick"); renderRun(); }));
       panel.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { r.c = +b.dataset.c; B.tubeSelect(CONCS.indexOf(r.c)); sfx("tick"); renderRun(); }));
       panel.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => decide(+b.dataset.pc, b, say)));
@@ -217,11 +217,7 @@ const simulation = {
       if (a === "start") {
         r.inAcid = true; r.running = true; r.min = 0; r.prog = 0; const i = SIZES.indexOf(r.size);
         r.T = cubeTime(r.size, (rng(r.size * 19 + st.runs.length * 7 + 3)() - .5) * .1); B.cubeIn(true, i); B.stopwatch("00:00", true); sfx("win"); renderRun();
-        const sw = panel.querySelector(".et-sw"); clearInterval(runTimer);
-        runTimer = setInterval(() => {
-          r.min += .5; r.prog = Math.min(1, r.min / r.T); B.cubeProg(i, r.prog); B.stopwatch(mmss(r.min), true); if (sw) sw.textContent = mmss(r.min);
-          if ((r.assist && r.prog >= 1) || r.min >= r.T * 1.6 + 2) stopCube(null, say);
-        }, reducedMs(TICK / 2));
+        tickCube(say);
         return;
       }
       if (a === "stop") { stopCube(el, say); return; }
@@ -243,13 +239,24 @@ const simulation = {
         r.w1 = true; B.scale(r.m1.toFixed(2) + " g"); sfx("ok"); renderRun(); return;
       }
     }
+    function tickCube(say) {
+      const r = run, i = SIZES.indexOf(r.size); clearInterval(runTimer);
+      runTimer = setInterval(() => {
+        r.min = Math.min(r.T, r.min + .5); r.prog = Math.min(1, r.min / r.T); B.cubeProg(i, r.prog); B.stopwatch(mmss(r.min), true);
+        const sw = panel.querySelector(".et-sw"); if (sw) sw.textContent = mmss(r.min);
+        if (r.prog < 1) return;
+        clearInterval(runTimer);
+        if (r.assist) stopCube(null, say);
+        else { sfx("tick"); say(L("The pink has gone. The stopwatch is holding this time: press STOP when you are ready.", "El rosa ha desaparecido. El cronómetro guarda este tiempo: pulsa PARAR cuando quieras."), true); }
+      }, 220);
+    }
     function stopCube(el, say) {
-      const r = run; if (!r || !r.running) return; clearInterval(runTimer); r.running = false; r.done = true;
-      const late = r.min - r.T, fl = [];
-      if (r.prog < .97 && el) { r.running = true; r.done = false; shake(el); sfx("bad"); say(L("Not yet: there is still a pink core. Keep watching.", "Todavía no: aún hay un núcleo rosa. Sigue mirando."), false); runTimer = setInterval(() => { r.min += .5; r.prog = Math.min(1, r.min / r.T); B.cubeProg(SIZES.indexOf(r.size), r.prog); B.stopwatch(mmss(r.min), true); const sw = panel.querySelector(".et-sw"); if (sw) sw.textContent = mmss(r.min); if ((r.assist && r.prog >= 1) || r.min >= r.T * 1.6 + 2) stopCube(null, say); }, reducedMs(TICK / 2)); return; }
-      if (late > Math.max(2, r.T * .12)) fl.push(L("stopwatch left running after the cube was colourless", "cronómetro dejado correr tras quedar el cubo incoloro"));
+      const r = run; if (!r || !r.running) return;
+      if (r.prog < .97) { shake(el); sfx("bad"); say(L("Not yet: there is still a pink core. Keep watching.", "Todavía no: aún hay un núcleo rosa. Sigue mirando."), false); return; }
+      clearInterval(runTimer); r.running = false; r.done = true;
+      const fl = [];
       if (r.vol !== 20) fl.push(L("acid volume changed from 20 cm³", "volumen de ácido distinto de 20 cm³"));
-      const v = Math.round(Math.min(r.min, r.T + Math.max(0, late)) * 10) / 10, ok = !fl.length;
+      const v = Math.round(r.T * 10) / 10, ok = !fl.length;
       const rep = st.runs.filter(x => x.exp === "cube" && x.cond === r.size).length + 1;
       st.runs.push({ exp: "cube", cond: r.size, rep, v, fair: ok });
       sim.recordTrial({ exp: L("Cube", "Cubo"), cond: r.size + " cm", rep, res: f1(v) + " min", notes: ok ? L(`fair test; SA:V ${SAV[r.size]}`, `prueba justa; SA:V ${SAV[r.size]}`) : fl.join("; ") });
@@ -276,7 +283,18 @@ const simulation = {
       if (potDone().length === 5) sim.award("do-five", L("Five Concentrations", "Cinco concentraciones"));
       afterRun(); againBtn(() => { B.strip("bal"); run = newRun("pot"); renderRun(); });
     }
-    function afterRun() { sim.saveState(); grid(); hud(); check(); }
+    /* Evidence holds only what the student actually did. Hypothesis, analysis and conclusion are
+       theirs (prediction, Explain, Apply), so the lab never writes them; nulls also clear text
+       saved by earlier versions and by Restart. */
+    function writeEvidence() {
+      const sorted = VARS.filter(v => st.plan[v[0]]);
+      const kind = { iv: L("independent", "independiente"), dv: L("dependent", "dependiente"), cv: L("control", "de control") };
+      const means = [["cube", SIZES, " cm", " min"], ["pot", CONCS, " M", " %"]].flatMap(([e, list, u, ru]) => list.filter(c => mean(e, c) != null).map(c => `${c}${u}: ${f1(mean(e, c))}${ru}`));
+      sim.setScienceMethod({ observation: null, question: null, hypothesis: null, analysis: null, conclusion: null, reflection: null,
+        variables: sorted.length ? sorted.map(v => `${v[1]} (${kind[st.plan[v[0]]]})`).join("; ") : null,
+        results: means.length ? L("Means of this student's fair runs: ", "Medias de los ensayos justos de este estudiante: ") + means.join("; ") : null });
+    }
+    function afterRun() { sim.saveState(); writeEvidence(); grid(); hud(); check(); }
     function againBtn(fn) {
       const again = document.createElement("div"); again.className = "cc-row"; again.innerHTML = `<button type="button" class="cc-btn cc-next">${L("Start another run", "Empezar otro ensayo")}</button>`;
       again.firstChild.addEventListener("click", fn); panel.querySelector(".cc-fb").after(again);
@@ -311,8 +329,9 @@ const simulation = {
         <div class="cc-steps">${ps.map(c => `<button type="button" class="cc-chip${st.plotP.includes(c) ? " is-on" : ""}" data-pp="${c}" ${st.plotP.includes(c) ? "disabled" : ""}>${c} M</button>`).join("")}</div>
         <canvas class="et-graph" data-g="p" width="640" height="320" aria-label="${L("Graph of percentage change in mass against salt concentration", "Gráfica del cambio porcentual de masa frente a la concentración de sal")}"></canvas>
         <div class="cc-row"><button type="button" class="cc-btn" data-curve ${st.plotP.length === 5 && !st.curve ? "" : "disabled"}>${L("Draw the line of best fit", "Dibujar la línea de ajuste")}</button></div>
+        ${st.curve ? "" : `<p class="cc-hint">${L("Plot all five concentrations and draw the line of best fit to answer this.", "Dibuja las cinco concentraciones y la línea de ajuste para responder.")}</p>`}
         <p class="cc-q">${L("Where the line crosses 0% the potato neither gains nor loses water. At roughly which concentration is that?", "Donde la línea cruza 0% la patata ni gana ni pierde agua. ¿Aproximadamente en qué concentración ocurre?")}</p>
-        <div class="cc-steps">${[[L("About 0.35 M", "Cerca de 0,35 M"), "a"], [L("About 0.0 M", "Cerca de 0,0 M"), "b"], [L("About 1.0 M", "Cerca de 1,0 M"), "c"], [L("It never crosses 0%", "Nunca cruza 0%"), "d"]].map(o => `<button type="button" class="cc-chip${st.iso && o[1] === "a" ? " is-on" : ""}" data-iso="${o[1]}" ${st.iso ? "disabled" : ""}>${o[0]}</button>`).join("")}</div>
+        <div class="cc-steps">${[[L("About 0.35 M", "Cerca de 0,35 M"), "a"], [L("About 0.0 M", "Cerca de 0,0 M"), "b"], [L("About 1.0 M", "Cerca de 1,0 M"), "c"], [L("It never crosses 0%", "Nunca cruza 0%"), "d"]].sort((x, y) => "cadb".indexOf(x[1]) - "cadb".indexOf(y[1])).map(o => `<button type="button" class="cc-chip${st.iso && o[1] === "a" ? " is-on" : ""}" data-iso="${o[1]}" ${st.iso || !st.curve ? "disabled" : ""}>${o[0]}</button>`).join("")}</div>
         <div class="cc-fb ${keepMsg ? "good" : ""}" role="status">${keepMsg || ""}</div>`;
       const fb = panel.querySelector(".cc-fb");
       plot(panel.querySelector("[data-g=c]"), st.plotC.map(c => ({ x: c, y: mean("cube", c) })).filter(p => p.y != null), { x0: 0, x1: 3.5, dx: .5, y0: 0, y1: 30, dy: 5, xl: L("Cube side length (cm)", "Lado del cubo (cm)"), yl: L("Mean time (min)", "Tiempo medio (min)") }, true);
@@ -321,7 +340,7 @@ const simulation = {
       panel.querySelectorAll("[data-pp]").forEach(b => b.addEventListener("click", () => { st.plotP.push(+b.dataset.pp); sim.saveState(); sfx("ok"); burstAt(b, "#ffd75e", 12); gain(6, b); renderGraph(); hud(); check(); }));
       panel.querySelector("[data-curve]").addEventListener("click", e => { st.curve = 1; sim.saveState(); sfx("win"); burstAt(e.currentTarget, "#7dffb4", 18); gain(15, e.currentTarget); renderGraph(); hud(); check(); });
       panel.querySelectorAll("[data-sv]").forEach(b => b.addEventListener("click", () => {
-        if (b.dataset.sv === "3 : 1") { st.sav = 1; sim.saveState(); sfx("win"); gain(15, b); renderGraph(L("Yes: 24 ÷ 8 = 3, so 3 : 1. The 1 cm cube is 6 : 1 and the 3 cm cube 2 : 1. Bigger cubes have a smaller ratio, so diffusion takes longer.", "Sí: 24 ÷ 8 = 3, es decir 3 : 1. El cubo de 1 cm es 6 : 1 y el de 4 cm es 2 : 1. Los cubos mayores tienen menor relación, así que la difusión tarda más.")); hud(); check(); }
+        if (b.dataset.sv === "3 : 1") { st.sav = 1; sim.saveState(); sfx("win"); gain(15, b); renderGraph(L("Yes: 24 ÷ 8 = 3, so 3 : 1. The 1 cm cube is 6 : 1 and the 3 cm cube 2 : 1. Bigger cubes have a smaller ratio, so diffusion takes longer.", "Sí: 24 ÷ 8 = 3, es decir 3 : 1. El cubo de 1 cm es 6 : 1 y el de 3 cm es 2 : 1. Los cubos mayores tienen menor relación, así que la difusión tarda más.")); hud(); check(); }
         else { shake(b); sfx("bad"); fb.className = "cc-fb bad"; fb.textContent = L("Divide the surface area by the volume: 24 ÷ 8.", "Divide la superficie entre el volumen: 24 ÷ 8."); }
       }));
       panel.querySelectorAll("[data-iso]").forEach(b => b.addEventListener("click", () => {
@@ -334,7 +353,7 @@ const simulation = {
     const EXAM = () => [
       { q: L("Which statement correctly defines osmosis?", "¿Qué afirmación define correctamente la ósmosis?"), o: [L("The net movement of water through a partially permeable membrane from a dilute to a more concentrated solution", "El movimiento neto de agua a través de una membrana parcialmente permeable desde una disolución diluida a otra más concentrada"), L("The movement of any particles from a low to a high concentration using energy from respiration", "El movimiento de cualquier partícula de baja a alta concentración usando energía de la respiración"), L("The movement of solute particles through a membrane from high to low concentration with no water involved", "El movimiento de partículas de soluto a través de una membrana de alta a baja concentración sin agua"), L("The random movement of water molecules around inside one single cell with no net change at all", "El movimiento aleatorio de moléculas de agua dentro de una sola célula sin ningún cambio neto")], a: 0, e: L("Osmosis is a special case of diffusion for water, through a partially permeable membrane, down a water potential gradient.", "La ósmosis es un caso especial de difusión del agua, a través de una membrana parcialmente permeable, a favor de un gradiente de potencial hídrico.") },
       { q: L("In the agar cube investigation, which is the independent variable?", "En la investigación de los cubos de agar, ¿cuál es la variable independiente?"), o: [L("The side length of the cube", "La longitud del lado del cubo"), L("The time for the cube to turn colourless", "El tiempo que tarda el cubo en quedar incoloro"), L("The volume of acid in the beaker", "El volumen de ácido en el vaso"), L("The colour of the phenolphthalein indicator", "El color del indicador fenolftaleína")], a: 0, e: L("It is the variable you change on purpose. The time is the dependent variable and the acid volume is controlled.", "Es la variable que cambias a propósito. El tiempo es la dependiente y el volumen del ácido se controla.") },
-      { q: L("A 3 cm cube has a surface area of 54 cm² and a volume of 27 cm³. What is its surface area to volume ratio?", "Un cubo de 4 cm tiene una superficie de 54 cm² y un volumen de 27 cm³. ¿Cuál es su relación superficie/volumen?"), o: [L("2 : 1", "2 : 1"), L("3 : 1", "3 : 1"), L("6 : 1", "6 : 1"), L("27 : 54", "27 : 54")], a: 0, e: L("54 ÷ 27 = 2, so 2 : 1.", "54 ÷ 27 = 2, es decir 2 : 1.") },
+      { q: L("A 3 cm cube has a surface area of 54 cm² and a volume of 27 cm³. What is its surface area to volume ratio?", "Un cubo de 3 cm tiene una superficie de 54 cm² y un volumen de 27 cm³. ¿Cuál es su relación superficie/volumen?"), o: [L("2 : 1", "2 : 1"), L("3 : 1", "3 : 1"), L("6 : 1", "6 : 1"), L("27 : 54", "27 : 54")], a: 0, e: L("54 ÷ 27 = 2, so 2 : 1.", "54 ÷ 27 = 2, es decir 2 : 1.") },
       { q: L("Why does the larger cube take longer to turn colourless?", "¿Por qué el cubo mayor tarda más en quedar incoloro?"), o: [L("It has a smaller surface area to volume ratio, so the acid has further to diffuse into the centre", "Tiene una relación superficie/volumen menor, así que el ácido recorre más distancia hasta el centro"), L("It has a larger surface area to volume ratio, so the acid cannot reach the surface", "Tiene una relación superficie/volumen mayor, así que el ácido no llega a la superficie"), L("It contains more indicator, which makes the acid react more slowly with the agar", "Contiene más indicador, lo que hace que el ácido reaccione más despacio con el agar"), L("The acid is used up by the first small cube placed in it earlier", "El ácido se gasta con el primer cubo pequeño puesto antes")], a: 0, e: L("As size increases, volume grows faster than surface area, so the ratio falls and the diffusion distance rises.", "Al aumentar el tamaño, el volumen crece más rápido que la superficie, así que la relación baja y la distancia de difusión aumenta.") },
       { q: L("A potato strip in distilled water gains mass. Why?", "Una tira de patata en agua destilada gana masa. ¿Por qué?"), o: [L("Water moves into the cells by osmosis because the cells have a lower water potential", "El agua entra en las células por ósmosis porque las células tienen menor potencial hídrico"), L("Salt moves into the cells by diffusion because the water contains a lot of it", "La sal entra en las células por difusión porque el agua contiene mucha"), L("Water moves out of the cells by osmosis because they have a higher water potential", "El agua sale de las células por ósmosis porque tienen mayor potencial hídrico"), L("The cells make extra cytoplasm using energy taken in from the surrounding water", "Las células fabrican más citoplasma usando energía tomada del agua que las rodea")], a: 0, e: L("Pure water has the highest water potential, so water enters the potato cells down the gradient and they become turgid.", "El agua pura tiene el mayor potencial hídrico, así que el agua entra en las células de la patata a favor del gradiente y se vuelven turgentes.") },
       { q: L("A strip has an initial mass of 2.0 g and a final mass of 1.7 g. What is the percentage change in mass?", "Una tira tiene una masa inicial de 2,0 g y una final de 1,7 g. ¿Cuál es el cambio porcentual de masa?"), o: [L("−15 %", "−15 %"), L("+15 %", "+15 %"), L("−0.3 %", "−0,3 %"), L("−17.6 %", "−17,6 %")], a: 0, e: L("(1.7 − 2.0) ÷ 2.0 × 100 = −15%. A negative value means a loss of mass.", "(1,7 − 2,0) ÷ 2,0 × 100 = −15%. Un valor negativo significa pérdida de masa.") },
@@ -365,20 +384,10 @@ const simulation = {
         <p>${L("You have fair data for diffusion and osmosis, both graphs and the key calculations. Practise in the Exam room, try the bonus game, then go on to Record and Explain.", "Tienes datos justos de difusión y ósmosis, ambas gráficas y los cálculos clave. Practica en la Sala de examen, prueba el juego extra y continúa con Registro y Explicación.")}</p>
         <div class="cc-stats"><span><b>${rankOf(st.xp)}</b>${L("rank", "rango")}</span><span><b>${st.xp}</b>XP</span><span><b>${total}/12</b>${L("stars", "estrellas")}</span><span><b>${sim.trials.length}</b>${L("runs logged", "ensayos")}</span></div></div></div>`;
       if (!st.done) { st.done = 1; sim.saveState(); sim.award("do-master", L("Diffusion Master", "Maestro de la difusión")); burstAt(fin.firstElementChild, "#7dffb4", 26); }
-      sim.setScienceMethod({
-        observation: L("Agar cubes of different sizes turned colourless at different speeds in acid, and potato strips gained or lost mass in different salt solutions.", "Cubos de agar de distintos tamaños quedaron incoloros a distinta velocidad en ácido, y las tiras de patata ganaron o perdieron masa en distintas disoluciones de sal."),
-        question: L("How do cube size and salt concentration affect diffusion and osmosis?", "¿Cómo afectan el tamaño del cubo y la concentración de sal a la difusión y a la ósmosis?"),
-        hypothesis: L("If the cube is larger, then acid will take longer to diffuse to its centre, because its surface area to volume ratio is smaller; and if the salt solution is more concentrated, then the potato will lose more mass, because water moves out by osmosis.", "Si el cubo es mayor, el ácido tardará más en difundirse hasta su centro, porque su relación superficie/volumen es menor; y si la disolución de sal es más concentrada, la patata perderá más masa, porque el agua sale por ósmosis."),
-        variables: L("Cubes: independent = side length (1, 2, 3 cm); dependent = time to turn colourless; controlled = acid volume and concentration. Potato: independent = salt concentration (0 to 1.0 mol/dm³); dependent = percentage change in mass; controlled = strip length, 15 minutes in solution, blotting dry before weighing.", "Cubos: independiente = longitud del lado (1, 2, 3 cm); dependiente = tiempo hasta quedar incoloro; controladas = volumen y concentración del ácido. Patata: independiente = concentración de sal (0 a 1,0 mol/dm³); dependiente = cambio porcentual de masa; controladas = longitud de la tira, 15 minutos en la disolución, secado antes de pesar."),
-        results: L("See the results table and the Investigation Record: test, condition, repeat, result and whether each run was a fair test, with means for each condition.", "Ver la tabla de resultados y el Registro: prueba, condición, repetición, resultado y si cada ensayo fue justo, con las medias de cada condición."),
-        analysis: L("The time for the cube to turn colourless rose as the cube got bigger because the surface area to volume ratio fell (6:1, 3:1, 2:1). The potato gained mass in dilute solutions and lost mass in concentrated ones, crossing 0% at about 0.35 mol/dm³.", "El tiempo hasta quedar incoloro aumentó al crecer el cubo porque la relación superficie/volumen bajó (6:1, 3:1, 2:1). La patata ganó masa en disoluciones diluidas y perdió masa en concentradas, cruzando 0% a unos 0,35 mol/dm³."),
-        conclusion: L("Diffusion is slower for larger cubes because a smaller surface area to volume ratio means a longer diffusion distance. Osmosis moves water into potato cells from dilute solutions and out of them into concentrated ones; at about 0.35 mol/dm³ there is no net movement. The results supported the hypothesis.", "La difusión es más lenta en cubos mayores porque una relación superficie/volumen menor significa una mayor distancia de difusión. La ósmosis mueve agua hacia las células de la patata desde disoluciones diluidas y fuera de ellas hacia las concentradas; a unos 0,35 mol/dm³ no hay movimiento neto. Los resultados apoyaron la hipótesis."),
-        reflection: L("Cutting cubes and strips by hand and reading the colour change by eye limit accuracy. Repeating each condition, measuring the length of strips with a ruler and testing more concentrations near 0.35 mol/dm³ would make the results more reliable.", "Cortar cubos y tiras a mano y leer el cambio de color a ojo limita la exactitud. Repetir cada condición, medir las tiras con regla y probar más concentraciones cerca de 0,35 mol/dm³ haría los resultados más fiables."),
-      });
       if (!bonus.dataset.on) { bonus.dataset.on = "1"; bonus.innerHTML = ""; bonus.append(mysteryCard({ lang: getLang(), questions: BONUS(), onFinish(s) { sim.setResult("bonus_game_best_score", Math.max(s.score || 0, sim.state.bonus || 0)); sim.state.bonus = Math.max(s.score || 0, sim.state.bonus || 0); sim.saveState(); sim.toast(L(`Bonus game complete - score ${s.score}, ${s.accuracy}% accuracy.`, `Juego extra completo - puntuación ${s.score}, ${s.accuracy}% de acierto.`), "info"); } })); }
     }
 
-    hud(); grid(); render(); check();
+    hud(); grid(); render(); check(); writeEvidence();
   },
 };
 
