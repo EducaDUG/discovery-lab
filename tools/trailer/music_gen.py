@@ -123,6 +123,7 @@ add("samba-science", "AGES 8-14. Fun science across subjects, Latin American fla
 add("steam-engine", "AGES 11-18. Industrial revolution, energy, trains (118 bpm: chugging rhythm)", 118, "mixolydian", "rock", "march", "eights", "pluck", "eights", "vib")
 add("tide-pool", "AGES 6-11. Seashore, small creatures, patience (96 bpm: gentle marimba bubbles)", 96, "pent", "ballad", "gentle", "bounce", "marimba", "sparse", "marimba")
 add("rocket-fuel", "AGES 8-14. Launches, countdowns, big finishes (134 bpm: driving pop-dance)", 134, "major", "climb", "fourfloor", "drive", "stabs", "eights", "glock")
+add("on-air-drop", "AGES 11-14. Radio studio, adverts, fact-checking (126 bpm: syncopated plucks into a bright drop)", 126, "minor", "lift", "fourfloor", "sync", "stabs", "chops", "pluck")
 
 DESC = {k: v[0] for k, v in R.items()}
 

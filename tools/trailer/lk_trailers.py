@@ -122,7 +122,7 @@ _PIN = "for(let n=0;n<12;n++)setTimeout(()=>{const b=document.querySelector('.fb
 _MATCH = "[[0,0],[1,4],[2,2]].forEach(([t,k],n)=>setTimeout(()=>{const r=[...document.querySelectorAll('.fb .lk-row')].filter(r=>r.querySelectorAll('button').length===6)[t];r&&r.querySelectorAll('button')[k].click()},n*200))"
 _SWEEP = "for(let n=1;n<=11;n++)setTimeout(()=>window.rng(0,n*0.5),n*250)"
 _BAL = "[1,3,5].forEach((i,n)=>setTimeout(()=>{const p=document.querySelectorAll('.fb .fb-pair')[i];p&&p.querySelector('button').click()},n*400))"
-LABS["focusbeat-desk"] = dict(path="secondary/us-pathway/junior-high/usdp-junior-high-life-science-7/module-1-investigating-living-things/sim-focusbeat-desk", full=True,
+LABS["focusbeat-desk"] = dict(min=6.0, path="secondary/us-pathway/junior-high/usdp-junior-high-life-science-7/module-1-investigating-living-things/sim-focusbeat-desk", full=True,
   hook=("Check it before it airs", "Revísalo antes de emitirlo"),
   seg=[(("THE ADVERT", "EL ANUNCIO"), ("It helps everyone remember more. Really?", "Ayuda a todos a recordar más. ¿Seguro?"), [900, c("▶ Play the ad", "▶ Escuchar el anuncio"), 1600, c("Every single student remembers more with it", "Cada estudiante sin excepción recuerda más"), 900, c("Go to 2 Mixer →", "Ir a 2 Mesa →"), 1200, O]),
        (("COMPARE THE RECORDS", "COMPARA LOS DISCOS"), ("Lift the faders. Compare six students.", "Sube los controles. Compara seis alumnos."), [_LIFT, 2600, _PIN, 2600, c("🔍 Inspect the test order", "🔍 Revisar el orden de las pruebas"), 1800]),

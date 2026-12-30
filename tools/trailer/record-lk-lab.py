@@ -144,7 +144,9 @@ async def main():
         if not got: raise SystemExit("no PDF downloaded")
         await got[0].save_as(os.path.join(OUT, "evidence.pdf"))
         mark("pdf"); marks.append(("end", round(N[0] / FPS + 3, 3)))
-        CAP[0] = True; await tick(2500)
+        CAP[0] = True
+        try: await tick(2500)
+        except Exception as e: print("tail skipped:", str(e)[:80], flush=True)  # submitting can reload the page
         open(os.path.join(OUT, "marks.txt"), "w").write("\n".join(f"{n} {t}" for n, t in marks))
         await b.close()
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(FR, "%06d.jpg"), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", os.path.join(OUT, "raw.mp4")], check=True)
