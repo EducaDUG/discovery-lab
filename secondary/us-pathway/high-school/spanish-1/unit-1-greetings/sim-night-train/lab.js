@@ -1,5 +1,5 @@
 /* The Night Train: first Spanish sounds, spelling your name, first words. */
-import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=4";
+import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=5";
 
 export async function simulation(host, api) {
   const L = getL(api.lang);

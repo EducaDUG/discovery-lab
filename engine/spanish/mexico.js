@@ -1,6 +1,6 @@
 /* Mexico City for Spanish 1, Unit 2: a living street to the horizon and a character the student walks.
    The camera stays behind the character. Arrows / WASD, on-screen pad, or "Walk to" buttons. */
-import { h } from "./kit.js?v=4";
+import { h } from "./kit.js?v=5";
 import { sfx } from "../game/audio.js?v=22";
 
 export const COLOURS = [

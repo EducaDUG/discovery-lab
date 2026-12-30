@@ -1,6 +1,6 @@
 /* The Portrait Gallery (Unit 2 practice B): subject pronouns, ser, adjective agreement and su. */
-import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=4";
-import { street, walker, hex } from "../../../../../../engine/spanish/mexico.js?v=1";
+import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=5";
+import { street, walker, hex } from "../../../../../../engine/spanish/mexico.js?v=2";
 import { sfx } from "../../../../../../engine/game/audio.js?v=22";
 
 export async function simulation(host, api) {

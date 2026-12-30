@@ -145,7 +145,7 @@ def activity(lab):
     head = re.sub(r"<title>[^<]*</title>", f"<title>{lab['title'][0]} — Discovery Lab</title>", head)
     return head + body + f'''<script type="module">
 import {{ mountExternalActivity }} from "{UP}engine/external-activity.js?v=18";
-import {{ simulation }} from "./lab.js?v=4";
+import {{ simulation }} from "./lab.js?v=5";
 mountExternalActivity({{ simulation }});
 </script>
 </body>
@@ -271,7 +271,7 @@ def mission():
     a = t.index('<script type="module">')
     t = t[:a] + f'''<script type="module">
 import {{ mountActivity }} from "{UP}engine/engine.js?v=38";
-import {{ orient, investigate }} from "./lab.js?v=4";
+import {{ orient, investigate }} from "./lab.js?v=5";
 mountActivity({{ simulation: {{ orient, investigate }} }}).catch(e => {{ console.error("Activity failed to start:", e); }});
 </script>
 </body>
