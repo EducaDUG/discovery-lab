@@ -441,3 +441,10 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Camera / art direction:** chase camera behind a character; colourful houses, jacarandas, papel picado, volcano; shared `engine/spanish/mexico.js`.
 - **Similar to:** Unit 1 Spanish labs (station missions on the shared kit); hidden-object hunts (find-the-person).
 - **Do not repeat without transformation:** run-to-the-colour balloons; order-paints-a-wall; clue-then-walk-to-the-person. Unit 3 needs a different world and different verbs.
+
+## The Evidence Detective: Wildlife Garden Photojournalist (US JH Life Science 7 revision hub, 2026-12-30)
+- **Genre / mechanic:** first-person walking and photography; five over-strong headlines ("every", "always", "never", "only"); frame the one counterexample, then rewrite the headline to what the picture shows.
+- **Camera / art direction:** first person at eye height in a sunny fenced garden (sunflower bed, snail path, shady corner, rose bush, bird feeder, butterflies, clouds); captured photos pinned in a notebook.
+- **Progression/HUD:** one headline at a time with a direction arrow and distance, white viewfinder frame, notebook, badge. No lives or timer.
+- **Similar to:** Greenhouse Shift (same idea of breaking an "every" claim, there by picking a dot on a plot); hidden-object hunts.
+- **Do not repeat without transformation:** photograph-the-counterexample; headline repair by three choices.
