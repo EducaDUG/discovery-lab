@@ -171,3 +171,9 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - Repeated facades in many saturated colours, papel picado strings overhead, jacarandas as clustered spheres and one far landmark (snowy volcano) give depth and identity from primitives.
 - Fog ties the far end to the sky; one or two moving cars and swaying bunting stop the scene feeling still.
 - Attach props to characters in proportion to their scale, and check in a screenshot: hats set by guesswork floated.
+
+## Glasshouse (Greenhouse Shift, 2026-12-30)
+- Iron half-torus arches plus one very faint physical-glass vault read as a whole building; hide the roof and lamp rig when the camera climbs above them.
+- Instanced bent leaf shapes with a painted vein texture give dense planting cheaply.
+- A state value shown twice in the world (24-bulb arc and a brass dial with a gold wedge) makes "hours" visible without reading.
+- Keep night lighting at about 60% of day: darker hides the thing being measured.

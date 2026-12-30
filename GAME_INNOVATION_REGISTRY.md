@@ -442,6 +442,13 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similar to:** Unit 1 Spanish labs (station missions on the shared kit); hidden-object hunts (find-the-person).
 - **Do not repeat without transformation:** run-to-the-colour balloons; order-paints-a-wall; clue-then-walk-to-the-person. Unit 3 needs a different world and different verbs.
 
+## Greenhouse Shift (US JH Life Science 7, 2026-12-30) - simulation-only
+- **Genre / mechanic:** walk-in Victorian glasshouse; set light and water timers, run seven days, count leaves through a lens, break an "every" claim with a counterexample on a dot plot.
+- **Camera / art direction:** orbit with station presets; terracotta, iron arches, brass lantern, lush borders, brass timer dials, 24-bulb hour arcs.
+- **Progression:** notebook, fair trial, leaf lens, evidence stamp; roof shutters open for the finale.
+- **Similar to:** Greenhouse Tycoon (glasshouse setting only; different verbs), Controlled-variable labs (Mission Blue Planet).
+- **Do not repeat without transformation:** tap-each-leaf lens count; counterexample picking on a dot plot.
+
 ## The Evidence Detective: Wildlife Garden Photojournalist (US JH Life Science 7 revision hub, 2026-12-30)
 - **Genre / mechanic:** first-person walking and photography; five over-strong headlines ("every", "always", "never", "only"); frame the one counterexample, then rewrite the headline to what the picture shows.
 - **Camera / art direction:** first person at eye height in a sunny fenced garden (sunflower bed, snail path, shady corner, rose bush, bird feeder, butterflies, clouds); captured photos pinned in a notebook.
