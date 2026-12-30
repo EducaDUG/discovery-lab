@@ -2372,3 +2372,6 @@ Diego: a new category for very large simulations that can take hours, saved in t
 - When Diego gives the course folder, add a slide per Lab to that module's deck: the simulation-only one in the middle of the deck, the full one at the end of the module. Each slide has the Lab's name, a clickable link, and a linked screenshot of an exciting moment (section 35). Add slides for Labs built before the folder arrived too.
 - The Discovery Lab chat for this course handles only Discovery Lab. Play Lab games for Life Science 7 belong to a separate chat: do not edit `play-lab` from here.
 - Module numbers never appear on the public site (section 30).
+- **Register:** `docs/private/life-science-7-register.md` (local only, never committed) lists every Lab and its count. Read it before starting a Lab and update it when one is finished.
+- **Case studies:** at the end of module 6 and of module 12 there is also a Discovery Lab Case Study (section 37). Diego briefs it when the moment comes.
+- **Every Lab gets full effort:** all the detail possible and a premium feel, however many are queued. Never thin a Lab to save time or resources.
