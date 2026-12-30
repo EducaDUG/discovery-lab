@@ -2366,11 +2366,15 @@ Diego: a new category for very large simulations that can take hours, saved in t
 - Before every design, re-read the newest, most advanced rules (the latest dated sections here, `play-lab/docs/DIEGO-STANDARDS.md`, `docs/graphics-lessons.md`, `GAME_INNOVATION_REGISTRY.md`). The newer rule beats the older one.
 - Keep everything learned: after each build record the new techniques and lessons in those files, and never throw earlier work or lessons away.
 
+### 5.1 Opt-in quiz retries (2026-12-30)
+When a brief asks for retries, set `checkRetries: true` in `config.json` and give each check question a `retry` clue. The first attempt is marked, both are printed in the PDF, and the right answer is not shown until the student gets it.
+
 ## 39. Life Science 7: two Labs per module and their deck slides (Diego, 2026-12-30, standing rule)
 - Each module gets a **simulation-only** Lab (section 19) halfway through and a **full** Discovery Lab (sections 3, 5, 14) at the end.
 - For every Lab, find out which module it belongs to from Diego's document and record it. If the document does not say, ask.
 - When Diego gives the course folder, add a slide per Lab to that module's deck: the simulation-only one in the middle of the deck, the full one at the end of the module. Each slide has the Lab's name, a clickable link, and a linked screenshot of an exciting moment (section 35). Add slides for Labs built before the folder arrived too.
 - The Discovery Lab chat for this course handles only Discovery Lab. Play Lab games for Life Science 7 belong to a separate chat: do not edit `play-lab` from here.
+- **Slides are on hold (Diego, 2026-12-30):** do not add them until asked; the rule above still stands for later. Record each Lab's link and screenshot so the slides can be added in one pass.
 - Module numbers never appear on the public site (section 30).
 - **Register:** `docs/private/life-science-7-register.md` (local only, never committed) lists every Lab and its count. Read it before starting a Lab and update it when one is finished.
 - **Case studies:** at the end of module 6 and of module 12 there is also a Discovery Lab Case Study (section 37). Diego briefs it when the moment comes.

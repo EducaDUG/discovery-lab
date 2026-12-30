@@ -955,9 +955,29 @@ export async function mountActivity({ simulation = {} } = {}) {
     bar.append(checkBtn);
     host.append(bar, result);
 
+    /* Opt-in (config.checkRetries): a wrong answer gets its clue (q.retry) and can be tried
+       again; the mark is the FIRST attempt, and both attempts are printed in the PDF. */
+    const es = () => getLang() === "es";
+    function retryPending() {
+      if (!config.checkRetries || state.locked) return false;
+      const todo = controllers.kc.filter(({ ctl }) => !ctl.answered());
+      if (todo.length) { result.textContent = es() ? "Responde todas las preguntas antes de comprobar." : "Answer every question before checking."; return true; }
+      if (!state.kcFirst) { state.kcFirst = {}; controllers.kc.forEach(({ ctl, q }) => { state.kcFirst[q.id] = { answer: ctl.get(), score: ctl.score() }; }); save(); }
+      let right = 0;
+      controllers.kc.forEach(({ ctl, q }) => {
+        const ok = ctl.score() >= ctl.max; if (ok) right++;
+        let tip = ctl.node.querySelector(".q__retry");
+        if (!tip) { tip = el("p", "q__hint q__retry"); ctl.node.append(tip); }
+        tip.textContent = ok ? "\u2713 " + (es() ? "Correcto." : "Correct.") : "\u21bb " + (q.retry || (es() ? "Todav\u00eda no. Int\u00e9ntalo otra vez." : "Not yet. Try again."));
+      });
+      if (right === controllers.kc.length) return false;
+      result.textContent = `${right} / ${controllers.kc.length} ` + (es() ? "correctas. Lee las pistas y prueba otra vez." : "correct. Read the clues and try again.");
+      return true;
+    }
     function doMark() {
+      if (retryPending()) return;
       let got = 0, max = 0;
-      controllers.kc.forEach(({ ctl }) => { ctl.mark(); got += ctl.score(); max += ctl.max; });
+      controllers.kc.forEach(({ ctl, q }) => { ctl.mark(); const first = config.checkRetries && state.kcFirst && state.kcFirst[q.id]; got += first ? first.score : ctl.score(); max += ctl.max; });
       state.kcMarked = true; state.kcScore = { got: round1(got), max }; save();
       renderKCResult(result, round1(got), max);
       checkBtn.textContent = t("answers-checked"); checkBtn.disabled = true;
@@ -1282,7 +1302,8 @@ export async function mountActivity({ simulation = {} } = {}) {
         id: q.id, question: q.prompt, type: q.type, level: q.level || null,
         student_answer: ans, student_answer_text: (q.type === "mc" || q.type === "multi") ? optLabel(q, ans) : ans, correct_answer: q.answer,
         marks_available: q.marks || 1,
-        marks_awarded: ctl ? round1(ctl.score()) : 0,
+        marks_awarded: config.checkRetries && state.kcFirst && state.kcFirst[q.id] ? round1(state.kcFirst[q.id].score) : ctl ? round1(ctl.score()) : 0,
+        first_attempt_text: config.checkRetries && state.kcFirst && state.kcFirst[q.id] ? optLabel(q, state.kcFirst[q.id].answer) : null,
       };
     });
 
@@ -1614,6 +1635,10 @@ function buildPDF(jsPDF, p) {
     doc.setFont("helvetica", "normal"); doc.setFontSize(9); setColor(mut);
     const ansLines = doc.splitTextToSize(pdfSafe(t("pdf.your-answer") + fmt(a.student_answer_text != null ? a.student_answer_text : a.student_answer)), CW - 40);
     doc.text(ansLines, M + 10, y); y += ansLines.length * 12;
+    if (a.first_attempt_text != null) {
+      const fl = doc.splitTextToSize(pdfSafe((getLang() === "es" ? "Primer intento (el que puntúa): " : "First attempt (this is the one marked): ") + fmt(a.first_attempt_text)), CW - 40);
+      doc.text(fl, M + 10, y); y += fl.length * 12;
+    }
     const ok = a.marks_awarded >= a.marks_available;
     setColor(ok ? accent : [163, 44, 30]);
     doc.setFont("helvetica", "bold");
@@ -1822,6 +1847,10 @@ function buildStudentPDF(jsPDF, p) {
     doc.setFont("helvetica", "normal"); doc.setFontSize(9); setColor(mut);
     const ansLines = doc.splitTextToSize(pdfSafe(t("pdf.your-answer") + fmt(a.student_answer_text != null ? a.student_answer_text : a.student_answer)), CW - 40);
     doc.text(ansLines, M + 10, y); y += ansLines.length * 12;
+    if (a.first_attempt_text != null) {
+      const fl = doc.splitTextToSize(pdfSafe((getLang() === "es" ? "Primer intento (el que puntúa): " : "First attempt (this is the one marked): ") + fmt(a.first_attempt_text)), CW - 40);
+      doc.text(fl, M + 10, y); y += fl.length * 12;
+    }
     const ok = a.marks_awarded >= a.marks_available;
     setColor(ok ? accent : [163, 44, 30]);
     doc.setFont("helvetica", "bold");

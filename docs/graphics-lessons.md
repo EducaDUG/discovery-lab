@@ -177,3 +177,9 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - Instanced bent leaf shapes with a painted vein texture give dense planting cheaply.
 - A state value shown twice in the world (24-bulb arc and a brass dial with a gold wedge) makes "hours" visible without reading.
 - Keep night lighting at about 60% of day: darker hides the thing being measured.
+
+## Night newsroom (FocusBeat Evidence Desk, 2026-12-30)
+- A dark interior reads rich when a lit "world outside" sits behind it: sky gradient canvas, box buildings with random lit-window textures, a glossy water strip and a row of glow sprites that wake up as the reward.
+- Put the data on an in-scene screen (canvas texture, font shrinks to fit) so the 3D view teaches, not just decorates; move the camera to each work station.
+- Cheap life: spinning reels and records, VU meters from small boxes, a nodding engineer, pulsing speaker cones, steam sprites.
+- Frame every station with the whole screen and the channel labels visible; check with screenshots.

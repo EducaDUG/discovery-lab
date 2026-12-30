@@ -104,9 +104,10 @@ async def main():
         await ctx.add_init_script(f"window.__trailer=true;localStorage.setItem('dl-lang','{LANG}');" + CLOCK + HELP)
         PG = await ctx.new_page(); CDP = await ctx.new_cdp_session(PG)
         await PG.goto(f"http://127.0.0.1:{srv.server_port}/{SIM}/activity.html", wait_until="domcontentloaded", timeout=60000)
+        PG.on("dialog", lambda d: asyncio.ensure_future(d.accept()))  # assessed Labs confirm before submitting
         await tick(3000)
         for _ in range(600):
-            if await js("()=>!!document.querySelector('.lk-view, #lab-root iframe')") or LAB["full"]: break
+            if await js("(full)=>!!document.querySelector(full?'#student-name':'.lk-view, #lab-root iframe')", LAB["full"]): break
             await asyncio.sleep(0.1); await frame()
         await tick(1000)
         PG.on("console", lambda m: print(m.text, flush=True) if m.text.startswith("MISS") else None)

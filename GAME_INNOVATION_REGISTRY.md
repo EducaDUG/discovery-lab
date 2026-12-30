@@ -456,6 +456,13 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similar to:** Greenhouse Shift (same idea of breaking an "every" claim, there by picking a dot on a plot); hidden-object hunts.
 - **Do not repeat without transformation:** photograph-the-counterexample; headline repair by three choices.
 
+## FocusBeat Evidence Desk (US JH Life Science 7, 2026-12-30) - full Lab
+- **Genre / mechanic:** editor at a radio desk; lift faders to align paired records, pin scores, cut and restore a chart axis, set test order for a balanced re-run, assemble a fair headline. Bonus "Broadcast Delay": bleep overclaims before they reach ON AIR, let fair lines through.
+- **Camera / art direction:** night studio with city window and harbour lights, walnut mixing desk, spinning vinyl records, reel-to-reel, engineer who nods to the beat; camera moves to each work station.
+- **Progression/HUD:** five locked rooms that can be revisited, six mission chips, newsroom ranks.
+- **Similar to:** Greenhouse Shift and Evidence Detective (breaking an "every" claim), Ranch ad studio (writing an advert).
+- **Do not repeat without transformation:** bleep-before-broadcast timing; headline assembled from three slots; baseline-drag as the chart trick.
+
 ## Leaf Mender (US JH Life Science 7 revision hub, Cells, 2026-12-30)
 - **Educational objectives:** turgor needs water; salty water draws water out (osmosis); a cell copies its DNA before dividing; new cells come from neighbouring cells.
 - **Genre / loop:** cooperative repair management. Open two of three veins to keep edge cells firm, then copy DNA and divide one into a gap.
