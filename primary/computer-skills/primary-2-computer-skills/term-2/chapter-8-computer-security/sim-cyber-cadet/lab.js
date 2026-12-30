@@ -1,4 +1,4 @@
-import { mountActivity } from "../../../../../../engine/engine.js?v=38";
+import { mountActivity } from "../../../../../../engine/engine.js?v=40";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=29";
 import { L, sfx, el, shuffle, mountHQ, photoNotice, photoLabel, credit } from "../cyber-kit.js?v=1";
 

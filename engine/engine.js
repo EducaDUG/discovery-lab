@@ -1055,7 +1055,10 @@ export async function mountActivity({ simulation = {} } = {}) {
         if (Object.keys(state.kc).length) { sel.value = state.levelSource === "self" ? String(state.level) : "auto"; toast(getLang() === "es" ? "Ya empezaste: termina esta ronda para cambiar de nivel." : "You have already started: finish this round to change level.", "info"); return; }
         state.kcPlan = null; state.kcMarked = false; ensureAdaptiveState();
         if (sel.value !== "auto") { state.levelFixed = true; state.levelSource = "self"; state.level = +sel.value; state.levelPath = [{ src: "self-chosen", correct: null, level: state.level }]; }
-        save(); location.reload();
+        /* write now: the delayed save() would be lost by the reload */
+        clearTimeout(saveTimer);
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+        location.reload();
       });
       wrap.append(sel);
     }
@@ -1073,7 +1076,8 @@ export async function mountActivity({ simulation = {} } = {}) {
     }
     function addNext() {
       const i = state.kcPlan.length, slot = slots[i];
-      const q = pickFor(slot, i < opening ? (AL.startLevel || 3) : state.level);
+      /* everyone opens at the start level, unless a level was chosen (teacher ?level= or the student's own pick) */
+      const q = pickFor(slot, i < opening && !state.levelFixed ? (AL.startLevel || 3) : state.level);
       state.kcPlan.push(q.id); save();
       return addQuestion(q, i);
     }
