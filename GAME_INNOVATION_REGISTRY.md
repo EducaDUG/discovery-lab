@@ -455,3 +455,14 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Progression/HUD:** one headline at a time with a direction arrow and distance, white viewfinder frame, notebook, badge. No lives or timer.
 - **Similar to:** Greenhouse Shift (same idea of breaking an "every" claim, there by picking a dot on a plot); hidden-object hunts.
 - **Do not repeat without transformation:** photograph-the-counterexample; headline repair by three choices.
+
+## Leaf Mender (US JH Life Science 7 revision hub, Cells, 2026-12-30)
+- **Educational objectives:** turgor needs water; salty water draws water out (osmosis); a cell copies its DNA before dividing; new cells come from neighbouring cells.
+- **Genre / loop:** cooperative repair management. Open two of three veins to keep edge cells firm, then copy DNA and divide one into a gap.
+- **Camera / art:** angled top-down 3D leaf of hexagonal cells with nuclei, glowing veins and water motes; cells swell, yellow and brown with water content.
+- **Controls:** keys 1-3, arrows, C, Space, buttons and cell taps; two players can take one job each. 2D fallback without WebGL.
+- **Progression:** 12 gaps, personal best time; no lives, no failure.
+- **Distinctive:** two interdependent jobs; a vein turns salty now and then; division is refused until DNA is copied.
+- **Similarities:** timed personal best like other sims; hex board is new to the portfolio.
+- **Do not repeat without transformation:** gate-the-resource plus grow-into-gaps on a tile board.
+- **Concepts considered:** Leaf Mender (chosen: the brief asked for water plus timed replacement and it teaches both), Cell Courier through a membrane (weaker teaching), Turgor Tower balance build (physics over biology), microscope photo safari (too close to the Evidence Detective), greenhouse shift (already a Lab).

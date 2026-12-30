@@ -51,13 +51,13 @@ export const stopVoice = () => stopSpeaking();
 /* accepts "7", "7 cm", "7cm", "2,5", "seven/siete" */
 const WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
 export function parseNum(s) {
-  const t = String(s).trim().toLowerCase().replace(",", ".");
+  const t = String(s).trim().toLowerCase().replace(",", ".").replace("\u2212", "-").replace(/^\+\s*/, "");
   if (WORDS[t] !== undefined) return WORDS[t];
   const m = t.match(/^-?\d+(\.\d+)?/);
   return m ? Number(m[0]) : NaN;
 }
 export const unitOk = (s, units) => {
-  const rest = String(s).trim().toLowerCase().replace(",", ".").replace(/^-?\d+(\.\d+)?\s*/, "").replace(/\.$/, "");
+  const rest = String(s).trim().toLowerCase().replace(",", ".").replace("\u2212", "-").replace(/^\+\s*/, "").replace(/^-?\d+(\.\d+)?\s*/, "").replace(/\.$/, "");
   return !rest || !units || units.map(u => u.toLowerCase()).includes(rest);
 };
 
@@ -155,7 +155,7 @@ export const STEP_NAMES = () => [L("1 Watch", "1 Mira"), L("2 Worked example", "
 export function buildLesson(host, lesson, n, store, onComplete) {
   const done = () => store.get("done", {});
   host.innerHTML = "";
-  host.append(el("div", "case__tag", `${L("Case file", "Expediente")} ${n}`), el("h2", "", P(lesson.title)), el("p", "", P(lesson.goal)));
+  host.append(el("div", "case__tag", `${lesson.tag ? P(lesson.tag) : L("Case file", "Expediente")} ${n}`), el("h2", "", P(lesson.title)), el("p", "", P(lesson.goal)));
   const tabs = el("div", "steps"); tabs.setAttribute("role", "tablist");
   const panel = el("div", "hb-pane"); panel.setAttribute("role", "tabpanel");
   const nav = el("div", "row");
@@ -208,7 +208,7 @@ export function calcToggle(host) { const r = el("div", "row"), area = el("div");
 
 /* ---------------------------------------------------------------- practice session
    BANK items need: id, lesson (1..8). 20 drawn without replacement, at least 2 per lesson, state kept across languages. */
-export function practice(host, BANK, store, lessonTitles, onFinish) {
+export function practice(host, BANK, store, lessonTitles, onFinish, words = {}) {
   const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
   let S = store.get("session", null);
   if (S && !S.ids.every(i => byId[i])) S = null;
@@ -238,7 +238,7 @@ export function practice(host, BANK, store, lessonTitles, onFinish) {
           const pool = BANK.filter(x => x.lesson === q.lesson && !S.ids.includes(x.id));
           const x = pool[Math.floor(Math.random() * pool.length)]; slot.innerHTML = ""; slot.append(questionCard(x, { hints: false }));
         }, "b--amber"));
-        const link = el("a", "b b--ghost", L("Go back to the case file", "Volver al expediente")); link.href = "#l" + q.lesson; r.append(link);
+        const link = el("a", "b b--ghost", words.back ? P(words.back) : L("Go back to the case file", "Volver al expediente")); link.href = "#l" + q.lesson; r.append(link);
         wrap.append(r, slot);
       }
     }));
@@ -251,7 +251,7 @@ export function practice(host, BANK, store, lessonTitles, onFinish) {
   function results() {
     const n = S.ids.length, right = Object.values(S.ans).filter(a => a.ok).length, weak = {};
     S.ids.forEach(id => { const l = byId[id].lesson; if (!S.ans[id] || !S.ans[id].ok) weak[l] = (weak[l] || 0) + 1; });
-    const box = el("div", "box box--key", `<h3>${right} / ${n}</h3><p>${right >= 16 ? L("Strong evidence that you know this. Try a new set to check it holds.", "Buena evidencia de que lo dominas. Prueba otra tanda para ver si se mantiene.") : L("Now you know where to look. Revisit these case files, then draw a new set.", "Ahora sabes dónde mirar. Repasa estos expedientes y saca otra tanda.")}</p>`);
+    const box = el("div", "box box--key", `<h3>${right} / ${n}</h3><p>${right >= 16 ? L("Strong evidence that you know this. Try a new set to check it holds.", "Buena evidencia de que lo dominas. Prueba otra tanda para ver si se mantiene.") : words.weak ? P(words.weak) : L("Now you know where to look. Revisit these case files, then draw a new set.", "Ahora sabes dónde mirar. Repasa estos expedientes y saca otra tanda.")}</p>`);
     const ul = el("ul"); Object.keys(weak).sort().forEach(l => ul.append(el("li", "", `<a href="#l${l}">${P(lessonTitles[l - 1])}</a>: ${weak[l]} ${L("to repair", "por reparar")}`)));
     box.append(ul); host.append(box);
     const r = el("div", "row"); r.append(btn(L("New set of 20", "Nueva tanda de 20"), draw), btn("&larr; " + L("Look back", "Revisar"), () => { S.at = n - 1; render(); }, "b--ghost")); host.append(r);
@@ -268,7 +268,7 @@ export function writingTask(task, store, onSaved) {
   if (task.table) box.append(el("div", "scroll", task.table()));
   const key = "write_" + task.id;
   const data = store.get(key, { mode: "frames", parts: [], free: "", checks: [] });
-  const labels = [["My decision", "Mi decisión"], ["Two results, with units", "Dos resultados, con unidades"], ["Why they matter", "Por qué importan"], ["One limitation", "Una limitación"], ["A specific improvement", "Una mejora concreta"]];
+  const labels = task.labels || [["My decision", "Mi decisión"], ["Two results, with units", "Dos resultados, con unidades"], ["Why they matter", "Por qué importan"], ["One limitation", "Una limitación"], ["A specific improvement", "Una mejora concreta"]];
   const area = el("div"); box.append(area);
   function render() {
     area.innerHTML = "";
