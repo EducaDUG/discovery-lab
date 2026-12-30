@@ -2359,3 +2359,9 @@ Diego: a new category for very large simulations that can take hours, saved in t
 - Required: autosave and resume (time never passes while away), a restart button with an "are you sure" warning that all progress is deleted, "i" help on every item, an always-visible "What to do now", decade/chapter milestones, a clear ending with a report, then optional free play. Winning is never marked.
 - Deterministic scenario seed, a bot test for the game's balance (`tools/test-nature-positive.mjs`), and teacher notes listing model assumptions and limitations (`docs/nature-positive/teacher-notes.md`).
 - Reference: `secondary/us-pathway/high-school/environmental-science/sim-nature-positive/`.
+
+## 38. Supplied documents and images are suggestions: improve on them (Diego, 2026-12-30, standing rule)
+- The document Diego uploads for each game is a suggestion, not a specification. Images are inspiration. Always look for something nicer, more exciting and better for learning, and build that. Where this differs from section 33 ("as they are"), this wins: keep what is strong and recognisable, then improve it.
+- Keep the science accurate, cover the learning content the document asks for, and tell Diego briefly what was changed or added.
+- Before every design, re-read the newest, most advanced rules (the latest dated sections here, `play-lab/docs/DIEGO-STANDARDS.md`, `docs/graphics-lessons.md`, `GAME_INNOVATION_REGISTRY.md`). The newer rule beats the older one.
+- Keep everything learned: after each build record the new techniques and lessons in those files, and never throw earlier work or lessons away.
