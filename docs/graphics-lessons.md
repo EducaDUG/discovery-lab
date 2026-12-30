@@ -183,3 +183,10 @@ physical press depth and a glow, joint physics on a wall-clock interval (rAF onl
 - Put the data on an in-scene screen (canvas texture, font shrinks to fit) so the 3D view teaches, not just decorates; move the camera to each work station.
 - Cheap life: spinning reels and records, VU meters from small boxes, a nodding engineer, pulsing speaker cones, steam sprites.
 - Frame every station with the whole screen and the channel labels visible; check with screenshots.
+
+## Fjord field station (Lens Station, 2026-12-31)
+- A big window wall with a painted world behind it (flat-shaded snow mountains, animated sea, pine cones, one red boat) makes a small interior feel huge.
+- Keep mountains low enough that snow peaks and sky both show; tall ones turn the window into a grey wall.
+- Specimen images go in a flat 2D eyepiece above the 3D scene: crisp, honest, and it works without WebGL.
+- Widen a field by staggering the rows of a mirrored tile; plain mirrored tiling looks like a kaleidoscope. Label it "built from a real micrograph".
+- A character dressed for the job (long coat over an existing rig) is cheap and reads at once.

@@ -116,20 +116,34 @@ function makeQuestion(q, index) {
   const feedback = el("p", "q__hint");
   feedback.style.marginTop = "var(--sp-3)"; feedback.hidden = true;
   wrap.append(feedback);
+  /* optional picture shown with the explanation (config "figure", a file beside the activity) */
+  const figure = q.figure ? el("img") : null;
+  if (figure) { figure.src = q.figure; figure.alt = q.figureAlt || ""; figure.hidden = true; figure.style.cssText = "display:block;width:min(100%,360px);margin-top:var(--sp-3);border-radius:14px;border:1px solid var(--line)"; wrap.append(figure); }
 
   const ctl = {
     node: wrap, max: q.marks || 1, prompt: q.prompt, options: q.options || [],
     get: () => multi ? inputs.filter(i => i.checked).map(i => i.value) : (inputs.find(i => i.checked)?.value ?? null),
     set: v => { const vals = multi ? (v || []) : (v == null ? [] : [v]); inputs.forEach(i => { i.checked = vals.includes(i.value); }); },
     answered: () => inputs.some(i => i.checked),
-    score() {
+    score(value = this.get()) {
       if (multi) {
-        const pick = new Set(this.get()); const key = new Set(q.answer || []);
+        const pick = new Set(value || []); const key = new Set(q.answer || []);
         if (pick.size !== key.size) return 0;
         for (const k of key) if (!pick.has(k)) return 0;
         return this.max;
       }
-      return this.get() === q.answer ? this.max : 0;
+      return value === q.answer ? this.max : 0;
+    },
+    /* a wrong first try with retries on: show what was picked and a clue, never the answer */
+    hint() {
+      list.querySelectorAll(".option").forEach(o => { if (o.querySelector("input").checked) o.dataset.mark = "incorrect"; });
+      feedback.textContent = q.retry || ""; feedback.hidden = !q.retry;
+      inputs.forEach(i => { i.disabled = true; });
+    },
+    reopen() {
+      list.querySelectorAll(".option").forEach(o => o.removeAttribute("data-mark"));
+      inputs.forEach(i => { i.disabled = false; i.checked = false; });
+      feedback.hidden = true;
     },
     mark() {
       const keys = new Set(multi ? (q.answer || []) : [q.answer]);
@@ -141,6 +155,7 @@ function makeQuestion(q, index) {
         else o.removeAttribute("data-mark");
       });
       if (q.explain) { feedback.textContent = q.explain; feedback.hidden = false; }
+      if (figure) figure.hidden = false;
       inputs.forEach(i => { i.disabled = true; });
     },
     onChange(cb) { inputs.forEach(i => i.addEventListener("change", cb)); },
@@ -435,7 +450,43 @@ export async function mountExternalActivity(opts = {}) {
     card.append(chip, msg);
     host.append(card);
   }
+  /* config.checkRetries: the first try is the mark; a missed question gets a clue and can be tried again */
+  const retries = !!config.checkRetries;
+  const retryLabel = () => S("Try the ones to review again", "Repetir las que faltan");
+  function showRetryState() {
+    let open = 0;
+    controllers.forEach(({ ctl }) => { if (ctl.score() >= ctl.max) ctl.mark(); else { ctl.hint(); open++; } });
+    renderKCResult(result, state.kcScore.got, state.kcScore.max);
+    if (open) {
+      result.append(el("p", "q__hint", S(`Your mark is from the first try. ${open} to try again.`, `La nota es la del primer intento. Quedan ${open} por repetir.`)));
+      checkBtn.textContent = retryLabel(); checkBtn.disabled = false; checkBtn.dataset.retry = "1";
+    } else { checkBtn.textContent = t("answers-checked"); checkBtn.disabled = true; delete checkBtn.dataset.retry; }
+  }
+  function doRetry() {
+    if (checkBtn.dataset.retry) {
+      controllers.forEach(({ ctl, q }) => { if (ctl.score() < ctl.max) { ctl.reopen(); delete state.kc[q.id]; } });
+      delete checkBtn.dataset.retry; checkBtn.textContent = t("check-answers"); result.textContent = ""; save(); return;
+    }
+    const open = controllers.filter(({ ctl, q }) => !state.kcMarked || !(q.id in (state.kcDone || {})));
+    if (open.some(({ ctl }) => !ctl.answered())) { toast(S("Answer every open question first.", "Responde primero todas las preguntas abiertas."), "info"); return; }
+    const first = !state.kcMarked;
+    state.kcDone = state.kcDone || {}; state.kcTries = state.kcTries || {};
+    if (first) state.kcFirst = {};
+    open.forEach(({ ctl, q }) => {
+      if (first) state.kcFirst[q.id] = ctl.get();
+      state.kcTries[q.id] = (state.kcTries[q.id] || 0) + 1;
+      if (ctl.score() >= ctl.max) state.kcDone[q.id] = true;
+    });
+    if (first) {
+      let got = 0, max = 0;
+      controllers.forEach(({ ctl }) => { got += ctl.score(); max += ctl.max; });
+      state.kcMarked = true; state.kcScore = { got, max };
+    }
+    save(); showRetryState();
+    if (first) showUnlock({ lang: getLang(), title: t("unlock.evidence.title"), sub: t("unlock.evidence.sub"), go: t("unlock.evidence.go"), onGo: () => window.scrollTo({ top: document.body.scrollHeight, behavior: document.documentElement.getAttribute("data-reduced-motion") === "on" ? "auto" : "smooth" }) });
+  }
   function doMark() {
+    if (retries) return doRetry();
     let got = 0, max = 0;
     controllers.forEach(({ ctl }) => { ctl.mark(); got += ctl.score(); max += ctl.max; });
     state.kcMarked = true; state.kcScore = { got, max }; save();
@@ -444,7 +495,8 @@ export async function mountExternalActivity(opts = {}) {
     showUnlock({ lang: getLang(), title: t("unlock.evidence.title"), sub: t("unlock.evidence.sub"), go: t("unlock.evidence.go"), onGo: () => window.scrollTo({ top: document.body.scrollHeight, behavior: document.documentElement.getAttribute("data-reduced-motion") === "on" ? "auto" : "smooth" }) });
   }
   checkBtn.addEventListener("click", doMark);
-  if (state.kcMarked && state.kcScore) {
+  if (retries && state.kcMarked && state.kcScore) showRetryState();
+  else if (state.kcMarked && state.kcScore) {
     controllers.forEach(({ ctl }) => ctl.mark());
     renderKCResult(result, state.kcScore.got, state.kcScore.max);
     checkBtn.textContent = t("answers-checked"); checkBtn.disabled = true;
@@ -483,7 +535,7 @@ export async function mountExternalActivity(opts = {}) {
       const jsPDF = await loadJsPDF();
       const blob = buildExternalPDF(jsPDF, {
         config, simURL, student: state.student,
-        controllers, kcScore: state.kcScore, level: config.adaptiveLevels ? (state.level || 3) : null, simOnly, explored: state.sim.explored || {}, labLog: state.sim.labLog || [],
+        controllers, first: retries ? state.kcFirst : null, done: state.kcDone || {}, tries: state.kcTries || {}, kcScore: state.kcScore, level: config.adaptiveLevels ? (state.level || 3) : null, simOnly, explored: state.sim.explored || {}, labLog: state.sim.labLog || [],
       });
       const base = [sanitize(state.student), sanitize(config.course), sanitize(config.module), sanitize(config.title), dateStamp()].join("_");
       downloadBlob(blob, `${base}.pdf`);
@@ -542,7 +594,7 @@ function wrapUrl(doc, url, maxWidth) {
 }
 
 function buildExternalPDF(jsPDF, p) {
-  const { config, simURL, student, controllers, kcScore, simOnly, explored, labLog, level } = p;
+  const { config, simURL, student, controllers, kcScore, simOnly, explored, labLog, level, first, done, tries } = p;
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -692,10 +744,10 @@ function buildExternalPDF(jsPDF, p) {
     doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); setColor(ink);
     const qLines = doc.splitTextToSize(pdfSafe(`${i + 1}. ${q.prompt}`), CW - 40); doc.text(qLines, M, y); y += qLines.length * 12;
     doc.setFont("helvetica", "normal"); doc.setFontSize(9); setColor(mut);
-    const ansLines = doc.splitTextToSize(pdfSafe(t("pdf.your-answer") + fmtAnswer(ctl, ctl.get())), CW - 40);
+    const ansLines = doc.splitTextToSize(pdfSafe(t("pdf.your-answer") + fmtAnswer(ctl, first ? first[q.id] : ctl.get())), CW - 40);
     doc.text(ansLines, M + 10, y); y += ansLines.length * 12;
-    const marks = ctl.score(); const ok = marks >= ctl.max;
-    if (!ok) {
+    const marks = ctl.score(first ? first[q.id] : ctl.get()); const ok = marks >= ctl.max;
+    if (!ok && (!first || done[q.id])) {
       doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); setColor(mut);
       const correctLines = doc.splitTextToSize(pdfSafe(t("answer-was", { answer: fmtAnswer(ctl, q.answer), unit: "" })), CW - 40);
       doc.text(correctLines, M + 10, y); y += correctLines.length * 11;
@@ -703,7 +755,16 @@ function buildExternalPDF(jsPDF, p) {
     setColor(ok ? accent : [163, 44, 30]);
     doc.setFont("helvetica", "bold");
     doc.text(pdfSafe(`${ok ? t("pdf.correct-tag") : t("pdf.review-tag")}  ${marks} / ${ctl.max}`), M + 10, y); y += 16; setColor(ink);
+    if (first && !ok) para(done[q.id] ? S(`Correct on try ${tries[q.id]} (not counted in the mark).`, `Acertada en el intento ${tries[q.id]} (no cuenta para la nota).`) : S(`Tries so far: ${tries[q.id] || 1}. Still to review.`, `Intentos: ${tries[q.id] || 1}. Aún por repasar.`), 8.5, "italic", mut, 4);
   });
+
+  if (first) {
+    const missed = controllers.filter(({ ctl, q }) => ctl.score(first[q.id]) < ctl.max && q.review);
+    h(S("Retry suggestion", "Sugerencia para repetir"));
+    if (missed.length) missed.forEach(({ q }) => para(`- ${q.review}`, 9.5, "normal", ink, 1));
+    else para(S("Everything was right first time. Try explaining one answer out loud to someone else.", "Todo correcto a la primera. Intenta explicar una respuesta en voz alta a otra persona."), 9.5, "normal", ink, 1);
+    y += 6;
+  }
 
   ensure(40);
   rule();

@@ -485,3 +485,13 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** pick-and-place routing resembles other hub games; the layered music and two line types are new to the portfolio.
 - **Do not repeat without transformation:** card, line type, destination routing with layered music.
 - **Concepts considered:** Orchard Orchestra (chosen: the brief asked for it and routing is the learning), seed-to-sequoia growth builder, greenhouse budget manager (already in lesson 6), stomata day-and-night rhythm catch, xylem and phloem pipe puzzle.
+
+## Lens Station (US JH Life Science 7, 2026-12-31) - simulation-only
+- **Educational objectives:** microscope routine (low power, centre, focus, then raise power); observation versus model; wall and chloroplasts across cells; scale bar measurement; identify a specimen with evidence.
+- **Genre / loop:** field station with a real instrument. Centre and focus a marked cell (a lost cell zooms you back out), trace a wall, mark chloroplasts, compare, lay scale bars, then restore a six-frame gallery by name and supporting evidence.
+- **Camera / art:** daylight 3D station on stilts over a fjord (snow mountains, sea, red boat, birds), researcher who walks to each bench and cheers, detailed microscope whose nosepiece and knobs move; circular eyepiece with real micrographs.
+- **Controls:** drag, arrows, plus and minus, buttons; 2D microscope and high-contrast switches.
+- **Progression:** five missions, gallery frames light up; no lives, no timer.
+- **Distinctive:** the field of view genuinely shrinks with power; evidence is required as well as the name.
+- **Similarities:** microscope focusing also appears in Tissue Clinic; walking researcher as in other lab-kit Labs.
+- **Do not repeat without transformation:** centre-focus-zoom with loss, or a name-plus-evidence gallery.
