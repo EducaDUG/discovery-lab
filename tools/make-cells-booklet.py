@@ -17,7 +17,7 @@ def table(rows):
 def scale_bar(t):
     s = '<svg viewBox="0 0 200 62"><rect x="10" y="6" width="150" height="24" rx="12" fill="#8fd3a5" stroke="#08705f"/>'
     for i in range(3):
-        s += f'<rect x="{10 + i * 50}" y="38" width="48" height="5" fill="{"#0e9c86" if i % 2 == 0 else "#f2a93b"}"/><text x="{34 + i * 50}" y="55" text-anchor="middle">20 µm</text>'
+        s += f'<rect x="{10 + i * 50}" y="38" width="48" height="5" fill="{"#0e9c86" if i % 2 == 0 else "#f2a93b"}"/><text x="{34 + i * 50}" y="55" text-anchor="middle">30 µm</text>'
     return s + "</svg>"
 
 def graph(t):
@@ -44,11 +44,11 @@ def content(es):
     lesson(t("A world too small to see", "Un mundo demasiado pequeño para verlo"),
         t("A <b>micrograph</b> is a picture made with a microscope. Order: <b>low power, centre, focus, then higher power and fine focus</b>. Higher power shows a smaller area in more detail; the cells themselves do not change size. <b>1 mm = 1,000 µm</b> (micrometer). <b>Observation</b>: what the image shows. <b>Inference</b>: what you work out. A still picture cannot show a speed; a faint part may simply not be visible. Robert Hooke (1665) named the chambers he saw in cork “cells”.",
           "Una <b>micrografía</b> es una imagen hecha con un microscopio. Orden: <b>poco aumento, centrar, enfocar y después más aumento y enfoque fino</b>. Más aumento muestra menos superficie con más detalle; las células no cambian de tamaño. <b>1 mm = 1.000 µm</b> (micrómetros). <b>Observación</b>: lo que muestra la imagen. <b>Deducción</b>: lo que razonas. Una foto fija no muestra velocidades; una parte tenue puede simplemente no verse. Robert Hooke (1665) llamó «células» a las cámaras que vio en el corcho."),
-        t("<b>Scale bar.</b> It stands for a real length. A cell as long as 3 bars of 20 µm is 3 × 20 = <b>60 µm</b>. Enlarging picture and bar together keeps the answer the same. Without a scale you cannot compare real sizes.",
-          "<b>Barra de escala.</b> Representa una longitud real. Una célula de 3 barras de 20 µm mide 3 × 20 = <b>60 µm</b>. Si se amplían imagen y barra juntas, el resultado no cambia. Sin escala no se pueden comparar tamaños reales."),
+        t("<b>Scale bar.</b> It stands for a real length. A cell as long as 3 bars of 30 µm is 3 × 30 = <b>90 µm</b>. Enlarging picture and bar together keeps the answer the same. Without a scale you cannot compare real sizes.",
+          "<b>Barra de escala.</b> Representa una longitud real. Una célula de 3 barras de 30 µm mide 3 × 30 = <b>90 µm</b>. Si se amplían imagen y barra juntas, el resultado no cambia. Sin escala no se pueden comparar tamaños reales."),
         scale_bar(t) + photo("roothair", f"{ph}: G Lens Microscopist, Megan Gerber, CC BY 4.0", 40),
-        [t("A bar is worth 30 µm and a cell is 2½ bars long. How long is it?", "Una barra vale 30 µm y una célula mide 2 barras y media. ¿Cuánto mide?"), t("Why start on low power?", "¿Por qué empezar con poco aumento?"), t("Is “this cell is busy” an observation?", "¿«Esta célula está ocupada» es una observación?")],
-        ["75 µm.", t("It shows a wide area, so the target is easier to find.", "Muestra mucha superficie y es más fácil encontrar el objetivo."), t("No: it is an inference.", "No: es una deducción.")])
+        [t("A bar is worth 30 µm and a cell is 2½ bars long. How long is it?", "Una barra vale 30 µm y una célula mide 2 barras y media. ¿Cuánto mide?"), t("Why add stain to a faint specimen?", "¿Por qué teñir una muestra tenue?"), t("Is “this cell is busy” an observation?", "¿«Esta célula está ocupada» es una observación?")],
+        ["75 µm.", t("So faint parts are easier to see.", "Para ver mejor las partes tenues."), t("No: it is an inference.", "No: es una deducción.")])
 
     lesson(t("Inside the cell", "Dentro de la célula"),
         t("The <b>cell</b> is the smallest unit of life: it holds water, takes in substances and runs chemical reactions. <b>Membrane</b>: controls entry and exit. <b>Cytoplasm</b>: many reactions. <b>Nucleus</b>: most DNA. <b>Mitochondria</b>: release usable energy by respiration (plants and animals, day and night). <b>Chloroplasts</b>: use light to make sugar from water and carbon dioxide, releasing oxygen. <b>Wall</b>: stiff support outside the membrane. <b>Central vacuole</b>: stores water and dissolved substances.",
@@ -73,17 +73,17 @@ def content(es):
         t("<b>Salted cucumber.</b> Salt dissolves in the surface moisture → outside more concentrated → net water leaves by osmosis (some still enters) → vacuoles shrink → less pressure on walls → the slice bends. In fresh water, intact cells may firm up again; the wall stops them bursting. Damaged membranes may not recover.",
           "<b>Pepino salado.</b> La sal se disuelve en la humedad → fuera hay más concentración → sale agua neta por ósmosis (algo sigue entrando) → las vacuolas encogen → menos presión en las paredes → la rodaja se dobla. En agua dulce, las células intactas pueden recuperarse; la pared evita que revienten. Con membranas dañadas quizá no."),
         photo("cucumber", f"{ph}: Alabama Extension, CC0", 36) + table([[t("Water in", "Entra"), t("Water out", "Sale"), t("Net", "Neto")], [8, 3, t("5 in", "5 entran")], [5, 5, t("none", "ninguno")], [2, 9, t("7 out", "7 salen")]]),
-        [t("12 particles cross right, 5 cross back. Net?", "Cruzan 12 a la derecha y vuelven 5. ¿Neto?"), t("Does diffusion need a membrane?", "¿La difusión necesita membrana?"), t("Where does net water go if the outside is saltier?", "¿Hacia dónde va el agua neta si fuera hay más sal?")],
-        [t("7 to the right.", "7 a la derecha."), t("No.", "No."), t("Out of the cell.", "Fuera de la célula.")])
+        [t("12 particles cross right, 5 cross back. Net?", "Cruzan 12 a la derecha y vuelven 5. ¿Neto?"), t("Give an everyday example of diffusion.", "Da un ejemplo cotidiano de difusión."), t("Where does net water go if the outside is saltier?", "¿Hacia dónde va el agua neta si fuera hay más sal?")],
+        [t("7 to the right.", "7 a la derecha."), t("Perfume spreading across a room.", "Un perfume que se extiende por una sala."), t("Out of the cell.", "Fuera de la célula.")])
 
     lesson(t("The potato on the balance", "La patata en la balanza"),
         t("Fair test: change <b>one</b> thing (salt level); keep potato source, dimensions, time, temperature and volume. <b>Blot</b> before weighing. 1% = 1 g salt per 100 mL solution. <b>Percentage change = (final − start) ÷ start × 100</b>, with its sign. <b>Mean</b> = total ÷ number. <b>Range</b> = highest − lowest; a smaller range means more consistent. Repeats use fresh pieces; they cannot fix a biased balance (check with a known mass).",
           "Prueba justa: cambia <b>una</b> cosa (la sal); mantén patata, dimensiones, tiempo, temperatura y volumen. <b>Seca</b> antes de pesar. 1 % = 1 g de sal por 100 mL de disolución. <b>Cambio porcentual = (final − inicial) ÷ inicial × 100</b>, con su signo. <b>Media</b> = suma ÷ número. <b>Rango</b> = máximo − mínimo; menor rango, más consistente. Las repeticiones usan trozos nuevos y no corrigen una balanza sesgada (compruébala con una masa conocida)."),
-        t("<b>Worked.</b> 25 g → 22 g: (22 − 25) ÷ 25 × 100 = <b>−12%</b>. On a straight stretch from +2% (at 2) to −6% (at 3), zero is about <b>2.25%</b>: an <b>interpolation</b>, so test 2, 2.25 and 2.5%. It applies to those conditions and that tissue only.",
-          "<b>Ejemplo.</b> 25 g → 22 g: (22 − 25) ÷ 25 × 100 = <b>−12 %</b>. En un tramo recto de +2 % (en 2) a −6 % (en 3), el cero está en <b>2,25 %</b>: es una <b>interpolación</b>, así que prueba 2; 2,25 y 2,5 %. Vale solo para esas condiciones y ese tejido."),
+        t("<b>Worked.</b> 60 g → 51 g: (51 − 60) ÷ 60 × 100 = <b>−15%</b>. On a straight stretch from +2% (at 2) to −6% (at 3), zero is about <b>2.25%</b>: an <b>interpolation</b>, so test 2, 2.25 and 2.5%. It applies to those conditions and that tissue only.",
+          "<b>Ejemplo.</b> 60 g → 51 g: (51 − 60) ÷ 60 × 100 = <b>−15 %</b>. En un tramo recto de +2 % (en 2) a −6 % (en 3), el cero está en <b>2,25 %</b>: es una <b>interpolación</b>, así que prueba 2; 2,25 y 2,5 %. Vale solo para esas condiciones y ese tejido."),
         graph(t),
-        [t("A 40 g piece ends at 43 g. Percentage change?", "Un trozo de 40 g acaba en 43 g. ¿Cambio porcentual?"), t("Results 4, 5, 9: mean and range?", "Resultados 4, 5, 9: ¿media y rango?"), t("What does zero mass change tell you?", "¿Qué indica un cambio de masa cero?")],
-        ["+7.5%." if not es else "+7,5 %.", t("Mean 6, range 5.", "Media 6, rango 5."), t("No net water movement; molecules still cross.", "No hay movimiento neto; las moléculas siguen cruzando.")])
+        [t("A 40 g piece ends at 43 g. Percentage change?", "Un trozo de 40 g acaba en 43 g. ¿Cambio porcentual?"), t("Results 4, 5, 9: mean and range?", "Resultados 4, 5, 9: ¿media y rango?"), t("Why use fresh pieces for repeats?", "¿Por qué usar trozos nuevos al repetir?")],
+        ["+7.5%." if not es else "+7,5 %.", t("Mean 6, range 5.", "Media 6, rango 5."), t("So each result is independent.", "Para que cada resultado sea independiente.")])
 
     lesson(t("Repair, and the drooping crop", "Reparar, y el cultivo mustio"),
         t("<b>Cell division</b> makes new cells for growth and repair. A typical skin cell <b>copies its DNA</b> first, so both daughter cells get instructions. Swelling with water makes a cell bigger, not more numerous.",
@@ -91,8 +91,8 @@ def content(es):
         t("<b>Diagnosis.</b> Wet but salty soil: water is taken up more slowly or drawn out, leaves keep losing it, turgor falls. Alternative: damaged roots. Test matched healthy plants at different salt levels with the same light and temperature. Equal wilting at every level would count against salt alone.",
           "<b>Diagnóstico.</b> Tierra húmeda pero salada: el agua entra más despacio o sale, las hojas la siguen perdiendo y baja la turgencia. Alternativa: raíces dañadas. Prueba plantas sanas iguales con varias sales, con la misma luz y temperatura. Si se marchitan igual con todas, no sería solo la sal."),
         table([[t("Measure", "Medida"), t("West bed", "Oeste"), t("East bed", "Este")], [t("Soil", "Suelo"), t("wet", "húmedo"), t("wet", "húmedo")], [t("Salt", "Sal"), "0.2%" if not es else "0,2 %", "2.5%" if not es else "2,5 %"], [t("Leaves", "Hojas"), t("firm", "firmes"), t("limp", "mustias")], [t("Air", "Aire"), "24 °C", "24 °C"]]),
-        [t("Why copy DNA before dividing?", "¿Por qué copiar el ADN antes de dividirse?"), t("Name one other cause of wilting to check.", "Nombra otra causa de marchitez que revisar."), t("One cell divides twice over. How many cells?", "Una célula y sus hijas se dividen. ¿Cuántas células quedan?")],
-        [t("So each daughter cell gets instructions.", "Para que cada hija reciba instrucciones."), t("Damaged roots.", "Raíces dañadas."), "4."])
+        [t("Why is a swollen cell not an extra cell?", "¿Por qué una célula hinchada no es una célula más?"), t("Name two things to keep the same when testing salt on seedlings.", "Nombra dos cosas que mantener iguales al probar la sal en plántulas."), t("One cell divides twice over. How many cells?", "Una célula y sus hijas se dividen. ¿Cuántas células quedan?")],
+        [t("Nothing has divided; it is only bigger.", "No se ha dividido nada: solo es más grande."), t("Light and volume of liquid.", "La luz y el volumen de líquido."), "4."])
     return L
 
 def build(es):

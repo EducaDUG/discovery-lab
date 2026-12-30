@@ -2,8 +2,8 @@
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { L, P, el, btn, $, createStore, buildLesson, questionSet, practice, writingTask, toast, reduced, popIt, listenButton, calcToggle } from "../../../../../../engine/hub/hub.js?v=3";
 import { addFirstTimeButton } from "../../../../../../engine/first-time.js?v=1";
-import { LESSONS } from "./lessons.js?v=4";
-import { BANK } from "./bank.js?v=3";
+import { LESSONS } from "./lessons.js?v=5";
+import { BANK } from "./bank.js?v=4";
 import { PHOTOS, credit } from "./kit.js?v=1";
 import { cucumberScene } from "./labs3d.js?v=2";
 import { mountGame } from "./game.js?v=1";
