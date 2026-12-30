@@ -81,7 +81,9 @@ def pick(sim, prefer):
 def _remember(sim, style):
     log = [e for e in _log() if e["sim"] != sim]
     log.append({"sim": sim, "style": style, "date": datetime.date.today().isoformat()})
-    json.dump(log, open(LOG, "w", encoding="utf-8"), indent=1)
+    tmp = f"{LOG}.{os.getpid()}"  # trailers can be built side by side: never leave the log half written
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(log, f, indent=1)
+    os.replace(tmp, LOG)
 
 
 class Mix:

@@ -1,5 +1,6 @@
 """Record every Spanish phrase the Spanish Labs say, as clear pre-recorded clips (engine/spanish/audio/).
-Free neural voice (edge-tts, Castilian). Re-run after adding phrases; existing clips are kept (--redo to remake).
+Spain (audio/) is Diego's ElevenLabs voice (diego_audio.py, costs credits for new phrases only);
+Latin America (audio-mx/, argument mx) is the free edge-tts voice. Re-run after adding phrases; existing clips are kept.
     python tools/spanish/make-audio.py [--redo]
 """
 import asyncio, hashlib, json, pathlib, sys
@@ -220,7 +221,7 @@ async def main():
         manifest[k] = stem
         for v, rate in RATES.items():
             path = OUT / f"{stem}-{v}.mp3"
-            if redo or not path.exists() or path.stat().st_size == 0:
+            if mx and (redo or not path.exists() or path.stat().st_size == 0):
                 jobs.append(one(path, text, rate, voice))
     await asyncio.gather(*jobs)
     for old in OUT.glob("*.mp3"):
@@ -228,7 +229,10 @@ async def main():
             old.unlink()
     (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
     (OUT / "spoken.json").write_text(json.dumps({manifest[k]: t for k, t in items.items()}, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
-    print(len(items), "phrases,", len(jobs), "clips recorded")
+    print(len(items), "phrases,", len(jobs), "free-voice clips recorded")
+    if not mx:
+        import diego_audio
+        diego_audio.record()
 
 if __name__ == "__main__":
     asyncio.run(main())

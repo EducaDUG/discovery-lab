@@ -84,6 +84,10 @@ function stepsFor(type, hasObservation) {
     send];
 }
 
+/* "Read to me" plays these recordings (Diego's voice, tools/trailer/make-tour-clips.py): spoken line -> file. */
+let tourPromise = null;
+const tourClips = () => tourPromise || (tourPromise = fetch(new URL("./ask/tour.json", import.meta.url)).then(r => r.json()).catch(() => ({})));
+
 let clipsPromise = null;
 const clips = () => clipsPromise || (clipsPromise = fetch(new URL("./ask/clips.json", import.meta.url)).then(r => r.json()).catch(() => ({})));
 
@@ -128,6 +132,8 @@ export function addFirstTimeButton(host, type, config) {
 
   async function open() {
     const data = await clips();
+    const tour = await tourClips();
+    const voice = new Audio();
     const lang = es ? "es" : "en";
     const sh = config?.startHere || {};
     const own = sh.steps || config?.whatToDo || [];
@@ -167,7 +173,7 @@ export function addFirstTimeButton(host, type, config) {
       const b = add("button", "dl-first__q", "▶ " + data[id].q[lang]);
       b.type = "button"; b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", () => {
-        stopSpeaking();
+        stopSpeaking(); voice.pause();
         ask.querySelectorAll(".dl-first__q").forEach(x => x.setAttribute("aria-pressed", "false"));
         b.setAttribute("aria-pressed", "true");
         audio.src = new URL(`./ask/${id}-${lang}.mp3?v=8`, import.meta.url).href;
@@ -186,7 +192,7 @@ export function addFirstTimeButton(host, type, config) {
       q('[data-a="back"]').disabled = i === 0;
       q('[data-a="next"]').textContent = i === steps.length - 1 ? L("Start", "Empezar") : L("Next", "Siguiente");
     }
-    function done() { audio.pause(); stopSpeaking(); ov.remove(); document.removeEventListener("keydown", onKey); btn.focus(); }
+    function done() { audio.pause(); voice.pause(); stopSpeaking(); ov.remove(); document.removeEventListener("keydown", onKey); btn.focus(); }
     function onKey(e) { if (e.key === "Escape") done(); }
     ov.addEventListener("click", e => {
       if (e.target === ov) return done();
@@ -194,13 +200,20 @@ export function addFirstTimeButton(host, type, config) {
       if (!a) return;
       if (a === "close") return done();
       if (a === "tour" || a === "ask") {
-        audio.pause(); stopSpeaking();
+        audio.pause(); voice.pause(); stopSpeaking();
         ask.hidden = a !== "ask"; q(".dl-first__tour").hidden = a !== "tour"; q(".dl-first__n").style.visibility = a === "tour" ? "" : "hidden";
         ov.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute("aria-selected", String(t.dataset.a === a)));
         return;
       }
-      if (a === "read") return speak(text().join(". "), es ? "es" : "en");
-      stopSpeaking();
+      if (a === "read") {
+        const line = text().join(". "), file = tour[line];
+        stopSpeaking(); audio.pause();
+        if (!file) return speak(line, lang);
+        voice.src = new URL(`./ask/${file}`, import.meta.url).href;
+        voice.play().catch(err => { if (err.name !== "AbortError") speak(line, lang); }); // free voice only if the file will not load
+        return;
+      }
+      voice.pause(); stopSpeaking();
       if (a === "back" && i > 0) i--;
       else if (a === "next") { if (i === steps.length - 1) return done(); i++; }
       paint();

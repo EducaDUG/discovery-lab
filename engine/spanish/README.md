@@ -4,7 +4,7 @@ Stations are `{id, name, run(ctx)}`; ctx.ask(item) adapts to Adaptive Level 1-5,
 is record-and-compare, ctx.stage gives the Three.js helpers. Build stations into ctx.group.
 
 ## Spoken Spanish
-Labs play pre-recorded clips from `audio/` (Castilian neural voice), not live speech. After adding or changing any
+Labs play pre-recorded clips from `audio/` (Castilian, Diego's ElevenLabs voice), not live speech. After adding or changing any
 Spanish phrase (answer options too), add it to `tools/spanish/make-audio.py`, run it, then `tools/spanish/check-audio.py`,
 and bump `manifest.json?v=` in `kit.js`. Only student-typed words fall back to live speech.
 
