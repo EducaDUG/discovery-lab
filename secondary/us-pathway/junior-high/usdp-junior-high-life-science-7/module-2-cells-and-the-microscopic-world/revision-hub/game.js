@@ -1,9 +1,9 @@
 /* Leaf Mender: two jobs, one torn leaf. The water keeper opens two of three veins; the cell builder copies DNA, then divides
    a firm cell into a gap beside it. No lives, no timer, nothing to lose. The clock is setInterval; 3D only draws the state. */
-import { L, P, el, btn, toast, reduced, popIt, shake } from "../../../../../../engine/hub/hub.js?v=3";
+import { L, P, el, btn, toast, reduced, popIt, shake } from "../../../../../../engine/hub/hub.js?v=4";
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
-import { stage, bench, C, M, T3, labelSprite } from "../../../../../../engine/hub/stage3d.js?v=1";
+import { stage, bench, C, M, T3, labelSprite } from "../../../../../../engine/hub/stage3d.js?v=2";
 
 const R = 3, VEINS = [["Left vein", "Vena izquierda"], ["Middle vein", "Vena central"], ["Right vein", "Vena derecha"]];
 const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];

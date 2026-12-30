@@ -1,8 +1,8 @@
 /* The six lessons of the Cells Revision Hub. Each one: watch, worked example, guided attempt, then on your own.
    Strings are [English, Spanish]. */
-import { L, P, el, btn, shake, popIt, reduced, questionSet, steps, words, calcToggle } from "../../../../../../engine/hub/hub.js?v=3";
-import { Q, N, say, box, sim, table, photo, sorter, spotPhoto, ordering, loop, canvas } from "./kit.js?v=1";
-import { cellScene, specialScene, osmosisScene, balanceScene } from "./labs3d.js?v=2";
+import { L, P, el, btn, shake, popIt, reduced, questionSet, steps, words, calcToggle } from "../../../../../../engine/hub/hub.js?v=4";
+import { Q, N, say, box, sim, table, photo, sorter, spotPhoto, ordering, loop, canvas } from "./kit.js?v=2";
+import { cellScene, specialScene, osmosisScene, balanceScene } from "./labs3d.js?v=3";
 
 const TAG = ["Lesson", "Lección"];
 const chips = (host, list, pick, first = 0) => {

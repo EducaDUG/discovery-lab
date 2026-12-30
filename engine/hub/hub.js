@@ -105,6 +105,16 @@ export function questionCard(q, { seed, onDone, hints = true, saved, onAnswer, e
     inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
     body.append(inp, unit, btn(L("Check", "Comprobar"), check));
     if (saved !== undefined) { inp.value = saved; answered = true; inp.disabled = true; feedback(Math.abs(parseNum(saved) - q.a) < 0.001 && unitOk(saved, q.units), null, saved); }
+  } else if (type === "text") {
+    /* typed term: q.accept lists every valid spelling in both languages; case, accents and punctuation are ignored */
+    body.style.display = "flex"; body.style.flexWrap = "wrap"; body.style.alignItems = "center";
+    const norm = v => String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9/ ]+/g, " ").replace(/\s+/g, " ").trim();
+    const good = v => q.accept.some(a => norm(a) === norm(v));
+    const inp = el("input"); inp.size = 22; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", L("Type the word", "Escribe la palabra"));
+    const check = () => { if (answered || !inp.value.trim()) return; answered = true; const v = inp.value, ok = good(v); if (ok) inp.disabled = true; finish(ok, null, v); if (!ok) answered = false; };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    body.append(inp, btn(L("Check", "Comprobar"), check));
+    if (saved !== undefined) { inp.value = saved; answered = true; inp.disabled = true; feedback(good(saved), null, saved); }
   } else {
     const multi = type === "multi";
     if (multi) head.insertAdjacentHTML("afterend", `<p class="caption">${L("Choose every correct answer, then press Check.", "Elige todas las respuestas correctas y pulsa Comprobar.")}</p>`);
@@ -174,7 +184,7 @@ export function buildLesson(host, lesson, n, store, onComplete) {
     stopSpeaking(); cur = i; store.set(stepKey, i);
     $$("button", tabs).forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.classList.toggle("ok", !!stepDone()[k]); });
     panel.innerHTML = "";
-    lesson.steps[i](panel, () => mark(i));
+    lesson.steps[i](panel, () => mark(i), store);
     nav.innerHTML = "";
     if (i > 0) nav.append(btn("&larr; " + L("Back", "Atrás"), () => show(i - 1, true), "b--ghost"));
     if (i < 3) nav.append(btn(L("Next step", "Siguiente paso") + " &rarr;", () => { if (i < 2) mark(i); show(i + 1, true); }));
@@ -285,7 +295,7 @@ export function writingTask(task, store, onSaved) {
       t.addEventListener("input", () => { data.parts[i] = t.value; store.set(key, data); });
       area.append(t);
     });
-    const cmp = el("div");
+    const cmp = el("div"), checks = task.checks || labels;
     const r = el("div", "row");
     r.append(btn(L("Compare with a model (only you see this)", "Comparar con un modelo (solo tú lo ves)"), () => {
       const text = data.mode === "free" ? data.free : data.parts.join(" ");
@@ -294,7 +304,7 @@ export function writingTask(task, store, onSaved) {
       cmp.append(el("div", "box box--key", `<b>${L("One possible answer (others can be just as good)", "Una respuesta posible (otras pueden ser igual de buenas)")}</b><p>${P(task.model)}</p>`));
       cmp.append(el("p", "", `<b>${L("Tick what your draft does:", "Marca lo que hace tu borrador:")}</b>`));
       const c = el("div", "chips");
-      task.checks.forEach((ck, i) => { const b = el("button", "", P(ck)); b.type = "button"; b.setAttribute("aria-pressed", !!data.checks[i]); b.addEventListener("click", () => { data.checks[i] = !data.checks[i]; b.setAttribute("aria-pressed", data.checks[i]); store.set(key, data); if (task.checks.every((_, k) => data.checks[k])) { popIt(c); onSaved && onSaved(task.id); } }); c.append(b); });
+      checks.forEach((ck, i) => { const b = el("button", "", P(ck)); b.type = "button"; b.setAttribute("aria-pressed", !!data.checks[i]); b.addEventListener("click", () => { data.checks[i] = !data.checks[i]; b.setAttribute("aria-pressed", data.checks[i]); store.set(key, data); if (checks.every((_, k) => data.checks[k])) { popIt(c); onSaved && onSaved(task.id); } }); c.append(b); });
       cmp.append(c);
     }));
     r.append(listenButton(() => P(task.context)));

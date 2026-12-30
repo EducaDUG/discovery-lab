@@ -1,6 +1,6 @@
 /* Shared 3D stage for the revision hubs: an orbitable, lit, shadowed scene on vendored Three.js. */
 import { make3D, glowTexture, labelSprite } from "../revision-kit.js?v=12";
-import { L, reduced } from "./hub.js?v=3";
+import { L, reduced } from "./hub.js?v=4";
 export { glowTexture, labelSprite };
 
 export let T3;

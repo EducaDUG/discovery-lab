@@ -1,6 +1,6 @@
 /* Wildlife Garden Photojournalist: walk a first-person garden, photograph the counterexample to an over-strong headline, then repair the headline.
    No lives, no time limit. Game state never depends on the 3D layer: without WebGL the same five assignments play as a text version. */
-import { L, P, el, btn, toast, reduced, shuffle, shake, popIt } from "../../../../../../engine/hub/hub.js?v=2";
+import { L, P, el, btn, toast, reduced, shuffle, shake, popIt } from "../../../../../../engine/hub/hub.js?v=4";
 import { sfx, muteButton } from "../../../../../../engine/game/audio.js?v=22";
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 

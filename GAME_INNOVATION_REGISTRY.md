@@ -473,3 +473,15 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** timed personal best like other sims; hex board is new to the portfolio.
 - **Do not repeat without transformation:** gate-the-resource plus grow-into-gaps on a tile board.
 - **Concepts considered:** Leaf Mender (chosen: the brief asked for water plus timed replacement and it teaches both), Cell Courier through a membrane (weaker teaching), Turgor Tower balance build (physics over biology), microscope photo safari (too close to the Evidence Detective), greenhouse shift (already a Lab).
+
+
+## Orchard Orchestra (US JH Life Science 7 revision hub, Plants, 2026-12-30)
+- **Educational objectives:** where light, carbon dioxide, water, oxygen and sugar go in a plant; matter lines against energy lines; matter is reused while energy arrives once and spreads away.
+- **Genre / loop:** music building by routing. Pick a cargo card, choose a solid (matter) or dashed (energy) line, pick the destination; each correct route adds an instrument layer. Four movements: leaf, delivery, night shift in a root, the cyclist.
+- **Camera / art:** orbitable 3D orchard island with sun, air, leaf, fruit, trunk, root, mitochondrion and rider; solid tubes and dashed energy arcs with travelling dots.
+- **Controls:** buttons or taps on the 3D objects; synthesised music with its own mute; visual beat so sound is optional. 2D fallback without WebGL.
+- **Progression:** four movements and a finished concert; no lives, no timer.
+- **Distinctive:** the reward is a piece of music whose parts are the student's own correct routes.
+- **Similarities:** pick-and-place routing resembles other hub games; the layered music and two line types are new to the portfolio.
+- **Do not repeat without transformation:** card, line type, destination routing with layered music.
+- **Concepts considered:** Orchard Orchestra (chosen: the brief asked for it and routing is the learning), seed-to-sequoia growth builder, greenhouse budget manager (already in lesson 6), stomata day-and-night rhythm catch, xylem and phloem pipe puzzle.

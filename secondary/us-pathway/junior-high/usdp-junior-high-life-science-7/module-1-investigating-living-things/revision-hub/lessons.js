@@ -1,7 +1,7 @@
 /* The eight case files of The Evidence Detective. Each lesson: watch, worked example, guided attempt, then a new task without hints.
    Strings are [English, Spanish]. Invented data are labelled "simulated". */
-import { L, P, el, btn, shake, popIt, toast, reduced, shuffle, questionCard, questionSet, steps, words, calcToggle, parseNum, listenButton } from "../../../../../../engine/hub/hub.js?v=2";
-import { seedScene, greenhouseScene, benchScene } from "./labs3d.js?v=4";
+import { L, P, el, btn, shake, popIt, toast, reduced, shuffle, questionCard, questionSet, steps, words, calcToggle, parseNum, listenButton } from "../../../../../../engine/hub/hub.js?v=4";
+import { seedScene, greenhouseScene, benchScene } from "./labs3d.js?v=5";
 
 const ph = t => [t[0], t[1]];
 const say = (host, en, es, cls) => host.append(el(cls ? "div" : "p", cls || "", L(en, es)));

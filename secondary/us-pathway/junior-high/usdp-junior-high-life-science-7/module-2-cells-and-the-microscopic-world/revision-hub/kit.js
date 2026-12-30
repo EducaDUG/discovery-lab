@@ -1,5 +1,5 @@
 /* Small building blocks shared by the lessons of the Cells Revision Hub. */
-import { L, P, el, btn, shake, popIt, toast, reduced, shuffle, questionCard } from "../../../../../../engine/hub/hub.js?v=3";
+import { L, P, el, btn, shake, popIt, toast, reduced, shuffle, questionCard } from "../../../../../../engine/hub/hub.js?v=4";
 
 export const Q = (type, q, o, why, hints, extra = {}) => Object.assign({ type, q, o, why, hints }, extra);
 export const N = (q, a, units, unit, why, hints) => ({ type: "num", q, a, units, unit, why, hints });

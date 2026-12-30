@@ -1,11 +1,11 @@
 /* The Evidence Detective: page assembly. Lessons live in lessons.js, the practice bank in bank.js, the game in game.js. */
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
-import { L, P, el, btn, $, createStore, buildLesson, questionCard, questionSet, practice, writingTask, toast, reduced, popIt, shake, listenButton, calcToggle } from "../../../../../../engine/hub/hub.js?v=2";
+import { L, P, el, btn, $, createStore, buildLesson, questionCard, questionSet, practice, writingTask, toast, reduced, popIt, shake, listenButton, calcToggle } from "../../../../../../engine/hub/hub.js?v=4";
 import { addFirstTimeButton } from "../../../../../../engine/first-time.js?v=1";
-import { LESSONS, CREDITS, barChart } from "./lessons.js?v=5";
-import { BANK } from "./bank.js?v=3";
-import { stage, shopScene, plant, sway } from "./labs3d.js?v=4";
-import { mountGame } from "./game.js?v=3";
+import { LESSONS, CREDITS, barChart } from "./lessons.js?v=6";
+import { BANK } from "./bank.js?v=4";
+import { stage, shopScene, plant, sway } from "./labs3d.js?v=5";
+import { mountGame } from "./game.js?v=4";
 
 const store = createStore("dl-hub-evidence-v1");
 const app = $("#app");

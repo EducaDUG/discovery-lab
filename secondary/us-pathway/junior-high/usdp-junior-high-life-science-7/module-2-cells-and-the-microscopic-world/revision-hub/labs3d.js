@@ -1,6 +1,6 @@
 /* 3D scenes of the Cells Revision Hub (vendored Three.js). Each has a text equivalent on the page. */
-import { stage, bench, C, M, T3, tex, speckle, labelSprite, glowTexture } from "../../../../../../engine/hub/stage3d.js?v=1";
-import { L, reduced } from "../../../../../../engine/hub/hub.js?v=3";
+import { stage, bench, C, M, T3, tex, speckle, labelSprite, glowTexture } from "../../../../../../engine/hub/stage3d.js?v=2";
+import { L, reduced } from "../../../../../../engine/hub/hub.js?v=4";
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 /* a box with rounded corners, made by pushing the corners of a fine box onto a radius */

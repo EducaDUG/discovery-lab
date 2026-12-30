@@ -1,6 +1,6 @@
 /* 3D scenes for The Evidence Detective (vendored Three.js). Every scene has a text/table equivalent on the page. */
 import { make3D, labelSprite, glowTexture } from "../../../../../../engine/revision-kit.js?v=12";
-import { L, el, reduced } from "../../../../../../engine/hub/hub.js?v=2";
+import { L, el, reduced } from "../../../../../../engine/hub/hub.js?v=4";
 
 let T3;
 const live = [];

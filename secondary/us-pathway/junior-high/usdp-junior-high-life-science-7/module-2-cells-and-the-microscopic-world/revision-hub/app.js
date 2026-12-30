@@ -1,12 +1,12 @@
 /* Cells Revision Hub: page assembly. Lessons in lessons.js, practice bank in bank.js, game in game.js. */
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
-import { L, P, el, btn, $, createStore, buildLesson, questionSet, practice, writingTask, toast, reduced, popIt, listenButton, calcToggle } from "../../../../../../engine/hub/hub.js?v=3";
+import { L, P, el, btn, $, createStore, buildLesson, questionSet, practice, writingTask, toast, reduced, popIt, listenButton, calcToggle } from "../../../../../../engine/hub/hub.js?v=4";
 import { addFirstTimeButton } from "../../../../../../engine/first-time.js?v=1";
-import { LESSONS } from "./lessons.js?v=5";
-import { BANK } from "./bank.js?v=4";
-import { PHOTOS, credit } from "./kit.js?v=1";
-import { cucumberScene } from "./labs3d.js?v=2";
-import { mountGame } from "./game.js?v=1";
+import { LESSONS } from "./lessons.js?v=6";
+import { BANK } from "./bank.js?v=5";
+import { PHOTOS, credit } from "./kit.js?v=2";
+import { cucumberScene } from "./labs3d.js?v=3";
+import { mountGame } from "./game.js?v=2";
 
 const store = createStore("dl-hub-cells-v1");
 const app = $("#app");
