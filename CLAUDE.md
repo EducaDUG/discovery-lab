@@ -2380,3 +2380,9 @@ When a brief asks for retries, set `checkRetries: true` in `config.json` and giv
 - **Register:** `docs/private/life-science-7-register.md` (local only, never committed) lists every Lab and its count. Read it before starting a Lab and update it when one is finished.
 - **Case studies:** at the end of module 6 and of module 12 there is also a Discovery Lab Case Study (section 37). Diego briefs it when the moment comes.
 - **Every Lab gets full effort:** all the detail possible and a premium feel, however many are queued. Never thin a Lab to save time or resources.
+
+## 40. Every multiple-choice question has four options (Diego, 2026-12-31, release-blocking)
+- Four options on every `mc` question in every kind of activity (quiz, Question, Hypothesis, bank items), in English and Spanish with the same option ids. Never three. This applies to simulation-only and external activities too.
+- **Triple-check the marked answer** whenever questions are written or edited: (1) solve each question yourself without looking at `answer`, then compare; (2) check that no wrong option could also be argued as right; (3) take the quiz through the real page and confirm the right option scores.
+- In simulation-only and external activities options are not shuffled, so vary where the right answer sits.
+- `python tools/check-option-length.py` must report 0 flagged and 0 questions with fewer than 4 options before a Lab goes live.

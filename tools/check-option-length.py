@@ -27,3 +27,14 @@ for p in glob.glob("**/config.json",recursive=True):
         tot+=1; r=bad(q)
         if r: flag+=1; print(p.replace("\\","/").split("/sim-")[-1][:40],name,r)
 print(f"{flag} of {tot} mc questions flagged")
+
+# Every multiple-choice question has four options (Diego, 2026-12-31), in every kind of activity.
+few=[]
+for p in glob.glob("**/config.json",recursive=True):
+    try: cfg=json.load(open(p,encoding="utf8"))
+    except Exception: continue
+    for name,q in qs(cfg):
+        if q.get("type")=="mc" and len(q.get("options") or [])<4: few.append((p.replace("\\","/").split("/sim-")[-1][:45],name))
+for f in few: print("fewer than 4 options:",*f)
+print(f"{len(few)} mc questions with fewer than 4 options")
+if few: sys.exit(1)
