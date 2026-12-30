@@ -1,8 +1,18 @@
 /* Discovery Lab trailer button (shared).
    config.trailer = { "en": "trailer-en.mp4", "es": "trailer-es.mp4", "youtube_en": "", "youtube_es": "" }
-   Shows a "Watch the trailer" button. Plays the local MP4 in an overlay (works offline / on filtered
-   school wifi); if a YouTube link is set for the current language it also offers "Open on YouTube". */
+   Shows a "Watch the trailer" button and plays the MP4 in an overlay. On morehumaned.com the videos are
+   served from Cloudflare R2 (media.morehumaned.com, see tools/trailer/r2_upload.py) to keep the published
+   site small; anywhere else, or if that fails, the MP4 next to the page is used. If a YouTube link is set for the current language it also offers "Open on YouTube". */
 import { getLang } from "./i18n.js?v=10";
+
+const MEDIA = "https://media.morehumaned.com/";
+
+function mediaUrl(src) {
+  if (!/(^|\.)morehumaned\.com$/.test(location.hostname)) return src;
+  const u = new URL(src, location.href);
+  const m = u.pathname.match(/^\/discovery-lab\/(.+\.mp4)$/);
+  return m ? MEDIA + m[1] : src;
+}
 
 const CSS = `
 .dl-trailer-btn{display:inline-flex;align-items:center;gap:.6em;margin-top:.9rem;padding:.62em 1.2em;border:1px solid var(--line-strong,#23282D3D);border-radius:999px;
@@ -39,7 +49,9 @@ export function addTrailerButton(host, config) {
     ov.setAttribute("aria-label", es ? "Tráiler" : "Trailer");
     const box = document.createElement("div"); box.className = "dl-trailer__box";
     const v = document.createElement("video");
-    v.src = src; v.controls = true; v.autoplay = true; v.playsInline = true;
+    const remote = mediaUrl(src);
+    if (remote !== src) v.addEventListener("error", () => { v.src = src; v.play().catch(() => {}); }, { once: true });
+    v.src = remote; v.controls = true; v.autoplay = true; v.playsInline = true;
     const row = document.createElement("div"); row.className = "dl-trailer__row";
     if (yt) { const a = document.createElement("a"); a.href = yt; a.target = "_blank"; a.rel = "noopener"; a.textContent = es ? "Ver en YouTube" : "Open on YouTube"; row.append(a); }
     const close = document.createElement("button"); close.type = "button"; close.textContent = es ? "Cerrar" : "Close";

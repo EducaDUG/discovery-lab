@@ -26,7 +26,7 @@ import { speak, stopSpeaking, ttsEnabled, speakerButton } from "./accessibility.
 import { t, getLang, localizeConfig } from "./i18n.js?v=10";
 import { stampHeader, introText, closingText } from "./pdf-personal.js?v=1";
 import { showUnlock } from "./unlock.js?v=3";
-import { addTrailerButton } from "./trailer.js?v=2";
+import { addTrailerButton } from "./trailer.js?v=3";
 import { addAskButton } from "./ask-guevara.js?v=17";
 
 const ENGINE_URL = new URL(".", import.meta.url);
