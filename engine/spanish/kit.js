@@ -20,20 +20,31 @@ export const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-
 
 /* Every phrase the Labs know is a pre-recorded Castilian clip (tools/spanish/make-audio.py), so it sounds the
    same and clear on every device. Only what a student types (a name, an unlisted country) uses live speech. */
-let AUDIO, clips = {}, clipsReady;
-/* "audio" is the Castilian set (Unit 1); "audio-mx" the Mexican one (Unit 2). A Lab picks once, before it speaks. */
-export function useVoice(dir) {
-  AUDIO = new URL("./" + dir + "/", import.meta.url).href; clips = {};
-  clipsReady = fetch(AUDIO + "manifest.json?v=2").then(r => r.json()).then(m => { clips = m; }).catch(() => {});
+/* Two voices hold the same phrases: "audio" (Spain) and "audio-mx" (Latin America, Mexico).
+   A Lab names its own voice with useVoice(); the student can switch, and that choice is kept for every Spanish Lab. */
+const STORE = "dl-sp-voice";
+const SETS = ["audio", "audio-mx"];
+const loaded = {};
+let unitVoice = "audio", lastLine = "";
+const chosen = () => { try { const v = localStorage.getItem(STORE); return SETS.includes(v) ? v : null; } catch { return null; } };
+export const voiceNow = () => chosen() || unitVoice;
+function voiceSet(dir) {
+  if (!loaded[dir]) {
+    const set = loaded[dir] = { url: new URL("./" + dir + "/", import.meta.url).href, clips: {} };
+    set.ready = fetch(set.url + "manifest.json?v=3").then(r => r.json()).then(m => { set.clips = m; }).catch(() => {});
+  }
+  return loaded[dir];
 }
-useVoice("audio");
+export function useVoice(dir) { unitVoice = dir; voiceSet(voiceNow()); }
+export function chooseVoice(dir) { try { localStorage.setItem(STORE, dir); } catch {} voiceSet(dir); }
 const clipKey = t => String(t).replace(/…/g, " ").toLowerCase().replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
 const NAMES = "a be ce de e efe ge hache i jota ka ele eme ene eñe o pe cu erre ese te u uve equis ye zeta".split(" ").concat("uve doble");
 const player = new Audio();
 let turn = 0;
+let release = () => {}; /* ends the wait on a clip that another line has interrupted */
 
 /* split a line into recorded pieces and, where a student typed something, a live-voice piece */
-function parts(es) {
+function parts(es, clips) {
   if (clips[clipKey(es)]) return [{ clip: clips[clipKey(es)] }];
   const spell = /^Se escribe: (.+?)\.?$/.exec(es);
   if (spell) return [{ clip: clips["se escribe"] }, ...spell[1].split(", ").map(n => NAMES.includes(n) && clips["@" + n] ? { clip: clips["@" + n] } : { text: n })];
@@ -46,18 +57,22 @@ function parts(es) {
   return [{ text: es }];
 }
 
-export async function say(es, slow) {
+export async function say(es, slow, dir) {
+  if (es) lastLine = es;
   const mine = ++turn;
-  player.pause(); stopSpeaking();
+  player.pause(); release(); stopSpeaking();
   if (!es || !sfx.isOn()) return;
-  await clipsReady;
-  const list = parts(es);
+  const set = voiceSet(dir || voiceNow());
+  await set.ready;
+  if (mine !== turn) return;
+  const list = parts(es, set.clips);
   if (list.length === 1 && !list[0].clip) (window.__skMissing = window.__skMissing || new Set()).add(es);
   for (const part of list) {
     if (mine !== turn || !sfx.isOn()) return;
     const ok = part.clip && await new Promise(done => {
+      release = () => done(false);
       player.onended = () => done(true); player.onerror = () => done(false);
-      player.src = AUDIO + part.clip + (slow ? "-s" : "-n") + ".mp3";
+      player.src = set.url + part.clip + (slow ? "-s" : "-n") + ".mp3";
       player.play().catch(e => done(e && e.name === "NotAllowedError"));
     });
     if (!ok && mine === turn) {
@@ -67,9 +82,41 @@ export async function say(es, slow) {
     }
   }
 }
-sfx.onChange(on => { if (!on) { turn++; player.pause(); } });
+sfx.onChange(on => { if (!on) { turn++; player.pause(); release(); } });
 /* pressing a Listen button means the student wants sound */
 const listen = (es, slow) => { if (!sfx.isOn()) sfx.setOn(true); say(es, slow); };
+
+/* the switch above each Lab: pick an accent, or hear the last line in both to spot the differences */
+function voiceBar(L) {
+  const bar = h("div", "sk-voice");
+  bar.setAttribute("role", "group"); bar.setAttribute("aria-label", L("Spanish voice", "Voz en español"));
+  bar.append(h("span", "sk-voice__t", L("Voice", "Voz")));
+  const names = { "audio": L("Spain", "España"), "audio-mx": L("Latin America", "Latinoamérica") };
+  const btns = SETS.map(dir => {
+    const b = h("button", "sk-btn sk-voice__b", names[dir]); b.type = "button"; b.dataset.voice = dir;
+    b.onclick = () => { chooseVoice(dir); paint(); listen(lastLine || "gracias"); };
+    return b;
+  });
+  const paint = () => btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.voice === voiceNow())));
+  const both = h("button", "sk-btn sk-voice__b", L("Compare both", "Comparar")); both.type = "button";
+  const now = h("span", "sk-voice__now"); now.setAttribute("aria-live", "polite");
+  both.onclick = async () => {
+    const line = lastLine || "gracias";
+    if (!sfx.isOn()) sfx.setOn(true);
+    both.disabled = true;
+    for (const dir of SETS) {
+      now.textContent = names[dir] + ": " + line;
+      const done = say(line, false, dir), mine = turn;
+      await done;
+      if (turn !== mine) break; /* the student played something else */
+      await new Promise(done => setTimeout(done, 450));
+    }
+    both.disabled = false; now.textContent = "";
+  };
+  bar.append(...btns, both, h("small", null, L("Listen for c and z: gracias, azul.", "Fíjate en la c y la z: gracias, azul.")), now);
+  paint();
+  return bar;
+}
 
 export function sayButtons(es, L) {
   const w = h("span", "sk-say");
@@ -90,6 +137,13 @@ const CSS = `
 .sk-xp{flex:1 1 9rem;height:12px;background:#ffffff22;border-radius:9px;overflow:hidden}
 .sk-xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sk-gold),#ff9a3c);transition:width .5s}
 .sk-chip{border:1px solid #ffffff44;border-radius:999px;padding:.2rem .7rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+.sk-voice{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;padding:.55rem .9rem 0}
+.sk-voice__t{font-weight:800;font-size:.85rem}
+.sk .sk-voice__b{font-size:.85rem;padding:.3rem .8rem;text-align:center}
+.sk .sk-voice__b[aria-pressed="true"]{border-color:var(--sk-gold);background:#ffcf4a33}
+.sk-voice small{color:var(--sk-mute);font-size:.8rem}
+.sk-voice__now{flex-basis:100%;font-weight:700;color:var(--sk-gold);font-size:.85rem}
+.sk-voice__now:empty{display:none}
 .sk-tabs{display:flex;gap:.4rem;padding:.6rem .9rem 0;flex-wrap:wrap}
 .sk-tab{flex:1 1 9rem;min-height:44px;border:2px solid #ffffff2e;background:#ffffff10;color:var(--sk-ink);border-radius:12px;font:700 .85rem system-ui,sans-serif;cursor:pointer;padding:.4rem .6rem}
 .sk-tab[aria-selected="true"]{border-color:var(--sk-gold);background:#ffcf4a24}
@@ -369,7 +423,7 @@ export async function createLab(host, opts) {
   const fsBtn = h("button", "sk-btn", L("Full screen", "Pantalla completa")); fsBtn.type = "button";
   fsBtn.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen && root.requestFullscreen(); };
   foot.append(muteButton(opts.lang), fsBtn);
-  root.append(hud, tabs, view, task, foot);
+  root.append(hud, voiceBar(L), tabs, view, task, foot);
   root.addEventListener("fullscreenchange", () => { root.style.overflowY = document.fullscreenElement ? "auto" : ""; });
 
   const stage = await createStage(view);

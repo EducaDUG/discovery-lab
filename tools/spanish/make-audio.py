@@ -104,13 +104,103 @@ def table():
     t["@u"] = "¡U!"  # a plain "U." came out as "un"
     return t
 
+# wordings and voices the speech check understood where the usual one did not (letters matter: students listen to them)
+FIX = {
+ "es": {
+  "ciudades": [
+   "¡Ciudades!",
+   "es-ES-ElviraNeural"
+  ],
+  "su mochila es roja": [
+   "Su mochila, es roja.",
+   "es-ES-XimenaNeural"
+  ],
+  "las": [
+   "¡Las!",
+   "es-ES-XimenaNeural"
+  ]
+ },
+ "mx": {
+  "@a": [
+   "A.",
+   "es-MX-DaliaNeural"
+  ],
+  "@e": [
+   "¡E!",
+   "es-MX-DaliaNeural"
+  ],
+  "@u": [
+   "U.",
+   "es-MX-DaliaNeural"
+  ],
+  "@ka": [
+   "¡Ka!",
+   "es-MX-DaliaNeural"
+  ],
+  "@pe": [
+   "¡Pe!",
+   "es-MX-DaliaNeural"
+  ],
+  "@te": [
+   "¡Te!",
+   "es-MX-DaliaNeural"
+  ],
+  "@ese": [
+   "¡Ese!",
+   "es-MX-JorgeNeural"
+  ],
+  "@eme": [
+   "Eme...",
+   "es-MX-DaliaNeural"
+  ],
+  "@ene": [
+   "¡Ene!",
+   "es-MX-JorgeNeural"
+  ],
+  "@eñe": [
+   "¡Eñe!",
+   "es-MX-DaliaNeural"
+  ],
+  "canadá": [
+   "¡Canadá!",
+   "es-MX-DaliaNeural"
+  ],
+  "soy de canadá": [
+   "Soy de, Canadá.",
+   "es-MX-DaliaNeural"
+  ],
+  "nigeria": [
+   "¡Nigeria!",
+   "es-MX-DaliaNeural"
+  ],
+  "jamón": [
+   "¡Jamón!",
+   "es-MX-JorgeNeural"
+  ],
+  "@ge": [
+   "La letra ge.",
+   "es-MX-DaliaNeural"
+  ],
+  "@cu": [
+   "La letra cu.",
+   "es-MX-DaliaNeural"
+  ]
+ }
+}
+
 async def main():
     global OUT, VOICE, OTHER
     mx = "mx" in sys.argv
     if mx:
         OUT, VOICE, OTHER = OUT.parent / "audio-mx", "es-MX-DaliaNeural", {}
     OUT.mkdir(parents=True, exist_ok=True)
-    redo, items, manifest, gate = "--redo" in sys.argv, (unit2() if mx else table()), {}, asyncio.Semaphore(8)
+    # both voices hold both units' phrases, so a student can switch accent in any Lab; each set keeps its own unit's wording
+    items = {**table(), **unit2()} if mx else {**unit2(), **table()}
+    OTHER = dict(OTHER)
+    for k, (text, voice) in FIX["mx" if mx else "es"].items():
+        if k in items:
+            items[k], OTHER[k] = text, voice
+    redo, manifest, gate = "--redo" in sys.argv, {}, asyncio.Semaphore(8)
 
     async def one(path, text, rate, voice):
         async with gate:

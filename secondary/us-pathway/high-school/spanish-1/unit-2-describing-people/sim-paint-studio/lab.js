@@ -1,6 +1,6 @@
 /* The Paint Studio (Unit 2 practice A): el/la, plurals, un/una, necesito and quiero, then paint a mural. */
-import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=4";
-import { street, walker, hex } from "../../../../../../engine/spanish/mexico.js?v=1";
+import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=5";
+import { street, walker, hex } from "../../../../../../engine/spanish/mexico.js?v=2";
 import { sfx } from "../../../../../../engine/game/audio.js?v=22";
 
 export async function simulation(host, api) {
