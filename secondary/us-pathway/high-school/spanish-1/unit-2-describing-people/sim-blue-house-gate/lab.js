@@ -1,5 +1,5 @@
 /* The Blue House Gate (Unit 2 bridge): revisit greetings and introductions, then meet the colours in Mexico City. */
-import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=5";
+import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=6";
 import { street, walker, COLOURS, hex } from "../../../../../../engine/spanish/mexico.js?v=2";
 import { sfx } from "../../../../../../engine/game/audio.js?v=22";
 

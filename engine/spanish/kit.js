@@ -144,6 +144,9 @@ const CSS = `
 .sk-voice small{color:var(--sk-mute);font-size:.8rem}
 .sk-voice__now{flex-basis:100%;font-weight:700;color:var(--sk-gold);font-size:.85rem}
 .sk-voice__now:empty{display:none}
+.sk-meter{width:90px;height:10px;border-radius:6px;background:#ffffff22;overflow:hidden;align-self:center}
+.sk-meter[hidden]{display:none}.sk .sk-rec .sk-btn:disabled{opacity:.4;cursor:default}
+.sk-meter i{display:block;height:100%;width:0;background:var(--sk-teal)}
 .sk-tabs{display:flex;gap:.4rem;padding:.6rem .9rem 0;flex-wrap:wrap}
 .sk-tab{flex:1 1 9rem;min-height:44px;border:2px solid #ffffff2e;background:#ffffff10;color:var(--sk-ink);border-radius:12px;font:700 .85rem system-ui,sans-serif;cursor:pointer;padding:.4rem .6rem}
 .sk-tab[aria-selected="true"]{border-color:var(--sk-gold);background:#ffcf4a24}
@@ -538,26 +541,80 @@ export async function createLab(host, opts) {
   }
 
   /* record yourself and compare with the model; audio never leaves the device */
+  let stopRec = () => {};
   function recorder(es, box = task) {
-    const w = h("div", "sk-row");
+    const w = h("div", "sk-row sk-rec");
     w.append(h("span", "sk-big", es), sayButtons(es, L));
     const rec = h("button", "sk-btn", L("Record me", "Grábame")); rec.type = "button";
     const play = h("button", "sk-btn", L("Play mine", "Oír la mía")); play.type = "button"; play.disabled = true;
-    const note = h("p", "sk-mute", L("Say it aloud, then compare. Not marked; your voice stays on this device.", "Dilo en voz alta y compara. No se califica; tu voz no sale de este dispositivo."));
-    note.style.flexBasis = "100%";
-    let mr = null, url = null;
+    const meter = h("span", "sk-meter"); meter.hidden = true; meter.setAttribute("aria-hidden", "true");
+    const bar = h("i"); meter.append(bar);
+    const help = L("Say it aloud, then compare. Not marked; your voice stays on this device.", "Dilo en voz alta y compara. No se califica; tu voz no sale de este dispositivo.");
+    const note = h("p", "sk-mute", help); note.style.flexBasis = "100%"; note.setAttribute("aria-live", "polite");
+    const mine = new Audio();
+    let mr = null, url = null, busy = false, recorded = false;
+    const playMine = () => {
+      say(""); /* stop any Spanish clip first */
+      mine.currentTime = 0;
+      mine.play().catch(() => { note.textContent = L("Press Play mine to hear your recording.", "Pulsa Oír la mía para escucharte."); });
+    };
+    const idle = () => { rec.textContent = recorded ? L("Record again", "Grabar otra vez") : L("Record me", "Grábame"); play.disabled = !recorded; meter.hidden = true; };
+    const why = e => {
+      const n = e && e.name;
+      if (n === "NotAllowedError" || n === "SecurityError") return L("The microphone is blocked. Allow it for this page (the icon beside the web address), then press the record button again.", "El micrófono está bloqueado. Permítelo para esta página (el icono junto a la dirección web) y vuelve a pulsar grabar.");
+      if (n === "NotFoundError") return L("No microphone found. Plug one in and try again, or just say it aloud twice.", "No se encuentra ningún micrófono. Conecta uno y prueba otra vez, o dilo en voz alta dos veces.");
+      if (n === "NotReadableError") return L("Another app is using the microphone. Close it and try again.", "Otra aplicación está usando el micrófono. Ciérrala y prueba otra vez.");
+      return L("Recording doesn't work in this browser. Open the page in Chrome, Edge or Safari, or just say it aloud twice.", "Aquí no se puede grabar. Abre la página en Chrome, Edge o Safari, o dilo en voz alta dos veces.");
+    };
     rec.onclick = async () => {
       if (mr && mr.state === "recording") { mr.stop(); return; }
+      if (busy) return;
+      busy = true; stopRec(); say(""); mine.pause(); play.disabled = true;
+      note.textContent = L("Allow the microphone if your browser asks.", "Permite el micrófono si el navegador lo pide.");
+      let stream = null, ac = null;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const chunks = []; mr = new MediaRecorder(stream);
-        mr.ondataavailable = e => chunks.push(e.data);
-        mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType })); play.disabled = false; rec.textContent = L("Record again", "Grabar otra vez"); };
-        mr.start(); rec.textContent = L("Stop", "Parar"); setTimeout(() => mr.state === "recording" && mr.stop(), 8000);
-      } catch { note.textContent = L("No microphone here. Listen, then say it aloud twice.", "No hay micrófono. Escucha y dilo en voz alta dos veces."); rec.disabled = true; }
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [], live = new MediaRecorder(stream); mr = live;
+        /* live level meter, so a muted or wrong microphone is obvious */
+        let level = null, peak = 0;
+        try {
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an); ac.resume();
+          const data = new Uint8Array(an.fftSize);
+          level = () => { an.getByteTimeDomainData(data); let m = 0; for (const v of data) m = Math.max(m, Math.abs(v - 128)); return ac.state === "running" ? m / 128 : null; };
+        } catch { /* no meter */ }
+        live.ondataavailable = e => e.data.size && chunks.push(e.data);
+        const t0 = Date.now(); let heardMeter = false;
+        const tick = setInterval(() => {
+          const v = level && level();
+          if (v != null) { heardMeter = true; peak = Math.max(peak, v); bar.style.width = Math.min(100, v * 250) + "%"; }
+          const left = Math.ceil(8 - (Date.now() - t0) / 1000);
+          note.textContent = L("Recording: speak now, then press Stop. ", "Grabando: habla y pulsa Parar. ") + Math.max(0, left) + " s";
+          if ((left <= 0 || !w.isConnected) && live.state === "recording") live.stop();
+        }, 100);
+        stopRec = () => live.state === "recording" && live.stop();
+        live.onstop = () => {
+          clearInterval(tick); stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
+          const blob = new Blob(chunks, { type: live.mimeType });
+          if (blob.size) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); mine.src = url; recorded = true; }
+          idle();
+          const silent = !blob.size || (heardMeter && peak < 0.02);
+          note.textContent = silent
+            ? L("I heard almost nothing. Check the microphone isn't muted and the right one is chosen, then record again.", "Casi no se oye nada. Comprueba que el micrófono no esté silenciado y que sea el correcto, y graba otra vez.")
+            : L("Here is your recording. Compare it with the Listen button.", "Esta es tu grabación. Compárala con el botón de escuchar.");
+          if (!silent && w.isConnected && sfx.isOn()) playMine();
+        };
+        live.start();
+        rec.textContent = L("Stop", "Parar"); meter.hidden = false; bar.style.width = "0";
+      } catch (e) {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (ac) ac.close();
+        mr = null; idle(); note.textContent = why(e);
+      }
+      busy = false;
     };
-    play.onclick = () => url && new Audio(url).play();
-    w.append(rec, play, note); box.append(w);
+    play.onclick = () => recorded && playMine();
+    w.append(rec, play, meter, note); box.append(w);
     return w;
   }
 
