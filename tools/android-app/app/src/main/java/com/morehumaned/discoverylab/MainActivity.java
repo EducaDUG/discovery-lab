@@ -13,6 +13,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -34,6 +35,8 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private View fullScreen;
     private WebChromeClient.CustomViewCallback fullScreenDone;
+    private static final int MIC = 2;
+    private PermissionRequest micRequest; // the page waiting for the phone's microphone question
 
     @Override
     protected void onCreate(Bundle state) {
@@ -51,6 +54,28 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "DLAndroid");
 
         web.setWebChromeClient(new WebChromeClient() {
+            /** A page asks for the microphone ("Record me"). Only our own site, only audio. */
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri from = request.getOrigin();
+                    boolean audio = false;
+                    for (String r : request.getResources()) audio |= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r);
+                    if (!audio || !"https".equals(from.getScheme()) || !HOST.equals(from.getHost())) {
+                        request.deny();
+                    } else if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        grantMic(request);
+                    } else {
+                        if (micRequest != null) micRequest.deny();
+                        micRequest = request;
+                        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, MIC);
+                    }
+                });
+            }
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (micRequest == request) micRequest = null;
+            }
             @Override
             public void onShowCustomView(View view, CustomViewCallback callback) {
                 fullScreen = view;
@@ -88,6 +113,19 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
         }
         if (state != null) web.restoreState(state); else web.loadUrl(HOME);
+    }
+
+    private void grantMic(PermissionRequest request) {
+        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != MIC || micRequest == null) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) grantMic(micRequest);
+        else micRequest.deny();
+        micRequest = null;
     }
 
     /** Saves the evidence PDF (handed over by app.js) into the phone's Downloads folder. */

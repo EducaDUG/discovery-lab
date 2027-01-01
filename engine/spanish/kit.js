@@ -561,6 +561,7 @@ export async function createLab(host, opts) {
     const idle = () => { rec.textContent = recorded ? L("Record again", "Grabar otra vez") : L("Record me", "Grábame"); play.disabled = !recorded; meter.hidden = true; };
     const why = e => {
       const n = e && e.name;
+      if ((n === "NotAllowedError" || n === "SecurityError") && window.DLAndroid) return L("The microphone is blocked. Allow it in your phone's Settings, Apps, Discovery Lab, Permissions. No Microphone option there? Download the newest app.", "El micrófono está bloqueado. Permítelo en los Ajustes del móvil, Aplicaciones, Discovery Lab, Permisos. ¿No aparece Micrófono? Descarga la app más reciente.");
       if (n === "NotAllowedError" || n === "SecurityError") return L("The microphone is blocked. Allow it for this page (the icon beside the web address), then press the record button again.", "El micrófono está bloqueado. Permítelo para esta página (el icono junto a la dirección web) y vuelve a pulsar grabar.");
       if (n === "NotFoundError") return L("No microphone found. Plug one in and try again, or just say it aloud twice.", "No se encuentra ningún micrófono. Conecta uno y prueba otra vez, o dilo en voz alta dos veces.");
       if (n === "NotReadableError") return L("Another app is using the microphone. Close it and try again.", "Otra aplicación está usando el micrófono. Ciérrala y prueba otra vez.");
