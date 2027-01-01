@@ -37,36 +37,13 @@ Each simulation is a self-contained, gamified, visually polished interactive act
 
 ## 2. Site architecture
 
-```
-repo-root/
-├── CLAUDE.md                     ← this file
-├── index.html                    ← pathway/subject tiles (home)
-├── engine/                       ← shared code, touched rarely
-│   ├── style.css                 ← shared design system (see Section 4)
-│   ├── engine.js                 ← question-type renderer, auto-marking, evidence export
-│   ├── accessibility.js          ← accessibility panel (see Section 6)
-│   └── pdf-lib/                  ← client-side PDF generation library (vendored or CDN)
-├── data/
-│   └── subjects.json             ← single source of truth for site navigation (see below)
-├── us-pathway/
-│   └── environmental-science/
-│       ├── index.html            ← module tiles
-│       └── module-1-introduction/
-│           ├── index.html        ← simulation tiles (incl. "coming soon" placeholders)
-│           ├── sim-1-ph-investigation/
-│           │   ├── activity.html     ← the simulation + Investigation Record page
-│           │   └── config.json       ← this activity's questions, rubric, marking instructions
-│           └── ...
-├── a-level/
-│   ├── biology/
-│   └── ...
-└── spanish/
-    └── ...
-```
+`engine/` holds the shared code (styles, renderer, marking, PDF, accessibility, games), `data/subjects.json` is the
+single source of navigation (structure in Section 10), and each activity has its own folder with `activity.html`,
+`config.json` and, for full Labs, `marking.json`.
 
-**Content vs. engine — this is the core architectural rule.** The engine (shared CSS/JS: rendering question types, auto-marking, generating the PDF/JSON evidence, the accessibility panel) is built once and rarely touched again. Every activity's actual content — its questions, rubric, marking instructions, simulation-specific logic — lives in that activity's own folder. When I ask for a change to one simulation, only that simulation's files should need editing. This keeps changes fast and low-risk as the library grows to dozens of activities.
+**Content vs. engine — this is the core architectural rule.** The engine (shared CSS/JS: rendering question types, auto-marking, generating the PDF evidence, the accessibility panel) is built once and rarely touched again. Every activity's actual content — its questions, rubric, marking instructions, simulation-specific logic — lives in that activity's own folder. When I ask for a change to one simulation, only that simulation's files should need editing. This keeps changes fast and low-risk as the library grows to dozens of activities.
 
-**`data/subjects.json`** drives all navigation (home page, subject pages, module pages). It lists every pathway/subject/module/simulation with a status of `live` or `coming-soon`. Adding a new simulation to the site means adding one entry here plus the activity's own folder — the navigation UI never needs manual edits.
+**`data/subjects.json`** drives all navigation, with a status of `live` or `coming-soon` per simulation. The navigation UI never needs manual edits.
 
 ---
 
@@ -82,8 +59,8 @@ Every simulation is not a standalone game — it's a full package. This is the f
 - **Record**: results from the simulation auto-populate into an "Investigation Record" (never call it a "worksheet") — the student doesn't retype data the simulation already generated.
 - **Explain**: 1 short-answer question interpreting the pattern observed.
 - **Apply**: 1 question applying the concept to a new/unfamiliar context.
-- **Knowledge Check**: 3–5 auto-marked questions (multiple choice, numeric, classification, matching, ordering — whatever objectively grades itself).
-- **Generate Learning Evidence**: one button that produces both exports (see Section 5).
+- **Knowledge Check**: 3–4 auto-marked questions (Section 10; four options each, Section 40) (multiple choice, numeric, classification, matching, ordering — whatever objectively grades itself).
+- **Generate Learning Evidence**: one button that produces the evidence PDF (see Section 5).
 
 **Question limits**: no more than 5–7 questions total per activity. No more than 2 constructed-response (written) questions requiring judgement — everything else must be auto-markable. The goal: most of my post-lesson processing per activity takes under a minute.
 
@@ -99,34 +76,15 @@ Every simulation is not a standalone game — it's a full package. This is the f
 
 This is not optional polish — it's core to the brief. The bar: **someone should be visibly impressed within 5 seconds of seeing it.**
 
-Explicitly avoid the "generic AI-generated web app" look: no default Bootstrap cards, no cliché purple-to-blue gradient hero sections, no emoji standing in for real icons, no generic centered-card-on-white-background layouts, no overuse of one default font (e.g. Inter) with no personality.
-
-**Amendment — the banned-pattern list above is relaxed site-wide; bold, vivid, high-energy visual
-styles are explicitly welcome (agreed 2026-09-21).** Diego pointed to
-`https://mrguevaracga.github.io/PreIG-1-Science-Matter/` (a study guide he built previously) as a
-look he likes: a dark gradient hero, saturated multi-colour stat badges, a sticky pill-style quick
-nav, and bold gradient-text headlines — after finding the site's existing "field notebook" system
-boring. That example uses several of the patterns the paragraph above bans. Going forward,
-**for all future work, not just the page that prompted this**:
-
-- A gradient hero, saturated/vivid accent colours, pill-shaped badges and a punchier "exam-prep
-  dashboard" energy are all acceptable and encouraged where they suit the topic — this is no longer
-  a banned "AI-generated" look, it is a valid deliberate style to reach for.
-- Emoji as icons are no longer banned outright. Still **prefer a real drawn SVG icon over a bare
-  emoji glyph where practical** — this is a practical rendering-consistency preference (emoji
-  glyphs render differently across student devices/OSes/fonts), not an aesthetic ban — but reaching
-  for an emoji deliberately and consistently is fine.
-- What still applies, unchanged: build a genuine, deliberate design system per subject rather than
-  reaching for a generic default template (still true whether the palette is muted or vivid), and
-  avoid one flat, personality-free font doing all the work.
-- The rest of this section (§4) — 3D where it adds value, motion/feedback, gamification, the
-  interactivity-density and real-photo amendments below — is unaffected; this amendment only
-  relaxes the specific banned-pattern list in the paragraph immediately above.
+Avoid the generic, templated web-app look. Bold, vivid, high-energy styles are welcome (2026-09-21): gradient
+heroes, saturated accents, pill badges, an "exam-prep dashboard" energy. Emoji are allowed when used deliberately,
+though a drawn SVG icon is preferred for consistent rendering. Build a deliberate design system per subject and
+never let one flat, personality-free font do all the work.
 
 Instead:
 - Build a genuine **design system** in `engine/style.css`: a deliberate color palette and typography pairing per subject area (e.g. Biology: organic greens/earth tones; Chemistry: vivid lab-glass colors; Physics: deep technical blues; Spanish: warm Mediterranean tones). Subjects should feel visually distinct from each other while sharing the same underlying UI patterns (buttons, cards, progress indicators) for consistency.
 - Use **real custom graphics** — SVG illustrations, canvas drawing, or CSS/3D — not stock icon sets alone.
-- Use **3D elements where they add value**: CSS 3D transforms or a lightweight library (e.g. Three.js via CDN) for things like rotating molecules, a 3D lab bench, a terrain/ecosystem you can orbit, or physics objects that actually move. Not every activity needs 3D — use judgement: some topics call for a "serious virtual lab" feel (precise, clean, instrument-like), others call for a "video game" feel (playful, kinetic, reward-driven). Match the tone to the content and the age group.
+- Use **3D elements where they add value**: CSS 3D transforms or the vendored Three.js (never a CDN) for things like rotating molecules, a 3D lab bench, a terrain/ecosystem you can orbit, or physics objects that actually move. Not every activity needs 3D — use judgement: some topics call for a "serious virtual lab" feel (precise, clean, instrument-like), others call for a "video game" feel (playful, kinetic, reward-driven). Match the tone to the content and the age group.
 - Use **motion and feedback**: micro-animations on correct/incorrect answers, satisfying transitions between stages, visible progress (e.g. a progress bar across Orient→...→Evidence), not static form-fill silence.
 - **Adjust tone by age band**: primary-age activities should read as playful and colorful with simpler language and shorter text; secondary/A-Level/Diploma activities can be more visually "serious instrument" in style with denser content, while still avoiding a dull, form-like feel.
 - **Gamification**: points, streaks, a sense of progress/completion, small celebratory moments on finishing — appropriate to age group, never so heavy it distracts from the learning goal.
@@ -156,7 +114,7 @@ Instead:
 - Where a falling-item lane game genuinely doesn't fit an activity's content, build an equivalent activity-specific 3D bonus moment instead (matching the "serious lab instrument" vs "video game" tone call already in this section) — but every simulation must have *something* genuinely game-like and dynamically 3D, not just static UI.
 
 **Amendment — two game genres, always alternated, never the same one twice in a row (agreed
-2026-09-17).** Diego: "I want more videogames. At least one in each simulation, to have
+2026-09-17; the choice of mechanic now follows the Mechanic Library below and Section 34).** Diego: "I want more videogames. At least one in each simulation, to have
 gamification, alternate it between arcade games, but also 3D realistic ones, like PlayStation games."
 Two things follow: every simulation needs its bonus round (the rule above already said that), and the
 *genre* must vary from one simulation to the next rather than every activity getting the same tunnel-
@@ -513,7 +471,7 @@ reasoning: 3 marks") doesn't tell the marker what evidence earns each mark — t
 have to invent the mark scheme from the wording of the question. This applies to every constructed
 response (Explain, Apply) on every activity, current and future.
 
-- **Every constructed response's `config` needs a `markingScheme` array, not a flat `expectedPoints`
+- **Every constructed response needs a `markingScheme` array in `marking.json`, not a flat `expectedPoints`
   list.** One entry per available mark: `marks` (usually 1), `criterion` (the specific, assessable
   thing that earns it — not a vague theme), `accept` (acceptable alternative/equivalent wording, so a
   marker never requires exact keywords when the scientific meaning is clear), `insufficient` (a common
@@ -625,16 +583,6 @@ This extends the amendment above — same schema, same engine — with the parts
   intent is inferable but not stated, a total doesn't add up, evidence needed for marking was reduced to
   a label, or a table cut off a value — the marking spec or evidence export is incomplete, not just
   imperfect, and blocks going live the same way a missing `learningFocus` would.
-- **Whole-library audit status (2026-09-18):** every existing simulation was migrated to this schema in
-  one pass — `markingScheme` replacing `expectedPoints`, `source` added to every non-auto rubric
-  criterion, question/scheme alignment checked, and any reduced-to-a-label evidence field promoted to a
-  real Investigation Record column — see each activity's own `config.json`/`activity.html` and bumped
-  `activity_version` for the specifics. Any activity still showing `expectedPoints` in its `config.json`
-  after this date has regressed or was added incorrectly; treat it as a bug, not a style choice.
-  **Superseded by the split below (2026-09-18, same day):** `markingScheme` itself has since moved out
-  of `config.json` entirely into a new marker-only `marking.json` — see the amendment immediately below.
-  Anything here about `markingScheme` living in `config.json` is history, not current state.
-
 **Amendment — split config.json (public) from marking.json (marker-only); Formative vs. Assessed Mode;
 client-side best-effort, not real security (agreed 2026-09-18, whole-library migration, non-negotiable).**
 Diego: every simulation PDF must work as a complete marking document for the teacher, while a student
@@ -812,48 +760,10 @@ simulation is not release-ready, existing or new, unless **all** of the followin
    in this list before its `status` flips to `"live"` (Section 11), the same standing as a missing
    `learningFocus`.
 
-**Amendment — no JSON download (agreed 2026-09-09).** The engine builds a structured JSON payload internally (see `buildPayload()` in `engine/engine.js`) purely as the data model it renders the PDF from — it is never written to a file or offered as a second download. The reasoning: the PDF and JSON download to the student's own device (per Section 7, nothing leaves the browser), and the only file Diego actually receives back is the PDF a student chooses to upload to Learning Lab — the JSON companion file was an extra download that only ever reached the student, never the teacher, so a proper rubric with level descriptors belongs printed in the PDF itself (see the level-descriptors amendment below), not off in a file only the student can see. `generateEvidence()` calls `downloadBlob()` once, for the PDF only. The internal payload shape below is retained as documentation of what the PDF is built from — it is not a file format a student or teacher ever sees:
+**No JSON download (2026-09-09).** The engine's internal payload (`buildPayload()` in `engine/engine.js`) only feeds
+the PDF. The PDF is the one file a student gets.
 
-```json
-{
-  "activity_id": "ENV-M01-SIM02",
-  "activity_version": "1.4",
-  "attempt_id": "unique-id",
-  "student": "name",
-  "course": "Environmental Science",
-  "pathway": "US Pathway",
-  "module": 1,
-  "activity_name": "pH Investigation",
-  "simulation_url": "https://.../sim-1-ph-investigation/activity.html",
-  "started": "2026-09-01T14:03:00",
-  "completed": "2026-09-01T14:17:00",
-  "simulation_results": { "samples_tested": 10, "data": ["..."] },
-  "interaction_evidence": {
-    "tests_performed": 13,
-    "prediction_recorded_before_testing": true,
-    "prediction_revised": true,
-    "mystery_sample_attempted": true
-  },
-  "auto_marked": [
-    { "question": "...", "student_answer": "...", "correct": true }
-  ],
-  "auto_marked_score": "4/4",
-  "constructed_responses": [
-    {
-      "question": "Explain how your evidence supports your conclusion.",
-      "response": "student's written answer",
-      "marking_context": {
-        "max_marks": 3,
-        "expected_points": ["point one", "point two", "point three"]
-      }
-    }
-  ],
-  "rubric": { "knowledge_accuracy": 4, "use_of_evidence": 3, "reasoning": 2, "communication": 1, "total": 10 },
-  "marking_instructions": "Mark the constructed responses using the rubric and expected points above. Accept scientifically valid alternative wording. Do not penalise spelling unless meaning is unclear. Return: total score, score by criterion, one strength, one correction, one next step. Keep feedback under 80 words."
-}
-```
-
-**Visible rubric**: display the rubric criteria (not the hidden `expected_points`) at the bottom of the activity page itself, so the student can see how they're assessed before submitting. Keep `expected_points` and any auto-marked answer keys out of the visible interface — they exist only in the JSON/underlying code for marking.
+**Visible rubric**: display the rubric criteria (not the hidden `expected_points`) at the bottom of the activity page itself, so the student can see how they're assessed before submitting. Keep marking schemes (`marking.json`) and auto-marked answer keys out of the visible interface.
 
 **Amendment — level descriptors, not just a ceiling score (agreed 2026-09-08).** A rubric row that only states what full marks looks like doesn't tell the student what a 1, 2, or 3 out of 4 looks like, and doesn't tell the marker (human or AI) what to look for at each band — so every non-`auto` rubric criterion must carry a `levels` array: one entry per mark value from 0 up to `max` (`{ "marks": n, "descriptor": "..." }`), spelling out exactly what earns that score. `auto` criteria (Knowledge Check) don't need `levels` since the engine grades them directly. The engine renders these as a bulleted breakdown under each criterion, both in the on-page "How this is marked" card and in the evidence PDF's rubric section (`engine/engine.js`'s `buildEvidence` and `drawRubric`) — a criterion without `levels` still falls back to its old single `descriptor` line, so this is additive, not a breaking schema change. `_template/config.json`'s rubric is the worked example (3-4 mark bands with real descriptors); mirror the `es` block's `levels` by position, same as `rubric.criteria` itself. New activities must supply `levels` on every non-auto criterion — a single ceiling `descriptor` with no bands is now a policy miss, same status as a missing `learningFocus`.
 
@@ -872,7 +782,7 @@ Because this is built once at the engine level, do this properly now rather than
 - Adjustable background tint/overlay options (supports students sensitive to bright white backgrounds or visual stress)
 - A "reduced motion" toggle that turns off non-essential animation
 - No flashing or strobing content anywhere (hard rule — full stop)
-- Optional text-to-speech for instructions and questions, using the browser's built-in speech synthesis (free, client-side, no server needed)
+- Optional text-to-speech for instructions and questions, through the natural voices of Section 22 (free, client-side, no server needed)
 - Responsive layout that works on laptop, Chromebook, and tablet
 - Instructions broken into short, clearly sequenced steps rather than dense paragraphs
 - Adjustable pacing — no interaction that penalizes a student for taking their time, and clear visible progress so a student always knows what's next
@@ -883,8 +793,7 @@ Put these controls in a small, unobtrusive settings panel (`engine/accessibility
 **Hard rule — anything that can make sound must be silenceable with a button reachable at the point
 of use, not just from the accessibility panel (agreed 2026-09-18).** Diego, after finding no way to
 stop a bonus game's audio mid-play: "ensure all things that make sounds can be silenced with a
-button." Read-aloud (browser speech synthesis) is the only thing on this site that ever makes sound —
-muting it IS muting everything. `engine/accessibility.js` exports `setTTS(on)` for exactly this: any
+button." Read-aloud and game sound (Section 23) share one master switch. `engine/accessibility.js` exports `setTTS(on)` for exactly this: any
 module that could make sound imports it and shows its own always-visible mute toggle, right in its own
 UI, rather than requiring the student to find and open the separate accessibility panel. Both
 `engine/arcade.js` and `engine/quest3d.js` do this (`.arcade__mute` / `.quest__mute` in each game's
@@ -914,15 +823,7 @@ After an activity is live, I'll sometimes send you its link plus feedback a stud
 
 ---
 
-## 9. What to do first
-
-1. Confirm what GitHub access you actually have and flag anything missing (see Section 0).
-2. Scaffold the repository: the folder structure above, the shared engine (`style.css`, `engine.js`, `accessibility.js`), `data/subjects.json` with the pathways/subjects I'll confirm, and a home page with subject tiles (placeholders marked "coming soon" are fine for anything not built yet).
-3. Build **one reference implementation** end-to-end against this entire spec: the pH Investigation activity (US Pathway → Environmental Science → Module 1). This is the activity that proves the architecture works before we build anything else.
-4. Deploy via GitHub Pages and confirm the live URL.
-5. Then stop and wait for me — I'll review the reference implementation, we'll adjust anything that isn't right, and only then start sending you new topics/slides one at a time.
-
-Do not build additional activities beyond the one reference implementation until I've reviewed it.
+## 9. (Retired: first-time setup, completed September 2026.)
 
 ---
 
@@ -946,10 +847,6 @@ work is **done**. Never brand this site "Learning Lab".
 Primary and Secondary are the two front doors on the home page; the pathway choice only
 appears inside Secondary. Depth is not fixed - the renderer walks whatever tree it is given,
 so a course can gain modules and simulations without any engine change.
-
-**Environmental Science and the pH Investigation were examples in the original brief only.**
-They are not part of this site. Section 9's reference implementation is superseded: the first
-real activity will come from a topic Diego sends.
 
 **Navigation is generated, never hand-written.** After editing `subjects.json`, run:
 
@@ -975,9 +872,8 @@ entry in `subjects.json` carries a `mechanic` field drawn from the `mechanics` l
 that file. Before designing a new activity, query which mechanics are already used in that module
 and pick an unused one. Do not rely on recall.
 
-**Amendment to Section 5 — export integrity.** The JSON is generated client-side and is therefore
-editable by the student before it reaches the tutor. Both PDF and JSON carry a short shared
-checksum so an edited pair visibly disagrees. This is **tamper-evident, not tamper-proof**, and must
+**Amendment to Section 5 — export integrity.** The evidence is generated client-side and is therefore
+editable by the student before it reaches the tutor. The PDF carries a short checksum. This is **tamper-evident, not tamper-proof**, and must
 never be described more strongly than that — to the student, the tutor, or in any documentation.
 
 **Engineering decisions:**
@@ -1031,26 +927,10 @@ never be described more strongly than that — to the student, the tutor, or in 
 - **Keyword snapshots.** Any node in `subjects.json` may carry a `keywords` array (3–5 short terms).
   They render as chips on that node's tile, so opening a course shows at a glance what each term or
   module contains. Add and extend these as a course fills out over time.
-- **Simulation thumbnails.** A `simulation` node may carry `thumbnail` (a filename inside the
-  activity folder, e.g. `"thumbnail.gif"`). It renders as a moving preview at the top of the tile:
-  a short, **seamlessly looping** GIF of the activity's most eye-catching moment (for the Seed
-  Germination Lab, the rotating 3D germination chamber). Generate it with the capture tool rather
-  than by hand:
-
-  ```
-  python tools/make-thumbnail.py           # starts the capture + encode server on :8777
-  # then open in any browser (the in-app browser is fine):
-  # http://localhost:8777/tools/capture/<harness>.html?out=<path-to>/thumbnail.gif
-  ```
-
-  The harness renders the real 3D scene and orbits the camera a full 360° (last frame meets the
-  first, no seam); Pillow encodes the loop and writes the GIF to the activity folder. Copy
-  `tools/capture/germinator.html` as the pattern for a new activity's own scene. Keep thumbnails a
-  few hundred KB. Only the finished GIF is committed (`tools/capture/_frames/` is git-ignored).
+- **Simulation thumbnails.** A `simulation` node carries `thumbnail`: a real screenshot of the running simulation at
+  its best moment, saved as `thumbnail.jpg` in the activity folder (Section 12.18).
 
 **Commit identity:** Diego Urrutia Guevara <duguevara@gmail.com>
-
-**Still to confirm:** logo asset and the PDF footer line (currently placeholder).
 
 ---
 
@@ -1111,7 +991,7 @@ under-applied on that build, not just a normal amendment to log — treat it acc
 3. If the course has no suitable module yet, create one. He does not need to name modules;
    infer a sensible one from the topic and tell him what you created.
 4. Add the module and simulation entries to `subjects.json`, including `mechanic`, `ageBand`,
-   `version`, `questionCount`, `minutes`, `thumbnail: "thumbnail.gif"`, and `status: "coming-soon"`.
+   `version`, `questionCount`, `minutes`, `thumbnail: "thumbnail.jpg"`, and `status: "coming-soon"`.
    Give the term/module a `keywords` snapshot (3–5 terms) if it does not have one yet.
 5. Build the activity in its own folder: `activity.html` + `config.json` + `marking.json`. Start from
    `_template/` (which now has all three). `config.json` is public/student-facing — never put
@@ -1125,8 +1005,7 @@ under-applied on that build, not just a normal amendment to log — treat it acc
    items where it has them; it is optional/skippable for the student but not optional for you to
    build. If the science-method fields apply (Section 14), set
    `orient.scientificObservation`/`scientificQuestion` in config so the method chip strip renders.
-6. Generate the looping `thumbnail.gif` with `tools/make-thumbnail.py` (see Section 10) — a
-   seamless orbit of the activity's most striking moment.
+6. Take the `thumbnail.jpg` screenshot from the live simulation (Section 12.18).
 7. Flip that simulation's `status` to `"live"` only once `activity.html` actually works.
 8. Run `python tools/build-nav.py`.
 9. Commit, push, verify the live URL, and give him the direct link to the activity.
@@ -1513,9 +1392,7 @@ do the following — this is the standard, not a one-off:**
        is about: the science being demonstrated, not the control that demonstrated it.
    - An `es` block mirroring all translatable fields, same discipline as every other activity
      (Section 15).
-4. **Add a `thumbnail`** — a simple static SVG badge is fine here (unlike a built simulation's
-   looping GIF of its own 3D scene, there is no in-house scene to capture) — or omit `thumbnail`
-   entirely if none is made; nav.js renders the tile fine either way.
+4. **Add a `thumbnail.jpg`**: a screenshot of the running external simulation (the `preview.jpg` below can be reused).
 
 **Visual design, built once into `engine/external-activity.js` (not per-activity — no content
 change needed to get these) — fixed 2026-09-21 after the first instance shipped looking broken:**
@@ -2157,8 +2034,8 @@ Diego: videogames across all sites must feel like modern games (Roblox, PlayStat
 **Third format built 2026-11-30:** `cannon-quiz.js` ("Crate Cannon", aim-and-fire with real cannon-es physics), first used as a second bonus in `sim-separation-station`.
 **FORMAT ROTATION IS DATA, NOT MEMORY (standing rule, Diego 2026-11-30: "I want it to be very varied"):** `engine/game/formats.json` lists every kit format, the ideas not yet built and a dated usage log. Before building any bonus round or hero game: read it, pick a format that is not in the last 3 log entries sitewide and not already used in that course, and add your log entry in the same commit. When every built format has been used recently, build a NEW one from `ideas_not_built_yet` (escape room, boss quiz, tower defence, cooking, flight/vehicle, build-and-balance, card duel) instead of repeating - variety beats reuse.
 **HUNDREDS OF GAME TYPES, honestly (Diego 2026-11-30: "I want hundreds of types of videogames, not just three"):** variety comes from combining, not from hundreds of codebases. `formats.json` now defines the axes: ~35 planned mechanics x 16 twists x 20 worlds x 9 quiz-integration styles = thousands of distinct DNA combinations. Build order: add a new mechanic module to the kit roughly every few sims (each one reuses controller/interact/physics/audio/juice, so a new mechanic is far cheaper than a new engine), and make every other game a re-skin/recombination (new world, twist and quiz-in style) driven by data. Log each game's DNA. Do not claim "hundreds built" - say how many mechanics exist and how many DNA combinations have actually shipped.
-**UNPREDICTABILITY (Diego 2026-11-30: "I don't want students to find a pattern or see things repeat; I want them excited about which one will be next"):** six kit formats now exist (obby, hub-quest, crate-cannon, boss-quiz, door-runner, treasure-hunt) and ALL take the same question schema, so sims should offer the **Mystery picker** (`engine/game/mystery.js`, `mountMystery`) instead of one fixed format: random per play, never one of the student's last 3 (per-device memory), random sky colours, a "what will it be?" reveal, and replay draws a new game. Plant Biology, Nutrition and Health and Separation Station already use it. New mechanics must be added to `mystery.js` FORMATS so the pool grows; the bigger the pool the less any pattern shows. Never hard-wire one format into a new sim's bonus round.
-**Eighteen kit games now in the Mystery pool** (obby, hub-quest, crate-cannon, boss-quiz, door-runner, treasure-hunt, claw-machine, pop-up-garden, marble-tilt, balloon-shoot, crate-push, hopper-drop, flashlight-night, prize-wheel, basket-catch, sky-glider, maze-walk, elevator-express). WORLDS + PACE added 2026-11-30 (11 art directions; Chill/Normal/Turbo) and, 2026-12-01 (Diego: "faster, more exciting and more variety"), a speed-bonus clock + combo banners + per-play TWISTS + shuffled questions/options (kit import stamp ?v=22 - bump every kit import together; see engine/game/README.md). 2026-12-01: two REAL non-pick-one interactions, Sort Line (drag into order) and Match Board (link pairs), offered by Mystery only when a sim's bonus bank has `order`/`match` items - add such items to every new sim's bonus questions (done 2026-12-01 for all 10 existing Mystery-card sims). 2026-12-01: floating-islet set-dressing from CC0 city/racing/fps packs per world, and question shapes (tf/num/order/match) expanded fresh each play. **The Mystery game is the optional bonus game AFTER the simulation, never the simulation itself: every new sim still needs its own Investigate stage with the three hands-on moments, plus a mysteryCard with its OWN bonus questions.** KNOWN WEAKNESS (Diego 2026-11-30: similar-looking and slow; they are prototypes; see formats.json `known_weaknesses`): they feel visually similar and are nearly all pick-one-of-N; the next kit work is distinct art direction per game, more CC0 model packs and other question shapes, NOT more pick-one games, plus three older shared genres not yet in the pool. **Rolling the Mystery bonus into a sim = one `mysteryCard(...)` call** with 6 bonus-specific concept questions (en+es), inserted after the sim's existing bonus container; never reuse the assessed Knowledge Check questions (answer leak); pass `exclude:["cannon"]` etc. when the sim already has that game. Sims with the Mystery card: plant-biology, nutrition-and-health, separation-station, five-kingdoms-sorter, solar-power-station, plant-highway-lab, seed-germination-lab (English only), fraction-training-camp, orbit-architects, mission-blue-planet - i.e. every sim that had an arcade bonus round. For a NEW sim, add the card by default. Games that need pointer testing: use projected coordinates + dispatched pointer events, since the preview only advances frames on screenshots.
+**UNPREDICTABILITY (Diego 2026-11-30: "I don't want students to find a pattern or see things repeat; I want them excited about which one will be next"):** six kit formats now exist (obby, hub-quest, crate-cannon, boss-quiz, door-runner, treasure-hunt) and ALL take the same question schema, so sims should offer the **Mystery picker** (`engine/game/mystery.js`, `mountMystery`) instead of one fixed format: random per play, never one of the student's last 3 (per-device memory), random sky colours, a "what will it be?" reveal, and replay draws a new game. Plant Biology, Nutrition and Health and Separation Station already use it. New mechanics must be added to `mystery.js` FORMATS so the pool grows; the bigger the pool the less any pattern shows. (Section 34 now governs new games.)
+**Eighteen kit games now in the Mystery pool** (obby, hub-quest, crate-cannon, boss-quiz, door-runner, treasure-hunt, claw-machine, pop-up-garden, marble-tilt, balloon-shoot, crate-push, hopper-drop, flashlight-night, prize-wheel, basket-catch, sky-glider, maze-walk, elevator-express). WORLDS + PACE added 2026-11-30 (11 art directions; Chill/Normal/Turbo) and, 2026-12-01 (Diego: "faster, more exciting and more variety"), a speed-bonus clock + combo banners + per-play TWISTS + shuffled questions/options (kit import stamp ?v=22 - bump every kit import together; see engine/game/README.md). 2026-12-01: two REAL non-pick-one interactions, Sort Line (drag into order) and Match Board (link pairs), offered by Mystery only when a sim's bonus bank has `order`/`match` items - add such items to every new sim's bonus questions (done 2026-12-01 for all 10 existing Mystery-card sims). 2026-12-01: floating-islet set-dressing from CC0 city/racing/fps packs per world, and question shapes (tf/num/order/match) expanded fresh each play. **The Mystery game is the optional bonus game AFTER the simulation, never the simulation itself: every new sim still needs its own Investigate stage with the three hands-on moments, plus a mysteryCard with its OWN bonus questions.** KNOWN WEAKNESS (Diego 2026-11-30: similar-looking and slow; they are prototypes; see formats.json `known_weaknesses`): they feel visually similar and are nearly all pick-one-of-N; the next kit work is distinct art direction per game, more CC0 model packs and other question shapes, NOT more pick-one games, plus three older shared genres not yet in the pool. **Rolling the Mystery bonus into a sim = one `mysteryCard(...)` call** with 6 bonus-specific concept questions (en+es), inserted after the sim's existing bonus container; never reuse the assessed Knowledge Check questions (answer leak); pass `exclude:["cannon"]` etc. when the sim already has that game. Sims with the Mystery card: plant-biology, nutrition-and-health, separation-station, five-kingdoms-sorter, solar-power-station, plant-highway-lab, seed-germination-lab (English only), fraction-training-camp, orbit-architects, mission-blue-planet - i.e. every sim that had an arcade bonus round. For a NEW sim, design an original game first (Section 34); do not add the card just because it exists. Games that need pointer testing: use projected coordinates + dispatched pointer events, since the preview only advances frames on screenshots.
 Still to build into the kit: bloom addon, more CC0 packs (other characters, nature, space, city), the three older genres into the pool, and the planned mechanics in `formats.json`.
 
 ### 12.22 Never tell students there is "no penalty" (Diego, 2026-12-07, standing rule)
@@ -2182,14 +2059,14 @@ The kit is also published as its own repo, `EducaDUG/game-kit` (public), so othe
 
 ## 25. Trailer for every simulation (agreed 2026-12-07, standing rule)
 
-Every new Discovery Lab (and any existing one after a round of changes) gets a ~45-55 s trailer in English and Spanish,
+Every new Discovery Lab (and any existing one after a round of changes) gets a ~35-45 s trailer in English and Spanish,
 built with `tools/trailer/` (see its README): recorded from the live sim, voiceover, one bold headline per clip labelled
 with the scientific-method step (Observe, Question, Experiment, Hypothesis & test, Analyse, Conclude & share), music,
 end card "<Sim name> · Discovery Lab". Tone: warm, competent educator, soft-selling; mention skills, fun learning, the
-PDF evidence for any LMS/families, English and Spanish. Files `trailer-en.mp4`/`trailer-es.mp4` in the activity folder
+PDF evidence for any LMS/families (never say "in English and Spanish", Section 25.1). Files `trailer-en.mp4`/`trailer-es.mp4` in the activity folder
 plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHuman Ed channel, title
 "<Sim name> - Discovery Lab"): connected 2026-12-07 via `tools/trailer/youtube_upload.py` (OAuth token in
-%APPDATA%\discovery-lab, outside the repo; Claude's sandbox cannot read it, so Diego runs one line).
+%APPDATA%\discovery-lab, outside the repo; Claude runs the upload, see below).
 **ALWAYS show Diego the finished trailers in the chat (SendUserFile, display render, both languages) the moment they are built, before the upload step; never just mention a file path (Diego, 2026-12-16).**
 **Standing rule (Diego, 2026-12-07): every new Discovery Lab ships as ONE package, without being asked:**
 (1) the sim; (2) EN+ES trailers in the activity folder, sent to Diego with SendUserFile to download; (3)
@@ -2200,20 +2077,21 @@ upload itself** (PowerShell tool, sandbox disabled, which can read the saved tok
 himself with the MP4 attached (Claude does not post to LinkedIn). Ask Diego only if the Google sign-in has expired. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
 **Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
-narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, settings "B"), never the free voices unless ElevenLabs
-fails; cold open of rapid 3D cuts, no static title/home shot; the 3D scene full-screen from VARIED angles (high, low,
+narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, settings "B"), never any other voice (if credits run out, ship without a voiced trailer and do not add trailers to Labs designed before 2026-12-07); cold open of rapid 3D cuts, no static title/home shot; the 3D scene full-screen from VARIED angles (high, low,
 close, top-down), never the same angle twice, cold-open footage different from main shots; smooth (GPU recording,
 speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
 the action); headline per clip labelled with the scientific-method step, sliding in; xfade transitions + whooshes;
 music ducked under the voice; quiz shown being scrolled/answered; elegant scroll through the real generated PDF;
-**THE voice, everywhere Diego's voice is used (approved by Diego 2026-12-07, do not change without asking):** English `ZafywTmbasA7EILfXk7R` ("Diego – English"), Spanish `mpOl78HfpOjaMe8SRX6a` ("Diego – Spanish 2", Peninsular), both on model `eleven_v4`, similarity 1.0 (re-confirmed 2026-12-08: Diego's wife compared 9 voice/model/similarity options side by side and picked this one as most like him; "Spanish 3" `iWWKwH7fldhbNXDPnFjZ` and `multilingual_v2` were tested and rejected). Both stability 0.5, style 0, speaker boost on, no accent tag, no pitch change, no bass cut, no de-esser; only `depuff()` (mutes pure low-frequency mic blows). All of this lives in `tools/trailer/el.py`: always generate through `el.tts()`, never call ElevenLabs another way. (History: older settings caused mic puffs, a lisp, a Latin American "c" and a voice that did not sound like Diego.); final trailer at 0.95x speed (`SLOW` in the build scripts, student feedback: cuts felt too fast); end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Music varies per trailer (Diego, 2026-12-08, standing rule):** never the same track in every video. `tools/trailer/music.py` has 9 high-energy synthesised styles (electric-house, synthwave-drive, space-arp, cinematic-epic, jungle-adventure, funk-lab, drum-and-bass, trap-hype, electro-pulse); each build script calls `music.render(sim, [best-matching styles], ...)`, which only picks a style NEVER used before (`tools/trailer/music-log.json`); every new video gets new music unless Diego asks to repeat a specific one (then pass `style=`). Match the style to the simulation's content and action; when the library is used up, compose a new style in `music.py` (it stops with an error rather than repeat). To re-render without new ElevenLabs credits, set `TRAILER_REUSE_VOICE=1`.
-**Music library expanded 2026-12-22 (Diego: "you seem to be reusing lots of them").** `tools/trailer/music_more.py` adds 24 styles (upbeat, school-appropriate, modern, never harsh), each tagged with an age band; `music.py` has 54 in total. Pick by AGE first, subject second, and still never reuse a style (the `music-log.json` rule): ages 6-8 playground-pop, toy-box-march, rainy-day-skip, jelly-bean-ska; ages 8-11 treasure-map, robot-parade, bossa-explorer, sunrise-acoustic; ages 11-14 lofi-study, future-bass-lift, tropical-house, indie-clap, chiptune-quest, folk-jig; ages 14-18 deep-focus-house, neo-soul-keys, minimal-tech, uk-garage-shuffle, documentary-strings, alt-rock-drive, afrobeat-lab, flamenco-pop (Spanish), piano-pulse, disco-funk-lift. `python music.py <dir>` writes a preview of every style. When these run out, add more to `music_more.py`.
-**120 music styles, new song for every new simulation (Diego, 2026-12-22).** `tools/trailer/music_gen.py` adds 65 recipe-driven styles (one `add(...)` line each: tempo, scale, progression, groove, bass, chord and melody instruments; the tune is composed from the style name), on top of `music.py` (30) and `music_more.py` (24). `music.render()` now REFUSES to reuse a style that another video already used (set `MUSIC_ALLOW_REUSE=1` only if Diego asks for that exact track), so a new build script must simply omit `style=` and pass an age/subject-matched `prefer` list (descriptions start with the age band, e.g. "AGES 6-8"). Never hard-code `style=` in a script for a NEW simulation. When all 120 are used, add more recipes to `music_gen.py`.
-**Electro sound (Diego, 2026-12-23: "less like a xylophone, more exciting, real electro modern music").** The 65 recipe styles in `music_gen.py` are now produced by `tools/trailer/music_electro.py` (festival style, Avicii / David Guetta reference, Diego 2026-12-23: plucky syncopated chords, offbeat sub bass, snare-roll builds into drops carried by a bright supersaw lead, sidechain pump, no organ-like sustained keys; four-on-the-floor kick, claps, open hats, sidechain pump, risers, crashes). `music.pick()` now chooses from these electro styles FIRST for every new trailer (prefer-list matches within them, then the rest of them), only falling back to older styles when all 65 are used. Never go back to marimba/glock/xylophone timbres for new styles; new styles must use the electro rig. The 54 older styles in `music.py`/`music_more.py` keep their original sounds.
+**THE voice, everywhere Diego's voice is used (approved by Diego 2026-12-07, do not change without asking):** English `ZafywTmbasA7EILfXk7R` ("Diego – English"), Spanish `mpOl78HfpOjaMe8SRX6a` ("Diego – Spanish 2", Peninsular), both on model `eleven_v4`, similarity 1.0 (re-confirmed 2026-12-08: Diego's wife compared 9 voice/model/similarity options side by side and picked this one as most like him; "Spanish 3" `iWWKwH7fldhbNXDPnFjZ` and `multilingual_v2` were tested and rejected). Both stability 0.32, style 0.12 (2026-12-10, for a livelier voice; matches `el.py`), speaker boost on, no accent tag, no pitch change, no bass cut, no de-esser; only `depuff()` (mutes pure low-frequency mic blows). All of this lives in `tools/trailer/el.py`: always generate through `el.tts()`, never call ElevenLabs another way. (History: older settings caused mic puffs, a lisp, a Latin American "c" and a voice that did not sound like Diego.); final trailer at 0.95x speed (`SLOW` in the build scripts, student feedback: cuts felt too fast); end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Music (2026-12-08 to 12-23):** a new track for every new video, never reused (`tools/trailer/music-log.json`;
+`MUSIC_ALLOW_REUSE=1` only if Diego asks for a specific one). In a new build script omit `style=` and pass an
+age/subject-matched `prefer` list; `music.pick()` takes the electro styles (`music_electro.py`) first. Pleasant,
+modern electro, never harsh, never xylophone-like. When styles run out add recipes to `music_gen.py`. To re-render
+without new ElevenLabs credits set `TRAILER_REUSE_VOICE=1`.
 **Credit budget (2026-12-07): narration at most ~350 characters per language (~700 per EN+ES pair)** so ~43 trailers a month fit the ElevenLabs Starter plan (40,000 credits); check with len() before calling ElevenLabs, and never regenerate audio that has not changed. ElevenLabs is for trailers only; in-sim read-aloud stays on the free Piper voices (CLAUDE.md 22). Then:
 MP4s in the activity folder, Trailer button (`config.trailer`), YouTube upload, short link in the description.
 **Trailer hosting (Diego, 2026-12-31):** the published site does not carry trailer videos. `tools/sync-to-morehumaned.sh` uploads new or changed ones to Cloudflare R2 (`tools/trailer/r2_upload.py`, served at media.morehumaned.com) and leaves out only those confirmed there; keep the MP4s committed in the activity folder as before. Free up to 10 GB: tell Diego at 7 GB.
-**Stand-in voice register (Diego, 2026-12-27, standing rule):** any trailer narrated by anything other than Diego's ElevenLabs voice goes into `tools/trailer/stand-in-voice.json` in the same commit. When credits renew, re-record every entry with `redone: false`, re-upload (the YouTube link changes), update the config and mark it done.
+**No stand-in voices (2026-12-30):** never narrate a trailer in another voice. `tools/trailer/stand-in-voice.json`
+records the old replacements.
 **Ask Mr Guevara (built 2026-12-07, every activity type):** `engine/ask-guevara.js`, called from `engine/engine.js`
 ("full") and `engine/external-activity.js` ("simulation-only"/"external"). A button opens a panel: "Start here" steps
 (`config.startHere.steps`, else `config.whatToDo`) read by the free voices, a "Show me where to start" glow on
