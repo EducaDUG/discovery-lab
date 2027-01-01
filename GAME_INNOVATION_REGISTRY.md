@@ -495,3 +495,14 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Distinctive:** the field of view genuinely shrinks with power; evidence is required as well as the name.
 - **Similarities:** microscope focusing also appears in Tissue Clinic; walking researcher as in other lab-kit Labs.
 - **Do not repeat without transformation:** centre-focus-zoom with loss, or a name-plus-evidence gallery.
+
+## Echo Foundry (US JH Life Science 7 revision hub, Biodiversity, 2027-01-02)
+- **Educational objectives:** structure copied from living things changes stiffness; rib or fold direction and depth matter; a material budget forces trade-offs; test against a stated load.
+- **Genre / loop:** tune-and-build by sound. Choose rib direction, number and depth for a harbour roof, ping it (pitch and ripples reveal stiffness), load it; each roof that holds adds an instrument to a harbour concert.
+- **Camera / art:** 3D night harbour with plank quay, lamps, lit houses, sea and stars; the paper roof visibly sags, pools rain or rings.
+- **Controls:** buttons and keyboard; synthesised sound with its own mute; pitch and sag also shown as text. Fallback without WebGL.
+- **Progression:** five roofs of growing span and load, then a full concert; no lives, no timer.
+- **Distinctive:** the student hears stiffness before seeing it fail, then spends a limited paper budget.
+- **Similarities:** the layered concert reward echoes Orchard Orchestra; here the sound is also the measuring tool.
+- **Do not repeat without transformation:** ping-to-measure then load a folded roof.
+- **Concepts considered:** Echo Foundry (chosen: the brief asked for it and the structure is the learning), shoreline survival breeder, DNA tree detective dive, gecko wall climber, bridge engineering tycoon.

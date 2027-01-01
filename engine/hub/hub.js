@@ -225,7 +225,7 @@ export function practice(host, BANK, store, lessonTitles, onFinish, words = {}) 
   function draw() {
     const seed = Math.floor(Math.random() * 1e9);
     const lessons = [...new Set(BANK.map(q => q.lesson))];
-    let pick = []; lessons.forEach((l, k) => pick.push(...shuffle(BANK.filter(q => q.lesson === l), seed + k).slice(0, 2)));
+    let pick = []; lessons.forEach((l, k) => pick.push(...shuffle(BANK.filter(q => q.lesson === l), seed + k).slice(0, words.quota ? words.quota[l - 1] : 2)));
     const rest = shuffle(BANK.filter(q => !pick.includes(q)), seed + 99).slice(0, 20 - pick.length);
     S = { seed, ids: shuffle([...pick, ...rest], seed + 7).map(q => q.id), ans: {}, at: 0 };
     store.set("session", S); render();
