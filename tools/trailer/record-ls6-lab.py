@@ -90,6 +90,10 @@ async def act(a):
         for k in range(steps + 1):
             await js("([i,v])=>{const e=document.querySelectorAll('.ls-panel input[type=range]')[i];if(e){e.value=v;e.dispatchEvent(new Event('input'))}}", [i, round(v0 + (v1 - v0) * k / steps)])
             await frame()
+    elif kind == "sel":
+        ok = await js("(q)=>{const b=document.querySelector(q);if(!b)return false;b.click();return true}", a[1])
+        if not ok: print("miss", a[1], flush=True)
+        await tick(a[2])
     elif kind == "orbit":
         _, dx, dy, ms = a
         await orbit(dx, dy, ms)
@@ -106,9 +110,12 @@ async def main():
         PG = await ctx.new_page(); CDP = await ctx.new_cdp_session(PG)
         await PG.goto(f"http://127.0.0.1:{srv.server_port}/{SIM}/activity.html", wait_until="domcontentloaded", timeout=60000)
         await tick(3000)
+        for _ in range(100):
+            if await js("()=>document.querySelectorAll('.ls-tab').length"): break
+            await asyncio.sleep(0.3); await tick(500)
         for i, acts in enumerate(LAB["actions"]):
             await cinema(False)
-            await js("(i)=>document.querySelectorAll('.ls-tab')[i].click()", i); await tick(900)
+            await js("(i)=>document.querySelectorAll('.ls-tab')[i].click()", LAB.get("tabs", [0,1,2,3])[i]); await tick(900)
             await cinema(True)
             CAP[0] = True; mark(f"m{i+1}")
             for a in acts: await act(a)

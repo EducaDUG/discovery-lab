@@ -62,7 +62,8 @@ def overlay(kicker, head, path, big=False):
     sh = Image.new("RGBA", (1280, 720), (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
     d.rectangle([0, 500, 1280, 720], fill=(0, 0, 0, 170)); sh = sh.filter(ImageFilter.GaussianBlur(45))
     im.alpha_composite(sh); d = ImageDraw.Draw(im)
-    fk = ImageFont.truetype(FB, 24); fh = ImageFont.truetype(FX, 96 if big else 66)
+    fk = ImageFont.truetype(FB, 24); size = 96 if big else 66; fh = ImageFont.truetype(FX, size)
+    while d.textlength(head, font=fh) > 1160: size -= 2; fh = ImageFont.truetype(FX, size)
     tw = d.textlength(kicker, font=fk)
     y0 = 520 if big else 560
     d.rounded_rectangle([56, y0, 56 + tw + 36, y0 + 40], radius=20, fill=GOLD + (255,))
@@ -87,7 +88,7 @@ def clip(st, L, out, speed=1.0, ov=None, punch=False):
 def pdf_scroll(L, out, ov):
     doc = pymupdf.open(f"{W}/evidence.pdf")
     pw = 700; pages = []
-    for pg in doc:
+    for pg in list(doc)[:1 if LAB['path'].endswith('sim-honey-valley') else None]:
         z = pw / pg.rect.width
         pix = pg.get_pixmap(matrix=pymupdf.Matrix(z, z))
         pages.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
