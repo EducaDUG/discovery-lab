@@ -1,5 +1,5 @@
 /* Mission: a new friend. The Unit 1 full Lab: a whole first conversation. */
-import { createLab, getL, say, sayButtons, injectCSS, h } from "../../../../../../engine/spanish/kit.js?v=6";
+import { createLab, getL, say, sayButtons, injectCSS, h } from "../../../../../../engine/spanish/kit.js?v=7";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
 
 const lang = () => { try { return localStorage.getItem("dl-lang") === "es" ? "es" : "en"; } catch { return "en"; } };

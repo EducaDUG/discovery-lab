@@ -1,5 +1,5 @@
 /* Mission: Who took the sketch? The Unit 2 full Lab: read, question witnesses, describe the suspect. */
-import { createLab, getL, say, sayButtons, injectCSS, h, useVoice } from "../../../../../../engine/spanish/kit.js?v=6";
+import { createLab, getL, say, sayButtons, injectCSS, h, useVoice } from "../../../../../../engine/spanish/kit.js?v=7";
 import { street, walker, hex } from "../../../../../../engine/spanish/mexico.js?v=2";
 import { mysteryCard } from "../../../../../../engine/game/mystery.js?v=22";
 

@@ -124,7 +124,7 @@ def write(d, cfg):
     f.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
 
 def stamp(html):
-    return html.replace("lab.js?v=3", "lab.js?v=6").replace("lab.js?v=6", "lab.js?v=6")
+    return html.replace("lab.js?v=3", "lab.js?v=7").replace("lab.js?v=7", "lab.js?v=7")
 
 for lab in LABS:
     d = BASE / lab["folder"]; en, es = bank(lab["slots"], lab["seed"])
@@ -207,5 +207,5 @@ marking = {"activityId": cfg["activityId"], "version": "1.0",
 (d / "marking.json").write_text(json.dumps(marking, ensure_ascii=False, indent=1), encoding="utf-8")
 u1 = BASE.parent / "unit-1-greetings/sim-a-new-friend/activity.html"
 t = u1.read_text(encoding="utf-8").replace("Mission: A New Friend", title[0])
-(d / "activity.html").write_text(re.sub(r"lab\.js\?v=\d+", "lab.js?v=6", t), encoding="utf-8")
+(d / "activity.html").write_text(re.sub(r"lab\.js\?v=\d+", "lab.js?v=7", t), encoding="utf-8")
 print("wrote", d.name)

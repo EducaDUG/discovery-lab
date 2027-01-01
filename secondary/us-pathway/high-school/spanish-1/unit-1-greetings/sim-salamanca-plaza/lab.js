@@ -1,5 +1,5 @@
 /* The Plaza: greetings by time of day, tú/usted, asking and saying where you are from. */
-import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=6";
+import { createLab, getL, say } from "../../../../../../engine/spanish/kit.js?v=7";
 
 export async function simulation(host, api) {
   const L = getL(api.lang);
