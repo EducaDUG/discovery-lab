@@ -94,6 +94,22 @@ def unit2():
     out.update({"una": "La palabra: una.", "flor": "La flor.", "soy de": "Soy de...", "hace sol": "Hace sol, hoy.", "él es bajo": "Él, es bajo."})
     return out
 
+def unit3():
+    """Unit 3, numbers: Market Stalls (numbers 0-10, hay, fruit orders)."""
+    nums = L("cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez")
+    fruit = {"mango": ("mango", "mangos", "m"), "naranja": ("naranja", "naranjas", "f"), "manzana roja": ("manzana roja", "manzanas rojas", "f"),
+             "manzana verde": ("manzana verde", "manzanas verdes", "f"), "coco": ("coco", "cocos", "m"), "piña": ("piña", "piñas", "f")}
+    def phrase(n, k):
+        one, many, g = fruit[k]
+        return f"{'una' if g == 'f' else 'un'} {one}" if n == 1 else f"{nums[n]} {many}"
+    t = [n for n in nums] + ["hay", "¿Cuántos hay?", "quiero", *fruit] + [f"hay {n}" for n in nums]
+    t += [f"¿{'Cuántas' if g == 'f' else 'Cuántos'} {many} hay?" for one, many, g in fruit.values()]
+    orders = [(3, "mango"), (5, "naranja"), (4, "manzana roja"), (2, "coco"), (6, "manzana verde"), (1, "piña"), (7, "mango"), (8, "naranja"),
+              (9, "manzana roja"), (10, "coco"), (4, "piña"), (6, "mango")]
+    t += [f"Quiero {phrase(n, k)}." for n, k in orders]
+    t += [f"Hay {phrase(n, k)}." for k in ("piña", "mango", "coco") for n in range(1, 11)]
+    return {key(p): (p[0].upper() + p[1:] if p[0].islower() else p) for p in t}
+
 def table():
     t = {}
     for p in PHRASES + COUNTRIES + [f"Soy de {c}." for c in COUNTRIES]:
@@ -108,6 +124,8 @@ def table():
 # wordings and voices the speech check understood where the usual one did not (letters matter: students listen to them)
 FIX = {
  "es": {
+  "hay": ["¡Hay!", "es-ES-XimenaNeural"],
+  "hay cinco": ["Hay, cinco.", "es-ES-XimenaNeural"],
   "ciudades": [
    "¡Ciudades!",
    "es-ES-ElviraNeural"
@@ -122,6 +140,7 @@ FIX = {
   ]
  },
  "mx": {
+  "mango": ["¡Mango!", "es-MX-DaliaNeural"],
   "@a": [
    "A.",
    "es-MX-DaliaNeural"
@@ -196,7 +215,7 @@ async def main():
         OUT, VOICE, OTHER = OUT.parent / "audio-mx", "es-MX-DaliaNeural", {}
     OUT.mkdir(parents=True, exist_ok=True)
     # both voices hold both units' phrases, so a student can switch accent in any Lab; each set keeps its own unit's wording
-    items = {**table(), **unit2()} if mx else {**unit2(), **table()}
+    items = {**table(), **unit2(), **unit3()} if mx else {**unit3(), **unit2(), **table()}
     OTHER = dict(OTHER)
     for k, (text, voice) in FIX["mx" if mx else "es"].items():
         if k in items:
