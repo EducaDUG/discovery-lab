@@ -135,10 +135,11 @@ export function worldSet(st, o = {}) {
   for (let i = 0; i < (name === "swamp" || name === "campsite" ? 30 : 10); i++) { const s = glowSprite(th.motes, .05 + rand() * .05); const [x, z] = at(R, 10); s.position.set(x, .3 + rand() * 3, z); s.userData.p = rand() * 6.283; scene.add(s); motes.push(s); }
 
   /* the character walks in and stands beside the apparatus, then watches it */
-  const hero = makeAthlete(o.kit || 0xff7a3d), end = new T.Vector3(-(R - .55), 0, .75), from = new T.Vector3(-(R + 4.5), Y, 4.5);
+  const spot = o.heroAt || [-(R - .55), .75];   /* [x, z] where the character ends up */
+  const hero = makeAthlete(o.kit || 0xff7a3d), end = new T.Vector3(spot[0], 0, spot[1]), from = new T.Vector3(-(R + 4.5), Y, 4.5);
   hero.scale.setScalar(o.heroScale || .95); hero.position.copy(reduced() ? end : from); scene.add(hero);
   st.onFrame.push((dt, t) => {
-    if (st.camera.aspect < 1.15) end.set(-R * .5, 0, -R * .55); else end.set(-(R - .55), 0, .75);
+    if (st.camera.aspect < 1.15) end.set(-R * .5, 0, -R * .55); else end.set(spot[0], 0, spot[1]);
     const dx = end.x - hero.position.x, dz = end.z - hero.position.z, d = Math.hypot(dx, dz);
     if (d > .06) { const step = Math.min(d, dt * 1.7); hero.position.x += dx / d * step; hero.position.z += dz / d * step; hero.position.y = Math.hypot(hero.position.x, hero.position.z) < R ? 0 : Y; hero.rotation.y = Math.atan2(-dx, -dz); hero.userData.pose("walk", 2, dt, t); }
     else { hero.position.y = 0; hero.rotation.y = Math.atan2(hero.position.x, hero.position.z); hero.userData.pose("idle", 0, dt, t); }
@@ -158,4 +159,41 @@ export function blueprint(st, empty, y = 1.1, r = 1.2) {
   const ring = new T.Mesh(new T.TorusGeometry(r * 1.35, .04, 8, 80), new T.MeshBasicMaterial({ color: C(0xffd54a) })); g.add(ring);
   st.onFrame.push((dt, t) => { g.visible = empty(); if (reduced()) return; g.rotation.y += dt * .35; ring.rotation.x = Math.PI / 2 + Math.sin(t) * .25; g.position.y = y + Math.sin(t * 1.4) * .06; });
   return g;
+}
+
+/* A working chemistry bench around the apparatus (use with theme "hall"): bubbling test tubes,
+   a lit burner, flasks and reagent bottles. The middle of the platform stays free. */
+export function benchSet(st) {
+  const put = (geo, mat, x, y, z, shadow = true) => { const m = mesh(geo, mat, x, y, z, shadow); st.scene.add(m); return m; };
+  const glass = () => std(0xeaf6ff, .08, .1, { transparent: true, opacity: .3, depthWrite: false });
+  const liquid = (c) => std(c, .2, 0, { transparent: true, opacity: .9 });
+  const wood = std(0x8a5a36, .6), metal = std(0x9aa6b8, .35, .7), bubbles = [];
+  const fizz = (x, z, y0, h, r) => { for (let i = 0; i < 5; i++) { const b = put(new T.SphereGeometry(.025, 8, 6), std(0xffffff, .2, 0, { transparent: true, opacity: .8 }), x, y0, z, false); b.userData = { x, z, y0, h, r, p: i / 5 }; bubbles.push(b); } };
+  /* rack of test tubes, back right */
+  put(new T.BoxGeometry(1.5, .08, .34), wood, 1.75, .04, -1.05); put(new T.BoxGeometry(1.5, .06, .34), wood, 1.75, .55, -1.05);
+  [-.72, .72].forEach(d => put(new T.BoxGeometry(.06, .55, .3), wood, 1.75 + d, .3, -1.05));
+  [0xe5383b, 0xff8a1f, 0xffd54a, 0x35c46a, 0x2f7dd1, 0x8a4fd6].forEach((c, i) => {
+    const x = 1.15 + i * .24;
+    put(new T.CylinderGeometry(.08, .08, .82, 16), glass(), x, .55, -1.05, false);
+    put(new T.CylinderGeometry(.065, .065, .42, 16), liquid(c), x, .34, -1.05);
+    if (i % 2 === 0) fizz(x, -1.05, .18, .38, .03);
+  });
+  /* burner with a flickering flame under a small flask, back left */
+  put(new T.CylinderGeometry(.24, .3, .09, 24), metal, -1.75, .045, -1.0); put(new T.CylinderGeometry(.07, .07, .42, 16), metal, -1.75, .3, -1.0);
+  const flames = [[0x3f8cff, .11, .36], [0xbfe6ff, .055, .2]].map(([c, r, h]) => put(new T.ConeGeometry(r, h, 16), new T.MeshBasicMaterial({ color: C(c), transparent: true, opacity: .8 }), -1.75, .51 + h / 2, -1.0, false));
+  /* conical flasks and stoppered reagent bottles */
+  const cone = [[0, 0], [.3, 0], [.28, .06], [.09, .42], [.09, .58]].map(([x, y]) => new T.Vector2(x, y));
+  [[-1.0, -1.65, 0xa6f27a], [1.05, -1.75, 0xff9ac2]].forEach(([x, z, c]) => {
+    put(new T.LatheGeometry(cone, 24), glass(), x, .01, z, false); put(new T.CylinderGeometry(.16, .27, .2, 24), liquid(c), x, .12, z); fizz(x, z, .05, .2, .1);
+  });
+  [[-2.35, -.2, 0x8a4a22], [-2.2, .45, 0x2f7dd1], [2.35, -.15, 0x35a06a]].forEach(([x, z, c]) => {
+    put(new T.CylinderGeometry(.2, .2, .5, 20), liquid(c), x, .26, z); put(new T.CylinderGeometry(.08, .18, .14, 20), liquid(c), x, .58, z);
+    put(new T.CylinderGeometry(.1, .1, .1, 16), std(0x22242c, .5), x, .7, z); put(new T.PlaneGeometry(.24, .18), std(0xffffff, .8), x, .28, z + .205, false);
+  });
+  const move = (dt, t) => {
+    bubbles.forEach(b => { const u = b.userData, k = (t * .55 + u.p) % 1; b.position.set(u.x + Math.sin(k * 11 + u.p * 20) * u.r, u.y0 + k * u.h, u.z + Math.cos(k * 9) * u.r * .5); });
+    flames.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * (9 + i * 4)) * .08; });
+  };
+  move(0, 0);
+  st.onFrame.push((dt, t) => { if (!reduced()) move(dt, t); });
 }

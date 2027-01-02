@@ -538,3 +538,10 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** ordering by tapping is used inside the lessons; Echo Foundry and Surface Studio are tune-a-structure games.
 - **Do not repeat without transformation:** four-character band that joins as ordered routes are completed.
 - **Concepts considered:** Signal Quartet (chosen: the brief asked for it and it makes systems working together audible), relay courier run through the body, air-sac expansion builder, reflex-versus-choice reaction arena, kidney control-room tycoon.
+
+## Lower Secondary 2, Lessons 12 to 17 bonus games (2027-01-02)
+- **Race to the Egg** (Breeding Centre): steer a swimmer up and down around mucus to reach the egg; short arcade dodge.
+- **Placenta Gate** (Antenatal Lab): sort each particle left or right (to the baby or away from it); two-way timed sorter.
+- **Name That Salt** (Salt Factory): read two reactants, pick the salt with 1, 2 or 3; timed choice round.
+- **Similarities:** all three use the shared `miniGame` shell in `engine/lab-kit.js`; Placenta Gate and Name That Salt are sorting/choice rounds.
+- **Do not repeat without transformation:** none of these three loops in the next Labs of this course.
