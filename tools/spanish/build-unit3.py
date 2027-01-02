@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """config.json and activity.html for the Labs of USDP Spanish 1, Unit 3 (numbers, dates and time).
 Each quiz slot has an easier (level 2) and a harder (level 4) item. Helpers come from build-unit1.py."""
+import re
 import json, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -67,5 +68,5 @@ for lab in LABS:
         prev = json.loads(f.read_text(encoding="utf-8"))
         if "trailer" in prev: cfg["trailer"] = prev["trailer"]
     f.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
-    (d / "activity.html").write_text(activity(lab), encoding="utf-8")
+    (d / "activity.html").write_text(re.sub(r"lab\.js\?v=\d+", "lab.js?v=8", activity(lab)), encoding="utf-8")
     print("wrote", d.name, len(en), "quiz items")

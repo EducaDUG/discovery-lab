@@ -79,6 +79,8 @@ export function harbour(S) {
     pos.needsUpdate = true;
     sail.position.set(24, 0.1 + Math.sin(clock) * 0.08, -20 + Math.sin(clock * 0.08) * 18);
     gulls.forEach(({ g, wings, i }) => { const a = clock * 0.25 + i; g.position.set(10 + Math.cos(a) * (5 + i), 7 + i * 0.5 + Math.sin(a * 2) * 0.4, -20 + Math.sin(a) * (7 + i)); g.rotation.y = -a; wings.forEach((w, k) => { w.rotation.x = Math.sin(clock * 7 + i) * 0.5 * (k ? -1 : 1); }); });
+    /* a palm close to the camera would hide the stall, so it steps out of the way */
+    palms.forEach(p => { const g = p.parent, c = S.camera.position; g.visible = Math.hypot(c.x - g.position.x, c.z - g.position.z) > 7; });
     if (still()) return;
     palms.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.1 + i) * 0.07; });
     bunting.forEach((f, i) => { f.rotation.z = Math.sin(t * 3 + i) * 0.22; });

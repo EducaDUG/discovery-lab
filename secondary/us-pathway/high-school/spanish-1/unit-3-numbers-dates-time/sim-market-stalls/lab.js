@@ -2,7 +2,7 @@
    Brings back colours and plurals from Unit 2. */
 import { createLab, getL, say, useVoice } from "../../../../../../engine/spanish/kit.js?v=8";
 import { walker } from "../../../../../../engine/spanish/mexico.js?v=2";
-import { harbour, fruit, crate, awning, ferry, spot } from "../../../../../../engine/spanish/sanjuan.js?v=1";
+import { harbour, fruit, crate, awning, ferry, spot } from "../../../../../../engine/spanish/sanjuan.js?v=2";
 import { sfx } from "../../../../../../engine/game/audio.js?v=22";
 
 const NUM = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];

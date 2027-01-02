@@ -60,7 +60,7 @@ LABS.update({
 
 P3 = 'secondary/us-pathway/high-school/spanish-1/unit-3-numbers-dates-time/'
 LABS.update({
-"market-stalls": dict(path=P3 + "sim-market-stalls", full=False,
+"market-stalls": dict(path=P3 + "sim-market-stalls", full=False, min=5.6,
   hook=("Count it in Spanish", "Cuéntalo en español"),
   seg=[(("ZERO TO TEN", "DEL 0 AL 10"), ("Fill the crate and count.", "Llena la caja y cuenta."), ["tab(0)", 700, w(10, 800), O]),
        (("HOW MANY?", "¿CUÁNTOS?"), ("How many pineapples are there?", "¿Cuántas piñas hay?"), ["tab(1)", 900, w(9, 1700)]),
