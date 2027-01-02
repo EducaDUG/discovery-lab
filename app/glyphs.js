@@ -105,7 +105,7 @@ export const G = {
 /* First match wins: simulation id fragment -> glyph. */
 export const RULES = [
   ["nature-positive", "earth"],
-  ["blue-house", "house"], ["paint-studio", "target"], ["portrait-gallery", "groups"], ["missing-sketch", "detective"], ["night-train", "comet"], ["salamanca-plaza", "sun"], ["first-day-of-class", "grid"], ["new-friend", "groups"],
+  ["market-stalls", "stall"], ["blue-house", "house"], ["paint-studio", "target"], ["portrait-gallery", "groups"], ["missing-sketch", "detective"], ["night-train", "comet"], ["salamanca-plaza", "sun"], ["first-day-of-class", "grid"], ["new-friend", "groups"],
   ["energy-shift", "bolt"], ["energy-audit", "apple"], ["fossil-time", "shovel"], ["fuel-test", "flask"], ["island-power", "panel"], ["life-signs", "pulse"], ["tissue", "cell"], ["cell-body", "cell"], ["dissolving", "flask"], ["castaway", "drop"], ["water-station", "drop"], ["ink-racer", "flask"], ["ink-detective", "detective"],
   ["nutrition", "apple"], ["microbe-mission", "microscope"], ["flower-to-seed", "sprout"], ["roots-and-soil", "sprout"], ["built-for-survival", "paw"], ["new-life", "cell"], ["curious-observer", "microscope"], ["gene-engineers", "cell"], ["deep-time", "cell"], ["life-stages", "paw"], ["planet-balance", "planet"], ["food-lab", "apple"], ["honey-valley", "sprout"], ["safe-mover", "paw"], ["senses-clinic", "microscope"], ["pentagon", "pentagon"], ["orbit-arch", "planet"], ["space-rock", "comet"], ["gravity", "orbit"],
   ["sun-season", "sun"], ["plant-biology", "leaf"], ["cell-explorer", "cell"], ["camp-sense", "tent"], ["ranger-home", "paw"],

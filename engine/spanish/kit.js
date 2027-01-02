@@ -31,7 +31,7 @@ export const voiceNow = () => chosen() || unitVoice;
 function voiceSet(dir) {
   if (!loaded[dir]) {
     const set = loaded[dir] = { url: new URL("./" + dir + "/", import.meta.url).href, clips: {} };
-    set.ready = fetch(set.url + "manifest.json?v=3").then(r => r.json()).then(m => { set.clips = m; }).catch(() => {});
+    set.ready = fetch(set.url + "manifest.json?v=4").then(r => r.json()).then(m => { set.clips = m; }).catch(() => {});
   }
   return loaded[dir];
 }

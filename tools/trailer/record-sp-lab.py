@@ -87,6 +87,15 @@ window.ans=()=>{const T=document.querySelector('.sk-task');if(!T)return 'no task
  const vis=b=>b.offsetParent&&!b.disabled&&!b.closest('.sk-say');
  const q=s=>[...T.querySelectorAll(s)].filter(vis);
  const done=r=>{setTimeout(()=>{T.scrollTop=T.scrollHeight},60);return r};
+ const cast=q('button').find(b=>/^(Cast off|¡Zarpar)/.test(b.textContent));
+ if(cast){const line=[...T.querySelectorAll('span.sk-big')].map(x=>x.textContent).find(x=>/^Quiero /.test(x))||'';
+  const N={un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};const parts=line.replace(/[.]$/,'').split(' ');const n=N[parts[1]];
+  const kind=parts.slice(2).join(' ').replace('manzanas','manzana').replace(/(rojas)$/,'roja').replace(/verdes$/,'verde').replace(/^(mango|naranja|coco|piña)s$/,'$1');
+  const have=+((/(?:On board|A bordo): (\d+)/.exec(T.textContent)||[])[1]||0);
+  if(have<n){const b=q('button').find(x=>x.textContent===kind||x.textContent.startsWith(kind+' ('));b&&b.click();return done('load '+kind)}
+  cast.click();return done('cast')}
+ const plus=q('button[aria-label="One more"],button[aria-label="Uno más"]')[0];
+ if(plus&&(window.__plus=(window.__plus||0)+1)<=4){plus.click();return done('plus')}
  const go=q('.sk-btn--go').find(b=>!/^(Check|Comprobar|Spell it|Deletr|Greet at|Saludar a|Say it|Decirlo|Soy yo|That's me)/.test(b.textContent.trim()));
  if(go){go.click();return done('go')}
  const walk=[...T.querySelectorAll('button')].filter(b=>vis(b)&&/^(Walk to|Ir a)/.test(b.textContent));

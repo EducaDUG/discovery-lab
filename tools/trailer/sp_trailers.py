@@ -57,3 +57,13 @@ LABS.update({
        (("LISTEN", "ESCUCHA"), ("What did they see?", "¿Qué vieron?"), [w(6, 1800)]),
        (("FIND THEM", "ENCUÉNTRALO"), ("Then find the right person.", "Encuentra a la persona."), ["tab(2)", 900, w(6, 1800)])]),
 })
+
+P3 = 'secondary/us-pathway/high-school/spanish-1/unit-3-numbers-dates-time/'
+LABS.update({
+"market-stalls": dict(path=P3 + "sim-market-stalls", full=False, min=5.6,
+  hook=("Count it in Spanish", "Cuéntalo en español"),
+  seg=[(("ZERO TO TEN", "DEL 0 AL 10"), ("Fill the crate and count.", "Llena la caja y cuenta."), ["tab(0)", 700, w(10, 800), O]),
+       (("HOW MANY?", "¿CUÁNTOS?"), ("How many pineapples are there?", "¿Cuántas piñas hay?"), ["tab(1)", 900, w(9, 1700)]),
+       (("FRUIT FERRY", "EL FERRY"), ("Load the order you hear.", "Carga el pedido que oyes."), ["tab(2)", 900, w(16, 900)]),
+       (("YOUR STALL", "TU PUESTO"), ("Then open your own stall.", "Abre tu propio puesto."), ["tab(3)", 900, w(8, 1200), O])]),
+})

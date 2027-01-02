@@ -517,3 +517,13 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** Echo Foundry (previous hub) also tunes folds on a structure; here the fold controls reach and capacity, not stiffness, and sites are placed by hand.
 - **Do not repeat without transformation:** fold-a-strip-into-a-channel with placed transport points. The next hub game should not be about folding.
 - **Concepts considered:** Surface Studio (chosen: the brief asked for it and the geometry is the learning), enzyme shape-matching assembly line, duct delivery routing puzzle, capillary courier race, metabolism city builder.
+
+## Market Stalls (Spanish 1, Unit 3 bridge, 2027-01-02) - simulation-only
+- **Educational objectives:** numbers 0 to 10, hay, ¿cuántos/cuántas?, spoken orders; colours and plurals again.
+- **Genre / loop:** harbour market. Drop fruit into a crate, pack by ear, walk stalls and answer how many, load a ferry from spoken orders and cast off, set up an own stall.
+- **Camera / art:** 3D Old San Juan quay: pastel houses with balconies, fort, moving sea, palms, gulls, bunting; real 3D fruit; walking character.
+- **Controls:** buttons, arrows/WASD, on-picture pad. Fallback without WebGL.
+- **Progression:** four missions, adaptive levels, streak; no clock, no fail state.
+- **Distinctive:** quantity is handled, not picked: the boat sits lower with each fruit and only the exact load sails.
+- **Similarities:** walking between stations as in the other Spanish Labs.
+- **Do not repeat without transformation:** load an exact count and kind onto a vehicle from a spoken order.
