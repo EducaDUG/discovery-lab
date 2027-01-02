@@ -527,3 +527,14 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Distinctive:** quantity is handled, not picked: the boat sits lower with each fruit and only the exact load sails.
 - **Similarities:** walking between stations as in the other Spanish Labs.
 - **Do not repeat without transformation:** load an exact count and kind onto a vehicle from a spoken order.
+
+## Signal Quartet (US JH Life Science 7 revision hub, Human Body as an Integrated System, 2027-01-02)
+- **Educational objectives:** nerve, blood and cooling routes are different paths with their own order; systems act together to bring the body back to steady.
+- **Genre / loop:** route wiring that drives a band. Pick a silent player, tap the stops of their route in order (two stops are decoys); each repaired route brings that player in and lowers the concert tempo.
+- **Camera / art:** 3D open-air stage at dusk with four colour-coded musicians, arch of lights and a bobbing crowd.
+- **Controls:** buttons, keyboard and tap on a musician; rising synth notes with mute; tempo and parts always written. Fallback without WebGL.
+- **Progression:** three songs of four routes (sound check, main set, encore); no lives, no timer.
+- **Distinctive:** the reward is audible and visible ensemble state, not a score.
+- **Similarities:** ordering by tapping is used inside the lessons; Echo Foundry and Surface Studio are tune-a-structure games.
+- **Do not repeat without transformation:** four-character band that joins as ordered routes are completed.
+- **Concepts considered:** Signal Quartet (chosen: the brief asked for it and it makes systems working together audible), relay courier run through the body, air-sac expansion builder, reflex-versus-choice reaction arena, kidney control-room tycoon.

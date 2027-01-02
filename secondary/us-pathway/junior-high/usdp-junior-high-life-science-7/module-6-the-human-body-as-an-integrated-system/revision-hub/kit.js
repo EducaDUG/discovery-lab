@@ -1,0 +1,99 @@
+/* Building blocks for the Human Body as an Integrated System Revision Hub. Strings are [English, Spanish]. */
+import { L, P, el, btn, shake, popIt, reduced, shuffle, questionCard } from "../../../../../../engine/hub/hub.js?v=4";
+
+export const Q = (type, q, o, why, hints, extra = {}) => Object.assign({ type, q, o, why, hints }, extra);
+export const N = (q, a, units, unit, why, hints) => ({ type: "num", q, a, units, unit, why, hints });
+export const say = (host, en, es) => host.append(el("p", "", L(en, es)));
+export const box = (host, cls, en, es) => host.append(el("div", "box " + cls, L(en, es)));
+export const sim = host => host.append(el("p", "caption", L("Invented classroom data, for practice.", "Datos inventados de clase, para practicar.")));
+export function table(host, head, rows, label) {
+  const d = el("div", "scroll"); d.innerHTML = `<table aria-label="${P(label)}"><thead><tr>${head.map(h => `<th>${P(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${Array.isArray(c) ? P(c) : c}</td>`).join("")}</tr>`).join("")}</tbody></table>`; host.append(d); return d;
+}
+export function chips(host, list, pick, first = 0) {
+  const c = el("div", "chips");
+  list.forEach((t, i) => { const b = el("button", "", P(t)); b.type = "button"; b.setAttribute("aria-pressed", i === first); b.addEventListener("click", () => { [...c.children].forEach(x => x.setAttribute("aria-pressed", x === b)); pick(i); }); c.append(b); });
+  host.append(c); return c;
+}
+export function slider(host, label, min, max, step, value, fmt, on) {
+  const w = el("label", "", `<b>${label}</b> <output></output>`), r = el("input"); r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = value;
+  const o = w.querySelector("output"); const up = () => { o.textContent = fmt(+r.value); on(+r.value); }; r.addEventListener("input", up); w.append(r); host.append(w); up(); return r;
+}
+export const dec = v => String(v).replace(".", L(".", ","));
+
+/* PHOTOS is filled from photos/credits.json by app.js before any lesson is drawn */
+export const PHOTOS = {};
+export const credit = k => { const c = PHOTOS[k]; if (!c) return ""; const lic = c.licurl ? `<a href="${c.licurl}" target="_blank" rel="noopener">${c.lic}</a>` : c.lic; return `${L("Photo", "Foto")}: ${c.who}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a>, ${lic}`; };
+export function photo(host, key, alt, note) {
+  const f = el("figure", "", `<img src="photos/${key}.jpg" alt="${P(alt)}" loading="lazy"><figcaption>${note ? P(note) + " " : ""}<span data-credit="${key}">${credit(key)}</span></figcaption>`); host.append(f); return f;
+}
+
+/* one card at a time into two or three bins */
+export function sorter(host, items, bins, done) {
+  const wrap = el("div"); host.append(wrap);
+  const order = shuffle(items.map((_, i) => i), 61); let k = 0, firstTry = 0, missed = false;
+  const card = () => {
+    wrap.innerHTML = "";
+    if (k >= order.length) { wrap.append(el("div", "box box--key", L(`All ${items.length} sorted. ${firstTry} on the first try.`, `Las ${items.length} clasificadas. ${firstTry} al primer intento.`))); done && done(); return; }
+    const it = items[order[k]];
+    const b = el("div", "box", `<p class="caption">${k + 1} / ${order.length}</p><p><b>${P(it[0])}</b></p>`); const row = el("div", "chips"), fb = el("div"); fb.setAttribute("aria-live", "polite");
+    bins.forEach((bn, j) => { const x = el("button", "", P(bn)); x.type = "button"; x.addEventListener("click", () => {
+      if (j === it[1]) { if (!missed) firstTry++; missed = false; k++; popIt(b); fb.innerHTML = `<div class="fb ok">${L("Yes.", "Sí.")} ${P(it[2])}</div>`; row.querySelectorAll("button").forEach(z => (z.disabled = true)); const r = el("div", "row"); r.append(btn(L("Next card", "Siguiente tarjeta"), card)); fb.append(r); }
+      else { missed = true; shake(b); fb.innerHTML = `<div class="fb no">${L("Not that one.", "Esa no.")} ${P(it[2])}</div>`; }
+    }); row.append(x); });
+    b.append(row, fb); wrap.append(b);
+  };
+  card();
+}
+
+/* tap named places on a real photograph; a keyboard button gives the same information */
+export function spotPhoto(host, key, alt, tasks, done) {
+  const q = el("p"), fb = el("div"); fb.setAttribute("aria-live", "polite");
+  const wrap = el("figure", "spot", `<img src="photos/${key}.jpg" alt="${P(alt)}">`);
+  host.append(q, wrap, el("p", "caption", `<span data-credit="${key}">${credit(key)}</span>`), fb);
+  let i = 0, miss = 0;
+  const prompt = () => (q.innerHTML = i < tasks.length ? `<b>${i + 1}/${tasks.length}: ${P(tasks[i].ask)}</b>` : `<b>${L("All found.", "Todo encontrado.")}</b>`);
+  const hit = () => {
+    const t = tasks[i], m = el("span", "mk", P(t.tag)); m.style.left = t.at[0][0] * 100 + "%"; m.style.top = t.at[0][1] * 100 + "%"; wrap.append(m);
+    fb.innerHTML = `<div class="fb ok">${P(t.why)}</div>`; i++; miss = 0; prompt(); if (i === tasks.length) done && done();
+  };
+  wrap.querySelector("img").addEventListener("click", e => {
+    if (i >= tasks.length) return;
+    const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, t = tasks[i];
+    if (t.at.some(a => Math.hypot(x - a[0], (y - a[1]) * r.height / r.width) < (a[2] || 0.07))) hit();
+    else { miss++; const ring = el("span", "ring"); ring.style.left = x * 100 + "%"; ring.style.top = y * 100 + "%"; wrap.append(ring); setTimeout(() => ring.remove(), 900); fb.innerHTML = `<div class="fb no">${L("Not there. Look again.", "Ahí no. Mira otra vez.")}${miss > 1 ? " " + P(t.hint) : ""}</div>`; }
+  });
+  const kb = el("div", "row"); kb.append(btn(L("Keyboard: show me this one", "Teclado: enséñame esta"), () => { if (i < tasks.length) hit(); }, "b--ghost")); host.append(kb);
+  prompt();
+}
+
+/* put shuffled steps in order by tapping them */
+export function ordering(host, prompt, items, why, done) {
+  const b = el("div", "q", `<p class="q__p">${P(prompt)}</p>`), out = el("ol", "work"), c = el("div", "chips"), fb = el("div"); fb.setAttribute("aria-live", "polite");
+  let next = 0;
+  shuffle(items.map((_, i) => i), 19).forEach(i => {
+    const x = el("button", "", P(items[i])); x.type = "button";
+    x.addEventListener("click", () => {
+      if (i === next) { next++; x.disabled = true; out.append(el("li", "", P(items[i]))); fb.innerHTML = ""; if (next === items.length) { fb.innerHTML = `<div class="fb ok">${P(why)}</div>`; popIt(b); done && done(); } }
+      else { shake(x); fb.innerHTML = `<div class="fb no">${L("Something has to happen before that.", "Antes tiene que pasar otra cosa.")}</div>`; }
+    });
+    c.append(x);
+  });
+  b.append(out, c, fb); host.append(b);
+}
+
+/* a canvas that only animates while it is on the page and visible */
+export function loop(canvas, draw) {
+  let last = 0, shown = true, attached = false;
+  new IntersectionObserver(es => (shown = es[0].isIntersecting)).observe(canvas);
+  const frame = t => {
+    if (canvas.isConnected) attached = true; else if (attached) return;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    if (shown) draw(canvas.getContext("2d"), reduced() ? dt * 0.25 : dt, t / 1000);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+export function canvas(host, w, h, label) {
+  const c = el("canvas", "cv"); c.width = w; c.height = h; c.setAttribute("role", "img"); c.setAttribute("aria-label", label); host.append(c); return c;
+}
+export { questionCard };
