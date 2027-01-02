@@ -2206,6 +2206,9 @@ Every time, also **study how the graphics are made and record it** in `docs/grap
 
 ### 25.2 Trailers mention the scientific method (Diego, 2026-12-23, standing rule)
 Every trailer voice-over says that Discovery Lab simulations follow the steps of the scientific method (for example "Like every Discovery Lab simulation, you follow the scientific method."), in English and Spanish, within the narration budget. Also keep trailer background music low (about volume 0.2 before ducking).
+**Exception, language courses (Diego, 2027-01-02):** a trailer for a Spanish course does not follow the scientific method
+and does not mention it: no method voice line, and clip headlines are labelled by what the learner does, not by method step.
+This applies to trailers made from now on; do not change existing ones.
 
 ---
 
