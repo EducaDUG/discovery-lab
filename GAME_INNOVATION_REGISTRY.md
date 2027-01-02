@@ -506,3 +506,14 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Similarities:** the layered concert reward echoes Orchard Orchestra; here the sound is also the measuring tool.
 - **Do not repeat without transformation:** ping-to-measure then load a folded roof.
 - **Concepts considered:** Echo Foundry (chosen: the brief asked for it and the structure is the learning), shoreline survival breeder, DNA tree detective dive, gecko wall climber, bridge engineering tycoon.
+
+## Surface Studio (US JH Life Science 7 revision hub, Nutrition and Digestion, 2027-01-02)
+- **Educational objectives:** surface area helps absorption only when the flow can reach it; a fixed space holds more lining by folding, but folding creates no material; transport sites and supply can each be the limit.
+- **Genre / loop:** fit-and-fold engineering. Choose a strip length, fold it into a fixed 12 cm channel, place transfer sites on it by tapping, open the flow and collect light as singles cross.
+- **Camera / art:** 3D glass channel in plum and mint, pink folded ribbon over a blood vessel, gold sugar drops, green sites that light when reached and stay grey when the gap is too narrow.
+- **Controls:** buttons, keyboard and tap on the lining; synthesised sound with mute; all readings as text. Fallback without WebGL.
+- **Progression:** five channels (more lining, thick flow, limited supply, limited sites, low ceiling); no lives, no timer.
+- **Distinctive:** over-folding visibly blocks the gaps, so more area can collect less.
+- **Similarities:** Echo Foundry (previous hub) also tunes folds on a structure; here the fold controls reach and capacity, not stiffness, and sites are placed by hand.
+- **Do not repeat without transformation:** fold-a-strip-into-a-channel with placed transport points. The next hub game should not be about folding.
+- **Concepts considered:** Surface Studio (chosen: the brief asked for it and the geometry is the learning), enzyme shape-matching assembly line, duct delivery routing puzzle, capillary courier race, metabolism city builder.

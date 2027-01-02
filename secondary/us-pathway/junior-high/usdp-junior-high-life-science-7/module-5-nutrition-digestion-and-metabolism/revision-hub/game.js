@@ -47,7 +47,7 @@ export function mountGame(host, store, onBadge) {
     const change = () => { S.run = false; S.result = null; S.version++; sfx.play("click"); paint(); };
     const group = (title, opts, get, set) => {
       const box = el("div"), row = el("div", "chips"); box.append(el("p", "", `<b>${title}</b>`), row);
-      const bs = opts.map(([t, v]) => { const b = el("button", "", t); b.type = "button"; b.addEventListener("click", () => { set(v); change(); }); row.append(b); return [b, v]; });
+      const bs = opts.map(([t, v]) => { const b = el("button", "", t); b.type = "button"; b.addEventListener("click", () => { set(v); change(); msg.innerHTML = P(LV().tip); }); row.append(b); return [b, v]; });
       controls.append(box); return () => bs.forEach(([b, v]) => b.setAttribute("aria-pressed", get() === v));
     };
     const paints = [

@@ -44,7 +44,7 @@ def content(es):
           "El alimento nunca pasa por estos tres. El <b>hígado</b> produce <b>bilis</b>, la <b>vesícula</b> la guarda y el <b>páncreas</b> envía <b>enzimas</b> y <b>bicarbonato</b> por conductos al duodeno. El bicarbonato reduce la acidez de lo que llega del estómago."),
         t("Bile <b>emulsifies</b> fat: big drops become many small ones. The molecules are unchanged, so this is physical; then <b>lipase</b> digests them. A cube of side 2 has surface 24; cut into 8 cubes of side 1 it has 48, with the same volume, 8.",
           "La bilis <b>emulsiona</b> la grasa: las gotas grandes se vuelven muchas pequeñas. Las moléculas no cambian, así que es físico; después la <b>lipasa</b> las digiere. Un cubo de lado 2 tiene superficie 24; cortado en 8 cubos de lado 1 tiene 48, con el mismo volumen, 8."),
-        ph("ducts", 55),
+        ph("ducts", 55) + t("", "<p>En el esquema (en inglés): <b>liver</b> = hígado, <b>gallbladder</b> = vesícula biliar, <b>pancreas</b> = páncreas, <b>duct</b> = conducto, <b>common bile duct</b> = conducto colédoco, <b>stomach</b> = estómago, <b>oesophagus</b> = esófago, <b>small intestine</b> = intestino delgado.</p>"),
         [t("Which organ makes bile, and which stores it?", "¿Qué órgano produce la bilis y cuál la guarda?"),
          t("Why do small fat droplets digest faster?", "¿Por qué se digieren antes las gotitas pequeñas?"),
          t("Is bile an enzyme?", "¿Es la bilis una enzima?")],
@@ -138,7 +138,7 @@ for es, code in ((False, "EN"), (True, "ES")):
     out = HUB / f"Nutrition-Revision-Booklet-{code}.pdf"
     out.unlink(missing_ok=True)
     try:  # Edge sometimes prints the file and then does not exit: keep the finished PDF
-        subprocess.run([EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp / ('edge' + code)}", "--no-pdf-header-footer", f"--print-to-pdf={out}", page.as_uri()], check=True, timeout=60, capture_output=True)
+        subprocess.run([EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={tmp / ('edge' + code)}", "--no-pdf-header-footer", f"--print-to-pdf={out}", page.as_uri()], check=True, timeout=280, capture_output=True)
     except subprocess.TimeoutExpired:
         if not (out.exists() and out.read_bytes().rstrip().endswith(b"%%EOF")):
             raise

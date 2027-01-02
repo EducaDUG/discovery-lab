@@ -2,11 +2,11 @@
 import { getLang } from "../../../../../../engine/i18n.js?v=10";
 import { L, P, el, btn, $, createStore, buildLesson, practice, writingTask, toast, reduced, popIt, listenButton } from "../../../../../../engine/hub/hub.js?v=4";
 import { addFirstTimeButton } from "../../../../../../engine/first-time.js?v=1";
-import { LESSONS } from "./lessons.js?v=1";
+import { LESSONS } from "./lessons.js?v=2";
 import { BANK } from "./bank.js?v=1";
 import { PHOTOS, credit } from "./kit.js?v=1";
 import { journeyScene } from "./labs3d.js?v=2";
-import { mountGame } from "./game.js?v=1";
+import { mountGame } from "./game.js?v=2";
 
 try { Object.assign(PHOTOS, await (await fetch("photos/credits.json")).json()); } catch (e) { /* the page still works without the credit lines */ }
 const store = createStore("dl-hub-nutrition-v1");
